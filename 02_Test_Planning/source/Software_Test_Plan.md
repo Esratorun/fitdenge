@@ -1,0 +1,451 @@
+# FitDenge – Yazılım Test Planı (STP)
+
+ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
+
+## 1. Doküman bilgisi
+
+| Alan | Değer |
+|---|---|
+| Proje | FitDenge (Yazılım Doğrulama ve Geçerleme, 2026-2027 Güz final projesi) |
+| Belge | Yazılım Test Planı (Software Test Plan, STP) |
+| Hazırlayanlar | Esra Torun, Hülya Cerit (geliştirici / QA ekibi) |
+| Gereksinim sahibi | Alper Serin, Rabia Kayıkcı (işveren ekip) |
+| Dayanak belgeler | SRS v1.0 (tek doğruluk kaynağı), User Stories v1.0, Use Case Specifications v1.0, Project Vision v1.0, Requirements Review raporu |
+| Bağlı belgeler | `Test_Design.md`, `test_id_listesi.md`, `../Risk_Analysis.xlsx`, sonraki adımda `Test_Cases.xlsx` ve RTM |
+
+### Sürüm tablosu
+
+| Sürüm | Tarih | Açıklama | Hazırlayan |
+|---|---|---|---|
+| v1.0 | 03.12.2026 | İlk sürüm: kapsam, strateji, risk analizi, test tasarımı, varsayımlar | Esra Torun, Hülya Cerit |
+
+## 2. Amaçlar
+
+1. SRS v1.0'daki 19 fonksiyonel (FR-01..FR-19), 10 fonksiyonel olmayan (NFR-01..NFR-10)
+   gereksinimin ve 13 iş kuralının (BR-01..BR-13) karşılandığını **doğrulamak**
+   (verification): her gereksinim en az bir testle izlenir, gereksinim kapsamı %100.
+2. Ürünün kullanıcı ihtiyacını karşıladığını bağımsız UAT grubuyla **geçerlemek**
+   (validation): Project Vision'daki başarı ölçütleri BG-01..BG-08.
+3. Yüksek riskli alanlarda (hesaplama, zamana bağlı kurallar, yetki, transaction) hataları
+   erken bulmak; risk tabanlı sıralama ile sınırlı süreyi en çok riske harcamak.
+4. Test sonuçlarını, kapsam ve metrikleri yalnızca gerçek araç çıktısından raporlamak;
+   başarısız sonuçları gizlememek.
+5. v1.0 → v1.1 arasında hata düzeltmeleri ve Change Request'lerin mevcut işlevleri
+   bozmadığını retest ve regresyonla göstermek.
+
+## 3. Kapsam ve kapsam dışı
+
+### 3.1 Test edilecek modüller (SRS 2.1)
+
+| Modül | İçerik | Gereksinimler |
+|---|---|---|
+| M1 Hesap ve kimlik | Kayıt, KVKK açık rıza, giriş/çıkış, profil, rol | FR-01, FR-02, BR-01, NFR-04, NFR-05 |
+| M2 Kalori hesaplama | Besin arama, hesaplama, fotoğraftan tanıma, öğün | FR-03, FR-04, FR-05, BR-11, BR-12, NFR-02, NFR-03 |
+| M3 Su ve egzersiz günlüğü | Su hedefi/kaydı, egzersiz, enerji dengesi | FR-06, FR-07, FR-08, BR-08, BR-12 |
+| M4 Uzman doğrulama | Uzman kaydı, belge, admin onay/ret, rozet | FR-09, FR-10, BR-02, BR-07, BR-09 |
+| M5 Abonelik | Uzman listesi, abone olma, iptal, süre sonu | FR-11, FR-12, BR-03, BR-04, BR-05, BR-06, NFR-08 |
+| M6 Özel oda | Mesaj, program, danışan kayıtları, günlük özet, işaretleme | FR-13..FR-16, BR-05, BR-13 |
+| M7 Topluluk | Gönderi, takip, beğeni, yorum, akış | FR-17, FR-18, FR-19, BR-10 |
+
+Ayrıca: kullanıcı arayüzü gereksinimleri UI-01..UI-04, REST hata biçimi (SRS 5.2), AI
+arabirimi (SRS 5.3), tüm NFR'ler.
+
+### 3.2 Kapsam dışı (Project Vision v1.0 Bölüm 5)
+
+- Yapay zekâ modelinin sıfırdan eğitilmesi; tabakta birden fazla besinin porsiyon miktarının
+  otomatik tahmini
+- Native iOS/Android uygulaması; barkod okuma ve paketli ürün veritabanı
+- Gerçek ödeme entegrasyonu, fatura ve vergi işlemleri (ödeme simüle edilir)
+- Akıllı saat ve sağlık uygulamaları entegrasyonu, otomatik adım sayma
+- Görüntülü/sesli görüşme, push bildirim
+- Tıbbi teşhis, ilaç önerisi, hastalığa özel klinik takip
+- Belgelerin resmi kurumlar üzerinden otomatik doğrulanması
+- Topluluk içeriği için moderasyon ve şikayet sistemi
+
+Ek test kısıtları:
+
+- Güvenlik testleri (yetkisiz erişim, SQL enjeksiyon, XSS, dosya içeriği) **yalnızca
+  ekibin kendi test ortamında** yapılır (CO-05); dış sistemlere ve AI servis sağlayıcısına
+  saldırı niteliğinde test yapılmaz.
+- Gerçek AI servisinin kendisi test nesnesi değildir; yalnızca FoodRecognizer arabirimi
+  üzerinden entegrasyonu ve NFR-02/NFR-03 ölçümleri yapılır.
+- Test ortamı tarayıcısı Google Chrome'dur (Android ve masaüstü, SRS 1.2); diğer
+  tarayıcılar test edilmez.
+
+## 4. Test seviyeleri ve hedefler
+
+| Seviye | Amaç | Hedef (en az) | Planlanan (Test_Design v1.0) | Ortam |
+|---|---|---|---|---|
+| Unit | BR ve doğrulama fonksiyonları, durum makineleri | ≥ 15 otomatik test | 109 (TC-U) | pytest, sabit clock |
+| Integration | API + veritabanı + mock AI; transaction, yetki, eşzamanlılık | ≥ 6 | 58 (TC-I) | pytest + TestClient/httpx, geçici SQLite |
+| System | Uçtan uca use case akışları ve UI gereksinimleri | ≥ 8 fonksiyonel | 18 (TC-S) | Çalışan uygulama, Chrome 360/1280 px |
+| Fonksiyonel olmayan | NFR-01..NFR-10 ölçümleri | Her NFR ≥ 1 | 25 (TC-N) | Locust, veritabanı incelemesi, pytest-cov, Radon |
+| UAT | Bağımsız grup tarafından kabul | ≥ 5 bağımsız senaryo | 8 (TC-A) | v1.0, seed verisi |
+| Regression | v1.1 değişikliklerinden sonra mevcut testlerin yeniden yürütülmesi | ≥ 5 yeniden yürütülen test | Tam otomatik suite + §13.3 temel seti | GitHub Actions + yerel |
+
+Sayılar `test_id_listesi.md`'den alınmıştır; seviye bazında ayrıntı orada ve
+`Test_Design.md` §0.1'dedir.
+
+**Kapsam hedefleri**
+
+| Ölçüt | Hedef | Ölçüm |
+|---|---|---|
+| Statement coverage | ≥ %80 | `pytest --cov=03_Application/src --cov-branch` |
+| Branch coverage | ≥ %70 | aynı komut (branch açık) |
+| Cyclomatic complexity | Fonksiyon başına ≤ 10 | `radon cc -s -a 03_Application/src` |
+| Gereksinim kapsamı | %100 (FR + NFR; BR de izlenir) | RTM; `build_test_id_list.py` kontrolü |
+
+Kod kapsamı yalnızca `03_Application/src` üzerinden ölçülür; test kodu, 01/02/04-08
+klasörleri ölçüme girmez. Dışlanacak dosyalar `.coveragerc` içinde her biri gerekçeli
+yazılır. Aday dışlamalar ve gerekçeleri:
+
+| Aday dışlama | Gerekçe |
+|---|---|
+| Alembic migration dosyaları (`migrations/versions/*`) | Araçla üretilen şema betikleri; doğruluğu migration'ın boş veritabanına uygulanmasıyla (integration) kanıtlanır |
+| Uygulamayı başlatan giriş noktası (uvicorn `__main__` bloğu) | Yalnızca süreç başlatır; iş mantığı içermez |
+| Gerçek AI servis adaptörünün ağ çağrısı yapan kısmı | Testlerde FoodRecognizer mock'u kullanılır (CO-04); gerçek çağrı NFR-02/NFR-03 ölçümlerinde ayrıca yürütülür |
+
+Kesin dışlama listesi v1.0 ölçümünden önce belirlenir; listede olmayan hiçbir dosya
+ölçümden çıkarılmaz ve dışlamalar kapsam raporunda açıkça gösterilir.
+
+**Not:** Yukarıdaki sayısal hedefler (seviye başına test sayıları, %80/%70 kapsam,
+%100 gereksinim kapsamı) **bu dersin ve SRS NFR-10'un hedefleridir**; evrensel bir
+kalite eşiği değildir. Yüksek kapsam tek başına hatasızlık göstermez; bu nedenle
+kapsam, risk tabanlı kara kutu tasarımıyla birlikte kullanılır.
+
+## 5. Test stratejisi
+
+### 5.1 Risk tabanlı önceliklendirme
+
+Riskler `Risk_Analysis.xlsx` içinde Olasılık × Etki ile skorlanır (≥ 15 Yüksek, 8–14 Orta,
+≤ 7 Düşük). Her FR/NFR, ilişkili risklerin en yüksek skoruna göre sıralanır
+("Gereksinim_Önceliği" sayfası). Uygulama sırası:
+
+1. **Yüksek** riskli gereksinimlerin testleri, ilgili kodla aynı PR'da yazılır ve ilk
+   yürütülür: BR-12 hesaplama, BR-05/BR-06/BR-08 zamana bağlı kurallar, BR-13/NFR-05 yetki,
+   NFR-08 transaction.
+2. **Orta** riskliler: yaş, kontenjan, dosya/XSS, AI süre ve doğruluk, uzman başvurusu.
+3. **Düşük** riskliler: performans, topluluk etkileşimleri, BR-07.
+
+Süre daraldığında önce Düşük seviyedeki ayrıntı testleri ertelenir; Yüksek seviye
+testlerden ödün verilmez. Ertelenen her test raporda gösterilir.
+
+### 5.2 Teknikler
+
+- **Kara kutu** (ISO/IEC/IEEE 29119-4): denklik sınıfı bölümleme (EP), sınır değer analizi
+  (BVA), karar tablosu, durum geçişi, error guessing.
+- **Beyaz kutu**: statement ve branch kapsamı (pytest-cov); kapsanmayan dallar için ek
+  unit test.
+- **Statik**: kod incelemesi (PR), Ruff, Radon (NFR-10), NFR-04 kod incelemesi.
+- **Deneyim tabanlı**: UAT ve NFR-07 görev testi.
+
+| Teknik | Uygulandığı gereksinimler | Test_Design bölümü |
+|---|---|---|
+| EP | FR-01 kayıt alanları (e-posta, şifre, boy, kilo, rol, KVKK); BR-09 belge türü; BR-10 metin ve "yalnızca boşluk"; BR-12 hesap sınıfları ve beklenen değer | §1 |
+| BVA | BR-01 yaş; FR-01 şifre/boy/kilo; FR-03 miktar; FR-06 su hedefi ve bardak; FR-07 süre ve kalori; BR-04 kontenjan; BR-06 72 saat; BR-08 tarih penceresi; BR-09 boyut ve sayı; BR-10 uzunluk; BR-11 skor eşiği; FR-04 10 MB; FR-13 mesaj; FR-09 özgeçmiş ve ücret; FR-10 gerekçe | §2 |
+| Karar tablosu | SRS 6.1 abonelik (BR-02, BR-03, BR-04); SRS 6.2 fotoğraf tanıma (FR-04, BR-11); BR-07 yeniden başvuru; BR-13 uzman erişimi | §3 |
+| Durum geçişi | Abonelik (FR-12, BR-05, BR-06); uzman başvurusu (FR-09, FR-10, BR-07); program maddesi (FR-16, BR-08) | §4 |
+| Error guessing | NFR-06 (XSS, SQL enjeksiyon, dosya içeriği); FR-19 çift beğeni; BR-04 eşzamanlı son kontenjan; BR-12 yuvarlama sınırları; BR-01/BR-06/BR-08 gece yarısı ve saat dilimi | §6 |
+| Statement / branch | Tüm `03_Application/src`; özellikle BR fonksiyonlarının her dalı | §9 |
+| Use case / senaryo | UC-01..UC-06 normal, alternatif ve istisnai akışlar; UI-01..UI-04 | §5 (TC-S), §10 (TC-A) |
+| NFR ölçümü | NFR-01..NFR-10 | §7 (TC-N) |
+
+### 5.3 Test otomasyonu ve izlenebilirlik
+
+- Unit ve integration testleri pytest ile otomatiktir ve her PR'da GitHub Actions'ta
+  koşar. Test fonksiyon adı veya docstring'i ilgili ID'yi içerir
+  (ör. `test_br12_kalori_half_up`, docstring'de `TC-U-09`).
+- Zaman tek bir clock bağımlılığından okunur; testlerde sabitlenir (T0 = 08.12.2026 10:00
+  Europe/Istanbul). AI servisi FoodRecognizer arabirimi üzerinden mock'lanır.
+- İzlenebilirlik: gereksinim → test ID (`test_id_listesi.md`) → test kodu → sonuç
+  (`Test_Cases.xlsx`, RTM) → hata kaydı.
+
+## 6. Araçlar, ortam ve sürümler
+
+| Bileşen | Seçim | Sürüm |
+|---|---|---|
+| Geliştirme makinesi | Windows 11 | Home 10.0.26300 |
+| CI | GitHub Actions, `ubuntu-latest` | – |
+| Dil | Python | 3.12 (yerel 3.12.9) |
+| Web çatısı | FastAPI | kurulumdan sonra |
+| ORM / migration | SQLAlchemy 2, Alembic | kurulumdan sonra |
+| Veritabanı | SQLite | kurulumdan sonra |
+| Doğrulama | Pydantic v2 | kurulumdan sonra |
+| Test | pytest, pytest-cov (branch açık), FastAPI TestClient / httpx | kurulumdan sonra |
+| Statik analiz | Ruff, Radon | kurulumdan sonra |
+| Yük testi | Locust | kurulumdan sonra |
+| Tarayıcı | Google Chrome – Android ve masaüstü (SRS 1.2) | test anında kaydedilir |
+| Belge araçları | openpyxl, markdown (`source/requirements-docs.txt`) | 3.1.5, 3.11.4 |
+
+Kesin sürüm numaraları uygulama altyapısı kurulduktan sonra (`requirements.txt` kilitli)
+bu tabloya işlenecek ve STP sürümü artırılacaktır. Satır sonları `.gitattributes` ile LF'ye
+sabitlenmiştir (CI Linux'ta çalışır).
+
+## 7. Test verisi yönetimi
+
+| Veri | İçerik | Konum / yöntem |
+|---|---|---|
+| Seed | En az 200 besin (100 g başına kalori ve makro, AS-02), en az bir admin (AS-05), örnek uzmanlar (PENDING, APPROVED, REJECTED), örnek kullanıcılar | Seed script'i (her zaman güncel tutulur); veritabanı dosyası commit edilmez |
+| Test verileri | Sınır değer girdileri, örnek dosyalar (5 MB ± 1 bayt belge, 10 MB ± 1 bayt fotoğraf, uzantısı/içeriği uyumsuz dosyalar) | `02_Test_Planning/Test_Data/` (büyük dosyalar testte üretilir) |
+| NFR-01 yük verisi | 1000 gönderi, 50 uzman, 200 besin | Ayrı yük seed script'i; Locust senaryosu |
+| NFR-03 doğruluk seti | 50 etiketli fotoğraf, ≥ 20 farklı besin, tümü veritabanında; ekipçe çekilmiş veya serbest lisanslı; depoda sürümlenir | `02_Test_Planning/Test_Data/` (lisans bilgisiyle) |
+| NFR-03 ön deneme | 10 fotoğraf, geliştirmenin ilk haftası | Aynı klasör; sonuç raporlanır |
+| Zaman | Sabitlenebilir clock; T0 = 08.12.2026 10:00 Europe/Istanbul | Test fixture'ı |
+| AI servisi | FoodRecognizer mock: belirli skorlar, gecikme (15 sn), hata, erişilemezlik | Test fixture'ı (CO-04) |
+
+**Gerçek kişisel veri kullanılmaz.** Ad, e-posta ve doğum tarihleri uydurmadır
+(`@ornek.com` alan adı); gerçek parola, token veya API anahtarı depoya eklenmez
+(`.env` git dışıdır, `.env.example` yalnızca anahtar adlarını içerir).
+
+## 8. Takvim
+
+| Tarih | İş | Kilometre taşı |
+|---|---|---|
+| 03.12.2026 | Test planlama (STP, risk analizi, test tasarımı) | STP v1.0 |
+| 04–07.12.2026 | Geliştirme + unit/integration testleri (altyapı, M1–M7) | – |
+| 07–08.12.2026 | System ve NFR testleri; v1.0 etiketi | **v1.0** |
+| 08–09.12.2026 | UAT (bağımsız grup) | UAT kararı |
+| 09–10.12.2026 | Hata düzeltme, Change Request, retest ve regresyon; v1.1 etiketi | **v1.1** |
+| 10–12.12.2026 | Raporlar (statik, dinamik, kapsam, UAT, hata yönetimi, final) | – |
+| 12.12.2026 | Teslim | Teslim |
+| 17.12.2026 | Sunum | Sunum |
+
+**Sıralı çalışma ve devir.** Ekip aynı anda değil sırayla çalışır. Sıra: hazırlık → test
+planlama → altyapı → M1+M2 → M3 → **devir noktası** → M4+M5 → M6+M7 → sistem/NFR testleri ve
+v1.0 → UAT, hatalar, CR, v1.1 → raporlar. Devir noktası M3 tamamlandıktan sonradır; devirden
+önce tüm otomatik testler yeşil, ILERLEME.md'deki devir notları güncel ve açık PR'lar
+incelenmiş olmalıdır.
+
+## 9. Roller ve sorumluluklar
+
+| Kişi / grup | Rol | Sorumluluklar |
+|---|---|---|
+| Esra Torun | Geliştirici / QA (devir öncesi) | Test planlama, altyapı, M1–M3 geliştirme ve testleri; Yüksek riskli BR-12, BR-08, BR-06/BR-05 hesap ve zaman testleri |
+| Hülya Cerit | Geliştirici / QA (devir sonrası) | M4–M7 geliştirme ve testleri; yetki (BR-13, NFR-05), transaction (NFR-08), eşzamanlılık testleri |
+| Esra Torun, Hülya Cerit | Ortak | Sistem/NFR testleri, UAT hazırlığı ve desteği, hata yönetimi, CR, retest/regresyon, raporlar |
+| Alper Serin, Rabia Kayıkcı | İşveren ekip (gereksinim sahibi) | Gereksinim soruları ve varsayımların teyidi, Change Request onayı, kabul kararına girdi |
+| Bağımsız UAT grubu | Kabul testi | TC-A senaryolarını yürütme, NFR-07 için 2 katılımcı, kabul kararı (BG-08). **Eşleştirme bekleniyor.** |
+
+Her PR diğer ekip üyesi tarafından incelenir ve onaylanmadan `main`'e girmez
+(karşılıklı PR incelemesi; `main`'e doğrudan push yok). Devir öncesi/sonrası iş bölümü
+ekip içinde teyit edilecektir.
+
+## 10. Riskler
+
+Tüm riskler, ölçek tanımları ve gereksinim bazında test sırası `../Risk_Analysis.xlsx`
+dosyasındadır (üreten script: `build_risk.py`). Vision'daki R-01..R-05 kaynak gösterilerek
+alınmış, R-06..R-21 ürün ve proje riskleri olarak eklenmiştir (toplam 21 risk:
+Yüksek 5, Orta 13, Düşük 3 – v1.0 değerlendirmesi).
+
+En yüksek skorlu 5 risk (tümü Yüksek seviye):
+
+| Risk | Tür | Özet | O × E = Skor | Önlem özeti |
+|---|---|---|---|---|
+| R-09 | Ürün | BR-12 kalori/makro yuvarlama hatası (float, banker's rounding, 4.05 sınırı) | 4 × 4 = 16 | Decimal + ROUND_HALF_UP; AC beklenen değerleri; x.x5 sınır testleri |
+| R-10 | Ürün | BR-05/BR-06/BR-08 zamana bağlı kurallar; saat dilimi ve gece yarısı kayması | 4 × 4 = 16 | Tek clock, sabit saat; Europe/Istanbul; 72:00 ve bugün±sınır testleri |
+| R-16 | Proje | 10 günlük takvimin yetmemesi | 4 × 4 = 16 | Risk tabanlı sıra; testler kodla birlikte; günlük takip |
+| R-07 | Ürün | NFR-08 abonelik + oda tek transaction olmaması, yarım kayıt | 3 × 5 = 15 | Tek transaction; hata enjeksiyonlu integration testi |
+| R-08 | Ürün | BR-13/NFR-05 sağlık verisine yetkisiz erişim (eksik yetki kontrolü) | 3 × 5 = 15 | Merkezi yetki; ≥ 10 yetkisiz erişim senaryosu, %100 ret |
+
+## 11. Giriş, çıkış, durdurma ve yeniden başlama kriterleri
+
+### 11.1 Giriş kriterleri
+
+| Seviye | Giriş kriteri |
+|---|---|
+| Unit | İlgili modülün kodu bir dalda derlenir/çalışır; test tasarımı (Test_Design) mevcut; clock ve FoodRecognizer arabirimleri tanımlı |
+| Integration | İlgili unit testler geçer; migration boş veritabanına uygulanır; seed çalışır; mock AI hazır |
+| System | Tüm modüller `main`'de birleşik; CI yeşil; seed verisi yüklü; uygulama Chrome'da açılır |
+| NFR | System testlerinde açık Critical hata yok; yük verisi ve etiketli fotoğraf seti hazır |
+| UAT | v1.0 etiketi atılmış; system testlerinin ≥ %95'i Pass; UAT senaryoları ve ortam erişimi UAT grubuna iletilmiş; eşleştirme tamamlanmış |
+| Regression | v1.1 aday değişiklikleri (hata düzeltmesi, CR) PR ile `main`'de; retest planı hazır |
+
+### 11.2 Çıkış kriterleri
+
+1. Tüm gereksinimler (FR-01..FR-19, NFR-01..NFR-10) en az bir testle yürütülmüştür
+   (gereksinim kapsamı %100).
+2. Açık **Critical** hata yoktur.
+3. Yürütülen testlerin **≥ %95'i Pass**'tir.
+4. Kapsam hedefleri karşılanmıştır: statement ≥ %80, branch ≥ %70, CC ≤ 10.
+5. UAT grubu en az "koşullu kabul" kararı vermiştir (BG-08).
+
+Bir kriter karşılanmazsa: kalan riskler, etkilenen gereksinimler ve teslim kararı
+gerekçesiyle Final Assessment raporunda yazılır. **Başarısız sonuçlar gizlenmez**;
+Fail/Blocked testler, açık hatalar ve ölçülen (hedefin altındaki) değerler oldukları gibi
+raporlanır.
+
+### 11.3 Durdurma (askıya alma) kriterleri
+
+- Bir Critical hata, ilgili seviyedeki testlerin %20'sinden fazlasını engelliyorsa
+  (Blocked).
+- Test ortamı (CI, veritabanı, seed) çalışmıyorsa veya sonuçlar güvenilir değilse.
+- Gereksinimde test sonucunu değiştirecek bir belirsizlik ortaya çıkar ve kayıtlı bir
+  varsayımla karşılanmıyorsa (ilgili testler askıya alınır, işverene sorulur).
+
+### 11.4 Yeniden başlama kriterleri
+
+- Engelleyen hata düzeltilmiş ve retest'i Pass olmuştur.
+- Ortam yeniden kurulmuş ve duman testi (TC-S-01) geçmiştir.
+- Belirsizlik işveren yanıtı veya Change Request ile kapanmıştır.
+- Askıya alınan seviyedeki testler baştan yürütülür.
+
+## 12. Hata yönetimi
+
+Hatalar **GitHub Issues** üzerinde kaydedilir (etiketler: `bug`, severity, priority,
+modül); özet ve kanıtlar `07_Defect_Management/` altında raporlanır.
+
+### 12.1 Kayıt alanları
+
+| Alan | Açıklama |
+|---|---|
+| Bug ID | BUG-xxx (Issue numarasıyla eşlenir) |
+| İlgili gereksinim / test | FR/NFR/BR ID ve TC ID |
+| Başlık | Kısa, gözlemlenen davranış |
+| Tespit sürümü | Commit / etiket (ör. v1.0) |
+| Ortam | Yerel Windows 11 / CI ubuntu-latest; tarayıcı ve sürüm |
+| Yeniden üretim adımları | Numaralı, veriyle |
+| Beklenen sonuç | Gereksinim/AC'ye dayalı |
+| Gerçek sonuç | Gözlenen |
+| Severity | Critical / High / Medium / Low |
+| Priority | P1–P4 |
+| Sorumlu | Düzeltecek kişi |
+| Durum | Akıştaki durum (§12.3) |
+| Kanıt | Ekran görüntüsü, log, test çıktısı |
+| Kök neden | Düzeltme sonrası doldurulur |
+| Düzeltme commit'i | Commit/PR bağlantısı |
+| Düzeltilen sürüm | ör. v1.1 |
+| Retest sonucu | Pass / Fail, tarih, test ID |
+
+### 12.2 Severity ve priority
+
+| Severity | Tanım |
+|---|---|
+| Critical | Güvenlik/gizlilik ihlali (yetkisiz sağlık verisi erişimi, düz metin şifre), veri kaybı veya tutarsızlık (yarım abonelik), uygulamanın veya ana akışın çalışmaması |
+| High | Bir FR/BR yanlış çalışıyor (yanlış hesap, yanlış iade, kural ihlali), geçici çözüm yok |
+| Medium | İşlev kısmen hatalı veya geçici çözüm var; NFR hedefi sınırda kaçırılıyor |
+| Low | Kozmetik, metin/hizalama, kullanımı engellemeyen sorun |
+
+| Priority | Tanım |
+|---|---|
+| P1 | Hemen; sürüm (v1.0/v1.1) bu hata kapanmadan çıkmaz |
+| P2 | Mevcut sürümde düzeltilmeli |
+| P3 | Süre kalırsa bu sürümde; yoksa kalan risk olarak raporlanır |
+| P4 | Sonraki sürüme bırakılabilir |
+
+### 12.3 Hata akışı
+
+```mermaid
+stateDiagram-v2
+    [*] --> New
+    New --> Assigned
+    Assigned --> InProgress: In Progress
+    InProgress --> Resolved
+    Resolved --> Retest
+    Retest --> Closed: retest Pass
+    Retest --> Reopened: retest Fail
+    Reopened --> Assigned
+    Closed --> [*]
+```
+
+New → Assigned → In Progress → Resolved → Retest → Closed; retest başarısızsa
+**Reopened** olur ve yeniden atanır.
+
+## 13. Değişiklik ve regresyon yaklaşımı
+
+### 13.1 Change Request
+
+- Her gereksinim değişikliği (işveren talebi, NFR-03 hedef güncellemesi, varsayımın
+  işveren tarafından farklı yanıtlanması) **Change Request** (CR-xx) olarak
+  `07_Defect_Management/` altında kaydedilir: ID, talep eden, gerekçe, etkilenen
+  gereksinim/test/kod, etki analizi, karar, uygulanma sürümü.
+- Onaylanan CR için önce test tasarımı ve test durumları güncellenir, sonra kod; değişiklik
+  ayrı dalda ve PR ile yapılır.
+
+### 13.2 Retest ve regresyon ayrımı
+
+| | Retest (confirmation) | Regresyon |
+|---|---|---|
+| Amaç | Düzeltilen hatanın/CR'nin gerçekten giderildiğini doğrulamak | Değişikliğin mevcut, değişmemiş işlevleri bozmadığını göstermek |
+| Kapsam | Hatayı bulan test + CR için yeni/değişen testler | Değişen alanla ilişkili ve Yüksek riskli mevcut testler |
+| Raporlama | Hata kaydında "Retest sonucu" | Ayrı regresyon tablosunda (önceki ve yeni sonuç yan yana) |
+
+Raporlarda retest ve regresyon ayrı tablolarda gösterilir; bir test her iki tabloda
+sayılmaz.
+
+### 13.3 Regresyon seti
+
+v1.1'de **en az 5 mevcut test** yeniden yürütülür. Tam otomatik suite (unit + integration)
+CI'da her PR'da yeniden koşar; raporlanan temel regresyon seti, Yüksek riskli alanları
+kapsayacak şekilde şunlardan oluşur (CR'lere göre genişletilir):
+
+| Test ID | Alan | Risk |
+|---|---|---|
+| TC-U-09 | BR-12 kalori/makro hesabı (AC-02.1) | R-09 |
+| TC-U-45 | BR-06 iade, tam 72:00 (V-01) | R-10 |
+| TC-I-21 | BR-04 kontenjan, 21. abonelik reddi | R-06 |
+| TC-I-28 | SRS 6.1 K5, abonelik + özel oda | R-07 |
+| TC-I-32 | AI zaman aşımı 504 (V-05) | R-02 |
+| TC-I-37 | BR-13 danışan olmayanın kayıtlarına erişim 403 | R-08 |
+| TC-I-43 | CANCELLED aboneliği tekrar iptal 409 | R-10 |
+| TC-N-08 | Oturumsuz istek 401 | R-08 |
+| TC-N-21 | Transaction: oda adımında hata, yarım kayıt yok | R-07 |
+| TC-S-01 | Kayıt, giriş, çıkış duman testi | – |
+
+## 14. Teslim çıktıları
+
+| Klasör / dosya | İçerik | Aşama |
+|---|---|---|
+| `README.md` | Proje özeti, ekip, kurulum, çalıştırma, belge bağlantıları | Sürekli |
+| `.gitattributes` | Satır sonu (LF) ve ikili dosya kuralları | Test planlama |
+| `01_Requirements/` | İşveren belgeleri (değiştirilmez) | Girdi |
+| `02_Test_Planning/source/Software_Test_Plan.md` | Bu belge | Test planlama |
+| `02_Test_Planning/source/Test_Design.md` | Test tasarım tabloları | Test planlama |
+| `02_Test_Planning/source/test_id_listesi.md` | Test ID listesi (üretilir) | Test planlama |
+| `02_Test_Planning/source/build_risk.py`, `build_test_id_list.py` | Belge üreten script'ler | Test planlama |
+| `02_Test_Planning/source/requirements-docs.txt` | Belge araçları ve sürümleri | Test planlama |
+| `02_Test_Planning/Risk_Analysis.xlsx` | Risk analizi (üretilir) | Test planlama |
+| `02_Test_Planning/Test_Cases.xlsx` | Test durumları (aynı TC ID'leri) | Sonraki adım |
+| `02_Test_Planning/` STP ve Test Design PDF'leri | Markdown kaynaklardan üretilecek | Teslim öncesi |
+| `02_Test_Planning/Test_Data/` | Test verileri, etiketli fotoğraf seti | Geliştirme |
+| `03_Application/src/`, `03_Application/tests/` | Uygulama ve otomatik testler | Geliştirme |
+| `.github/workflows/` | CI (pytest, kapsam, Ruff, Radon) | Altyapı |
+| `04_Static_Verification/` | Kod inceleme kayıtları, Ruff ve Radon raporları | v1.0 |
+| `05_Dynamic_Testing/` | Test yürütme sonuçları, NFR ölçümleri, regresyon tablosu | v1.0 / v1.1 |
+| `05_Dynamic_Testing/Coverage_Report/` | Kapsam raporu | v1.0 / v1.1 |
+| `06_Validation/` | UAT planı, senaryo sonuçları, NFR-07 görev testi, kabul kararı | UAT |
+| `07_Defect_Management/` | Hata kayıtları özeti, Change Request'ler | v1.0–v1.1 |
+| `08_Final_Assessment/` | Final değerlendirme raporu | Teslim |
+| Git etiketleri `v1.0`, `v1.1` | Sürümler (CO-01) | v1.0 / v1.1 |
+
+## 15. Varsayımlar
+
+SRS'in tek anlamlı olmadığı noktalarda aşağıdaki varsayımlar geçerlidir; ilgili testlerde
+V-xx olarak belirtilir.
+
+| ID | İlgili gereksinim | Varsayım | Dayanak |
+|---|---|---|---|
+| V-01 | BR-06 | Başlangıçtan itibaren geçen süre 72:00 dahil olmak üzere 72 saate kadar ise %100 iade; 72:01 ve sonrası %0. | "ilk 72 saat içinde" ifadesi 72. saati kapsar. |
+| V-02 | BR-05 | Bitiş = başlangıç + 30 gün (aynı saat); zamanlayıcı bitiş anı geçmiş ACTIVE abonelikleri EXPIRED yapar. | UC-04 adım 6, AC-08.1. |
+| V-03 | AS-03, BR-11 | Besin veritabanındaki bir kayda eşlenemeyen aday elenir; eşik ve eşleme sonrası aday kalmazsa "Besin tanınamadı". | Kayıt FR-03 hesabıyla oluşur, veritabanı değeri gerekir. |
+| V-04 | UI-02, FR-09 | PENDING veya REJECTED uzman girişte "Başvuru durumu" ekranına yönlenir; REJECTED ise gerekçe ve yeniden başvuru tarihi (ret+7 gün) görünür; uzman sayfaları 403 döner. | UC-03 alternatif akış 4a. |
+| V-05 | SRS 5.3 | AI zaman aşımı 504, servis hatası veya erişilemezlik 503. | SRS 5.3 "504/503". |
+| V-06 | FR-01, FR-09, BR-01 | Uzmanlar da FR-01 kayıt formunu kullanır; 18 yaş sınırı ve KVKK açık rıza onayı onlar için de geçerlidir. | FR-09 uzman kaydını FR-01'in uzantısı olarak tanımlar. |
+
+İşveren ileride farklı bir yanıt verirse ilgili varsayım **Change Request** ile
+güncellenir; etkilenen testler retest edilir ve regresyon yürütülür.
+
+Bu varsayımlar dışında test tasarımı sırasında ortaya çıkan yeni belirsizlikler (S-01..S-07:
+alan hata mesajı metinleri, "7 gün" ve "MB" tanımları, 400/413 ve durum çakışması HTTP
+kodları, yüzde yuvarlama, boy/kilo ondalık) `Test_Design.md` §8'de listelenmiştir;
+**bunlar için varsayım yapılmamıştır**, işverene sorulacaktır.
+
+## 16. Esas alınan standartlar
+
+| Standart | Kullanım |
+|---|---|
+| ISO/IEC/IEEE 29119-2 | Test süreçleri (planlama, izleme, tamamlama) |
+| ISO/IEC/IEEE 29119-3 | Test belgeleri (bu STP'nin yapısı, test tasarımı, test durumları, raporlar) |
+| ISO/IEC/IEEE 29119-4 | Test teknikleri (EP, BVA, karar tablosu, durum geçişi, error guessing, statement/branch) |
+| ISO/IEC/IEEE 29148 | Gereksinim mühendisliği (SRS yapısı, izlenebilirlik) |
+| ISO/IEC 25010 | Ürün kalite modeli (NFR karakteristikleri) |
+| IEEE 1012 | Doğrulama ve geçerleme (V&V) faaliyetleri ve bağımsızlık |
