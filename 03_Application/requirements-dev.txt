@@ -1,0 +1,10 @@
+# Geliştirme, test ve statik analiz araçları (sürümler sabit).
+-r requirements.txt
+pytest==9.2.0
+pytest-cov==7.1.0
+coverage==7.18.0
+httpx==0.29.0
+ruff==0.17.6
+radon==6.0.1
+# NFR-01 yük testi (TC-N-01)
+locust==2.48.0

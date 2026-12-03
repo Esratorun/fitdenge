@@ -1,0 +1,92 @@
+# FitDenge – test, kapsam ve statik analiz ayarları (STP §4, §6; NFR-10).
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fitdenge"
+version = "0.1.0"
+description = "FitDenge – Yazılım Doğrulama ve Geçerleme final projesi"
+requires-python = ">=3.12,<3.13"
+
+# Paket src/ altında; "pip install -e ." ile kurulur (uvicorn, alembic ve seed
+# komutları fitdenge paketini böylece bulur). Bağımlılıklar requirements.txt'tedir.
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+fitdenge = ["static/*.html", "static/css/*.css", "static/js/*.js"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+# Kapsam yalnızca uygulama kodu (src/fitdenge) üzerinden, branch açık (NFR-10).
+# Raporlar: HTML + XML -> 05_Dynamic_Testing/Coverage_Report/,
+# JUnit XML -> 05_Dynamic_Testing/Test_Results/ (Yurutme_Kaydi'na aktarım için).
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--cov=src/fitdenge",
+    "--cov-branch",
+    "--cov-report=term-missing",
+    "--cov-report=html:../05_Dynamic_Testing/Coverage_Report/html",
+    "--cov-report=xml:../05_Dynamic_Testing/Coverage_Report/coverage.xml",
+    "--junitxml=../05_Dynamic_Testing/Test_Results/junit.xml",
+]
+junit_family = "xunit2"
+junit_suite_name = "fitdenge"
+markers = [
+    "unit: TC-U – tek fonksiyon/sınıf, veritabanı ve HTTP yok",
+    "integration: TC-I – API + veritabanı (geçici SQLite), AI mock",
+    "system: TC-S – uçtan uca akış",
+    "nfr: TC-N – fonksiyonel olmayan gereksinim ölçümü",
+]
+filterwarnings = ["error::sqlalchemy.exc.SAWarning"]
+
+[tool.coverage.run]
+branch = true
+source = ["src/fitdenge"]
+# Kapsamdan dışlanan dosyalar (STP §4: listede olmayan hiçbir dosya dışlanmaz):
+# - Şu an dışlanan dosya YOKTUR. Alembic migration'ları (alembic/), seed (seed/),
+#   script'ler (scripts/) ve testler src/fitdenge dışında olduğu için zaten ölçülmez;
+#   migration'ların doğruluğu tests/integration/test_migrations.py ile kanıtlanır.
+# - Gerçek AI servis adaptörü eklendiğinde ağ çağrısı yapan modülü buraya
+#   gerekçesiyle eklenecektir (CO-04; testlerde mock kullanılır).
+omit = []
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+# Yalnızca çalışma zamanında yürümeyen satırlar dışlanır:
+exclude_also = [
+    # Protocol gövdeleri ("...") çalıştırılmaz; arabirim tanımıdır (CO-04, kural 5).
+    '^\s*\.\.\.$',
+    # Tip denetimi için içe aktarmalar çalışma zamanında yürümez.
+    "if TYPE_CHECKING:",
+]
+
+[tool.coverage.html]
+title = "FitDenge kapsam raporu"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "."]
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+# E/W pycodestyle, F pyflakes, I isort, B bugbear, UP pyupgrade, N adlandırma,
+# SIM sadeleştirme, C90 McCabe karmaşıklığı (NFR-10: en fazla 10).
+select = ["E", "W", "F", "I", "B", "UP", "N", "SIM", "C90"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.isort]
+known-first-party = ["fitdenge", "seed", "scripts"]
+# 03_Application/alembic klasörü paket değildir; "alembic" kütüphanedir.
+known-third-party = ["alembic"]
+
+[tool.ruff.lint.per-file-ignores]
+# FastAPI bağımlılıkları varsayılan argümanda Depends() kullanır.
+"src/fitdenge/api/*.py" = ["B008"]

@@ -1,0 +1,15 @@
+# FitDenge uygulama bağımlılıkları (doğrudan bağımlılıklar, sürümler sabit).
+# Python 3.12 ile kuruldu ve test edildi.
+fastapi==0.165.1
+starlette==1.10.0
+uvicorn==0.55.0
+SQLAlchemy==2.1.9
+alembic==1.20.1
+pydantic==2.14.4
+pydantic-settings==2.16.4
+python-multipart==0.0.34
+bcrypt==5.1.0
+# Windows'ta zoneinfo için IANA saat dilimi verisi (Europe/Istanbul).
+tzdata==2026.6
+# Uygulama paketinin kendisi (src/fitdenge), düzenlenebilir kurulum.
+-e .
