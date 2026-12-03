@@ -13,7 +13,7 @@ doğruluk kaynağı `01_Requirements/SRS.pdf` (SRS v1.0) belgesidir.
 
 | Rol | Kişiler |
 |---|---|
-| Geliştirici / QA ekibi | Esra Torun, _(diğer üye – hazırlanıyor)_ |
+| Geliştirici / QA ekibi | Esra Torun, Hülya Cerit |
 | İşveren ekip (gereksinim sahibi) | Alper Serin, Rabia Kayıkcı |
 
 ## Teknoloji
