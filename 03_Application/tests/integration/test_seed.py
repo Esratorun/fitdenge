@@ -1,0 +1,188 @@
+"""Seed verisi – AS-02, AS-05, AC-02.1, SRS Ek A, NFR-04, STP §7."""
+
+from decimal import Decimal
+
+import pytest
+from pydantic import SecretStr
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from fitdenge.config import Settings
+from fitdenge.core.clock import FixedClock
+from fitdenge.db import create_db_engine, create_session_factory
+from fitdenge.models import (
+    ApplicationStatus,
+    ExpertApplication,
+    ExpertProfile,
+    Food,
+    MetValue,
+    User,
+    UserRole,
+    WorkoutType,
+)
+from seed import run as seed_run
+from seed.foods import FOODS
+from seed.run import SeedError, run_seed
+from tests.conftest import T0, TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD, sqlite_url
+
+pytestmark = pytest.mark.integration
+
+
+def _counts(session: Session) -> dict[str, int]:
+    return {
+        model.__tablename__: session.scalar(select(func.count()).select_from(model)) or 0
+        for model in (Food, MetValue, User, ExpertProfile, ExpertApplication)
+    }
+
+
+def test_as02_en_az_200_besin_yuklenir(
+    db_session: Session, settings: Settings, fixed_clock: FixedClock
+) -> None:
+    result = run_seed(db_session, settings, fixed_clock)
+    count = db_session.scalar(select(func.count()).select_from(Food))
+    assert count == len(FOODS)
+    assert count is not None and count >= 200
+    assert result.created["besin"] == len(FOODS)
+
+
+def test_ac021_pirinc_pilavi_degerleri_birebir(
+    db_session: Session, settings: Settings, fixed_clock: FixedClock
+) -> None:
+    run_seed(db_session, settings, fixed_clock)
+    db_session.expire_all()
+    food = db_session.scalar(select(Food).where(Food.name == "Pirinç pilavı"))
+    assert food is not None
+    assert (food.kcal_per_100g, food.protein_per_100g, food.carb_per_100g, food.fat_per_100g) == (
+        Decimal("130"),
+        Decimal("2.7"),
+        Decimal("28.0"),
+        Decimal("0.3"),
+    )
+    assert db_session.scalar(select(Food).where(Food.name == "Mercimek çorbası")) is not None
+
+
+def test_as02_besin_listesi_gecerli() -> None:
+    names = [item[0] for item in FOODS]
+    assert len(names) == len(set(names))
+    for name, *values, source in FOODS:
+        assert 2 <= len(name) <= 100
+        assert source in {"USDA", "TARIF"}
+        numbers = [Decimal(value) for value in values]
+        assert all(number >= 0 for number in numbers), name
+        assert all(number == number.quantize(Decimal("0.1")) for number in numbers), name
+        # Makro toplamı 100 g'ı aşamaz.
+        assert sum(numbers[1:]) <= 100, name
+
+
+def test_br12_met_tablosu_ek_a_ile_ayni(
+    db_session: Session, settings: Settings, fixed_clock: FixedClock
+) -> None:
+    run_seed(db_session, settings, fixed_clock)
+    mets = {row.workout_type: row.met for row in db_session.scalars(select(MetValue))}
+    assert mets == {
+        WorkoutType.WALKING: Decimal("3.5"),
+        WorkoutType.RUNNING: Decimal("8.0"),
+        WorkoutType.CYCLING: Decimal("6.8"),
+        WorkoutType.FITNESS: Decimal("5.0"),
+        WorkoutType.SWIMMING: Decimal("6.0"),
+        WorkoutType.OTHER: Decimal("4.0"),
+    }
+
+
+def test_as05_admin_hesabi_envden_bcrypt_ile_olusur(
+    db_session: Session, settings: Settings, fixed_clock: FixedClock
+) -> None:
+    run_seed(db_session, settings, fixed_clock)
+    admin = db_session.scalar(select(User).where(User.email == TEST_ADMIN_EMAIL))
+    assert admin is not None
+    assert admin.role == UserRole.ADMIN
+    assert TEST_ADMIN_PASSWORD not in admin.password_hash  # NFR-04
+    assert admin.password_hash.startswith("$2b$12$")
+
+
+def test_as02_seed_tekrar_calisinca_cogaltmaz(
+    db_session: Session, settings: Settings, fixed_clock: FixedClock
+) -> None:
+    run_seed(db_session, settings, fixed_clock, demo=True)
+    first = _counts(db_session)
+    second_result = run_seed(db_session, settings, fixed_clock, demo=True)
+    assert _counts(db_session) == first
+    assert second_result.created == {}
+    assert second_result.updated == {}
+
+
+def test_as02_seed_degisen_degeri_gunceller(
+    db_session: Session, settings: Settings, fixed_clock: FixedClock
+) -> None:
+    run_seed(db_session, settings, fixed_clock)
+    food = db_session.scalar(select(Food).where(Food.name == "Pirinç pilavı"))
+    met = db_session.get(MetValue, WorkoutType.RUNNING)
+    assert food is not None and met is not None
+    food.kcal_per_100g = Decimal("999")
+    met.met = Decimal("1.0")
+    db_session.commit()
+    changed_name = settings.model_copy(update={"admin_full_name": "Yeni Ad"})
+    result = run_seed(db_session, changed_name, fixed_clock)
+    assert result.updated == {"besin": 1, "met": 1, "kullanıcı": 1}
+    assert food.kcal_per_100g == Decimal("130")
+    assert met.met == Decimal("8.0")
+
+
+def test_as05_admin_parolasi_degisirse_ozet_guncellenir(
+    db_session: Session, settings: Settings, fixed_clock: FixedClock
+) -> None:
+    run_seed(db_session, settings, fixed_clock)
+    new_settings = settings.model_copy(update={"admin_password": SecretStr("Yeni-Test-2026")})
+    result = run_seed(db_session, new_settings, fixed_clock)
+    assert result.updated == {"kullanıcı": 1}
+
+
+def test_stp7_demo_veri_onayli_bekleyen_reddedilmis_uzman_icerir(
+    db_session: Session, settings: Settings, fixed_clock: FixedClock
+) -> None:
+    run_seed(db_session, settings, fixed_clock, demo=True)
+    statuses = list(db_session.scalars(select(ExpertApplication.status)))
+    assert statuses.count(ApplicationStatus.APPROVED) == 3
+    assert statuses.count(ApplicationStatus.PENDING) == 1
+    assert statuses.count(ApplicationStatus.REJECTED) == 1
+    emails = list(db_session.scalars(select(User.email)))
+    assert all(email.endswith("@ornek.com") for email in emails)  # gerçek kişi verisi yok
+    fees = list(db_session.scalars(select(ExpertProfile.monthly_fee)))
+    assert all(isinstance(fee, Decimal) for fee in fees)
+
+
+@pytest.mark.parametrize(
+    ("update", "demo"),
+    [
+        ({"admin_email": None}, False),
+        ({"admin_password": None}, False),
+        ({"demo_password": None}, True),
+    ],
+)
+def test_kural10_parola_envde_yoksa_seed_durur(
+    db_session: Session, settings: Settings, fixed_clock: FixedClock, update: dict, demo: bool
+) -> None:
+    with pytest.raises(SeedError):
+        run_seed(db_session, settings.model_copy(update=update), fixed_clock, demo=demo)
+
+
+def test_kural9_sema_yoksa_seed_migration_ister(settings: Settings, tmp_path) -> None:
+    engine = create_db_engine(sqlite_url(tmp_path / "bos.db"))
+    try:
+        with create_session_factory(engine)() as session, pytest.raises(SeedError):
+            run_seed(session, settings, FixedClock(T0))
+    finally:
+        engine.dispose()
+
+
+def test_as02_seed_komutu_calisir(
+    engine, settings: Settings, monkeypatch: pytest.MonkeyPatch, capsys
+) -> None:
+    monkeypatch.setattr(seed_run, "get_settings", lambda: settings)
+    assert seed_run.main([]) == 0
+    assert "Eklenen" in capsys.readouterr().out
+    monkeypatch.setattr(
+        seed_run, "get_settings", lambda: settings.model_copy(update={"admin_email": None})
+    )
+    assert seed_run.main([]) == 1
+    assert "ADMIN_EMAIL" in capsys.readouterr().out
