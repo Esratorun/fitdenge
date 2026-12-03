@@ -209,7 +209,7 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-S-09 | Kullanıcı diyetisyene abone olur, odaya yönlenir; uzman "Danışanlarım"da danışanı görür | + | FR-12, FR-13, UI-02, AC-08.1 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-10 | Uzman 7 günlük, günde 3 maddelik program atar ve günceller; danışan işaretler, günlük özet gönderir; uzman yanıtlar | + | FR-14, FR-15, FR-16, AC-09.1, AC-09.2, AC-09.3 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-11 | Abonelik 5 gün önce başladı; iptal; ardından odaya mesaj | +/− | FR-12, BR-05, BR-06, AC-10.2 | 5. Sistem testleri (uçtan uca akışlar) |
-| TC-S-12 | 120 karakter + 1 MB JPG + günlük ilerleme kartı paylaşır; başka kullanıcı beğenir, yorumlar; takip + "Takip Ettiklerim" filtresi; kendi gönderisini siler | + | FR-17, FR-18, FR-19, AC-11.1, AC-11.3, AC-11.4 | 5. Sistem testleri (uçtan uca akışlar) |
+| TC-S-12 | 120 karakter + 1 MB JPG + günlük ilerleme kartı paylaşır; başka kullanıcı gönderiyi iki kez üst üste beğenir, sonra yorumlar; takip + "Takip Ettiklerim" filtresi; kendi gönderisini siler | + | FR-17, FR-18, FR-19, AC-11.1, AC-11.3, AC-11.4, UC-06 4a | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-13 | Akışta 45 gönderi | + | FR-17 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-14 | Kullanıcı kendini takip etmeye çalışır; başkasının gönderisini silmeye çalışır | − | FR-18, FR-17, UC-06 5a, UC-06 3c, V-11 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-15 | Tüm ana ekranlar 360 px ve 1280 px genişlikte | + | UI-01 | 5. Sistem testleri (uçtan uca akışlar) |
