@@ -13,7 +13,10 @@ from fitdenge.models.base import Base, created_at_column, enum_column
 
 
 class UserRole(enum.StrEnum):
-    """FR-01 rolleri ve AS-05 admin."""
+    """FR-01 rolleri ve AS-05 admin.
+
+    DIETITIAN ve COACH uzman türüdür (V-15): FR-11 filtresi ve BR-03 bu değere göre çalışır.
+    """
 
     USER = "USER"
     DIETITIAN = "DIETITIAN"

@@ -327,3 +327,14 @@ def test_co02_gecersiz_enum_degeri_reddedilir(db_session: Session) -> None:
                 "VALUES ('x', 'x@ornek.com', 'h', 'SUPERUSER', '2026-12-08 07:00:00')"
             )
         )
+
+
+def test_v15_abonelikteki_uzman_turu_yalnizca_diyetisyen_veya_spor_kocu(
+    db_session: Session, make_user: Callable[..., User]
+) -> None:
+    """V-15: BR-03'teki "uzmanlık alanı" uzman türüdür (DIETITIAN / COACH)."""
+    sub = _subscription(make_user(), make_user(UserRole.DIETITIAN), SubscriptionStatus.ACTIVE)
+    sub.expert_role = UserRole.USER
+    db_session.add(sub)
+    with pytest.raises(IntegrityError):
+        db_session.flush()

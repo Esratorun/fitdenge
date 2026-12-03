@@ -74,3 +74,46 @@ def test_kural9_downgrade_base_ve_tekrar_upgrade(alembic_config: Config) -> None
     assert _tables(url) == {"alembic_version"}
     command.upgrade(alembic_config, "head")
     assert _tables(url) == set(Base.metadata.tables) | {"alembic_version"}
+
+
+def test_v15_migration_0002_uzmanlik_aciklamasini_veriyi_koruyarak_ayirir(
+    alembic_config: Config,
+) -> None:
+    """V-15: 0001'deki ``specialty`` verisi 0002'de ``specialty_description`` olur."""
+    url = alembic_config.get_main_option("sqlalchemy.url")
+    assert url is not None
+    command.upgrade(alembic_config, "0001")
+    engine = create_db_engine(url)
+    try:
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "INSERT INTO users (id, full_name, email, password_hash, role, birth_date, "
+                    "height_cm, weight_kg, kvkk_consent_at, created_at) VALUES (1, 'Uzman', "
+                    "'uzman@ornek.com', 'h', 'DIETITIAN', '1990-01-01', 170, '60.0', "
+                    "'2026-12-08 07:00:00', '2026-12-08 07:00:00')"
+                )
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO expert_profiles (user_id, specialty, bio, monthly_fee) "
+                    "VALUES (1, 'Klinik beslenme', 'Özgeçmiş', '750.00')"
+                )
+            )
+        command.upgrade(alembic_config, "head")
+        with engine.connect() as connection:
+            columns = {c["name"] for c in inspect(connection).get_columns("expert_profiles")}
+            value = connection.execute(
+                text("SELECT specialty_description FROM expert_profiles WHERE user_id = 1")
+            ).scalar_one()
+        assert "specialty" not in columns
+        assert value == "Klinik beslenme"
+
+        command.downgrade(alembic_config, "0001")
+        with engine.connect() as connection:
+            value = connection.execute(
+                text("SELECT specialty FROM expert_profiles WHERE user_id = 1")
+            ).scalar_one()
+        assert value == "Klinik beslenme"
+    finally:
+        engine.dispose()

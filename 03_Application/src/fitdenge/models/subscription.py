@@ -27,8 +27,10 @@ class Subscription(Base):
     * ``monthly_fee``: başlangıçtaki aylık ücret; iade bu tutardan hesaplanır (FR-12).
     * ``ends_at``: başlangıç + 30 gün (V-02).
     * ``refund_amount``: iptalde kaydedilen iade (BR-06, AS-04).
+    * ``expert_role``: abonelik anındaki uzman türü (V-15: "uzmanlık alanı" = Diyetisyen /
+      Spor Koçu).
     * Kısmi tekil indeksler: aynı danışan-uzman için tek ACTIVE abonelik (BR-03) ve
-      aynı uzmanlık rolünde tek ACTIVE abonelik (BR-03: 1 diyetisyen + 1 spor koçu).
+      aynı uzman türünde tek ACTIVE abonelik (BR-03, SRS 6.1 K4: 1 diyetisyen + 1 spor koçu).
     """
 
     __tablename__ = "subscriptions"

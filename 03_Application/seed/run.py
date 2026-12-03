@@ -147,7 +147,7 @@ _DEMO_USERS: tuple[tuple[str, str, UserRole, date, int, str], ...] = (
     ("demo.diyetisyen3@ornek.com", "Ece Örnek", UserRole.DIETITIAN, date(1993, 7, 5), 160, "55.0"),
 )
 
-# e-posta → (uzmanlık alanı, aylık ücret TL, başvuru durumu, ret gerekçesi)
+# e-posta → (uzmanlık açıklaması – V-15, aylık ücret TL, başvuru durumu, ret gerekçesi)
 _DEMO_EXPERTS: dict[str, tuple[str, str, ApplicationStatus, str | None]] = {
     "demo.diyetisyen1@ornek.com": ("Klinik beslenme", "750.00", ApplicationStatus.APPROVED, None),
     "demo.diyetisyen2@ornek.com": ("Sporcu beslenmesi", "900.00", ApplicationStatus.APPROVED, None),
@@ -170,11 +170,14 @@ _DEMO_BIO = (
 def _seed_expert(
     session: Session, user: User, admin: User, now: datetime, result: SeedResult
 ) -> None:
-    specialty, fee, status, reason = _DEMO_EXPERTS[user.email]
+    description, fee, status, reason = _DEMO_EXPERTS[user.email]
     if session.get(ExpertProfile, user.id) is None:
         session.add(
             ExpertProfile(
-                user_id=user.id, specialty=specialty, bio=_DEMO_BIO, monthly_fee=Decimal(fee)
+                user_id=user.id,
+                specialty_description=description,
+                bio=_DEMO_BIO,
+                monthly_fee=Decimal(fee),
             )
         )
         result.count("uzman profili", created=True)

@@ -13,14 +13,20 @@ from fitdenge.models.base import Base, created_at_column, enum_column
 
 
 class ExpertProfile(Base):
-    """Uzman profili (FR-09). Ücret değişikliği yalnızca yeni abonelikleri etkiler (FR-12)."""
+    """Uzman profili (FR-09). Ücret değişikliği yalnızca yeni abonelikleri etkiler (FR-12).
+
+    V-15: Uzman TÜRÜ (Diyetisyen / Spor Koçu) ``users.role`` alanıdır; FR-11 filtresi
+    ve BR-03 / SRS 6.1 "aynı uzmanlık alanı" kuralı yalnızca buna göre çalışır.
+    ``specialty_description`` FR-09'daki serbest metin uzmanlık açıklamasıdır; profilde
+    ve listede açıklama olarak gösterilir, filtrede kullanılmaz.
+    """
 
     __tablename__ = "expert_profiles"
 
     user_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
     )
-    specialty: Mapped[str] = mapped_column(String(100), nullable=False)
+    specialty_description: Mapped[str] = mapped_column(String(100), nullable=False)
     # FR-09: özgeçmiş 50-1000 karakter.
     bio: Mapped[str] = mapped_column(Text, nullable=False)
     # FR-09: aylık ücret 100-10000 TL (simüle), kuruş hassasiyetinde Decimal.
