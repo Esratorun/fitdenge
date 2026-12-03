@@ -19,6 +19,7 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 |---|---|---|---|
 | v1.0 | 03.12.2026 | İlk sürüm: kapsam, strateji, risk analizi, test tasarımı, varsayımlar | Esra Torun, Hülya Cerit |
 | v1.1 | 03.12.2026 | V-07..V-13 varsayımları; rol dağılımı; Test_Cases ve RTM; test sayıları güncellendi | Esra Torun, Hülya Cerit |
+| v1.2 | 03.12.2026 | 3. Altyapı adımı: §6 araç sürümleri kurulu sürümlerle dolduruldu; §4 kapsam/karmaşıklık komutları ve dışlama yeri (`pyproject.toml`) uygulamayla hizalandı | Esra Torun |
 
 ## 2. Amaçlar
 
@@ -91,18 +92,19 @@ Sayılar `test_id_listesi.md`'den alınmıştır; seviye bazında ayrıntı orad
 
 | Ölçüt | Hedef | Ölçüm |
 |---|---|---|
-| Statement coverage | ≥ %80 | `pytest --cov=03_Application/src --cov-branch` |
+| Statement coverage | ≥ %80 | `03_Application/` içinde `python -m pytest` (`--cov=src/fitdenge --cov-branch`, `pyproject.toml`) |
 | Branch coverage | ≥ %70 | aynı komut (branch açık) |
-| Cyclomatic complexity | Fonksiyon başına ≤ 10 | `radon cc -s -a 03_Application/src` |
+| Cyclomatic complexity | Fonksiyon başına ≤ 10 | `radon cc -s -a src/fitdenge` ve `python scripts/check_complexity.py` (CC > 10 ise başarısız) |
 | Gereksinim kapsamı | %100 (FR + NFR; BR de izlenir) | RTM; `build_test_id_list.py` kontrolü |
 
-Kod kapsamı yalnızca `03_Application/src` üzerinden ölçülür; test kodu, 01/02/04-08
-klasörleri ölçüme girmez. Dışlanacak dosyalar `.coveragerc` içinde her biri gerekçeli
-yazılır. Aday dışlamalar ve gerekçeleri:
+Kod kapsamı yalnızca `03_Application/src/fitdenge` üzerinden ölçülür; test kodu, seed,
+script'ler, Alembic migration'ları ve 01/02/04-08 klasörleri ölçüme girmez. Dışlanacak
+dosyalar `03_Application/pyproject.toml` içindeki `[tool.coverage]` bölümünde her biri
+gerekçeli yazılır. Aday dışlamalar ve gerekçeleri:
 
 | Aday dışlama | Gerekçe |
 |---|---|
-| Alembic migration dosyaları (`migrations/versions/*`) | Araçla üretilen şema betikleri; doğruluğu migration'ın boş veritabanına uygulanmasıyla (integration) kanıtlanır |
+| Alembic migration dosyaları (`03_Application/alembic/versions/*`; `src/fitdenge` dışında olduğu için zaten ölçülmez) | Araçla üretilen şema betikleri; doğruluğu migration'ın boş veritabanına uygulanmasıyla (integration) kanıtlanır |
 | Uygulamayı başlatan giriş noktası (uvicorn `__main__` bloğu) | Yalnızca süreç başlatır; iş mantığı içermez |
 | Gerçek AI servis adaptörünün ağ çağrısı yapan kısmı | Testlerde FoodRecognizer mock'u kullanılır (CO-04); gerçek çağrı NFR-02/NFR-03 ölçümlerinde ayrıca yürütülür |
 
@@ -168,18 +170,20 @@ testlerden ödün verilmez. Ertelenen her test raporda gösterilir.
 | Geliştirme makinesi | Windows 11 | Home 10.0.26300 |
 | CI | GitHub Actions, `ubuntu-latest` | – |
 | Dil | Python | 3.12 (yerel 3.12.9) |
-| Web çatısı | FastAPI | kurulumdan sonra |
-| ORM / migration | SQLAlchemy 2, Alembic | kurulumdan sonra |
-| Veritabanı | SQLite | kurulumdan sonra |
-| Doğrulama | Pydantic v2 | kurulumdan sonra |
-| Test | pytest, pytest-cov (branch açık), FastAPI TestClient / httpx | kurulumdan sonra |
-| Statik analiz | Ruff, Radon | kurulumdan sonra |
-| Yük testi | Locust | kurulumdan sonra |
+| Web çatısı | FastAPI (Starlette), Uvicorn | 0.165.1 (Starlette 1.10.0), 0.55.0 |
+| ORM / migration | SQLAlchemy 2, Alembic | 2.1.9, 1.20.1 |
+| Veritabanı | SQLite (Python `sqlite3` modülü) | yerel 3.45.3; CI'da `ubuntu-latest` Python 3.12 ile gelen sürüm (CI günlüğünde yazılır) |
+| Doğrulama ve ayarlar | Pydantic v2, pydantic-settings | 2.14.4, 2.16.4 |
+| Parola özeti (NFR-04) | bcrypt (cost 12) | 5.1.0 |
+| Saat dilimi verisi | tzdata (Windows'ta `zoneinfo` için) | 2026.6 |
+| Test | pytest, pytest-cov (branch açık), coverage, FastAPI TestClient / httpx | 9.2.0, 7.1.0, 7.18.0, 0.29.0 |
+| Statik analiz | Ruff, Radon | 0.17.6, 6.0.1 |
+| Yük testi | Locust | 2.48.0 |
 | Tarayıcı | Google Chrome – Android ve masaüstü (SRS 1.2) | test anında kaydedilir |
 | Belge araçları | openpyxl, markdown (`source/requirements-docs.txt`) | 3.1.5, 3.11.4 |
 
-Kesin sürüm numaraları uygulama altyapısı kurulduktan sonra (`requirements.txt` kilitli)
-bu tabloya işlenecek ve STP sürümü artırılacaktır. Satır sonları `.gitattributes` ile LF'ye
+Sürümler 3. Altyapı adımında kurulan ve `03_Application/requirements.txt` ile
+`requirements-dev.txt` dosyalarında `==` ile sabitlenen sürümlerdir (v1.2). Satır sonları `.gitattributes` ile LF'ye
 sabitlenmiştir (CI Linux'ta çalışır).
 
 ## 7. Test verisi yönetimi

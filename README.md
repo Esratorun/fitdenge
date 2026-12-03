@@ -16,28 +16,148 @@ doğruluk kaynağı `01_Requirements/SRS.pdf` (SRS v1.0) belgesidir.
 | Geliştirici / QA ekibi | Esra Torun, Hülya Cerit |
 | İşveren ekip (gereksinim sahibi) | Alper Serin, Rabia Kayıkcı |
 
-## Teknoloji
+## Teknoloji ve sürümler
 
-- Python
-- FastAPI
+Sürümler `03_Application/requirements.txt` ve `requirements-dev.txt` dosyalarında `==` ile
+sabitlenmiştir (STP §6).
 
-Kullanılacak araçlar ve sürümleri Yazılım Test Planı'nda (STP) netleşecektir.
+| Bileşen | Araç | Sürüm |
+|---|---|---|
+| Dil | Python | 3.12 (yerel 3.12.9) |
+| Web çatısı | FastAPI (Starlette), Uvicorn | 0.165.1 (1.10.0), 0.55.0 |
+| ORM / migration | SQLAlchemy, Alembic | 2.1.9, 1.20.1 |
+| Veritabanı | SQLite | yerel 3.45.3 |
+| Doğrulama / ayarlar | Pydantic, pydantic-settings | 2.14.4, 2.16.4 |
+| Parola özeti (NFR-04) | bcrypt | 5.1.0 |
+| Saat dilimi verisi | tzdata | 2026.6 |
+| Test / kapsam | pytest, pytest-cov, coverage, httpx | 9.2.0, 7.1.0, 7.18.0, 0.29.0 |
+| Statik analiz | Ruff, Radon | 0.17.6, 6.0.1 |
+| Yük testi | Locust | 2.48.0 |
+| CI | GitHub Actions (`ubuntu-latest`, Python 3.12) | – |
+
+[![CI](https://github.com/Esratorun/fitdenge/actions/workflows/ci.yml/badge.svg)](https://github.com/Esratorun/fitdenge/actions/workflows/ci.yml)
 
 ## Kurulum
 
-_Hazırlanıyor._
+Tüm uygulama komutları `03_Application/` klasöründe çalıştırılır. Sanal ortam depo
+kökündeki `.venv` klasörüdür.
+
+**Windows (PowerShell):**
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+cd 03_Application
+python -m pip install -r requirements-dev.txt
+```
+
+**Linux / macOS:**
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+cd 03_Application
+python -m pip install -r requirements-dev.txt
+```
+
+`requirements-dev.txt` uygulama bağımlılıklarını (`requirements.txt`) ve uygulama
+paketinin kendisini (`pip install -e .`) da kurar. Yalnızca çalıştırmak için
+`requirements.txt` yeterlidir.
+
+### .env hazırlama
+
+Depo kökündeki `.env.example` dosyasını `.env` olarak kopyalayın ve değerleri doldurun.
+`.env` git dışıdır; gerçek parola, token veya anahtar depoya eklenmez.
+
+| Değişken | Açıklama |
+|---|---|
+| `DATABASE_URL` | Boşsa `03_Application/fitdenge.db` (SQLite) |
+| `LOG_DIR`, `LOG_LEVEL` | Boşsa `03_Application/logs`, `INFO` |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_FULL_NAME` | Seed ile oluşturulan admin hesabı (AS-05) |
+| `DEMO_PASSWORD` | `--demo` ile oluşturulan uydurma hesapların parolası |
+| `AI_SERVICE_API_KEY`, `AI_TIMEOUT_SECONDS` | AI servisi (henüz bağlanmadı; zaman aşımı 10 sn) |
+
+## Veritabanı: migration ve seed
+
+```bash
+alembic upgrade head        # şemayı oluşturur / günceller
+alembic downgrade base      # tüm tabloları kaldırır
+python -m seed              # besinler, MET tablosu, admin
+python -m seed --demo       # + uydurma demo uzman ve kullanıcılar
+```
+
+Seed tekrar çalıştırıldığında kayıt çoğaltmaz (besin adı, egzersiz türü ve e-posta
+tekil anahtardır). Şema değişikliği her zaman yeni bir Alembic migration'ıdır;
+veritabanı dosyası commit edilmez.
+
+### Örnek veri (seed) içeriği
+
+- **285 besin**, 100 g başına kalori, protein, karbonhidrat ve yağ (AS-02); Türk
+  mutfağı ağırlıklı. "Pirinç pilavı" değerleri AC-02.1 ile birebir aynıdır
+  (130 kcal, 2.7 / 28.0 / 0.3 g).
+- **MET tablosu** (SRS Ek A): Yürüyüş 3.5, Koşu 8.0, Bisiklet 6.8, Fitness 5.0,
+  Yüzme 6.0, Diğer 4.0.
+- **Admin** hesabı (`.env`'den).
+- `--demo`: 3 onaylı, 1 bekleyen, 1 reddedilmiş uzman ve 2 kullanıcı; tümü uydurma,
+  `@ornek.com` adresli.
+
+> **Yaklaşık değerler notu:** Besin değerleri yaklaşıktır. `seed/foods.py` içinde
+> `USDA` ile işaretli kayıtlar USDA FoodData Central genel kayıtlarındaki yaklaşık
+> değerlerdir (tek tek FDC kimliği verilmemiştir); `TARIF` ile işaretli Türk yemekleri
+> ve hazır ürünler tipik tarif bileşimine göre yaklaşık değerlerdir ve TÜRKOMP ile
+> karşılaştırılarak doğrulanmalıdır. Tarife ve ürüne göre gerçek değer değişebilir.
 
 ## Çalıştırma
 
-_Hazırlanıyor._
+```bash
+uvicorn fitdenge.main:create_app --factory --reload
+```
+
+Uygulama <http://127.0.0.1:8000> adresinde açılır. Sağlık kontrolü: `GET /health`
+(veritabanı bağlantısını da kontrol eder). Arayüz FastAPI'nin sunduğu statik
+HTML/CSS/JS'dir (`src/fitdenge/static/`).
 
 ## Testler ve kapsam
 
-_Hazırlanıyor._
+```bash
+python -m pytest                    # tüm testler + kapsam (branch açık)
+python -m pytest -m unit            # tek seviye: unit, integration, system veya nfr
+```
 
-## Örnek veri / seed
+`pyproject.toml` ayarlarıyla her çalıştırmada şunlar üretilir:
 
-_Hazırlanıyor._
+| Çıktı | Konum |
+|---|---|
+| Terminal kapsam özeti (`term-missing`) | konsol |
+| HTML kapsam raporu | `05_Dynamic_Testing/Coverage_Report/html/index.html` |
+| XML kapsam raporu (Cobertura) | `05_Dynamic_Testing/Coverage_Report/coverage.xml` |
+| JUnit XML test sonuçları | `05_Dynamic_Testing/Test_Results/junit.xml` |
+
+Kapsam yalnızca `src/fitdenge` üzerinden ölçülür; dışlamalar `pyproject.toml`
+`[tool.coverage]` bölümünde gerekçesiyle yazılır (NFR-10: statement ≥ %80,
+branch ≥ %70). Üretilen raporlar dallarda commit edilmez; CI'da artifact olarak
+yüklenir.
+
+Test klasörleri: `tests/unit` (TC-U), `tests/integration` (TC-I), `tests/system`
+(TC-S), `tests/nfr` (TC-N). Testlerde saat sabittir (T0 = 08.12.2026 10:00
+Europe/Istanbul) ve AI servisi `MockFoodRecognizer` ile taklit edilir (CO-04).
+
+## Statik analiz
+
+```bash
+ruff check .                        # lint
+ruff format --check .               # biçim kontrolü
+radon cc -s -a src/fitdenge         # fonksiyon başına cyclomatic complexity
+python scripts/check_complexity.py  # CC > 10 varsa başarısız olur (NFR-10)
+```
+
+## Sürekli entegrasyon (CI)
+
+`.github/workflows/ci.yml` her push ve pull request'te `ubuntu-latest` üzerinde
+Python 3.12 ile çalışır: bağımlılık kurulumu → Ruff (lint + format) → Radon kontrolü →
+Alembic `upgrade` / `downgrade` / `upgrade` / `check` → pytest + kapsam. Kapsam
+HTML/XML ve JUnit XML raporları `kapsam-ve-test-raporlari` adlı artifact olarak
+yüklenir. Çalışmalar: <https://github.com/Esratorun/fitdenge/actions/workflows/ci.yml>
 
 ## Klasör yapısı
 
@@ -47,15 +167,19 @@ _Hazırlanıyor._
 | `02_Test_Planning/` | Test planı (STP) ve test tasarım belgeleri |
 | `02_Test_Planning/source/` | Belge kaynakları (Markdown) ve Excel/PDF üreten script'ler |
 | `02_Test_Planning/Test_Data/` | Test verileri |
-| `03_Application/src/` | Uygulama kaynak kodu |
-| `03_Application/tests/` | Otomatik testler |
+| `03_Application/src/fitdenge/` | Uygulama kaynak kodu (FastAPI; `core/`, `models/`, `services/`, `api/`, `static/`) |
+| `03_Application/tests/` | Otomatik testler (`unit/`, `integration/`, `system/`, `nfr/`) |
+| `03_Application/alembic/` | Veritabanı migration'ları |
+| `03_Application/seed/` | Seed verisi ve komutu |
+| `03_Application/scripts/` | Yardımcı script'ler (karmaşıklık kontrolü) |
 | `04_Static_Verification/` | Statik doğrulama: kod gözden geçirme, lint ve karmaşıklık raporları |
 | `05_Dynamic_Testing/` | Dinamik test sonuçları |
-| `05_Dynamic_Testing/Coverage_Report/` | Kod kapsam raporu |
+| `05_Dynamic_Testing/Coverage_Report/` | Kod kapsam raporu (HTML, XML) |
+| `05_Dynamic_Testing/Test_Results/` | JUnit XML test sonuçları |
 | `06_Validation/` | Geçerleme: kabul testleri (UAT) |
 | `07_Defect_Management/` | Hata kayıtları ve değişiklik talepleri (CR) |
 | `08_Final_Assessment/` | Final değerlendirme raporu |
-| `.github/workflows/` | GitHub Actions CI tanımları |
+| `.github/workflows/` | GitHub Actions CI tanımı (`ci.yml`) |
 
 ## Doküman bağlantıları
 
@@ -75,7 +199,7 @@ _Hazırlanıyor._
 | Test verileri | `02_Test_Planning/Test_Data/` – hazırlanıyor |
 | Statik doğrulama raporu | `04_Static_Verification/` – hazırlanıyor |
 | Dinamik test raporu | `05_Dynamic_Testing/` – hazırlanıyor |
-| Kapsam raporu | `05_Dynamic_Testing/Coverage_Report/` – hazırlanıyor |
+| Kapsam raporu | `05_Dynamic_Testing/Coverage_Report/` – test çalıştırınca üretilir; CI artifact'ı |
 | Geçerleme / UAT raporu | `06_Validation/` – hazırlanıyor |
 | Hata yönetimi kayıtları | `07_Defect_Management/` – hazırlanıyor |
 | Final değerlendirme raporu | `08_Final_Assessment/` – hazırlanıyor |
