@@ -393,7 +393,7 @@ Abonelik başlangıcı S = 01.12.2026 10:00. Pencere: başlangıç tarihinden 7 
 stateDiagram-v2
     [*] --> ACTIVE: abone ol (SRS 6.1 K5)
     ACTIVE --> CANCELLED: danışan iptali (BR-06)
-    ACTIVE --> EXPIRED: zamanlayıcı, bitiş anı geçti (BR-05, V-02)
+    ACTIVE --> EXPIRED: zamanlayıcı, now ≥ bitiş (BR-05, V-02)
     CANCELLED --> [*]
     EXPIRED --> [*]
 ```
@@ -594,7 +594,7 @@ retest edilir ve regresyon yürütülür.
 | ID | İlgili gereksinim | Varsayım | Dayanak | Etkilenen tasarım |
 |---|---|---|---|---|
 | V-01 | BR-06 | Başlangıçtan itibaren geçen süre 72:00 dahil olmak üzere 72 saate kadar ise %100 iade; 72:01 ve sonrası %0. | "ilk 72 saat içinde" ifadesi 72. saati kapsar. | §2.7 |
-| V-02 | BR-05 | Bitiş = başlangıç + 30 gün (aynı saat); zamanlayıcı bitiş anı geçmiş ACTIVE abonelikleri EXPIRED yapar. | UC-04 adım 6, AC-08.1. | §3.1, §4.1 |
+| V-02 | BR-05 | Bitiş = başlangıç + 30 gün (aynı saat); abonelik [başlangıç, bitiş) aralığında ACTIVE'dir; zamanlayıcı bitiş anına ulaşmış (now ≥ bitiş) ACTIVE abonelikleri EXPIRED yapar. Sınır: now = bitiş − 1 sn ACTIVE, now = bitiş EXPIRED. | UC-04 adım 6, AC-08.1; BR-05 "30 gün ACTIVE kalır, sonra EXPIRED olur"; SRS 6.3 "30. günün sonu". | §3.1, §4.1 |
 | V-03 | AS-03, BR-11 | Besin veritabanındaki bir kayda eşlenemeyen aday elenir; eşik ve eşleme sonrası aday kalmazsa "Besin tanınamadı". | Kayıt FR-03 hesabıyla oluşur, veritabanı değeri gerekir. | §2.11 |
 | V-04 | UI-02, FR-09 | PENDING veya REJECTED uzman girişte "Başvuru durumu" ekranına yönlenir; REJECTED ise gerekçe ve yeniden başvuru tarihi (ret+7 gün) görünür; uzman sayfaları 403 döner. | UC-03 alternatif akış 4a. | §4.2 |
 | V-05 | SRS 5.3 | AI zaman aşımı 504, servis hatası veya erişilemezlik 503. | SRS 5.3 "504/503". | §3.2, §7 |

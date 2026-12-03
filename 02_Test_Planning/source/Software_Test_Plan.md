@@ -429,7 +429,7 @@ V-xx olarak belirtilir.
 | ID | İlgili gereksinim | Varsayım | Dayanak |
 |---|---|---|---|
 | V-01 | BR-06 | Başlangıçtan itibaren geçen süre 72:00 dahil olmak üzere 72 saate kadar ise %100 iade; 72:01 ve sonrası %0. | "ilk 72 saat içinde" ifadesi 72. saati kapsar. |
-| V-02 | BR-05 | Bitiş = başlangıç + 30 gün (aynı saat); zamanlayıcı bitiş anı geçmiş ACTIVE abonelikleri EXPIRED yapar. | UC-04 adım 6, AC-08.1. |
+| V-02 | BR-05 | Bitiş = başlangıç + 30 gün (aynı saat); abonelik [başlangıç, bitiş) aralığında ACTIVE'dir; zamanlayıcı bitiş anına ulaşmış (now ≥ bitiş) ACTIVE abonelikleri EXPIRED yapar. Sınır: now = bitiş − 1 sn ACTIVE, now = bitiş EXPIRED. | UC-04 adım 6, AC-08.1; BR-05 "30 gün ACTIVE kalır, sonra EXPIRED olur"; SRS 6.3 "30. günün sonu". |
 | V-03 | AS-03, BR-11 | Besin veritabanındaki bir kayda eşlenemeyen aday elenir; eşik ve eşleme sonrası aday kalmazsa "Besin tanınamadı". | Kayıt FR-03 hesabıyla oluşur, veritabanı değeri gerekir. |
 | V-04 | UI-02, FR-09 | PENDING veya REJECTED uzman girişte "Başvuru durumu" ekranına yönlenir; REJECTED ise gerekçe ve yeniden başvuru tarihi (ret+7 gün) görünür; uzman sayfaları 403 döner. | UC-03 alternatif akış 4a. |
 | V-05 | SRS 5.3 | AI zaman aşımı 504, servis hatası veya erişilemezlik 503. | SRS 5.3 "504/503". |
