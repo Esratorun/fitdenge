@@ -11,13 +11,14 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | Hazırlayanlar | Esra Torun, Hülya Cerit (geliştirici / QA ekibi) |
 | Gereksinim sahibi | Alper Serin, Rabia Kayıkcı (işveren ekip) |
 | Dayanak belgeler | SRS v1.0 (tek doğruluk kaynağı), User Stories v1.0, Use Case Specifications v1.0, Project Vision v1.0, Requirements Review raporu |
-| Bağlı belgeler | `Test_Design.md`, `test_id_listesi.md`, `../Risk_Analysis.xlsx`, sonraki adımda `Test_Cases.xlsx` ve RTM |
+| Bağlı belgeler | `Test_Design.md`, `test_id_listesi.md`, `../Risk_Analysis.xlsx`, `../Test_Cases.xlsx`, `../Traceability_Matrix.xlsx` |
 
 ### Sürüm tablosu
 
 | Sürüm | Tarih | Açıklama | Hazırlayan |
 |---|---|---|---|
 | v1.0 | 03.12.2026 | İlk sürüm: kapsam, strateji, risk analizi, test tasarımı, varsayımlar | Esra Torun, Hülya Cerit |
+| v1.1 | 03.12.2026 | V-07..V-13 varsayımları; rol dağılımı; Test_Cases ve RTM; test sayıları güncellendi | Esra Torun, Hülya Cerit |
 
 ## 2. Amaçlar
 
@@ -76,7 +77,7 @@ Ek test kısıtları:
 
 | Seviye | Amaç | Hedef (en az) | Planlanan (Test_Design v1.0) | Ortam |
 |---|---|---|---|---|
-| Unit | BR ve doğrulama fonksiyonları, durum makineleri | ≥ 15 otomatik test | 109 (TC-U) | pytest, sabit clock |
+| Unit | BR ve doğrulama fonksiyonları, durum makineleri | ≥ 15 otomatik test | 112 (TC-U) | pytest, sabit clock |
 | Integration | API + veritabanı + mock AI; transaction, yetki, eşzamanlılık | ≥ 6 | 58 (TC-I) | pytest + TestClient/httpx, geçici SQLite |
 | System | Uçtan uca use case akışları ve UI gereksinimleri | ≥ 8 fonksiyonel | 18 (TC-S) | Çalışan uygulama, Chrome 360/1280 px |
 | Fonksiyonel olmayan | NFR-01..NFR-10 ölçümleri | Her NFR ≥ 1 | 25 (TC-N) | Locust, veritabanı incelemesi, pytest-cov, Radon |
@@ -220,15 +221,17 @@ incelenmiş olmalıdır.
 
 | Kişi / grup | Rol | Sorumluluklar |
 |---|---|---|
-| Esra Torun | Geliştirici / QA (devir öncesi) | Test planlama, altyapı, M1–M3 geliştirme ve testleri; Yüksek riskli BR-12, BR-08, BR-06/BR-05 hesap ve zaman testleri |
-| Hülya Cerit | Geliştirici / QA (devir sonrası) | M4–M7 geliştirme ve testleri; yetki (BR-13, NFR-05), transaction (NFR-08), eşzamanlılık testleri |
-| Esra Torun, Hülya Cerit | Ortak | Sistem/NFR testleri, UAT hazırlığı ve desteği, hata yönetimi, CR, retest/regresyon, raporlar |
+| Esra Torun | Geliştirici / QA (devir öncesi) | Test planlama; altyapı; M1–M3 geliştirme, unit ve integration testleri (BR-01, BR-08, BR-12 dahil) |
+| Hülya Cerit | Geliştirici / QA (devir sonrası) | M4–M7 geliştirme ve testleri (BR-13/NFR-05 yetki, NFR-08 transaction, eşzamanlılık dahil); sistem ve NFR testleri; UAT; Change Request'ler; son raporlar |
+| Esra Torun, Hülya Cerit | Ortak | Karşılıklı PR incelemesi; hata kayıtları; raporlarda her üye kendi bölümünü yazar |
 | Alper Serin, Rabia Kayıkcı | İşveren ekip (gereksinim sahibi) | Gereksinim soruları ve varsayımların teyidi, Change Request onayı, kabul kararına girdi |
 | Bağımsız UAT grubu | Kabul testi | TC-A senaryolarını yürütme, NFR-07 için 2 katılımcı, kabul kararı (BG-08). **Eşleştirme bekleniyor.** |
 
 Her PR diğer ekip üyesi tarafından incelenir ve onaylanmadan `main`'e girmez
-(karşılıklı PR incelemesi; `main`'e doğrudan push yok). Devir öncesi/sonrası iş bölümü
-ekip içinde teyit edilecektir.
+(karşılıklı PR incelemesi; `main`'e doğrudan push yok).
+
+Planlama ve M1–M3 Esra Torun; M4–M7, sistem/NFR testleri, UAT, CR ve son raporlar
+Hülya Cerit. İki üye karşılıklı PR incelemesi yapar ve raporlarda kendi bölümlerini yazar.
 
 ## 10. Riskler
 
@@ -401,11 +404,12 @@ kapsayacak şekilde şunlardan oluşur (CR'lere göre genişletilir):
 | `02_Test_Planning/source/Software_Test_Plan.md` | Bu belge | Test planlama |
 | `02_Test_Planning/source/Test_Design.md` | Test tasarım tabloları | Test planlama |
 | `02_Test_Planning/source/test_id_listesi.md` | Test ID listesi (üretilir) | Test planlama |
-| `02_Test_Planning/source/build_risk.py`, `build_test_id_list.py` | Belge üreten script'ler | Test planlama |
+| `02_Test_Planning/source/build_*.py`, `tc_source.py` | Belge üreten script'ler (risk, test ID listesi, test case, RTM, PDF) | Test planlama |
 | `02_Test_Planning/source/requirements-docs.txt` | Belge araçları ve sürümleri | Test planlama |
 | `02_Test_Planning/Risk_Analysis.xlsx` | Risk analizi (üretilir) | Test planlama |
-| `02_Test_Planning/Test_Cases.xlsx` | Test durumları (aynı TC ID'leri) | Sonraki adım |
-| `02_Test_Planning/` STP ve Test Design PDF'leri | Markdown kaynaklardan üretilecek | Teslim öncesi |
+| `02_Test_Planning/Test_Cases.xlsx` | Test tanımları, yürütme kaydı, regresyon seti, özet (üretilir) | Test planlama; yürütmede güncellenir |
+| `02_Test_Planning/Traceability_Matrix.xlsx` | RTM: ileri/geri izlenebilirlik, BR izlenebilirliği, kapsam özeti (üretilir) | Test planlama; yürütmede güncellenir |
+| `02_Test_Planning/Software_Test_Plan.pdf`, `Test_Design.pdf` | Markdown kaynaklardan üretilen PDF'ler | Test planlama |
 | `02_Test_Planning/Test_Data/` | Test verileri, etiketli fotoğraf seti | Geliştirme |
 | `03_Application/src/`, `03_Application/tests/` | Uygulama ve otomatik testler | Geliştirme |
 | `.github/workflows/` | CI (pytest, kapsam, Ruff, Radon) | Altyapı |
@@ -430,14 +434,19 @@ V-xx olarak belirtilir.
 | V-04 | UI-02, FR-09 | PENDING veya REJECTED uzman girişte "Başvuru durumu" ekranına yönlenir; REJECTED ise gerekçe ve yeniden başvuru tarihi (ret+7 gün) görünür; uzman sayfaları 403 döner. | UC-03 alternatif akış 4a. |
 | V-05 | SRS 5.3 | AI zaman aşımı 504, servis hatası veya erişilemezlik 503. | SRS 5.3 "504/503". |
 | V-06 | FR-01, FR-09, BR-01 | Uzmanlar da FR-01 kayıt formunu kullanır; 18 yaş sınırı ve KVKK açık rıza onayı onlar için de geçerlidir. | FR-09 uzman kaydını FR-01'in uzantısı olarak tanımlar. |
+| V-07 | UI-04, SRS 5.2 | AC'de metni verilmeyen hata mesajları AC'deki üslupla Türkçe yazılır; testler AC'de metin varsa birebir mesajı, yoksa HTTP kodunu ve `fieldErrors` içindeki alan adını doğrular. | UI-04 hata mesajlarının alanın yanında ve Türkçe gösterilmesini ister ama metin vermez; SRS 5.2 hata gövdesini `{code, message, fieldErrors}` olarak tanımlar; AC'ler (ör. AC-02.3, AC-04.3, AC-05.3) üslubu örnekler. |
+| V-08 | BR-07, BR-08, BR-13 | "Gün" Europe/Istanbul takvim günüdür. BR-07: yeniden başvuru, ret tarihinden en az 7 takvim günü sonra. BR-08: bugün ile bugün−7 arası geçerli. BR-13: abonelik başlangıç tarihinden 7 takvim günü öncesinden itibaren. Abonelik süresi V-02'ye tabidir. | AS-05 tüm zamanları Europe/Istanbul tanımlar; SRS 6 BR-08 için "bugün+1, bugün, bugün−7, bugün−8" tarih sınırlarını önerir; UC-03 4a yeniden başvuruyu tarih olarak (ret + 7 gün) gösterir; takip kayıtları (öğün, su, egzersiz) güne bağlıdır. |
+| V-09 | FR-04, FR-17, BR-09 | 1 MB = 1.048.576 bayt (5 MB = 5.242.880, 10 MB = 10.485.760 bayt). | SRS ve AC'ler "MB" birimini tanımlamaz; kullanıcının telefon ve bilgisayarda gördüğü dosya boyutu ikili tabanlıdır; AC-06.2'deki 6 MB ret örneği her iki tanımla tutarlıdır ve ikili tanım kullanıcı aleyhine erken ret üretmez. |
+| V-10 | SRS 5.2, SRS 6.2 K1 | Boyut aşımı 413; tür, içerik ve diğer geçersiz girdiler 400. | SRS 6.2 K1 "Ret (400/413)" iki kodu birlikte verir; SRS 5.2 hata kodu listesinde 413 yer alır ve HTTP'de "içerik çok büyük" anlamındadır; NFR-06 geçersiz girdi için 400 ister. |
+| V-11 | AC-10.3, BR-04, SRS 6.1 | Durum ve kural çakışmaları 409 (ör. iptal edilmiş aboneliğe iptal, salt okunur odaya yazma, BR-07 reddi, son durumdaki başvuruya işlem, program maddesini BEKLİYOR'a geri alma, kendini takip). | AC-10.3 iptal edilmiş aboneliğin tekrar iptalini 409 ile reddeder; BR-04 kontenjan dolu durumunu, SRS 6.1 K2–K4 kural çakışmalarını 409 ile reddeder. |
+| V-12 | FR-06, FR-16 | Yüzdeler tam sayıya ROUND_HALF_UP ile yuvarlanır; FR-06'da gösterim en fazla %100'dür. | FR-06 "en fazla %100 gösterilir" der; AC-04.1 yüzdeyi tam sayı (%75) gösterir; BR-12 sayısal yuvarlamada half-up yöntemini belirler. |
+| V-13 | FR-01 | Boy tam sayıdır (cm); kilo en fazla bir ondalık basamak alır. | FR-01 boyu cm, kiloyu kg aralığıyla verir; AC-01.1 tam değerler (175 cm, 70 kg) kullanır; kilo BR-12 egzersiz hesabına girer ve bir ondalık hassasiyet yeterlidir, boyu kullanan bir hesap yoktur. |
 
 İşveren ileride farklı bir yanıt verirse ilgili varsayım **Change Request** ile
 güncellenir; etkilenen testler retest edilir ve regresyon yürütülür.
 
-Bu varsayımlar dışında test tasarımı sırasında ortaya çıkan yeni belirsizlikler (S-01..S-07:
-alan hata mesajı metinleri, "7 gün" ve "MB" tanımları, 400/413 ve durum çakışması HTTP
-kodları, yüzde yuvarlama, boy/kilo ondalık) `Test_Design.md` §8'de listelenmiştir;
-**bunlar için varsayım yapılmamıştır**, işverene sorulacaktır.
+Varsayımların her birinin test tasarımına etkisi `Test_Design.md` §8'de gösterilmiştir.
+Açık (yanıt bekleyen) nokta yoktur.
 
 ## 16. Esas alınan standartlar
 

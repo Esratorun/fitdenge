@@ -56,6 +56,7 @@ def parse(text: str) -> list[dict]:
                 "level": match.group(2),
                 "num": int(match.group(3)),
                 "input": cells[0],
+                "expected": cells[1],
                 "sign": cells[2],
                 "trace": cells[3],
                 "section": section,

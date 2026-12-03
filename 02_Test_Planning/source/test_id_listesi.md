@@ -7,12 +7,12 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 
 | Seviye | Önek | Pozitif (+) | Negatif (−) | Karma (+/−) | Toplam |
 |---|---|---|---|---|---|
-| Unit | TC-U | 55 | 51 | 3 | 109 |
+| Unit | TC-U | 55 | 52 | 5 | 112 |
 | Integration | TC-I | 15 | 43 | 0 | 58 |
 | System | TC-S | 13 | 3 | 2 | 18 |
 | Fonksiyonel olmayan | TC-N | 11 | 14 | 0 | 25 |
 | UAT senaryosu | TC-A | 7 | 1 | 0 | 8 |
-| **Toplam** | | | | | **218** |
+| **Toplam** | | | | | **221** |
 
 ## Unit (TC-U)
 
@@ -38,8 +38,10 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-U-18 | Doğum 08.12.2008 (18. doğum günü bugün) | + | BR-01, FR-01 | 2.1 BR-01 yaş (T0 = 08.12.2026) |
 | TC-U-19 | Doğum 09.12.2008 (18. doğum günü yarın) | − | BR-01, FR-01, AC-01.3 | 2.1 BR-01 yaş (T0 = 08.12.2026) |
 | TC-U-20 | Şifre uzunluğu 7 / 8 / 64 / 65 (harf+rakam) | +/− | FR-01, NFR-06 | 2.2 FR-01 şifre, boy ve kilo sınırları |
-| TC-U-21 | Boy 99 / 100 / 250 / 251 cm | +/− | FR-01, NFR-06 | 2.2 FR-01 şifre, boy ve kilo sınırları |
-| TC-U-22 | Kilo 29 / 30 / 300 / 301 kg | +/− | FR-01, NFR-06 | 2.2 FR-01 şifre, boy ve kilo sınırları |
+| TC-U-21 | Boy 99 / 100 / 250 / 251 cm | +/− | FR-01, NFR-06, V-13 | 2.2 FR-01 şifre, boy ve kilo sınırları |
+| TC-U-22 | Kilo 29 / 30 / 300 / 301 kg | +/− | FR-01, NFR-06, V-13 | 2.2 FR-01 şifre, boy ve kilo sınırları |
+| TC-U-111 | Boy 175.5 cm (ondalık) | − | FR-01, NFR-06, V-13, V-07 | 2.2 FR-01 şifre, boy ve kilo sınırları |
+| TC-U-112 | Kilo 70.5 / 29.9 / 300.1 / 70.55 kg | +/− | FR-01, NFR-06, V-13 | 2.2 FR-01 şifre, boy ve kilo sınırları |
 | TC-U-23 | Miktar 0 g | − | FR-03, NFR-06 | 2.3 FR-03 arama ve miktar |
 | TC-U-24 | Miktar 1 g | + | FR-03, BR-12 | 2.3 FR-03 arama ve miktar |
 | TC-U-25 | Miktar 2 g | + | FR-03 | 2.3 FR-03 arama ve miktar |
@@ -53,8 +55,8 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-U-33 | Bardak 100 / 101 / 999 / 1000 ml | + | FR-06 | 2.4 FR-06 su hedefi ve bardak boyutu |
 | TC-U-34 | Bardak 1001 ml | − | FR-06, NFR-06 | 2.4 FR-06 su hedefi ve bardak boyutu |
 | TC-U-35 | Bardak boyutu belirtilmemiş | + | FR-06 | 2.4 FR-06 su hedefi ve bardak boyutu |
-| TC-U-36 | Hedef 2000, içilen 1250, +1 bardak 250 | + | FR-06, AC-04.1 | 2.4 FR-06 su hedefi ve bardak boyutu |
-| TC-U-37 | Hedef 2000, içilen 2250 | + | FR-06 | 2.4 FR-06 su hedefi ve bardak boyutu |
+| TC-U-36 | Hedef 2000, içilen 1250, +1 bardak 250 | + | FR-06, AC-04.1, V-12 | 2.4 FR-06 su hedefi ve bardak boyutu |
+| TC-U-37 | Hedef 2000, içilen 2250; hedef 2000, içilen 1250 | + | FR-06, V-12 | 2.4 FR-06 su hedefi ve bardak boyutu |
 | TC-U-38 | Süre 0 dk | − | FR-07, NFR-06 | 2.5 FR-07 egzersiz süresi ve kalori |
 | TC-U-39 | Süre 1 / 2 / 599 / 600 dk | + | FR-07 | 2.5 FR-07 egzersiz süresi ve kalori |
 | TC-U-40 | Süre 601 dk | − | FR-07, AC-05.3 | 2.5 FR-07 egzersiz süresi ve kalori |
@@ -65,16 +67,17 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-U-45 | İptal anı S + 72:00 | + | BR-06, V-01 | 2.7 BR-06 iade (başlangıç S = 01.12.2026 10:00, ücret 750 TL) |
 | TC-U-46 | İptal anı S + 72:01 | + | BR-06, V-01, AC-10.2 | 2.7 BR-06 iade (başlangıç S = 01.12.2026 10:00, ücret 750 TL) |
 | TC-U-47 | Uzman ücreti sonradan 900 TL yapıldı; S + 10 saatte iptal | + | FR-12, FR-09 | 2.7 BR-06 iade (başlangıç S = 01.12.2026 10:00, ücret 750 TL) |
-| TC-U-48 | Kayıt tarihi 09.12.2026 (bugün+1) | − | BR-08, AC-05.4 | 2.8 BR-08 takip kaydı tarihi (bugün = 08.12.2026) |
-| TC-U-49 | Kayıt tarihi 08.12.2026 (bugün) | + | BR-08 | 2.8 BR-08 takip kaydı tarihi (bugün = 08.12.2026) |
-| TC-U-50 | Kayıt tarihi 01.12.2026 (bugün−7) | + | BR-08, UC-01 5a | 2.8 BR-08 takip kaydı tarihi (bugün = 08.12.2026) |
-| TC-U-51 | Kayıt tarihi 30.11.2026 (bugün−8) | − | BR-08, UC-01 5b | 2.8 BR-08 takip kaydı tarihi (bugün = 08.12.2026) |
-| TC-U-52 | Belge 5 MB − 1 bayt (PDF) | + | BR-09, S-03 | 2.9 BR-09 belge boyutu ve sayısı |
-| TC-U-53 | Belge tam 5 MB | + | BR-09, S-03 | 2.9 BR-09 belge boyutu ve sayısı |
-| TC-U-54 | Belge 5 MB + 1 bayt | − | BR-09, AC-06.2, S-03 | 2.9 BR-09 belge boyutu ve sayısı |
+| TC-U-48 | Kayıt tarihi 09.12.2026 (bugün+1) | − | BR-08, AC-05.4, V-08 | 2.8 BR-08 takip kaydı tarihi (bugün = 08.12.2026) |
+| TC-U-49 | Kayıt tarihi 08.12.2026 (bugün) | + | BR-08, V-08 | 2.8 BR-08 takip kaydı tarihi (bugün = 08.12.2026) |
+| TC-U-50 | Kayıt tarihi 01.12.2026 (bugün−7) | + | BR-08, UC-01 5a, V-08 | 2.8 BR-08 takip kaydı tarihi (bugün = 08.12.2026) |
+| TC-U-51 | Kayıt tarihi 30.11.2026 (bugün−8) | − | BR-08, UC-01 5b, V-08, V-07 | 2.8 BR-08 takip kaydı tarihi (bugün = 08.12.2026) |
+| TC-U-52 | Belge 5.242.879 bayt (5 MB − 1 bayt, PDF) | + | BR-09, V-09 | 2.9 BR-09 belge boyutu ve sayısı |
+| TC-U-53 | Belge 5.242.880 bayt (tam 5 MB) | + | BR-09, V-09 | 2.9 BR-09 belge boyutu ve sayısı |
+| TC-U-54 | Belge 5.242.881 bayt (5 MB + 1 bayt) | − | BR-09, AC-06.2, V-09, V-10 | 2.9 BR-09 belge boyutu ve sayısı |
 | TC-U-55 | Belge sayısı 0 | − | BR-09, FR-09 | 2.9 BR-09 belge boyutu ve sayısı |
 | TC-U-56 | Belge sayısı 1 | + | BR-09 | 2.9 BR-09 belge boyutu ve sayısı |
 | TC-U-57 | Belge sayısı 3 | + | BR-09 | 2.9 BR-09 belge boyutu ve sayısı |
+| TC-U-110 | Gönderi görseli 5.242.880 / 5.242.881 bayt JPG | +/− | FR-17, V-09, V-10 | 2.9 BR-09 belge boyutu ve sayısı |
 | TC-U-58 | Belge sayısı 4 | − | BR-09, FR-09 | 2.9 BR-09 belge boyutu ve sayısı |
 | TC-U-59 | Gönderi 0 karakter | − | BR-10, FR-17 | 2.10 BR-10 gönderi ve yorum uzunluğu |
 | TC-U-60 | Gönderi 1 / 500 karakter | + | BR-10, FR-17 | 2.10 BR-10 gönderi ve yorum uzunluğu |
@@ -89,9 +92,9 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-U-69 | Eşiği geçen 5 aday | + | FR-04 | 2.11 BR-11 güven skoru eşiği |
 | TC-U-70 | 0.90 skorlu aday besin veritabanında eşlenemiyor, 0.50 skorlu eşleniyor | + | BR-11, V-03 | 2.11 BR-11 güven skoru eşiği |
 | TC-U-71 | Tek aday 0.90, veritabanında eşlenemiyor | − | BR-11, V-03 | 2.11 BR-11 güven skoru eşiği |
-| TC-U-72 | JPG 10 MB − 1 bayt | + | FR-04, S-03 | 2.12 FR-04 fotoğraf boyutu (10 MB) |
-| TC-U-73 | JPG tam 10 MB | + | FR-04, S-03 | 2.12 FR-04 fotoğraf boyutu (10 MB) |
-| TC-U-74 | JPG 10 MB + 1 bayt | − | FR-04, NFR-06, S-03, S-04 | 2.12 FR-04 fotoğraf boyutu (10 MB) |
+| TC-U-72 | JPG 10.485.759 bayt (10 MB − 1 bayt) | + | FR-04, V-09 | 2.12 FR-04 fotoğraf boyutu (10 MB) |
+| TC-U-73 | JPG 10.485.760 bayt (tam 10 MB) | + | FR-04, V-09 | 2.12 FR-04 fotoğraf boyutu (10 MB) |
+| TC-U-74 | JPG 10.485.761 bayt (10 MB + 1 bayt) | − | FR-04, NFR-06, V-09, V-10 | 2.12 FR-04 fotoğraf boyutu (10 MB) |
 | TC-U-75 | Mesaj 0 karakter | − | FR-13, UC-05 7a | 2.13 FR-13 mesaj uzunluğu |
 | TC-U-76 | Mesaj 1 / 1000 karakter | + | FR-13 | 2.13 FR-13 mesaj uzunluğu |
 | TC-U-77 | Mesaj 1001 karakter | − | FR-13, UC-05 7a | 2.13 FR-13 mesaj uzunluğu |
@@ -104,24 +107,24 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-U-84 | Gerekçe boş | − | FR-10, AC-07.2 | 2.15 FR-10 ret gerekçesi |
 | TC-U-85 | Gerekçe 9 karakter | − | FR-10 | 2.15 FR-10 ret gerekçesi |
 | TC-U-86 | Gerekçe 10 karakter | + | FR-10 | 2.15 FR-10 ret gerekçesi |
-| TC-U-87 | R1: PENDING başvuru varken yeni başvuru | − | BR-07 | 3.3 BR-07 – yeniden başvuru |
-| TC-U-88 | R2: Başvurusu APPROVED olan hesap yeniden başvurur | − | BR-07, SRS 6.3 | 3.3 BR-07 – yeniden başvuru |
-| TC-U-89 | R3: 3 başvurusu yapılmış (son REJECTED, 10 gün önce) | − | BR-07, UC-03 2b | 3.3 BR-07 – yeniden başvuru |
-| TC-U-90 | R4: 1 ret, ret anı + 3 gün | − | BR-07, AC-06.3 | 3.3 BR-07 – yeniden başvuru |
-| TC-U-91 | R4 sınırı: ret anı + 6 gün (aynı saat) | − | BR-07, S-02 | 3.3 BR-07 – yeniden başvuru |
-| TC-U-92 | R5 sınırı: ret anı + 7 gün (aynı saat), 1 ret | + | BR-07, S-02 | 3.3 BR-07 – yeniden başvuru |
+| TC-U-87 | R1: PENDING başvuru varken yeni başvuru | − | BR-07, V-11 | 3.3 BR-07 – yeniden başvuru |
+| TC-U-88 | R2: Başvurusu APPROVED olan hesap yeniden başvurur | − | BR-07, SRS 6.3, V-11 | 3.3 BR-07 – yeniden başvuru |
+| TC-U-89 | R3: 3 başvurusu yapılmış (son REJECTED, 10 gün önce) | − | BR-07, UC-03 2b, V-11 | 3.3 BR-07 – yeniden başvuru |
+| TC-U-90 | R4: 1 ret (01.12.2026 15:00), deneme 04.12.2026 | − | BR-07, AC-06.3, V-08, V-11 | 3.3 BR-07 – yeniden başvuru |
+| TC-U-91 | R4 sınırı: ret 01.12.2026 15:00, deneme 07.12.2026 23:59 (6. takvim günü) | − | BR-07, V-08, V-11 | 3.3 BR-07 – yeniden başvuru |
+| TC-U-92 | R5 sınırı: ret 01.12.2026 15:00, deneme 08.12.2026 00:00 (7. takvim günü), 1 ret | + | BR-07, V-08 | 3.3 BR-07 – yeniden başvuru |
 | TC-U-93 | R5: 2 ret, son ret + 10 gün (3. başvuru) | + | BR-07 | 3.3 BR-07 – yeniden başvuru |
-| TC-U-94 | Zamanlayıcı, now = S + 30 gün (bitiş anı) | + | BR-05, V-02 | 4.1 Abonelik |
+| TC-U-94 | Zamanlayıcı, now = S + 30 gün (bitiş anı) | + | BR-05, FR-12, V-02 | 4.1 Abonelik |
 | TC-U-95 | Zamanlayıcı, now = S + 30 gün − 1 sn | + | BR-05, V-02 | 4.1 Abonelik |
-| TC-U-96 | APPROVED başvuruya reddet ve tekrar onayla | − | FR-10, SRS 6.3 | 4.2 Uzman başvurusu |
-| TC-U-97 | REJECTED başvuruya doğrudan onayla | − | FR-10, SRS 6.3 | 4.2 Uzman başvurusu |
+| TC-U-96 | APPROVED başvuruya reddet ve tekrar onayla | − | FR-10, SRS 6.3, V-11 | 4.2 Uzman başvurusu |
+| TC-U-97 | REJECTED başvuruya doğrudan onayla | − | FR-10, SRS 6.3, V-11 | 4.2 Uzman başvurusu |
 | TC-U-98 | BEKLİYOR madde (bugün) → TAMAMLANDI | + | FR-16, SRS 6.3 | 4.3 Program maddesi |
-| TC-U-99 | BEKLİYOR madde (bugün−7) → ATLANDI | + | FR-16, BR-08 | 4.3 Program maddesi |
+| TC-U-99 | BEKLİYOR madde (bugün−7) → ATLANDI | + | FR-16, BR-08, V-08 | 4.3 Program maddesi |
 | TC-U-100 | TAMAMLANDI → ATLANDI ve geri (bugün−3) | + | FR-16, SRS 6.3 | 4.3 Program maddesi |
-| TC-U-101 | Madde günü bugün−8, TAMAMLANDI işareti | − | FR-16, BR-08 | 4.3 Program maddesi |
+| TC-U-101 | Madde günü bugün−8, TAMAMLANDI işareti | − | FR-16, BR-08, V-08 | 4.3 Program maddesi |
 | TC-U-102 | Madde günü bugün+1, TAMAMLANDI işareti | − | FR-16, BR-08 | 4.3 Program maddesi |
-| TC-U-103 | TAMAMLANDI → BEKLİYOR | − | FR-16, SRS 6.3, S-05 | 4.3 Program maddesi |
-| TC-U-104 | Gün: 3 madde, 2 TAMAMLANDI, 1 ATLANDI | + | FR-16, S-06 | 4.3 Program maddesi |
+| TC-U-103 | TAMAMLANDI → BEKLİYOR | − | FR-16, SRS 6.3, V-11 | 4.3 Program maddesi |
+| TC-U-104 | Gün: 3 madde, 2 TAMAMLANDI, 1 ATLANDI | + | FR-16, V-12 | 4.3 Program maddesi |
 | TC-U-105 | 100 g değeri 8.1, miktar 50 g → 4.05 | − | BR-12 | 6. Error guessing (hata tahmini) |
 | TC-U-106 | 100 g değeri 0.3, miktar 150 g → 0.45 | − | BR-12 | 6. Error guessing (hata tahmini) |
 | TC-U-107 | Saat 23:59:59 → 00:00:00 (Europe/Istanbul) geçişinde "bugün" ve BR-08 | − | BR-08, FR-08, AS-05 | 6. Error guessing (hata tahmini) |
@@ -141,7 +144,7 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-I-07 | Şifre 65 karakter (harf+rakam) | − | FR-01, NFR-06 | 1.1 FR-01 kayıt alanları |
 | TC-I-08 | Şifre "DengeDenge" (rakam yok) | − | FR-01, NFR-06 | 1.1 FR-01 kayıt alanları |
 | TC-I-09 | Şifre "12345678" (harf yok) | − | FR-01, NFR-06 | 1.1 FR-01 kayıt alanları |
-| TC-I-10 | Boy "abc" | − | FR-01, NFR-06 | 1.1 FR-01 kayıt alanları |
+| TC-I-10 | Boy "abc" | − | FR-01, NFR-06, V-07 | 1.1 FR-01 kayıt alanları |
 | TC-I-11 | Kilo "abc" | − | FR-01, NFR-06 | 1.1 FR-01 kayıt alanları |
 | TC-I-12 | Rol = "Admin" | − | FR-01, NFR-05, NFR-06 | 1.1 FR-01 kayıt alanları |
 | TC-I-13 | KVKK kutusu işaretsiz | − | FR-01, NFR-06 | 1.1 FR-01 kayıt alanları |
@@ -161,24 +164,24 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-I-27 | K4: Danışanın başka bir diyetisyene ACTIVE aboneliği var; ikinci diyetisyen | − | BR-03, AC-08.3, SRS 6.1 | 3.1 SRS 6.1 – abonelik başlatma (BR-02, BR-03, BR-04) |
 | TC-I-28 | K5: Koşulların hepsi uygun (12 aktif danışanlı diyetisyen) | + | BR-02, FR-12, FR-13, AC-08.1, V-02 | 3.1 SRS 6.1 – abonelik başlatma (BR-02, BR-03, BR-04) |
 | TC-I-29 | K5 türevi: diyetisyene ACTIVE abonelik varken spor koçuna abonelik | + | BR-03, AC-08.4 | 3.1 SRS 6.1 – abonelik başlatma (BR-02, BR-03, BR-04) |
-| TC-I-30 | K1a: GIF dosyası | − | FR-04, NFR-06, SRS 6.2 | 3.2 SRS 6.2 – fotoğraftan tanıma (FR-04, BR-11) |
-| TC-I-31 | K1b: 11 MB JPG | − | FR-04, SRS 6.2, S-04 | 3.2 SRS 6.2 – fotoğraftan tanıma (FR-04, BR-11) |
+| TC-I-30 | K1a: GIF dosyası | − | FR-04, NFR-06, SRS 6.2, V-10 | 3.2 SRS 6.2 – fotoğraftan tanıma (FR-04, BR-11) |
+| TC-I-31 | K1b: 11 MB JPG | − | FR-04, SRS 6.2, V-09, V-10 | 3.2 SRS 6.2 – fotoğraftan tanıma (FR-04, BR-11) |
 | TC-I-32 | K2: Mock servis 10 sn içinde yanıt vermez | − | FR-04, NFR-02, V-05, AC-03.4 | 3.2 SRS 6.2 – fotoğraftan tanıma (FR-04, BR-11) |
 | TC-I-33 | K2 türevi: Mock servis hata döner / erişilemez | − | FR-04, NFR-09, V-05 | 3.2 SRS 6.2 – fotoğraftan tanıma (FR-04, BR-11) |
 | TC-I-34 | K3: Tüm skorlar < 0.40 | − | BR-11, AC-03.3, SRS 6.2 | 3.2 SRS 6.2 – fotoğraftan tanıma (FR-04, BR-11) |
 | TC-I-35 | K4: Skorlar 0.82, 0.55, 0.20 (2 MB JPG) | + | FR-04, BR-11, AC-03.1 | 3.2 SRS 6.2 – fotoğraftan tanıma (FR-04, BR-11) |
 | TC-I-36 | K4 devamı: aday seçilip 250 g onaylanır | + | FR-04, FR-03, AC-03.2 | 3.2 SRS 6.2 – fotoğraftan tanıma (FR-04, BR-11) |
-| TC-I-37 | R1: Uzman, danışanı olmayan kullanıcının ID'siyle kayıt ister | − | BR-13, NFR-05, AC-09.5, UC-05 6a | 3.4 BR-13 – uzmanın danışan kayıtlarına erişimi |
+| TC-I-37 | R1: Uzman, danışanı olmayan kullanıcının ID'siyle kayıt ister | − | BR-13, NFR-05, FR-15, AC-09.5, UC-05 6a | 3.4 BR-13 – uzmanın danışan kayıtlarına erişimi |
 | TC-I-38 | R2: Abonelik CANCELLED | − | BR-13, NFR-05 | 3.4 BR-13 – uzmanın danışan kayıtlarına erişimi |
 | TC-I-39 | R3: Abonelik EXPIRED | − | BR-13, AC-09.4 | 3.4 BR-13 – uzmanın danışan kayıtlarına erişimi |
-| TC-I-40 | R4: ACTIVE; kayıtlar 24.11.2026 (S−7 gün) ve 05.12.2026 | + | BR-13, FR-14, AC-09.2, S-02 | 3.4 BR-13 – uzmanın danışan kayıtlarına erişimi |
-| TC-I-41 | R5: ACTIVE; kayıt 23.11.2026 (S−8 gün) | − | BR-13, UC-05 6b, S-02 | 3.4 BR-13 – uzmanın danışan kayıtlarına erişimi |
+| TC-I-40 | R4: ACTIVE; kayıtlar 24.11.2026 (S−7 gün) ve 05.12.2026 | + | BR-13, FR-15, AC-09.2, V-08 | 3.4 BR-13 – uzmanın danışan kayıtlarına erişimi |
+| TC-I-41 | R5: ACTIVE; kayıt 23.11.2026 (S−8 gün) | − | BR-13, FR-15, UC-05 6b, V-08 | 3.4 BR-13 – uzmanın danışan kayıtlarına erişimi |
 | TC-I-42 | ACTIVE abonelik iptal edilir (S + 48 saat) | + | FR-12, BR-06, AC-10.1 | 4.1 Abonelik |
-| TC-I-43 | CANCELLED aboneliği tekrar iptal | − | FR-12, AC-10.3 | 4.1 Abonelik |
-| TC-I-44 | EXPIRED aboneliği iptal | − | FR-12, BR-05 | 4.1 Abonelik |
+| TC-I-43 | CANCELLED aboneliği tekrar iptal | − | FR-12, AC-10.3, V-11 | 4.1 Abonelik |
+| TC-I-44 | EXPIRED aboneliği iptal | − | FR-12, BR-05, V-11 | 4.1 Abonelik |
 | TC-I-45 | CANCELLED sonrası aynı uzmana yeniden abone ol | + | FR-12, SRS 6.3 | 4.1 Abonelik |
-| TC-I-46 | EXPIRED aboneliğin odasına mesaj ve günlük özet gönderme | − | BR-05, FR-13, FR-14, AC-09.4 | 4.1 Abonelik |
-| TC-I-47 | CANCELLED aboneliğin odasında uzman program atar/günceller | − | BR-05, FR-14 | 4.1 Abonelik |
+| TC-I-46 | EXPIRED aboneliğin odasına mesaj ve günlük özet gönderme | − | BR-05, FR-13, FR-15, AC-09.4, V-11 | 4.1 Abonelik |
+| TC-I-47 | CANCELLED aboneliğin odasında uzman program atar/günceller | − | BR-05, FR-14, V-11 | 4.1 Abonelik |
 | TC-I-48 | Uzman kaydı (2 MB PDF, 120 karakter özgeçmiş, 750 TL) | + | FR-09, BR-02, AC-06.1 | 4.2 Uzman başvurusu |
 | TC-I-49 | Admin PENDING başvuruyu onaylar | + | FR-10, BR-02, AC-07.1 | 4.2 Uzman başvurusu |
 | TC-I-50 | Admin PENDING başvuruyu 10 karakter gerekçeyle reddeder | + | FR-10, UC-03 4a, V-04 | 4.2 Uzman başvurusu |
@@ -187,7 +190,7 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-I-53 | Uzman, danışanın maddesini işaretlemeye çalışır | − | FR-16, NFR-05 | 4.3 Program maddesi |
 | TC-I-54 | Gönderi/yorum/mesaj metni `<script>alert(1)</script>` ve `<img src=x onerror=…>` | − | NFR-06, FR-17, FR-19, FR-13 | 6. Error guessing (hata tahmini) |
 | TC-I-55 | Besin araması `' OR 1=1 --`; e-posta alanına `a@b.com'; DROP TABLE users;--` | − | NFR-06, NFR-09, FR-03, FR-01 | 6. Error guessing (hata tahmini) |
-| TC-I-56 | Aynı gönderiye çok hızlı art arda iki beğeni isteği | − | FR-19 | 6. Error guessing (hata tahmini) |
+| TC-I-56 | Aynı gönderiye çok hızlı art arda iki beğeni isteği | − | FR-19, AC-11.3 | 6. Error guessing (hata tahmini) |
 | TC-I-57 | Uzmanın 19 aktif danışanı var; iki kullanıcı aynı anda son kontenjana abone olur | − | BR-04, NFR-08, UC-04 5b | 6. Error guessing (hata tahmini) |
 | TC-I-58 | `.jpg` uzantılı ama içeriği PDF/EXE olan fotoğraf, belge ve gönderi görseli | − | NFR-06, FR-04, FR-09, FR-17, BR-09 | 6. Error guessing (hata tahmini) |
 
@@ -200,15 +203,15 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-S-03 | Profilde boy ve kilo güncellenir; önceki gün egzersiz kaydı vardır | + | FR-01, FR-07, BR-12 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-04 | "pil" arar, Pirinç pilavı 200 g Öğle öğününe ekler; miktarı 100 g yapar; siler | + | FR-03, FR-05, AC-02.1, AC-02.2, UC-01 6a | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-05 | Fotoğrafı Tara → mock adaylar → aday seçip 250 g onay; ikinci denemede onaylamadan kapatma | +/− | FR-04, BR-11, AC-03.2, UC-01 1a-4 | 5. Sistem testleri (uçtan uca akışlar) |
-| TC-S-06 | Su hedefi 2000, bardak 250; 1250 ml sonrası bir dokunuş; Geri Al | + | FR-06, AC-04.1, AC-04.2 | 5. Sistem testleri (uçtan uca akışlar) |
+| TC-S-06 | Su hedefi 2000, bardak 250; 1250 ml sonrası bir dokunuş; Geri Al | + | FR-06, AC-04.1, AC-04.2, V-12 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-07 | 70 kg kullanıcı 30 dk koşu ekler, önerilen 280'i 300 yapar; enerji dengesi ve son 7 gün | + | FR-07, FR-08, AC-05.1, AC-05.2, UC-02 6a | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-08 | Uzman başvurusu → admin onayı → kullanıcı uzman listesini uzmanlık alanına göre filtreler | + | FR-09, FR-10, FR-11, BR-02, AC-07.1 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-09 | Kullanıcı diyetisyene abone olur, odaya yönlenir; uzman "Danışanlarım"da danışanı görür | + | FR-12, FR-13, UI-02, AC-08.1 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-10 | Uzman 7 günlük, günde 3 maddelik program atar ve günceller; danışan işaretler, günlük özet gönderir; uzman yanıtlar | + | FR-14, FR-15, FR-16, AC-09.1, AC-09.2, AC-09.3 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-11 | Abonelik 5 gün önce başladı; iptal; ardından odaya mesaj | +/− | FR-12, BR-05, BR-06, AC-10.2 | 5. Sistem testleri (uçtan uca akışlar) |
-| TC-S-12 | 120 karakter + 1 MB JPG + günlük ilerleme kartı paylaşır; başka kullanıcı beğenir, yorumlar; takip + "Takip Ettiklerim" filtresi; kendi gönderisini siler | + | FR-17, FR-18, FR-19, AC-11.1, AC-11.4 | 5. Sistem testleri (uçtan uca akışlar) |
+| TC-S-12 | 120 karakter + 1 MB JPG + günlük ilerleme kartı paylaşır; başka kullanıcı beğenir, yorumlar; takip + "Takip Ettiklerim" filtresi; kendi gönderisini siler | + | FR-17, FR-18, FR-19, AC-11.1, AC-11.3, AC-11.4 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-13 | Akışta 45 gönderi | + | FR-17 | 5. Sistem testleri (uçtan uca akışlar) |
-| TC-S-14 | Kullanıcı kendini takip etmeye çalışır; başkasının gönderisini silmeye çalışır | − | FR-18, FR-17, UC-06 5a, UC-06 3c | 5. Sistem testleri (uçtan uca akışlar) |
+| TC-S-14 | Kullanıcı kendini takip etmeye çalışır; başkasının gönderisini silmeye çalışır | − | FR-18, FR-17, UC-06 5a, UC-06 3c, V-11 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-15 | Tüm ana ekranlar 360 px ve 1280 px genişlikte | + | UI-01 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-16 | "Bugün" paneli 360 × 640 görünümde | + | UI-03 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-17 | Formlarda geçersiz alan | − | UI-04, NFR-06 | 5. Sistem testleri (uçtan uca akışlar) |
@@ -261,7 +264,7 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 
 | Gereksinim | Test sayısı | Test ID'leri |
 |---|---|---|
-| FR-01 | 25 | TC-I-01, TC-I-02, TC-I-03, TC-I-04, TC-I-05, TC-I-06, TC-I-07, TC-I-08, TC-I-09, TC-I-10, TC-I-11, TC-I-12, TC-I-13, TC-I-14, TC-U-17, TC-U-18, TC-U-19, TC-U-20, TC-U-21, TC-U-22, TC-S-01, TC-S-03, TC-I-55, TC-N-17, TC-A-01 |
+| FR-01 | 27 | TC-I-01, TC-I-02, TC-I-03, TC-I-04, TC-I-05, TC-I-06, TC-I-07, TC-I-08, TC-I-09, TC-I-10, TC-I-11, TC-I-12, TC-I-13, TC-I-14, TC-U-17, TC-U-18, TC-U-19, TC-U-20, TC-U-21, TC-U-22, TC-U-111, TC-U-112, TC-S-01, TC-S-03, TC-I-55, TC-N-17, TC-A-01 |
 | FR-02 | 4 | TC-S-01, TC-S-02, TC-N-08, TC-N-09 |
 | FR-03 | 15 | TC-U-09, TC-U-23, TC-U-24, TC-U-25, TC-U-26, TC-U-27, TC-U-28, TC-I-16, TC-I-17, TC-I-18, TC-I-36, TC-S-04, TC-I-55, TC-N-01, TC-A-01 |
 | FR-04 | 17 | TC-U-65, TC-U-66, TC-U-67, TC-U-69, TC-U-72, TC-U-73, TC-U-74, TC-I-30, TC-I-31, TC-I-32, TC-I-33, TC-I-35, TC-I-36, TC-S-05, TC-I-58, TC-N-02, TC-A-02 |
@@ -272,12 +275,12 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | FR-09 | 21 | TC-I-02, TC-I-14, TC-U-01, TC-U-02, TC-U-03, TC-I-15, TC-U-47, TC-U-55, TC-U-58, TC-U-78, TC-U-79, TC-U-80, TC-U-81, TC-U-82, TC-U-83, TC-I-48, TC-I-51, TC-I-52, TC-S-08, TC-I-58, TC-A-04 |
 | FR-10 | 12 | TC-U-84, TC-U-85, TC-U-86, TC-I-49, TC-I-50, TC-U-96, TC-U-97, TC-S-08, TC-S-18, TC-N-10, TC-N-11, TC-A-04 |
 | FR-11 | 4 | TC-I-20, TC-S-08, TC-N-01, TC-A-04 |
-| FR-12 | 18 | TC-I-19, TC-I-20, TC-I-21, TC-U-44, TC-U-47, TC-I-24, TC-I-25, TC-I-26, TC-I-28, TC-I-42, TC-I-43, TC-I-44, TC-I-45, TC-S-09, TC-S-11, TC-N-21, TC-A-05, TC-A-06 |
+| FR-12 | 19 | TC-I-19, TC-I-20, TC-I-21, TC-U-44, TC-U-47, TC-I-24, TC-I-25, TC-I-26, TC-I-28, TC-I-42, TC-U-94, TC-I-43, TC-I-44, TC-I-45, TC-S-09, TC-S-11, TC-N-21, TC-A-05, TC-A-06 |
 | FR-13 | 10 | TC-U-75, TC-U-76, TC-U-77, TC-I-28, TC-I-46, TC-S-09, TC-I-54, TC-N-13, TC-N-21, TC-A-05 |
-| FR-14 | 7 | TC-I-40, TC-I-46, TC-I-47, TC-S-10, TC-N-14, TC-N-15, TC-A-05 |
-| FR-15 | 2 | TC-S-10, TC-A-05 |
+| FR-14 | 5 | TC-I-47, TC-S-10, TC-N-14, TC-N-15, TC-A-05 |
+| FR-15 | 6 | TC-I-37, TC-I-40, TC-I-41, TC-I-46, TC-S-10, TC-A-05 |
 | FR-16 | 10 | TC-U-98, TC-U-99, TC-U-100, TC-U-101, TC-U-102, TC-U-103, TC-I-53, TC-U-104, TC-S-10, TC-A-05 |
-| FR-17 | 13 | TC-U-04, TC-U-05, TC-U-06, TC-U-59, TC-U-60, TC-S-12, TC-S-13, TC-S-14, TC-I-54, TC-I-58, TC-N-01, TC-N-16, TC-A-07 |
+| FR-17 | 14 | TC-U-04, TC-U-05, TC-U-06, TC-U-110, TC-U-59, TC-U-60, TC-S-12, TC-S-13, TC-S-14, TC-I-54, TC-I-58, TC-N-01, TC-N-16, TC-A-07 |
 | FR-18 | 3 | TC-S-12, TC-S-14, TC-A-07 |
 | FR-19 | 9 | TC-U-07, TC-U-08, TC-U-62, TC-U-63, TC-U-64, TC-S-12, TC-I-54, TC-I-56, TC-A-07 |
 | NFR-01 | 1 | TC-N-01 |
@@ -285,7 +288,7 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | NFR-03 | 2 | TC-N-04, TC-N-05 |
 | NFR-04 | 3 | TC-I-01, TC-N-06, TC-N-07 |
 | NFR-05 | 15 | TC-I-12, TC-I-37, TC-I-38, TC-I-53, TC-N-08, TC-N-09, TC-N-10, TC-N-11, TC-N-12, TC-N-13, TC-N-14, TC-N-15, TC-N-16, TC-N-17, TC-A-08 |
-| NFR-06 | 36 | TC-I-03, TC-I-04, TC-I-06, TC-I-07, TC-I-08, TC-I-09, TC-I-10, TC-I-11, TC-I-12, TC-I-13, TC-U-02, TC-U-03, TC-U-05, TC-U-06, TC-U-08, TC-U-20, TC-U-21, TC-U-22, TC-U-23, TC-U-31, TC-U-32, TC-U-34, TC-U-38, TC-U-41, TC-U-43, TC-U-74, TC-U-78, TC-U-80, TC-U-81, TC-U-83, TC-I-30, TC-S-17, TC-I-54, TC-I-55, TC-I-58, TC-N-18 |
+| NFR-06 | 38 | TC-I-03, TC-I-04, TC-I-06, TC-I-07, TC-I-08, TC-I-09, TC-I-10, TC-I-11, TC-I-12, TC-I-13, TC-U-02, TC-U-03, TC-U-05, TC-U-06, TC-U-08, TC-U-20, TC-U-21, TC-U-22, TC-U-111, TC-U-112, TC-U-23, TC-U-31, TC-U-32, TC-U-34, TC-U-38, TC-U-41, TC-U-43, TC-U-74, TC-U-78, TC-U-80, TC-U-81, TC-U-83, TC-I-30, TC-S-17, TC-I-54, TC-I-55, TC-I-58, TC-N-18 |
 | NFR-07 | 2 | TC-N-19, TC-A-01 |
 | NFR-08 | 3 | TC-I-57, TC-N-20, TC-N-21 |
 | NFR-09 | 4 | TC-I-33, TC-I-55, TC-N-22, TC-N-23 |

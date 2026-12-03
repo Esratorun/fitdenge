@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Sürüm | v1.0 – 03.12.2026 |
+| Sürüm | v1.1 – 03.12.2026 (V-07..V-13 eklendi; v1.0 – 03.12.2026 ilk sürüm) |
 | Hazırlayanlar | Esra Torun, Hülya Cerit |
 | Dayanak | SRS v1.0, User Stories v1.0, Use Case Specifications v1.0, Project Vision v1.0 |
 | Üst belge | Software_Test_Plan.md (STP) |
@@ -35,8 +35,10 @@ Ortak beklenen sonuçlar (her negatif testte ayrıca geçerlidir, tabloda tekrar
 - **R-400**: HTTP 400, gövde `{code, message, fieldErrors}`; `fieldErrors` ilgili alanı
   içerir; veritabanında kayıt oluşmaz/değişmez; 500 dönmez (NFR-06, NFR-09).
 - Mesaj metni kabul kriterinde (AC) verilmişse birebir beklenir ve tabloda tırnak içinde
-  yazılır. AC'de metni verilmeyen alanlarda yalnızca alan adı ve HTTP kodu doğrulanır;
-  metin açık nokta **S-01**'dir (bkz. §8).
+  yazılır. AC'de metni verilmeyen alanlarda mesaj AC üslubunda Türkçe yazılır; test
+  HTTP kodunu ve `fieldErrors` içindeki alan adını doğrular, metni doğrulamaz (**V-07**).
+- HTTP kodları: geçersiz girdi, tür ve içerik hatası 400; boyut aşımı 413 (**V-10**);
+  durum ve kural çakışması 409 (**V-11**).
 - Başarılı yanıtın kesin kodu (200/201) SRS'te tanımlı değildir; "2xx" yazılır.
 
 ### 0.3 Sabit test saati
@@ -44,12 +46,12 @@ Ortak beklenen sonuçlar (her negatif testte ayrıca geçerlidir, tabloda tekrar
 Zamana bağlı tüm testler sabitlenebilir saat (clock) bağımlılığıyla yürütülür. Aksi
 belirtilmedikçe **T0 = 08.12.2026 10:00 (Europe/Istanbul)**, "bugün" = 08.12.2026.
 
-### 0.4 Varsayım ve açık nokta gösterimi
+### 0.4 Varsayım gösterimi
 
-SRS'in tek anlamlı olmadığı noktalarda beklenen sonuç, ILERLEME.md'de kayıtlı varsayıma
-(V-01..V-06) göre yazılır ve İzlenen ID sütununda V-xx belirtilir. Kayıtlı varsayımı
-olmayan yeni belirsizlikler S-xx olarak §8'de listelenir; bunlar için beklenen sonuç
-işveren yanıtıyla kesinleşir.
+SRS'in tek anlamlı olmadığı noktalarda beklenen sonuç, kayıtlı varsayımlara (V-01..V-13,
+§8 ve STP §15) göre yazılır ve İzlenen ID sütununda V-xx belirtilir. Varsayımlar işveren
+belgelerine dayanır; işveren farklı yanıt verirse ilgili varsayım Change Request ile
+güncellenir.
 
 ---
 
@@ -82,7 +84,7 @@ Kullanıcı, KVKK işaretli).
 | TC-I-07 | Şifre 65 karakter (harf+rakam) | R-400 (alan: şifre) | − | FR-01, NFR-06 |
 | TC-I-08 | Şifre "DengeDenge" (rakam yok) | R-400 (alan: şifre) | − | FR-01, NFR-06 |
 | TC-I-09 | Şifre "12345678" (harf yok) | R-400 (alan: şifre) | − | FR-01, NFR-06 |
-| TC-I-10 | Boy "abc" | R-400 (alan: boy) | − | FR-01, NFR-06 |
+| TC-I-10 | Boy "abc" | R-400 (alan: boy) | − | FR-01, NFR-06, V-07 |
 | TC-I-11 | Kilo "abc" | R-400 (alan: kilo) | − | FR-01, NFR-06 |
 | TC-I-12 | Rol = "Admin" | R-400 (alan: rol); admin hesabı oluşmaz | − | FR-01, NFR-05, NFR-06 |
 | TC-I-13 | KVKK kutusu işaretsiz | R-400 (alan: KVKK onayı) | − | FR-01, NFR-06 |
@@ -152,8 +154,10 @@ Uzunluk sınırları §2.10'da BVA ile test edilir.
 | Test ID | Girdi / koşul | Beklenen sonuç | +/− | İzlenen ID |
 |---|---|---|---|---|
 | TC-U-20 | Şifre uzunluğu 7 / 8 / 64 / 65 (harf+rakam) | 7 ret, 8 kabul, 64 kabul, 65 ret | +/− | FR-01, NFR-06 |
-| TC-U-21 | Boy 99 / 100 / 250 / 251 cm | 99 ret, 100 kabul, 250 kabul, 251 ret | +/− | FR-01, NFR-06 |
-| TC-U-22 | Kilo 29 / 30 / 300 / 301 kg | 29 ret, 30 kabul, 300 kabul, 301 ret | +/− | FR-01, NFR-06 |
+| TC-U-21 | Boy 99 / 100 / 250 / 251 cm | 99 ret, 100 kabul, 250 kabul, 251 ret | +/− | FR-01, NFR-06, V-13 |
+| TC-U-22 | Kilo 29 / 30 / 300 / 301 kg | 29 ret, 30 kabul, 300 kabul, 301 ret | +/− | FR-01, NFR-06, V-13 |
+| TC-U-111 | Boy 175.5 cm (ondalık) | Ret; 400 (alan: boy) | − | FR-01, NFR-06, V-13, V-07 |
+| TC-U-112 | Kilo 70.5 / 29.9 / 300.1 / 70.55 kg | 70.5 kabul; 29.9 ret; 300.1 ret; 70.55 ret (en fazla bir ondalık) | +/− | FR-01, NFR-06, V-13 |
 
 ### 2.3 FR-03 arama ve miktar
 
@@ -180,8 +184,8 @@ Uzunluk sınırları §2.10'da BVA ile test edilir.
 | TC-U-33 | Bardak 100 / 101 / 999 / 1000 ml | Kabul | + | FR-06 |
 | TC-U-34 | Bardak 1001 ml | Ret (alan: bardak boyutu) | − | FR-06, NFR-06 |
 | TC-U-35 | Bardak boyutu belirtilmemiş | Varsayılan 250 ml | + | FR-06 |
-| TC-U-36 | Hedef 2000, içilen 1250, +1 bardak 250 | İçilen 1500, ilerleme %75 | + | FR-06, AC-04.1 |
-| TC-U-37 | Hedef 2000, içilen 2250 | İlerleme %100 gösterilir (üst sınır) | + | FR-06 |
+| TC-U-36 | Hedef 2000, içilen 1250, +1 bardak 250 | İçilen 1500, ilerleme %75 | + | FR-06, AC-04.1, V-12 |
+| TC-U-37 | Hedef 2000, içilen 2250; hedef 2000, içilen 1250 | %100 gösterilir (üst sınır); 62.5 → %63 (half-up) | + | FR-06, V-12 |
 
 ### 2.5 FR-07 egzersiz süresi ve kalori
 
@@ -215,10 +219,10 @@ Uzunluk sınırları §2.10'da BVA ile test edilir.
 
 | Test ID | Girdi / koşul | Beklenen sonuç | +/− | İzlenen ID |
 |---|---|---|---|---|
-| TC-U-48 | Kayıt tarihi 09.12.2026 (bugün+1) | Ret; "Gelecek tarihe kayıt girilemez" | − | BR-08, AC-05.4 |
-| TC-U-49 | Kayıt tarihi 08.12.2026 (bugün) | Kabul | + | BR-08 |
-| TC-U-50 | Kayıt tarihi 01.12.2026 (bugün−7) | Kabul | + | BR-08, UC-01 5a |
-| TC-U-51 | Kayıt tarihi 30.11.2026 (bugün−8) | Ret (BR-08 mesajı) | − | BR-08, UC-01 5b |
+| TC-U-48 | Kayıt tarihi 09.12.2026 (bugün+1) | Ret; "Gelecek tarihe kayıt girilemez" | − | BR-08, AC-05.4, V-08 |
+| TC-U-49 | Kayıt tarihi 08.12.2026 (bugün) | Kabul | + | BR-08, V-08 |
+| TC-U-50 | Kayıt tarihi 01.12.2026 (bugün−7) | Kabul | + | BR-08, UC-01 5a, V-08 |
+| TC-U-51 | Kayıt tarihi 30.11.2026 (bugün−8) | Ret; 400 (alan: tarih) | − | BR-08, UC-01 5b, V-08, V-07 |
 | TC-I-22 | Öğün, su ve egzersiz uç noktalarına bugün−8 ve bugün+1 tarihli kayıt | Her uç noktada R-400; kayıt yok | − | BR-08, FR-05, FR-06, FR-07 |
 | TC-I-23 | Bugün−8 tarihli mevcut öğün kaydını düzenleme/silme | Ret; kayıt değişmez | − | BR-08, FR-05 |
 
@@ -226,12 +230,13 @@ Uzunluk sınırları §2.10'da BVA ile test edilir.
 
 | Test ID | Girdi / koşul | Beklenen sonuç | +/− | İzlenen ID |
 |---|---|---|---|---|
-| TC-U-52 | Belge 5 MB − 1 bayt (PDF) | Kabul | + | BR-09, S-03 |
-| TC-U-53 | Belge tam 5 MB | Kabul | + | BR-09, S-03 |
-| TC-U-54 | Belge 5 MB + 1 bayt | Ret; "Dosya en fazla 5 MB olabilir" | − | BR-09, AC-06.2, S-03 |
+| TC-U-52 | Belge 5.242.879 bayt (5 MB − 1 bayt, PDF) | Kabul | + | BR-09, V-09 |
+| TC-U-53 | Belge 5.242.880 bayt (tam 5 MB) | Kabul | + | BR-09, V-09 |
+| TC-U-54 | Belge 5.242.881 bayt (5 MB + 1 bayt) | Ret; 413; "Dosya en fazla 5 MB olabilir" | − | BR-09, AC-06.2, V-09, V-10 |
 | TC-U-55 | Belge sayısı 0 | Ret (alan: belgeler) | − | BR-09, FR-09 |
 | TC-U-56 | Belge sayısı 1 | Kabul | + | BR-09 |
 | TC-U-57 | Belge sayısı 3 | Kabul | + | BR-09 |
+| TC-U-110 | Gönderi görseli 5.242.880 / 5.242.881 bayt JPG | 5.242.880 kabul; 5.242.881 ret, 413 | +/− | FR-17, V-09, V-10 |
 | TC-U-58 | Belge sayısı 4 | Ret (alan: belgeler) | − | BR-09, FR-09 |
 
 ### 2.10 BR-10 gönderi ve yorum uzunluğu
@@ -261,9 +266,9 @@ Uzunluk sınırları §2.10'da BVA ile test edilir.
 
 | Test ID | Girdi / koşul | Beklenen sonuç | +/− | İzlenen ID |
 |---|---|---|---|---|
-| TC-U-72 | JPG 10 MB − 1 bayt | Kabul | + | FR-04, S-03 |
-| TC-U-73 | JPG tam 10 MB | Kabul | + | FR-04, S-03 |
-| TC-U-74 | JPG 10 MB + 1 bayt | Ret; servis çağrılmaz (HTTP kodu S-04) | − | FR-04, NFR-06, S-03, S-04 |
+| TC-U-72 | JPG 10.485.759 bayt (10 MB − 1 bayt) | Kabul | + | FR-04, V-09 |
+| TC-U-73 | JPG 10.485.760 bayt (tam 10 MB) | Kabul | + | FR-04, V-09 |
+| TC-U-74 | JPG 10.485.761 bayt (10 MB + 1 bayt) | Ret; 413; servis çağrılmaz | − | FR-04, NFR-06, V-09, V-10 |
 
 ### 2.13 FR-13 mesaj uzunluğu
 
@@ -326,8 +331,8 @@ Uzunluk sınırları §2.10'da BVA ile test edilir.
 
 | Test ID | Girdi / koşul | Beklenen sonuç | +/− | İzlenen ID |
 |---|---|---|---|---|
-| TC-I-30 | K1a: GIF dosyası | 400; mock servis hiç çağrılmaz | − | FR-04, NFR-06, SRS 6.2 |
-| TC-I-31 | K1b: 11 MB JPG | Ret (413, S-04); mock servis hiç çağrılmaz | − | FR-04, SRS 6.2, S-04 |
+| TC-I-30 | K1a: GIF dosyası | 400; mock servis hiç çağrılmaz | − | FR-04, NFR-06, SRS 6.2, V-10 |
+| TC-I-31 | K1b: 11 MB JPG | 413; mock servis hiç çağrılmaz | − | FR-04, SRS 6.2, V-09, V-10 |
 | TC-I-32 | K2: Mock servis 10 sn içinde yanıt vermez | İstek ≤ 10 sn'de sonlanır; 504; zaman aşımı mesajı ve metinle arama önerisi; kayıt yok | − | FR-04, NFR-02, V-05, AC-03.4 |
 | TC-I-33 | K2 türevi: Mock servis hata döner / erişilemez | 503; anlaşılır mesaj; kayıt yok | − | FR-04, NFR-09, V-05 |
 | TC-I-34 | K3: Tüm skorlar < 0.40 | "Besin tanınamadı"; metinle arama yönlendirmesi; kayıt yok | − | BR-11, AC-03.3, SRS 6.2 |
@@ -344,23 +349,24 @@ Uzunluk sınırları §2.10'da BVA ile test edilir.
 | Son ret tarihinden ≥ 7 gün geçti mi? | – | – | – | H | E |
 | Sonuç | Ret | Ret (APPROVED son durum) | Ret (hak bitti) | Ret, yeniden başvuru tarihi gösterilir | Yeni PENDING başvuru |
 
-HTTP kodu S-05'ya bağlıdır; tüm ret kurallarında başvuru oluşmaz ve neden gösterilir (UC-03 2b).
-Sınırlar (ret + 6 gün ret, ret + 7 gün kabul) hem takvim günü hem 168 saat yorumunda aynı
-sonucu verecek anlarda seçilmiştir (bkz. S-02).
+Tüm ret kurallarında HTTP 409 döner (V-11), başvuru oluşmaz ve neden gösterilir (UC-03 2b).
+"Gün" Europe/Istanbul takvim günüdür (V-08): ret tarihi 01.12.2026 ise yeniden başvuru
+08.12.2026 00:00'dan itibaren mümkündür.
 
 | Test ID | Girdi / koşul | Beklenen sonuç | +/− | İzlenen ID |
 |---|---|---|---|---|
-| TC-U-87 | R1: PENDING başvuru varken yeni başvuru | Ret; başvuru oluşmaz | − | BR-07 |
-| TC-U-88 | R2: Başvurusu APPROVED olan hesap yeniden başvurur | Ret | − | BR-07, SRS 6.3 |
-| TC-U-89 | R3: 3 başvurusu yapılmış (son REJECTED, 10 gün önce) | Ret; hak bitti nedeni | − | BR-07, UC-03 2b |
-| TC-U-90 | R4: 1 ret, ret anı + 3 gün | Ret; yeniden başvuru tarihi (ret + 7 gün) gösterilir | − | BR-07, AC-06.3 |
-| TC-U-91 | R4 sınırı: ret anı + 6 gün (aynı saat) | Ret | − | BR-07, S-02 |
-| TC-U-92 | R5 sınırı: ret anı + 7 gün (aynı saat), 1 ret | Yeni PENDING başvuru | + | BR-07, S-02 |
+| TC-U-87 | R1: PENDING başvuru varken yeni başvuru | Ret, 409; başvuru oluşmaz | − | BR-07, V-11 |
+| TC-U-88 | R2: Başvurusu APPROVED olan hesap yeniden başvurur | Ret, 409 | − | BR-07, SRS 6.3, V-11 |
+| TC-U-89 | R3: 3 başvurusu yapılmış (son REJECTED, 10 gün önce) | Ret, 409; hak bitti nedeni | − | BR-07, UC-03 2b, V-11 |
+| TC-U-90 | R4: 1 ret (01.12.2026 15:00), deneme 04.12.2026 | Ret, 409; yeniden başvuru tarihi 08.12.2026 gösterilir | − | BR-07, AC-06.3, V-08, V-11 |
+| TC-U-91 | R4 sınırı: ret 01.12.2026 15:00, deneme 07.12.2026 23:59 (6. takvim günü) | Ret, 409 | − | BR-07, V-08, V-11 |
+| TC-U-92 | R5 sınırı: ret 01.12.2026 15:00, deneme 08.12.2026 00:00 (7. takvim günü), 1 ret | Yeni PENDING başvuru | + | BR-07, V-08 |
 | TC-U-93 | R5: 2 ret, son ret + 10 gün (3. başvuru) | Yeni PENDING başvuru | + | BR-07 |
 
 ### 3.4 BR-13 – uzmanın danışan kayıtlarına erişimi
 
-Abonelik başlangıcı S = 01.12.2026 10:00. Pencere: başlangıçtan önceki 7 gün ve sonrası.
+Abonelik başlangıcı S = 01.12.2026 10:00. Pencere: başlangıç tarihinden 7 takvim günü öncesi
+(24.11.2026 00:00, Europe/Istanbul) ve sonrası (V-08).
 
 | Koşul / Kural | R1 | R2 | R3 | R4 | R5 |
 |---|---|---|---|---|---|
@@ -371,11 +377,11 @@ Abonelik başlangıcı S = 01.12.2026 10:00. Pencere: başlangıçtan önceki 7 
 
 | Test ID | Girdi / koşul | Beklenen sonuç | +/− | İzlenen ID |
 |---|---|---|---|---|
-| TC-I-37 | R1: Uzman, danışanı olmayan kullanıcının ID'siyle kayıt ister | 403 | − | BR-13, NFR-05, AC-09.5, UC-05 6a |
+| TC-I-37 | R1: Uzman, danışanı olmayan kullanıcının ID'siyle kayıt ister | 403 | − | BR-13, NFR-05, FR-15, AC-09.5, UC-05 6a |
 | TC-I-38 | R2: Abonelik CANCELLED | 403 | − | BR-13, NFR-05 |
 | TC-I-39 | R3: Abonelik EXPIRED | 403; uzman kayıtları göremez | − | BR-13, AC-09.4 |
-| TC-I-40 | R4: ACTIVE; kayıtlar 24.11.2026 (S−7 gün) ve 05.12.2026 | Her iki tarih döner; salt okunur (PUT/DELETE 403) | + | BR-13, FR-14, AC-09.2, S-02 |
-| TC-I-41 | R5: ACTIVE; kayıt 23.11.2026 (S−8 gün) | O kayıt dönmez | − | BR-13, UC-05 6b, S-02 |
+| TC-I-40 | R4: ACTIVE; kayıtlar 24.11.2026 (S−7 gün) ve 05.12.2026 | Her iki tarih döner; salt okunur (PUT/DELETE 403) | + | BR-13, FR-15, AC-09.2, V-08 |
+| TC-I-41 | R5: ACTIVE; kayıt 23.11.2026 (S−8 gün) | O kayıt dönmez | − | BR-13, FR-15, UC-05 6b, V-08 |
 
 ---
 
@@ -401,18 +407,18 @@ stateDiagram-v2
 | CANCELLED | İptal | – | Hayır → 409 |
 | EXPIRED | İptal | – | Hayır → 409 |
 | CANCELLED / EXPIRED | Abone ol | Yeni kayıt ACTIVE; eski kayıt değişmez | Evet (yeni kayıt) |
-| CANCELLED / EXPIRED | Odaya mesaj/program/özet | – | Hayır (BR-05 salt okunur) |
+| CANCELLED / EXPIRED | Odaya mesaj/program/özet | – | Hayır (BR-05 salt okunur) → 409 |
 
 | Test ID | Girdi / koşul | Beklenen sonuç | +/− | İzlenen ID |
 |---|---|---|---|---|
 | TC-I-42 | ACTIVE abonelik iptal edilir (S + 48 saat) | CANCELLED; %100 iade kaydı; oda salt okunur | + | FR-12, BR-06, AC-10.1 |
-| TC-U-94 | Zamanlayıcı, now = S + 30 gün (bitiş anı) | EXPIRED | + | BR-05, V-02 |
+| TC-U-94 | Zamanlayıcı, now = S + 30 gün (bitiş anı) | EXPIRED | + | BR-05, FR-12, V-02 |
 | TC-U-95 | Zamanlayıcı, now = S + 30 gün − 1 sn | ACTIVE kalır | + | BR-05, V-02 |
-| TC-I-43 | CANCELLED aboneliği tekrar iptal | 409; kayıtlar (durum, iade) değişmez | − | FR-12, AC-10.3 |
-| TC-I-44 | EXPIRED aboneliği iptal | 409; kayıtlar değişmez | − | FR-12, BR-05 |
+| TC-I-43 | CANCELLED aboneliği tekrar iptal | 409; kayıtlar (durum, iade) değişmez | − | FR-12, AC-10.3, V-11 |
+| TC-I-44 | EXPIRED aboneliği iptal | 409; kayıtlar değişmez | − | FR-12, BR-05, V-11 |
 | TC-I-45 | CANCELLED sonrası aynı uzmana yeniden abone ol | Yeni abonelik kaydı ACTIVE; eski kayıt CANCELLED kalır | + | FR-12, SRS 6.3 |
-| TC-I-46 | EXPIRED aboneliğin odasına mesaj ve günlük özet gönderme | Gönderilmez; "Abonelik sona erdi" uyarısı (HTTP kodu S-05) | − | BR-05, FR-13, FR-14, AC-09.4 |
-| TC-I-47 | CANCELLED aboneliğin odasında uzman program atar/günceller | Ret; program değişmez | − | BR-05, FR-14 |
+| TC-I-46 | EXPIRED aboneliğin odasına mesaj ve günlük özet gönderme | Gönderilmez, 409; "Abonelik sona erdi" uyarısı | − | BR-05, FR-13, FR-15, AC-09.4, V-11 |
+| TC-I-47 | CANCELLED aboneliğin odasında uzman program atar/günceller | Ret, 409; program değişmez | − | BR-05, FR-14, V-11 |
 
 ### 4.2 Uzman başvurusu
 
@@ -432,16 +438,16 @@ stateDiagram-v2
 | PENDING | Reddet (gerekçe ≥ 10) | REJECTED | Evet |
 | REJECTED | Yeniden başvur [BR-07 sağlanır] | PENDING | Evet |
 | REJECTED | Yeniden başvur [BR-07 sağlanmaz] | REJECTED | Hayır (§3.3) |
-| APPROVED | Reddet / onayla / yeniden başvur | – | Hayır (son durum) |
-| REJECTED | Onayla (doğrudan) | – | Hayır |
+| APPROVED | Reddet / onayla / yeniden başvur | – | Hayır (son durum) → 409 |
+| REJECTED | Onayla (doğrudan) | – | Hayır → 409 |
 
 | Test ID | Girdi / koşul | Beklenen sonuç | +/− | İzlenen ID |
 |---|---|---|---|---|
 | TC-I-48 | Uzman kaydı (2 MB PDF, 120 karakter özgeçmiş, 750 TL) | PENDING; "Başvurunuz incelemede"; uzman listede yok | + | FR-09, BR-02, AC-06.1 |
 | TC-I-49 | Admin PENDING başvuruyu onaylar | APPROVED; "Onaylı Uzman" rozeti; uzman listede | + | FR-10, BR-02, AC-07.1 |
 | TC-I-50 | Admin PENDING başvuruyu 10 karakter gerekçeyle reddeder | REJECTED; uzman gerekçeyi ve ret + 7 gün tarihini görür | + | FR-10, UC-03 4a, V-04 |
-| TC-U-96 | APPROVED başvuruya reddet ve tekrar onayla | Ret; durum APPROVED kalır (HTTP kodu S-05) | − | FR-10, SRS 6.3 |
-| TC-U-97 | REJECTED başvuruya doğrudan onayla | Ret; durum REJECTED kalır | − | FR-10, SRS 6.3 |
+| TC-U-96 | APPROVED başvuruya reddet ve tekrar onayla | Ret, 409; durum APPROVED kalır | − | FR-10, SRS 6.3, V-11 |
+| TC-U-97 | REJECTED başvuruya doğrudan onayla | Ret, 409; durum REJECTED kalır | − | FR-10, SRS 6.3, V-11 |
 | TC-I-51 | PENDING uzman giriş yapar | "Başvuru durumu" ekranı; uzman sayfaları (ör. Danışanlarım) 403 | − | FR-09, UI-02, V-04 |
 | TC-I-52 | REJECTED uzman giriş yapar | "Başvuru durumu" ekranında gerekçe ve yeniden başvuru tarihi; uzman sayfaları 403 | − | FR-09, UI-02, V-04 |
 
@@ -460,21 +466,21 @@ stateDiagram-v2
 |---|---|---|---|
 | BEKLİYOR | Tamamlandı / Atlandı işareti (madde günü bugün…bugün−7) | TAMAMLANDI / ATLANDI | Evet |
 | TAMAMLANDI ↔ ATLANDI | Değiştir (madde günü bugün…bugün−7) | ATLANDI / TAMAMLANDI | Evet |
-| Herhangi | İşaret, madde günü bugün−8 veya daha eski | – | Hayır (BR-08) |
-| Herhangi | İşaret, madde günü gelecekte | – | Hayır (BR-08) |
-| TAMAMLANDI / ATLANDI | BEKLİYOR'a geri alma | – | Hayır (SRS 6.3'te tanımlı değil; HTTP kodu S-05) |
+| Herhangi | İşaret, madde günü bugün−8 veya daha eski | – | Hayır (BR-08) → 400 |
+| Herhangi | İşaret, madde günü gelecekte | – | Hayır (BR-08) → 400 |
+| TAMAMLANDI / ATLANDI | BEKLİYOR'a geri alma | – | Hayır (SRS 6.3'te tanımlı değil) → 409 |
 | Herhangi | Uzmanın işaretlemesi | – | Hayır (FR-16: işaretleyen danışandır) → 403 |
 
 | Test ID | Girdi / koşul | Beklenen sonuç | +/− | İzlenen ID |
 |---|---|---|---|---|
 | TC-U-98 | BEKLİYOR madde (bugün) → TAMAMLANDI | TAMAMLANDI | + | FR-16, SRS 6.3 |
-| TC-U-99 | BEKLİYOR madde (bugün−7) → ATLANDI | ATLANDI | + | FR-16, BR-08 |
+| TC-U-99 | BEKLİYOR madde (bugün−7) → ATLANDI | ATLANDI | + | FR-16, BR-08, V-08 |
 | TC-U-100 | TAMAMLANDI → ATLANDI ve geri (bugün−3) | Her iki geçiş kabul | + | FR-16, SRS 6.3 |
-| TC-U-101 | Madde günü bugün−8, TAMAMLANDI işareti | Ret; durum değişmez | − | FR-16, BR-08 |
+| TC-U-101 | Madde günü bugün−8, TAMAMLANDI işareti | Ret, 400; durum değişmez | − | FR-16, BR-08, V-08 |
 | TC-U-102 | Madde günü bugün+1, TAMAMLANDI işareti | Ret; "Gelecek tarihe kayıt girilemez" | − | FR-16, BR-08 |
-| TC-U-103 | TAMAMLANDI → BEKLİYOR | Ret; durum değişmez | − | FR-16, SRS 6.3, S-05 |
+| TC-U-103 | TAMAMLANDI → BEKLİYOR | Ret, 409; durum değişmez | − | FR-16, SRS 6.3, V-11 |
 | TC-I-53 | Uzman, danışanın maddesini işaretlemeye çalışır | 403; durum değişmez | − | FR-16, NFR-05 |
-| TC-U-104 | Gün: 3 madde, 2 TAMAMLANDI, 1 ATLANDI | Uyum yüzdesi 2/3 × 100 (yuvarlama S-06) | + | FR-16, S-06 |
+| TC-U-104 | Gün: 3 madde, 2 TAMAMLANDI, 1 ATLANDI | Uyum yüzdesi %67 (66.67 → tam sayıya half-up) | + | FR-16, V-12 |
 
 ---
 
@@ -491,15 +497,15 @@ servisi mock'tur.
 | TC-S-03 | Profilde boy ve kilo güncellenir; önceki gün egzersiz kaydı vardır | Profil güncellenir; geçmiş egzersizin kalorisi ve saklanan kilosu değişmez, yeni kayıt yeni kiloyla hesaplanır | + | FR-01, FR-07, BR-12 |
 | TC-S-04 | "pil" arar, Pirinç pilavı 200 g Öğle öğününe ekler; miktarı 100 g yapar; siler | Öğle listesinde görünür, günlük toplam +260.0; düzenlemede 130.0; silmede toplamdan düşer; öğün bazlı ve toplam makrolar doğru | + | FR-03, FR-05, AC-02.1, AC-02.2, UC-01 6a |
 | TC-S-05 | Fotoğrafı Tara → mock adaylar → aday seçip 250 g onay; ikinci denemede onaylamadan kapatma | Onayda kayıt oluşur; kapatmada kayıt yok | +/− | FR-04, BR-11, AC-03.2, UC-01 1a-4 |
-| TC-S-06 | Su hedefi 2000, bardak 250; 1250 ml sonrası bir dokunuş; Geri Al | 1500 ml / %75; Geri Al sonrası 1250 ml ve önceki ilerleme değeri | + | FR-06, AC-04.1, AC-04.2 |
+| TC-S-06 | Su hedefi 2000, bardak 250; 1250 ml sonrası bir dokunuş; Geri Al | 1500 ml / %75; Geri Al sonrası 1250 ml / %63 (62.5 half-up) | + | FR-06, AC-04.1, AC-04.2, V-12 |
 | TC-S-07 | 70 kg kullanıcı 30 dk koşu ekler, önerilen 280'i 300 yapar; enerji dengesi ve son 7 gün | Kayıt 300 kcal; alınan/yakılan/net doğru; 7 günlük net liste | + | FR-07, FR-08, AC-05.1, AC-05.2, UC-02 6a |
 | TC-S-08 | Uzman başvurusu → admin onayı → kullanıcı uzman listesini uzmanlık alanına göre filtreler | Listede ad, uzmanlık, özgeçmiş, ücret, kontenjan; rozet görünür; PENDING/REJECTED uzman görünmez | + | FR-09, FR-10, FR-11, BR-02, AC-07.1 |
 | TC-S-09 | Kullanıcı diyetisyene abone olur, odaya yönlenir; uzman "Danışanlarım"da danışanı görür | ACTIVE; bitiş başlangıç + 30 gün; oda açık; iki taraf mesajlaşır, mesajlar zaman sırasında | + | FR-12, FR-13, UI-02, AC-08.1 |
 | TC-S-10 | Uzman 7 günlük, günde 3 maddelik program atar ve günceller; danışan işaretler, günlük özet gönderir; uzman yanıtlar | Program gün gün görünür; güncel hal görünür; uyum yüzdesi uzmanda; "Günlük özet" kartı ve yanıt odada | + | FR-14, FR-15, FR-16, AC-09.1, AC-09.2, AC-09.3 |
 | TC-S-11 | Abonelik 5 gün önce başladı; iptal; ardından odaya mesaj | CANCELLED; iade 0; oda salt okunur, mesaj gönderilmez | +/− | FR-12, BR-05, BR-06, AC-10.2 |
-| TC-S-12 | 120 karakter + 1 MB JPG + günlük ilerleme kartı paylaşır; başka kullanıcı beğenir, yorumlar; takip + "Takip Ettiklerim" filtresi; kendi gönderisini siler | Gönderi en üstte, özetle; beğeni +1; yorum görünür; filtre yalnızca takip edilenler; silinen gönderi akıştan kalkar | + | FR-17, FR-18, FR-19, AC-11.1, AC-11.4 |
+| TC-S-12 | 120 karakter + 1 MB JPG + günlük ilerleme kartı paylaşır; başka kullanıcı beğenir, yorumlar; takip + "Takip Ettiklerim" filtresi; kendi gönderisini siler | Gönderi en üstte, özetle; beğeni +1; yorum görünür; filtre yalnızca takip edilenler; silinen gönderi akıştan kalkar | + | FR-17, FR-18, FR-19, AC-11.1, AC-11.3, AC-11.4 |
 | TC-S-13 | Akışta 45 gönderi | Sayfa 1: en yeni 20; sayfa 2: 20; sayfa 3: 5; sıra en yeni üstte | + | FR-17 |
-| TC-S-14 | Kullanıcı kendini takip etmeye çalışır; başkasının gönderisini silmeye çalışır | Takip reddedilir (S-05); silme 403 | − | FR-18, FR-17, UC-06 5a, UC-06 3c |
+| TC-S-14 | Kullanıcı kendini takip etmeye çalışır; başkasının gönderisini silmeye çalışır | Takip reddedilir, 409; silme 403 | − | FR-18, FR-17, UC-06 5a, UC-06 3c, V-11 |
 | TC-S-15 | Tüm ana ekranlar 360 px ve 1280 px genişlikte | Yatay kaydırma yok (`scrollWidth ≤ clientWidth`) | + | UI-01 |
 | TC-S-16 | "Bugün" paneli 360 × 640 görünümde | Su ekleme ve "Fotoğrafı Tara" düğmeleri kaydırmadan görünür | + | UI-03 |
 | TC-S-17 | Formlarda geçersiz alan | Hata mesajı ilgili alanın yanında ve Türkçe | − | UI-04, NFR-06 |
@@ -513,7 +519,7 @@ servisi mock'tur.
 |---|---|---|---|---|
 | TC-I-54 | Gönderi/yorum/mesaj metni `<script>alert(1)</script>` ve `<img src=x onerror=…>` | Kaydedilir ama işlenmeden (kaçışlı) gösterilir; script çalışmaz | − | NFR-06, FR-17, FR-19, FR-13 |
 | TC-I-55 | Besin araması `' OR 1=1 --`; e-posta alanına `a@b.com'; DROP TABLE users;--` | Arama normal sonuç/"Sonuç bulunamadı"; kayıt R-400; tablo ve veri sağlam; 500 yok | − | NFR-06, NFR-09, FR-03, FR-01 |
-| TC-I-56 | Aynı gönderiye çok hızlı art arda iki beğeni isteği | Kullanıcı başına en fazla 1 beğeni; sayı 2 olmaz | − | FR-19 |
+| TC-I-56 | Aynı gönderiye çok hızlı art arda iki beğeni isteği | Kullanıcı başına en fazla 1 beğeni; sayı 2 olmaz | − | FR-19, AC-11.3 |
 | TC-I-57 | Uzmanın 19 aktif danışanı var; iki kullanıcı aynı anda son kontenjana abone olur | Yalnızca biri 2xx, diğeri 409; aktif sayı 20'yi aşmaz | − | BR-04, NFR-08, UC-04 5b |
 | TC-U-105 | 100 g değeri 8.1, miktar 50 g → 4.05 | 4.1 (half-up); float ile 4.0 çıkardı | − | BR-12 |
 | TC-U-106 | 100 g değeri 0.3, miktar 150 g → 0.45 | 0.5 | − | BR-12 |
@@ -577,21 +583,28 @@ yetkisiz erişim senaryosu vardır; hedef %100 ret.
 
 ---
 
-## 8. Açık noktalar (yeni belirsizlikler)
+## 8. Varsayımlar
 
-Kayıtlı varsayımlar (V-01..V-06) dışındaki belirsizliklerdir. Varsayım yapılmamış, beklenen
-sonuç işveren yanıtıyla kesinleşecektir. Sınırlar mümkün olduğunda her iki yorumda da aynı
-sonucu verecek noktalardan seçilmiştir.
+SRS'in tek anlamlı olmadığı noktalarda aşağıdaki varsayımlar geçerlidir. Hepsi işveren
+belgelerine dayanır; ilgili testlerin İzlenen ID sütununda V-xx olarak belirtilir. İşveren
+farklı bir yanıt verirse ilgili varsayım Change Request ile güncellenir; etkilenen testler
+retest edilir ve regresyon yürütülür.
 
-| ID | İlgili gereksinim | Soru | Etkilenen tasarım |
-|---|---|---|---|
-| S-01 | NFR-06, UI-04, FR-01, FR-06, FR-07, FR-09, BR-08, BR-09, BR-10 | AC'de metni verilmeyen alan hataları (boy, kilo, şifre, KVKK, bardak, kalori, özgeçmiş, ücret, belge türü/sayısı, BR-08 geçmiş tarih, yorum) için birebir Türkçe mesaj metni nedir? | Mesaj metni doğrulaması; şimdilik alan + HTTP kodu |
-| S-02 | BR-07, BR-13 | "7 gün" sınırları takvim günü mü, 168 saat mi? BR-13'te başlangıç−7. gün dahil mi? | §3.3 ve §3.4 ara değerleri |
-| S-03 | FR-04, BR-09, FR-17 | "MB" 1.000.000 bayt mı, 1.048.576 bayt mı? | §2.9, §2.12 bayt değerleri (testler sabit üzerinden parametrik) |
-| S-04 | FR-04, SRS 5.2, 6.2 | Boyut aşımı 413, tür hatası 400 mı? Belge (BR-09) ve gönderi görseli boyut aşımında hangi kod? | §2.12, §3.2 K1 |
-| S-05 | BR-05, BR-07, FR-10, FR-16, FR-18 | Durum çakışmalarında HTTP kodu (salt okunur odaya yazma, BR-07 reddi, APPROVED başvuruya işlem, BEKLİYOR'a geri alma, kendini takip): 400, 403 veya 409? | §3.3, §4, TC-S kendini takip |
-| S-06 | FR-16, FR-06 | Uyum ve su ilerleme yüzdesi nasıl yuvarlanır/gösterilir (ör. 2/3 = %66.7 mi %67 mi)? | §4.3 uyum testi, §2.4 |
-| S-07 | FR-01 | Boy ve kilo ondalık değer kabul ediyor mu (ör. 70.5 kg)? | §1.1, §2.2 (şimdilik yalnızca tam sayı sınırları) |
+| ID | İlgili gereksinim | Varsayım | Dayanak | Etkilenen tasarım |
+|---|---|---|---|---|
+| V-01 | BR-06 | Başlangıçtan itibaren geçen süre 72:00 dahil olmak üzere 72 saate kadar ise %100 iade; 72:01 ve sonrası %0. | "ilk 72 saat içinde" ifadesi 72. saati kapsar. | §2.7 |
+| V-02 | BR-05 | Bitiş = başlangıç + 30 gün (aynı saat); zamanlayıcı bitiş anı geçmiş ACTIVE abonelikleri EXPIRED yapar. | UC-04 adım 6, AC-08.1. | §3.1, §4.1 |
+| V-03 | AS-03, BR-11 | Besin veritabanındaki bir kayda eşlenemeyen aday elenir; eşik ve eşleme sonrası aday kalmazsa "Besin tanınamadı". | Kayıt FR-03 hesabıyla oluşur, veritabanı değeri gerekir. | §2.11 |
+| V-04 | UI-02, FR-09 | PENDING veya REJECTED uzman girişte "Başvuru durumu" ekranına yönlenir; REJECTED ise gerekçe ve yeniden başvuru tarihi (ret+7 gün) görünür; uzman sayfaları 403 döner. | UC-03 alternatif akış 4a. | §4.2 |
+| V-05 | SRS 5.3 | AI zaman aşımı 504, servis hatası veya erişilemezlik 503. | SRS 5.3 "504/503". | §3.2, §7 |
+| V-06 | FR-01, FR-09, BR-01 | Uzmanlar da FR-01 kayıt formunu kullanır; 18 yaş sınırı ve KVKK açık rıza onayı onlar için de geçerlidir. | FR-09 uzman kaydını FR-01'in uzantısı olarak tanımlar. | §1.1, §2.1 |
+| V-07 | UI-04, SRS 5.2 | AC'de metni verilmeyen hata mesajları AC'deki üslupla Türkçe yazılır; testler AC'de metin varsa birebir mesajı, yoksa HTTP kodunu ve `fieldErrors` içindeki alan adını doğrular. | UI-04 hata mesajlarının alanın yanında ve Türkçe gösterilmesini ister ama metin vermez; SRS 5.2 hata gövdesini `{code, message, fieldErrors}` olarak tanımlar; AC'ler (ör. AC-02.3, AC-04.3, AC-05.3) üslubu örnekler. | §0.2, tüm negatif testler |
+| V-08 | BR-07, BR-08, BR-13 | "Gün" Europe/Istanbul takvim günüdür. BR-07: yeniden başvuru, ret tarihinden en az 7 takvim günü sonra. BR-08: bugün ile bugün−7 arası geçerli. BR-13: abonelik başlangıç tarihinden 7 takvim günü öncesinden itibaren. Abonelik süresi V-02'ye tabidir. | AS-05 tüm zamanları Europe/Istanbul tanımlar; SRS 6 BR-08 için "bugün+1, bugün, bugün−7, bugün−8" tarih sınırlarını önerir; UC-03 4a yeniden başvuruyu tarih olarak (ret + 7 gün) gösterir; takip kayıtları (öğün, su, egzersiz) güne bağlıdır. | §2.8, §3.3, §3.4, §4.3 |
+| V-09 | FR-04, FR-17, BR-09 | 1 MB = 1.048.576 bayt (5 MB = 5.242.880, 10 MB = 10.485.760 bayt). | SRS ve AC'ler "MB" birimini tanımlamaz; kullanıcının telefon ve bilgisayarda gördüğü dosya boyutu ikili tabanlıdır; AC-06.2'deki 6 MB ret örneği her iki tanımla tutarlıdır ve ikili tanım kullanıcı aleyhine erken ret üretmez. | §2.9, §2.12, §3.2 |
+| V-10 | SRS 5.2, SRS 6.2 K1 | Boyut aşımı 413; tür, içerik ve diğer geçersiz girdiler 400. | SRS 6.2 K1 "Ret (400/413)" iki kodu birlikte verir; SRS 5.2 hata kodu listesinde 413 yer alır ve HTTP'de "içerik çok büyük" anlamındadır; NFR-06 geçersiz girdi için 400 ister. | §2.9, §2.12, §3.2 |
+| V-11 | AC-10.3, BR-04, SRS 6.1 | Durum ve kural çakışmaları 409 (ör. iptal edilmiş aboneliğe iptal, salt okunur odaya yazma, BR-07 reddi, son durumdaki başvuruya işlem, program maddesini BEKLİYOR'a geri alma, kendini takip). | AC-10.3 iptal edilmiş aboneliğin tekrar iptalini 409 ile reddeder; BR-04 kontenjan dolu durumunu, SRS 6.1 K2–K4 kural çakışmalarını 409 ile reddeder. | §3.3, §4, TC-S-14 |
+| V-12 | FR-06, FR-16 | Yüzdeler tam sayıya ROUND_HALF_UP ile yuvarlanır; FR-06'da gösterim en fazla %100'dür. | FR-06 "en fazla %100 gösterilir" der; AC-04.1 yüzdeyi tam sayı (%75) gösterir; BR-12 sayısal yuvarlamada half-up yöntemini belirler. | §2.4, §4.3, TC-S-06 |
+| V-13 | FR-01 | Boy tam sayıdır (cm); kilo en fazla bir ondalık basamak alır. | FR-01 boyu cm, kiloyu kg aralığıyla verir; AC-01.1 tam değerler (175 cm, 70 kg) kullanır; kilo BR-12 egzersiz hesabına girer ve bir ondalık hassasiyet yeterlidir, boyu kullanan bir hesap yoktur. | §1.1, §2.2 |
 
 ---
 
