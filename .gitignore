@@ -1,0 +1,26 @@
+# Ortam değişkenleri
+.env
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Yüklenen dosyalar
+uploads/
+
+# Veritabanı dosyaları
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+desktop.ini
