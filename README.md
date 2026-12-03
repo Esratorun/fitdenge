@@ -45,6 +45,7 @@ _Hazırlanıyor._
 |---|---|
 | `01_Requirements/` | İşveren ekipten gelen gereksinim belgeleri (içerikleri değiştirilmez) |
 | `02_Test_Planning/` | Test planı (STP) ve test tasarım belgeleri |
+| `02_Test_Planning/source/` | Belge kaynakları (Markdown) ve Excel/PDF üreten script'ler |
 | `02_Test_Planning/Test_Data/` | Test verileri |
 | `03_Application/src/` | Uygulama kaynak kodu |
 | `03_Application/tests/` | Otomatik testler |
@@ -65,7 +66,12 @@ _Hazırlanıyor._
 | User Stories ve Acceptance Criteria | [01_Requirements/User_Stories.pdf](01_Requirements/User_Stories.pdf) |
 | Use Case Specifications | [01_Requirements/Use_Case_Specs.pdf](01_Requirements/Use_Case_Specs.pdf) |
 | Requirements Review Raporu | [01_Requirements/Requirements_Review.pdf](01_Requirements/Requirements_Review.pdf) |
-| Yazılım Test Planı (STP) | `02_Test_Planning/` – hazırlanıyor |
+| Yazılım Test Planı (STP) | [02_Test_Planning/Software_Test_Plan.pdf](02_Test_Planning/Software_Test_Plan.pdf) (kaynak: [Software_Test_Plan.md](02_Test_Planning/source/Software_Test_Plan.md)) |
+| Test tasarımı | [02_Test_Planning/Test_Design.pdf](02_Test_Planning/Test_Design.pdf) (kaynak: [Test_Design.md](02_Test_Planning/source/Test_Design.md)) |
+| Test ID listesi | [02_Test_Planning/source/test_id_listesi.md](02_Test_Planning/source/test_id_listesi.md) |
+| Risk analizi | [02_Test_Planning/Risk_Analysis.xlsx](02_Test_Planning/Risk_Analysis.xlsx) |
+| Test durumları | [02_Test_Planning/Test_Cases.xlsx](02_Test_Planning/Test_Cases.xlsx) |
+| İzlenebilirlik matrisi (RTM) | [02_Test_Planning/Traceability_Matrix.xlsx](02_Test_Planning/Traceability_Matrix.xlsx) |
 | Test verileri | `02_Test_Planning/Test_Data/` – hazırlanıyor |
 | Statik doğrulama raporu | `04_Static_Verification/` – hazırlanıyor |
 | Dinamik test raporu | `05_Dynamic_Testing/` – hazırlanıyor |
