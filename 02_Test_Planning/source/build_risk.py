@@ -110,13 +110,14 @@ RISKS = [
      "NFR-07", 3, 3,
      "Gönüllüleri planlama aşamasında belirleme; kısa (≤ 15 dk) oturum; "
      "uzaktan ekran paylaşımlı seçenek.", EKIP),
-    ("R-20", "Proje", "SRS belirsizliklerine dayalı varsayımların (V-01..V-13: iade sınırı, "
+    ("R-20", "Proje", "SRS belirsizliklerine dayalı varsayımların (V-01..V-15: iade sınırı, "
      "abonelik bitişi, AI aday eşleme, uzman başvuru ekranı, AI hata kodları, uzman yaş/KVKK, "
      "hata mesajı metinleri, takvim günü, MB tanımı, 400/413, 409 çakışmaları, yüzde "
-     "yuvarlama, boy/kilo hassasiyeti) işveren beklentisinden farklı çıkması; yeniden çalışma.",
+     "yuvarlama, boy/kilo hassasiyeti, tam sayı miktar ve yakılan kalori, uzmanlık alanı = "
+     "uzman türü) işveren beklentisinden farklı çıkması; yeniden çalışma.",
      "BR-06, BR-05, AS-03, BR-11, UI-02, FR-09, SRS 5.3, FR-01, BR-01, UI-04, SRS 5.2, "
      "BR-07, BR-08, BR-13, FR-04, FR-17, BR-09, SRS 6.2, AC-10.3, BR-04, SRS 6.1, FR-06, "
-     "FR-16", 3, 3,
+     "FR-16, FR-03, FR-07, FR-11, BR-03", 3, 3,
      "Varsayımlar dayanaklarıyla STP §15, Test_Design §8 ve ILERLEME.md'de kayıtlı; testlerde "
      "V-xx ile izlenir; farklı yanıtta Change Request + retest + regresyon.", EKIP),
     ("R-21", "Ürün", "Topluluk etkileşim kurallarının delinmesi: çift beğeni, kendini takip, "
