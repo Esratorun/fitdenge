@@ -79,7 +79,7 @@ Ek test kısıtları:
 |---|---|---|---|---|
 | Unit | BR ve doğrulama fonksiyonları, durum makineleri | ≥ 15 otomatik test | 112 (TC-U) | pytest, sabit clock |
 | Integration | API + veritabanı + mock AI; transaction, yetki, eşzamanlılık | ≥ 6 | 58 (TC-I) | pytest + TestClient/httpx, geçici SQLite |
-| System | Uçtan uca use case akışları ve UI gereksinimleri | ≥ 8 fonksiyonel | 18 (TC-S) | Çalışan uygulama, Chrome 360/1280 px |
+| System | Uçtan uca use case akışları ve UI gereksinimleri | ≥ 8 fonksiyonel | 19 (TC-S) | Çalışan uygulama, Chrome 360/1280 px |
 | Fonksiyonel olmayan | NFR-01..NFR-10 ölçümleri | Her NFR ≥ 1 | 25 (TC-N) | Locust, veritabanı incelemesi, pytest-cov, Radon |
 | UAT | Bağımsız grup tarafından kabul | ≥ 5 bağımsız senaryo | 8 (TC-A) | v1.0, seed verisi |
 | Regression | v1.1 değişikliklerinden sonra mevcut testlerin yeniden yürütülmesi | ≥ 5 yeniden yürütülen test | Tam otomatik suite + §13.3 temel seti | GitHub Actions + yerel |

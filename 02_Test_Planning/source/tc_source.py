@@ -209,7 +209,7 @@ OVERRIDES = {
     "TC-I-58": ("", "POST /food-recognition, POST /auth/register, POST /posts"),
 }
 
-MANUAL_S = {"TC-S-15", "TC-S-16", "TC-S-17", "TC-S-18"}
+MANUAL_S = {"TC-S-15", "TC-S-16", "TC-S-17", "TC-S-18", "TC-S-19"}
 
 # Elle yazılmış adımlar ve yürütme yöntemi: NFR ve UAT testleri
 NFR_PLAN = {

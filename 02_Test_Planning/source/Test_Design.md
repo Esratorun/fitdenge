@@ -510,6 +510,7 @@ servisi mock'tur.
 | TC-S-16 | "Bugün" paneli 360 × 640 görünümde | Su ekleme ve "Fotoğrafı Tara" düğmeleri kaydırmadan görünür | + | UI-03 |
 | TC-S-17 | Formlarda geçersiz alan | Hata mesajı ilgili alanın yanında ve Türkçe | − | UI-04, NFR-06 |
 | TC-S-18 | Admin girişi | "Bekleyen Başvurular" sayfasına yönlenir; belgeleri görüntüleyebilir | + | UI-02, FR-10 |
+| TC-S-19 | Uzmanın 20 aktif danışanı var; kullanıcı uzman listesinden uzmanın profilini açar ve "Abone Ol"a basmayı dener | "Abone Ol" pasif; "Kontenjan dolu" yazısı görünür; ödeme ekranı açılmaz, abonelik oluşmaz | − | BR-04, FR-11, FR-12, AC-08.2, UC-04 3a |
 
 ---
 

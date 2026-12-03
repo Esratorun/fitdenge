@@ -9,10 +9,10 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 |---|---|---|---|---|---|
 | Unit | TC-U | 55 | 52 | 5 | 112 |
 | Integration | TC-I | 15 | 43 | 0 | 58 |
-| System | TC-S | 13 | 3 | 2 | 18 |
+| System | TC-S | 13 | 4 | 2 | 19 |
 | Fonksiyonel olmayan | TC-N | 11 | 14 | 0 | 25 |
 | UAT senaryosu | TC-A | 7 | 1 | 0 | 8 |
-| **Toplam** | | | | | **221** |
+| **Toplam** | | | | | **222** |
 
 ## Unit (TC-U)
 
@@ -216,6 +216,7 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-S-16 | "Bugün" paneli 360 × 640 görünümde | + | UI-03 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-17 | Formlarda geçersiz alan | − | UI-04, NFR-06 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-18 | Admin girişi | + | UI-02, FR-10 | 5. Sistem testleri (uçtan uca akışlar) |
+| TC-S-19 | Uzmanın 20 aktif danışanı var; kullanıcı uzman listesinden uzmanın profilini açar ve "Abone Ol"a basmayı dener | − | BR-04, FR-11, FR-12, AC-08.2, UC-04 3a | 5. Sistem testleri (uçtan uca akışlar) |
 
 ## Fonksiyonel olmayan (TC-N)
 
@@ -274,8 +275,8 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | FR-08 | 5 | TC-U-14, TC-U-15, TC-S-07, TC-U-107, TC-A-03 |
 | FR-09 | 21 | TC-I-02, TC-I-14, TC-U-01, TC-U-02, TC-U-03, TC-I-15, TC-U-47, TC-U-55, TC-U-58, TC-U-78, TC-U-79, TC-U-80, TC-U-81, TC-U-82, TC-U-83, TC-I-48, TC-I-51, TC-I-52, TC-S-08, TC-I-58, TC-A-04 |
 | FR-10 | 12 | TC-U-84, TC-U-85, TC-U-86, TC-I-49, TC-I-50, TC-U-96, TC-U-97, TC-S-08, TC-S-18, TC-N-10, TC-N-11, TC-A-04 |
-| FR-11 | 4 | TC-I-20, TC-S-08, TC-N-01, TC-A-04 |
-| FR-12 | 19 | TC-I-19, TC-I-20, TC-I-21, TC-U-44, TC-U-47, TC-I-24, TC-I-25, TC-I-26, TC-I-28, TC-I-42, TC-U-94, TC-I-43, TC-I-44, TC-I-45, TC-S-09, TC-S-11, TC-N-21, TC-A-05, TC-A-06 |
+| FR-11 | 5 | TC-I-20, TC-S-08, TC-S-19, TC-N-01, TC-A-04 |
+| FR-12 | 20 | TC-I-19, TC-I-20, TC-I-21, TC-U-44, TC-U-47, TC-I-24, TC-I-25, TC-I-26, TC-I-28, TC-I-42, TC-U-94, TC-I-43, TC-I-44, TC-I-45, TC-S-09, TC-S-11, TC-S-19, TC-N-21, TC-A-05, TC-A-06 |
 | FR-13 | 10 | TC-U-75, TC-U-76, TC-U-77, TC-I-28, TC-I-46, TC-S-09, TC-I-54, TC-N-13, TC-N-21, TC-A-05 |
 | FR-14 | 5 | TC-I-47, TC-S-10, TC-N-14, TC-N-15, TC-A-05 |
 | FR-15 | 6 | TC-I-37, TC-I-40, TC-I-41, TC-I-46, TC-S-10, TC-A-05 |
@@ -296,7 +297,7 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | BR-01 | 5 | TC-U-17, TC-U-18, TC-U-19, TC-I-15, TC-U-108 |
 | BR-02 | 6 | TC-I-24, TC-I-28, TC-I-48, TC-I-49, TC-S-08, TC-N-15 |
 | BR-03 | 3 | TC-I-26, TC-I-27, TC-I-29 |
-| BR-04 | 5 | TC-I-19, TC-I-20, TC-I-21, TC-I-25, TC-I-57 |
+| BR-04 | 6 | TC-I-19, TC-I-20, TC-I-21, TC-I-25, TC-S-19, TC-I-57 |
 | BR-05 | 6 | TC-U-94, TC-U-95, TC-I-44, TC-I-46, TC-I-47, TC-S-11 |
 | BR-06 | 7 | TC-U-44, TC-U-45, TC-U-46, TC-I-42, TC-S-11, TC-U-109, TC-A-06 |
 | BR-07 | 7 | TC-U-87, TC-U-88, TC-U-89, TC-U-90, TC-U-91, TC-U-92, TC-U-93 |
