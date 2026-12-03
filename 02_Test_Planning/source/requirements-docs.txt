@@ -1,0 +1,5 @@
+# 02_Test_Planning belge araçları (yalnızca belge üretimi; uygulama bağımlılığı değildir)
+# Python 3.12.9 ile kuruldu: python -m pip install -r requirements-docs.txt
+openpyxl==3.1.5
+et_xmlfile==2.0.0
+Markdown==3.11.4
