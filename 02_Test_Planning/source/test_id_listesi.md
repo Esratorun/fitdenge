@@ -42,12 +42,12 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-U-22 | Kilo 29 / 30 / 300 / 301 kg | +/− | FR-01, NFR-06, V-13 | 2.2 FR-01 şifre, boy ve kilo sınırları |
 | TC-U-111 | Boy 175.5 cm (ondalık) | − | FR-01, NFR-06, V-13, V-07 | 2.2 FR-01 şifre, boy ve kilo sınırları |
 | TC-U-112 | Kilo 70.5 / 29.9 / 300.1 / 70.55 kg | +/− | FR-01, NFR-06, V-13 | 2.2 FR-01 şifre, boy ve kilo sınırları |
-| TC-U-23 | Miktar 0 g | − | FR-03, NFR-06 | 2.3 FR-03 arama ve miktar |
-| TC-U-24 | Miktar 1 g | + | FR-03, BR-12 | 2.3 FR-03 arama ve miktar |
-| TC-U-25 | Miktar 2 g | + | FR-03 | 2.3 FR-03 arama ve miktar |
-| TC-U-26 | Miktar 1999 g | + | FR-03 | 2.3 FR-03 arama ve miktar |
-| TC-U-27 | Miktar 2000 g | + | FR-03 | 2.3 FR-03 arama ve miktar |
-| TC-U-28 | Miktar 2001 g | − | FR-03, AC-02.3 | 2.3 FR-03 arama ve miktar |
+| TC-U-23 | Miktar 0 g | − | FR-03, NFR-06, V-14 | 2.3 FR-03 arama ve miktar |
+| TC-U-24 | Miktar 1 g | + | FR-03, BR-12, V-14 | 2.3 FR-03 arama ve miktar |
+| TC-U-25 | Miktar 2 g | + | FR-03, V-14 | 2.3 FR-03 arama ve miktar |
+| TC-U-26 | Miktar 1999 g | + | FR-03, V-14 | 2.3 FR-03 arama ve miktar |
+| TC-U-27 | Miktar 2000 g | + | FR-03, V-14 | 2.3 FR-03 arama ve miktar |
+| TC-U-28 | Miktar 2001 g | − | FR-03, AC-02.3, V-14 | 2.3 FR-03 arama ve miktar |
 | TC-U-29 | Su hedefi 499 ml | − | FR-06, AC-04.3 | 2.4 FR-06 su hedefi ve bardak boyutu |
 | TC-U-30 | Su hedefi 500 / 501 / 4999 / 5000 ml | + | FR-06 | 2.4 FR-06 su hedefi ve bardak boyutu |
 | TC-U-31 | Su hedefi 5001 ml | − | FR-06, NFR-06 | 2.4 FR-06 su hedefi ve bardak boyutu |
@@ -60,9 +60,9 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-U-38 | Süre 0 dk | − | FR-07, NFR-06 | 2.5 FR-07 egzersiz süresi ve kalori |
 | TC-U-39 | Süre 1 / 2 / 599 / 600 dk | + | FR-07 | 2.5 FR-07 egzersiz süresi ve kalori |
 | TC-U-40 | Süre 601 dk | − | FR-07, AC-05.3 | 2.5 FR-07 egzersiz süresi ve kalori |
-| TC-U-41 | Kalori −1 kcal | − | FR-07, NFR-06 | 2.5 FR-07 egzersiz süresi ve kalori |
-| TC-U-42 | Kalori 0 / 1 / 2999 / 3000 kcal | + | FR-07 | 2.5 FR-07 egzersiz süresi ve kalori |
-| TC-U-43 | Kalori 3001 kcal | − | FR-07, NFR-06 | 2.5 FR-07 egzersiz süresi ve kalori |
+| TC-U-41 | Kalori −1 kcal | − | FR-07, NFR-06, V-14 | 2.5 FR-07 egzersiz süresi ve kalori |
+| TC-U-42 | Kalori 0 / 1 / 2999 / 3000 kcal | + | FR-07, V-14 | 2.5 FR-07 egzersiz süresi ve kalori |
+| TC-U-43 | Kalori 3001 kcal | − | FR-07, NFR-06, V-14 | 2.5 FR-07 egzersiz süresi ve kalori |
 | TC-U-44 | İptal anı S + 71:59 | + | BR-06, FR-12, AC-10.1 | 2.7 BR-06 iade (başlangıç S = 01.12.2026 10:00, ücret 750 TL) |
 | TC-U-45 | İptal anı S + 72:00 | + | BR-06, V-01 | 2.7 BR-06 iade (başlangıç S = 01.12.2026 10:00, ücret 750 TL) |
 | TC-U-46 | İptal anı S + 72:01 | + | BR-06, V-01, AC-10.2 | 2.7 BR-06 iade (başlangıç S = 01.12.2026 10:00, ücret 750 TL) |
@@ -139,7 +139,7 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-I-02 | Rol = Diyetisyen, Spor Koçu (uzman alanları geçerli) | + | FR-01, FR-09, V-06 | 1.1 FR-01 kayıt alanları |
 | TC-I-03 | E-posta "ayse.ornek.com" | − | FR-01, NFR-06 | 1.1 FR-01 kayıt alanları |
 | TC-I-04 | E-posta boş | − | FR-01, NFR-06 | 1.1 FR-01 kayıt alanları |
-| TC-I-05 | "ali@ornek.com" ile kayıtlı hesap varken aynı e-posta | − | FR-01, AC-01.2 | 1.1 FR-01 kayıt alanları |
+| TC-I-05 | "ali@ornek.com" ile kayıtlı hesap varken aynı e-posta; ayrıca yalnızca harf büyüklüğü farklı "Ali@ornek.com" | − | FR-01, AC-01.2, V-16 | 1.1 FR-01 kayıt alanları |
 | TC-I-06 | Şifre "Denge26" (7 karakter) | − | FR-01, NFR-06 | 1.1 FR-01 kayıt alanları |
 | TC-I-07 | Şifre 65 karakter (harf+rakam) | − | FR-01, NFR-06 | 1.1 FR-01 kayıt alanları |
 | TC-I-08 | Şifre "DengeDenge" (rakam yok) | − | FR-01, NFR-06 | 1.1 FR-01 kayıt alanları |
@@ -161,9 +161,9 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-I-24 | K1: PENDING (ve ayrıca REJECTED) uzmana abonelik isteği | − | BR-02, FR-12, SRS 6.1 | 3.1 SRS 6.1 – abonelik başlatma (BR-02, BR-03, BR-04) |
 | TC-I-25 | K2: APPROVED uzman, 20 aktif danışan | − | BR-04, FR-12, SRS 6.1 | 3.1 SRS 6.1 – abonelik başlatma (BR-02, BR-03, BR-04) |
 | TC-I-26 | K3: Danışanın bu uzmana ACTIVE aboneliği var | − | BR-03, FR-12, SRS 6.1 | 3.1 SRS 6.1 – abonelik başlatma (BR-02, BR-03, BR-04) |
-| TC-I-27 | K4: Danışanın başka bir diyetisyene ACTIVE aboneliği var; ikinci diyetisyen | − | BR-03, AC-08.3, SRS 6.1 | 3.1 SRS 6.1 – abonelik başlatma (BR-02, BR-03, BR-04) |
+| TC-I-27 | K4: Danışanın başka bir diyetisyene ACTIVE aboneliği var; ikinci diyetisyen | − | BR-03, AC-08.3, SRS 6.1, V-15 | 3.1 SRS 6.1 – abonelik başlatma (BR-02, BR-03, BR-04) |
 | TC-I-28 | K5: Koşulların hepsi uygun (12 aktif danışanlı diyetisyen) | + | BR-02, FR-12, FR-13, AC-08.1, V-02 | 3.1 SRS 6.1 – abonelik başlatma (BR-02, BR-03, BR-04) |
-| TC-I-29 | K5 türevi: diyetisyene ACTIVE abonelik varken spor koçuna abonelik | + | BR-03, AC-08.4 | 3.1 SRS 6.1 – abonelik başlatma (BR-02, BR-03, BR-04) |
+| TC-I-29 | K5 türevi: diyetisyene ACTIVE abonelik varken spor koçuna abonelik | + | BR-03, AC-08.4, V-15 | 3.1 SRS 6.1 – abonelik başlatma (BR-02, BR-03, BR-04) |
 | TC-I-30 | K1a: GIF dosyası | − | FR-04, NFR-06, SRS 6.2, V-10 | 3.2 SRS 6.2 – fotoğraftan tanıma (FR-04, BR-11) |
 | TC-I-31 | K1b: 11 MB JPG | − | FR-04, SRS 6.2, V-09, V-10 | 3.2 SRS 6.2 – fotoğraftan tanıma (FR-04, BR-11) |
 | TC-I-32 | K2: Mock servis 10 sn içinde yanıt vermez | − | FR-04, NFR-02, V-05, AC-03.4 | 3.2 SRS 6.2 – fotoğraftan tanıma (FR-04, BR-11) |
@@ -205,7 +205,7 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-S-05 | Fotoğrafı Tara → mock adaylar → aday seçip 250 g onay; ikinci denemede onaylamadan kapatma | +/− | FR-04, BR-11, AC-03.2, UC-01 1a-4 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-06 | Su hedefi 2000, bardak 250; 1250 ml sonrası bir dokunuş; Geri Al | + | FR-06, AC-04.1, AC-04.2, V-12 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-07 | 70 kg kullanıcı 30 dk koşu ekler, önerilen 280'i 300 yapar; enerji dengesi ve son 7 gün | + | FR-07, FR-08, AC-05.1, AC-05.2, UC-02 6a | 5. Sistem testleri (uçtan uca akışlar) |
-| TC-S-08 | Uzman başvurusu → admin onayı → kullanıcı uzman listesini uzmanlık alanına göre filtreler | + | FR-09, FR-10, FR-11, BR-02, AC-07.1 | 5. Sistem testleri (uçtan uca akışlar) |
+| TC-S-08 | Uzman başvurusu → admin onayı → kullanıcı uzman listesini uzman türüne (Diyetisyen / Spor Koçu) göre filtreler | + | FR-09, FR-10, FR-11, BR-02, AC-07.1, V-15 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-09 | Kullanıcı diyetisyene abone olur, odaya yönlenir; uzman "Danışanlarım"da danışanı görür | + | FR-12, FR-13, UI-02, AC-08.1 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-10 | Uzman 7 günlük, günde 3 maddelik program atar ve günceller; danışan işaretler, günlük özet gönderir; uzman yanıtlar | + | FR-14, FR-15, FR-16, AC-09.1, AC-09.2, AC-09.3 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-11 | Abonelik 5 gün önce başladı; iptal; ardından odaya mesaj | +/− | FR-12, BR-05, BR-06, AC-10.2 | 5. Sistem testleri (uçtan uca akışlar) |

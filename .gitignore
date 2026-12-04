@@ -24,3 +24,21 @@ uploads/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Uygulama log'ları (NFR-09)
+logs/
+*.log
+
+# Paket kurulumu ve test çıktıları
+*.egg-info/
+build/
+dist/
+.coverage
+.coverage.*
+.ruff_cache/
+
+# Üretilen test/kapsam raporları (CI artifact'ı olarak yüklenir;
+# v1.0 ve v1.1 ölçümlerinde rapor olarak ayrıca eklenir)
+05_Dynamic_Testing/Coverage_Report/html/
+05_Dynamic_Testing/Coverage_Report/coverage.xml
+05_Dynamic_Testing/Test_Results/*.xml

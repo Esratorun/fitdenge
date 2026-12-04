@@ -19,6 +19,9 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 |---|---|---|---|
 | v1.0 | 03.12.2026 | İlk sürüm: kapsam, strateji, risk analizi, test tasarımı, varsayımlar | Esra Torun, Hülya Cerit |
 | v1.1 | 03.12.2026 | V-07..V-13 varsayımları; rol dağılımı; Test_Cases ve RTM; test sayıları güncellendi | Esra Torun, Hülya Cerit |
+| v1.3 | 03.12.2026 | V-14 (tam sayı miktar ve yakılan kalori) ve V-15 (uzmanlık alanı = uzman türü) eklendi (§15) | Esra Torun |
+| v1.2 | 03.12.2026 | 3. Altyapı adımı: §6 araç sürümleri kurulu sürümlerle dolduruldu; §4 kapsam/karmaşıklık komutları ve dışlama yeri (`pyproject.toml`) uygulamayla hizalandı | Esra Torun |
+| v1.4 | 04.12.2026 | PR #2 incelemesi: §6 parola özeti (SHA-256 ön özet); §4 kapsam kapısı (`check_coverage.py`); §6, §10 R-10: CI `TZ: UTC`; V-16 (e-posta harf duyarsız) eklendi (§15) | Esra Torun |
 
 ## 2. Amaçlar
 
@@ -91,18 +94,19 @@ Sayılar `test_id_listesi.md`'den alınmıştır; seviye bazında ayrıntı orad
 
 | Ölçüt | Hedef | Ölçüm |
 |---|---|---|
-| Statement coverage | ≥ %80 | `pytest --cov=03_Application/src --cov-branch` |
-| Branch coverage | ≥ %70 | aynı komut (branch açık) |
-| Cyclomatic complexity | Fonksiyon başına ≤ 10 | `radon cc -s -a 03_Application/src` |
+| Statement coverage | ≥ %80 | `03_Application/` içinde `python -m pytest` (`--cov=src/fitdenge --cov-branch`, `pyproject.toml`); kapı: `python scripts/check_coverage.py` (CI'da hedef altı başarısız) |
+| Branch coverage | ≥ %70 | aynı komut (branch açık); aynı kapı, statement'tan ayrı denetlenir (`fail_under` birleşik yüzde verdiği için kullanılmaz) |
+| Cyclomatic complexity | Fonksiyon başına ≤ 10 | `radon cc -s -a src/fitdenge` ve `python scripts/check_complexity.py` (CC > 10 ise başarısız) |
 | Gereksinim kapsamı | %100 (FR + NFR; BR de izlenir) | RTM; `build_test_id_list.py` kontrolü |
 
-Kod kapsamı yalnızca `03_Application/src` üzerinden ölçülür; test kodu, 01/02/04-08
-klasörleri ölçüme girmez. Dışlanacak dosyalar `.coveragerc` içinde her biri gerekçeli
-yazılır. Aday dışlamalar ve gerekçeleri:
+Kod kapsamı yalnızca `03_Application/src/fitdenge` üzerinden ölçülür; test kodu, seed,
+script'ler, Alembic migration'ları ve 01/02/04-08 klasörleri ölçüme girmez. Dışlanacak
+dosyalar `03_Application/pyproject.toml` içindeki `[tool.coverage]` bölümünde her biri
+gerekçeli yazılır. Aday dışlamalar ve gerekçeleri:
 
 | Aday dışlama | Gerekçe |
 |---|---|
-| Alembic migration dosyaları (`migrations/versions/*`) | Araçla üretilen şema betikleri; doğruluğu migration'ın boş veritabanına uygulanmasıyla (integration) kanıtlanır |
+| Alembic migration dosyaları (`03_Application/alembic/versions/*`; `src/fitdenge` dışında olduğu için zaten ölçülmez) | Araçla üretilen şema betikleri; doğruluğu migration'ın boş veritabanına uygulanmasıyla (integration) kanıtlanır |
 | Uygulamayı başlatan giriş noktası (uvicorn `__main__` bloğu) | Yalnızca süreç başlatır; iş mantığı içermez |
 | Gerçek AI servis adaptörünün ağ çağrısı yapan kısmı | Testlerde FoodRecognizer mock'u kullanılır (CO-04); gerçek çağrı NFR-02/NFR-03 ölçümlerinde ayrıca yürütülür |
 
@@ -166,20 +170,22 @@ testlerden ödün verilmez. Ertelenen her test raporda gösterilir.
 | Bileşen | Seçim | Sürüm |
 |---|---|---|
 | Geliştirme makinesi | Windows 11 | Home 10.0.26300 |
-| CI | GitHub Actions, `ubuntu-latest` | – |
+| CI | GitHub Actions, `ubuntu-latest`; süreç saat dilimi `TZ: UTC` (R-10) | – |
 | Dil | Python | 3.12 (yerel 3.12.9) |
-| Web çatısı | FastAPI | kurulumdan sonra |
-| ORM / migration | SQLAlchemy 2, Alembic | kurulumdan sonra |
-| Veritabanı | SQLite | kurulumdan sonra |
-| Doğrulama | Pydantic v2 | kurulumdan sonra |
-| Test | pytest, pytest-cov (branch açık), FastAPI TestClient / httpx | kurulumdan sonra |
-| Statik analiz | Ruff, Radon | kurulumdan sonra |
-| Yük testi | Locust | kurulumdan sonra |
+| Web çatısı | FastAPI (Starlette), Uvicorn | 0.165.1 (Starlette 1.10.0), 0.55.0 |
+| ORM / migration | SQLAlchemy 2, Alembic | 2.1.9, 1.20.1 |
+| Veritabanı | SQLite (Python `sqlite3` modülü) | yerel 3.45.3; CI'da `ubuntu-latest` Python 3.12 ile gelen sürüm (CI günlüğünde yazılır) |
+| Doğrulama ve ayarlar | Pydantic v2, pydantic-settings | 2.14.4, 2.16.4 |
+| Parola özeti (NFR-04) | bcrypt (cost 12); girdi SHA-256 + base64 ön özeti (FR-01'in 64 karakterlik çok baytlı parolası bcrypt'in 72 bayt sınırını aşabildiği için) | 5.1.0 |
+| Saat dilimi verisi | tzdata (Windows'ta `zoneinfo` için) | 2026.6 |
+| Test | pytest, pytest-cov (branch açık), coverage, FastAPI TestClient / httpx | 9.2.0, 7.1.0, 7.18.0, 0.29.0 |
+| Statik analiz | Ruff, Radon | 0.17.6, 6.0.1 |
+| Yük testi | Locust | 2.48.0 |
 | Tarayıcı | Google Chrome – Android ve masaüstü (SRS 1.2) | test anında kaydedilir |
 | Belge araçları | openpyxl, markdown (`source/requirements-docs.txt`) | 3.1.5, 3.11.4 |
 
-Kesin sürüm numaraları uygulama altyapısı kurulduktan sonra (`requirements.txt` kilitli)
-bu tabloya işlenecek ve STP sürümü artırılacaktır. Satır sonları `.gitattributes` ile LF'ye
+Sürümler 3. Altyapı adımında kurulan ve `03_Application/requirements.txt` ile
+`requirements-dev.txt` dosyalarında `==` ile sabitlenen sürümlerdir (v1.2). Satır sonları `.gitattributes` ile LF'ye
 sabitlenmiştir (CI Linux'ta çalışır).
 
 ## 7. Test verisi yönetimi
@@ -245,7 +251,7 @@ En yüksek skorlu 5 risk (tümü Yüksek seviye):
 | Risk | Tür | Özet | O × E = Skor | Önlem özeti |
 |---|---|---|---|---|
 | R-09 | Ürün | BR-12 kalori/makro yuvarlama hatası (float, banker's rounding, 4.05 sınırı) | 4 × 4 = 16 | Decimal + ROUND_HALF_UP; AC beklenen değerleri; x.x5 sınır testleri |
-| R-10 | Ürün | BR-05/BR-06/BR-08 zamana bağlı kurallar; saat dilimi ve gece yarısı kayması | 4 × 4 = 16 | Tek clock, sabit saat; Europe/Istanbul; 72:00 ve bugün±sınır testleri |
+| R-10 | Ürün | BR-05/BR-06/BR-08 zamana bağlı kurallar; saat dilimi ve gece yarısı kayması | 4 × 4 = 16 | Tek clock, sabit saat; Europe/Istanbul; 72:00 ve bugün±sınır testleri; CI `TZ: UTC` ile çalışır (sunucu UTC iken kayma denenir) |
 | R-16 | Proje | 10 günlük takvimin yetmemesi | 4 × 4 = 16 | Risk tabanlı sıra; testler kodla birlikte; günlük takip |
 | R-07 | Ürün | NFR-08 abonelik + oda tek transaction olmaması, yarım kayıt | 3 × 5 = 15 | Tek transaction; hata enjeksiyonlu integration testi |
 | R-08 | Ürün | BR-13/NFR-05 sağlık verisine yetkisiz erişim (eksik yetki kontrolü) | 3 × 5 = 15 | Merkezi yetki; ≥ 10 yetkisiz erişim senaryosu, %100 ret |
@@ -441,6 +447,9 @@ V-xx olarak belirtilir.
 | V-11 | AC-10.3, BR-04, SRS 6.1 | Durum ve kural çakışmaları 409 (ör. iptal edilmiş aboneliğe iptal, salt okunur odaya yazma, BR-07 reddi, son durumdaki başvuruya işlem, program maddesini BEKLİYOR'a geri alma, kendini takip). | AC-10.3 iptal edilmiş aboneliğin tekrar iptalini 409 ile reddeder; BR-04 kontenjan dolu durumunu, SRS 6.1 K2–K4 kural çakışmalarını 409 ile reddeder. |
 | V-12 | FR-06, FR-16 | Yüzdeler tam sayıya ROUND_HALF_UP ile yuvarlanır; FR-06'da gösterim en fazla %100'dür. | FR-06 "en fazla %100 gösterilir" der; AC-04.1 yüzdeyi tam sayı (%75) gösterir; BR-12 sayısal yuvarlamada half-up yöntemini belirler. |
 | V-13 | FR-01 | Boy tam sayıdır (cm); kilo en fazla bir ondalık basamak alır. | FR-01 boyu cm, kiloyu kg aralığıyla verir; AC-01.1 tam değerler (175 cm, 70 kg) kullanır; kilo BR-12 egzersiz hesabına girer ve bir ondalık hassasiyet yeterlidir, boyu kullanan bir hesap yoktur. |
+| V-14 | FR-03, FR-07 | Öğün miktarı tam sayı gram (1–2000), yakılan kalori tam sayı kcal (0–3000). | FR-03, FR-07, BR-12 (yakılan kalori tam sayıya yuvarlanır), AC-02.1, AC-05.1. |
+| V-15 | FR-09, FR-11, BR-03 | FR-11'deki 'uzmanlık alanı' filtresi ve BR-03 / SRS 6.1'deki 'aynı uzmanlık alanı' uzman türünü (Diyetisyen / Spor Koçu) ifade eder; FR-09'daki serbest metin uzmanlık açıklamasıdır. | BR-03, SRS 6.1 K4, AC-08.3, AC-08.4. |
+| V-16 | FR-01 | E-posta adresleri büyük/küçük harfe duyarsız karşılaştırılır: "Ali@ornek.com" ile "ali@ornek.com" aynı e-postadır. Benzersizlik veritabanında sağlanır (`users.email` COLLATE NOCASE, ASCII harfler; migration 0003); kayıt ve girişte e-posta ayrıca küçük harfe çevrilerek işlenir. | FR-01 "benzersiz e-posta" ve "Kayıtlı e-postayla ikinci kayıt reddedilmelidir"; AC-01.2 "Bu e-posta zaten kayıtlı". SRS harf duyarlılığını tanımlamaz; e-posta alan adı kısmı harfe duyarsızdır ve kullanıcılar adreslerini farklı harf büyüklüğüyle yazabilir. |
 
 İşveren ileride farklı bir yanıt verirse ilgili varsayım **Change Request** ile
 güncellenir; etkilenen testler retest edilir ve regresyon yürütülür.

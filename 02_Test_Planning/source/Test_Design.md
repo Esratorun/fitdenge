@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Sürüm | v1.1 – 03.12.2026 (V-07..V-13 eklendi; v1.0 – 03.12.2026 ilk sürüm) |
+| Sürüm | v1.3 – 04.12.2026 (V-16 eklendi; TC-I-05 V-16'ya göre güncellendi; PR #2 incelemesi); v1.2 – 03.12.2026 (V-14, V-15 eklendi; TC-S-08 V-15'e göre güncellendi; §9 dışlama yeri `pyproject.toml`); v1.1 – 03.12.2026 (V-07..V-13 eklendi); v1.0 – 03.12.2026 ilk sürüm |
 | Hazırlayanlar | Esra Torun, Hülya Cerit |
 | Dayanak | SRS v1.0, User Stories v1.0, Use Case Specifications v1.0, Project Vision v1.0 |
 | Üst belge | Software_Test_Plan.md (STP) |
@@ -48,7 +48,7 @@ belirtilmedikçe **T0 = 08.12.2026 10:00 (Europe/Istanbul)**, "bugün" = 08.12.2
 
 ### 0.4 Varsayım gösterimi
 
-SRS'in tek anlamlı olmadığı noktalarda beklenen sonuç, kayıtlı varsayımlara (V-01..V-13,
+SRS'in tek anlamlı olmadığı noktalarda beklenen sonuç, kayıtlı varsayımlara (V-01..V-16,
 §8 ve STP §15) göre yazılır ve İzlenen ID sütununda V-xx belirtilir. Varsayımlar işveren
 belgelerine dayanır; işveren farklı yanıt verirse ilgili varsayım Change Request ile
 güncellenir.
@@ -79,7 +79,7 @@ Kullanıcı, KVKK işaretli).
 | TC-I-02 | Rol = Diyetisyen, Spor Koçu (uzman alanları geçerli) | 2xx; hesap ve PENDING başvuru oluşur | + | FR-01, FR-09, V-06 |
 | TC-I-03 | E-posta "ayse.ornek.com" | R-400 (alan: e-posta) | − | FR-01, NFR-06 |
 | TC-I-04 | E-posta boş | R-400 (alan: e-posta) | − | FR-01, NFR-06 |
-| TC-I-05 | "ali@ornek.com" ile kayıtlı hesap varken aynı e-posta | Kayıt oluşmaz; "Bu e-posta zaten kayıtlı" | − | FR-01, AC-01.2 |
+| TC-I-05 | "ali@ornek.com" ile kayıtlı hesap varken aynı e-posta; ayrıca yalnızca harf büyüklüğü farklı "Ali@ornek.com" | Kayıt oluşmaz; "Bu e-posta zaten kayıtlı" (iki girdi için de) | − | FR-01, AC-01.2, V-16 |
 | TC-I-06 | Şifre "Denge26" (7 karakter) | R-400 (alan: şifre) | − | FR-01, NFR-06 |
 | TC-I-07 | Şifre 65 karakter (harf+rakam) | R-400 (alan: şifre) | − | FR-01, NFR-06 |
 | TC-I-08 | Şifre "DengeDenge" (rakam yok) | R-400 (alan: şifre) | − | FR-01, NFR-06 |
@@ -163,12 +163,12 @@ Uzunluk sınırları §2.10'da BVA ile test edilir.
 
 | Test ID | Girdi / koşul | Beklenen sonuç | +/− | İzlenen ID |
 |---|---|---|---|---|
-| TC-U-23 | Miktar 0 g | Ret; "Miktar 1-2000 g arasında olmalı" | − | FR-03, NFR-06 |
-| TC-U-24 | Miktar 1 g | Kabul; hesap yapılır | + | FR-03, BR-12 |
-| TC-U-25 | Miktar 2 g | Kabul | + | FR-03 |
-| TC-U-26 | Miktar 1999 g | Kabul | + | FR-03 |
-| TC-U-27 | Miktar 2000 g | Kabul | + | FR-03 |
-| TC-U-28 | Miktar 2001 g | Ret; "Miktar 1-2000 g arasında olmalı" | − | FR-03, AC-02.3 |
+| TC-U-23 | Miktar 0 g | Ret; "Miktar 1-2000 g arasında olmalı" | − | FR-03, NFR-06, V-14 |
+| TC-U-24 | Miktar 1 g | Kabul; hesap yapılır | + | FR-03, BR-12, V-14 |
+| TC-U-25 | Miktar 2 g | Kabul | + | FR-03, V-14 |
+| TC-U-26 | Miktar 1999 g | Kabul | + | FR-03, V-14 |
+| TC-U-27 | Miktar 2000 g | Kabul | + | FR-03, V-14 |
+| TC-U-28 | Miktar 2001 g | Ret; "Miktar 1-2000 g arasında olmalı" | − | FR-03, AC-02.3, V-14 |
 | TC-I-16 | Arama "p" (1 karakter) | Arama yapılmaz; "En az 2 karakter girin" | − | FR-03, AC-02.4 |
 | TC-I-17 | Arama "pil" (3 karakter) | "Pirinç pilavı" sonuçta | + | FR-03, AC-02.1 |
 | TC-I-18 | Arama "zzzz" (eşleşme yok) | "Sonuç bulunamadı" | − | FR-03, UC-01 2a |
@@ -194,9 +194,9 @@ Uzunluk sınırları §2.10'da BVA ile test edilir.
 | TC-U-38 | Süre 0 dk | Ret; "Süre 1-600 dakika arasında olmalı" | − | FR-07, NFR-06 |
 | TC-U-39 | Süre 1 / 2 / 599 / 600 dk | Kabul | + | FR-07 |
 | TC-U-40 | Süre 601 dk | Ret; "Süre 1-600 dakika arasında olmalı" | − | FR-07, AC-05.3 |
-| TC-U-41 | Kalori −1 kcal | Ret (alan: kalori) | − | FR-07, NFR-06 |
-| TC-U-42 | Kalori 0 / 1 / 2999 / 3000 kcal | Kabul | + | FR-07 |
-| TC-U-43 | Kalori 3001 kcal | Ret (alan: kalori) | − | FR-07, NFR-06 |
+| TC-U-41 | Kalori −1 kcal | Ret (alan: kalori) | − | FR-07, NFR-06, V-14 |
+| TC-U-42 | Kalori 0 / 1 / 2999 / 3000 kcal | Kabul | + | FR-07, V-14 |
+| TC-U-43 | Kalori 3001 kcal | Ret (alan: kalori) | − | FR-07, NFR-06, V-14 |
 
 ### 2.6 BR-04 kontenjan (abonelik sonrası aktif danışan sayısı)
 
@@ -308,7 +308,7 @@ Uzunluk sınırları §2.10'da BVA ile test edilir.
 | Uzman APPROVED mi? | H | E | E | E | E |
 | Kontenjanda yer var mı? (< 20) | – | H | E | E | E |
 | Danışanın bu uzmana aktif aboneliği var mı? | – | – | E | H | H |
-| Aynı uzmanlık alanında başka aktif aboneliği var mı? | – | – | – | E | H |
+| Aynı uzmanlık alanında (uzman türü: Diyetisyen / Spor Koçu – V-15) başka aktif aboneliği var mı? | – | – | – | E | H |
 | Sonuç | 404 uzman bulunamadı | 409 kontenjan dolu | 409 mevcut abonelik | 409 alan dolu | ACTIVE abonelik + özel oda |
 
 | Test ID | Girdi / koşul | Beklenen sonuç | +/− | İzlenen ID |
@@ -316,9 +316,9 @@ Uzunluk sınırları §2.10'da BVA ile test edilir.
 | TC-I-24 | K1: PENDING (ve ayrıca REJECTED) uzmana abonelik isteği | 404; abonelik ve oda oluşmaz | − | BR-02, FR-12, SRS 6.1 |
 | TC-I-25 | K2: APPROVED uzman, 20 aktif danışan | 409; "Kontenjan dolu"; abonelik yok | − | BR-04, FR-12, SRS 6.1 |
 | TC-I-26 | K3: Danışanın bu uzmana ACTIVE aboneliği var | 409; ikinci abonelik oluşmaz | − | BR-03, FR-12, SRS 6.1 |
-| TC-I-27 | K4: Danışanın başka bir diyetisyene ACTIVE aboneliği var; ikinci diyetisyen | 409; "Aynı anda tek diyetisyen aboneliğiniz olabilir" | − | BR-03, AC-08.3, SRS 6.1 |
+| TC-I-27 | K4: Danışanın başka bir diyetisyene ACTIVE aboneliği var; ikinci diyetisyen | 409; "Aynı anda tek diyetisyen aboneliğiniz olabilir" | − | BR-03, AC-08.3, SRS 6.1, V-15 |
 | TC-I-28 | K5: Koşulların hepsi uygun (12 aktif danışanlı diyetisyen) | 2xx; ACTIVE; bitiş = başlangıç + 30 gün; özel oda oluşur; aktif sayı 13 | + | BR-02, FR-12, FR-13, AC-08.1, V-02 |
-| TC-I-29 | K5 türevi: diyetisyene ACTIVE abonelik varken spor koçuna abonelik | 2xx; ikinci ACTIVE; iki ayrı oda | + | BR-03, AC-08.4 |
+| TC-I-29 | K5 türevi: diyetisyene ACTIVE abonelik varken spor koçuna abonelik | 2xx; ikinci ACTIVE; iki ayrı oda | + | BR-03, AC-08.4, V-15 |
 
 ### 3.2 SRS 6.2 – fotoğraftan tanıma (FR-04, BR-11)
 
@@ -499,7 +499,7 @@ servisi mock'tur.
 | TC-S-05 | Fotoğrafı Tara → mock adaylar → aday seçip 250 g onay; ikinci denemede onaylamadan kapatma | Onayda kayıt oluşur; kapatmada kayıt yok | +/− | FR-04, BR-11, AC-03.2, UC-01 1a-4 |
 | TC-S-06 | Su hedefi 2000, bardak 250; 1250 ml sonrası bir dokunuş; Geri Al | 1500 ml / %75; Geri Al sonrası 1250 ml / %63 (62.5 half-up) | + | FR-06, AC-04.1, AC-04.2, V-12 |
 | TC-S-07 | 70 kg kullanıcı 30 dk koşu ekler, önerilen 280'i 300 yapar; enerji dengesi ve son 7 gün | Kayıt 300 kcal; alınan/yakılan/net doğru; 7 günlük net liste | + | FR-07, FR-08, AC-05.1, AC-05.2, UC-02 6a |
-| TC-S-08 | Uzman başvurusu → admin onayı → kullanıcı uzman listesini uzmanlık alanına göre filtreler | Listede ad, uzmanlık, özgeçmiş, ücret, kontenjan; rozet görünür; PENDING/REJECTED uzman görünmez | + | FR-09, FR-10, FR-11, BR-02, AC-07.1 |
+| TC-S-08 | Uzman başvurusu → admin onayı → kullanıcı uzman listesini uzman türüne (Diyetisyen / Spor Koçu) göre filtreler | Filtre yalnızca seçilen türdeki onaylı uzmanları gösterir; listede ad, uzman türü, uzmanlık açıklaması (serbest metin, filtrede kullanılmaz), özgeçmiş, ücret, kontenjan; rozet görünür; PENDING/REJECTED uzman görünmez | + | FR-09, FR-10, FR-11, BR-02, AC-07.1, V-15 |
 | TC-S-09 | Kullanıcı diyetisyene abone olur, odaya yönlenir; uzman "Danışanlarım"da danışanı görür | ACTIVE; bitiş başlangıç + 30 gün; oda açık; iki taraf mesajlaşır, mesajlar zaman sırasında | + | FR-12, FR-13, UI-02, AC-08.1 |
 | TC-S-10 | Uzman 7 günlük, günde 3 maddelik program atar ve günceller; danışan işaretler, günlük özet gönderir; uzman yanıtlar | Program gün gün görünür; güncel hal görünür; uyum yüzdesi uzmanda; "Günlük özet" kartı ve yanıt odada | + | FR-14, FR-15, FR-16, AC-09.1, AC-09.2, AC-09.3 |
 | TC-S-11 | Abonelik 5 gün önce başladı; iptal; ardından odaya mesaj | CANCELLED; iade 0; oda salt okunur, mesaj gönderilmez | +/− | FR-12, BR-05, BR-06, AC-10.2 |
@@ -606,6 +606,9 @@ retest edilir ve regresyon yürütülür.
 | V-11 | AC-10.3, BR-04, SRS 6.1 | Durum ve kural çakışmaları 409 (ör. iptal edilmiş aboneliğe iptal, salt okunur odaya yazma, BR-07 reddi, son durumdaki başvuruya işlem, program maddesini BEKLİYOR'a geri alma, kendini takip). | AC-10.3 iptal edilmiş aboneliğin tekrar iptalini 409 ile reddeder; BR-04 kontenjan dolu durumunu, SRS 6.1 K2–K4 kural çakışmalarını 409 ile reddeder. | §3.3, §4, TC-S-14 |
 | V-12 | FR-06, FR-16 | Yüzdeler tam sayıya ROUND_HALF_UP ile yuvarlanır; FR-06'da gösterim en fazla %100'dür. | FR-06 "en fazla %100 gösterilir" der; AC-04.1 yüzdeyi tam sayı (%75) gösterir; BR-12 sayısal yuvarlamada half-up yöntemini belirler. | §2.4, §4.3, TC-S-06 |
 | V-13 | FR-01 | Boy tam sayıdır (cm); kilo en fazla bir ondalık basamak alır. | FR-01 boyu cm, kiloyu kg aralığıyla verir; AC-01.1 tam değerler (175 cm, 70 kg) kullanır; kilo BR-12 egzersiz hesabına girer ve bir ondalık hassasiyet yeterlidir, boyu kullanan bir hesap yoktur. | §1.1, §2.2 |
+| V-14 | FR-03, FR-07 | Öğün miktarı tam sayı gram (1–2000), yakılan kalori tam sayı kcal (0–3000). | FR-03, FR-07, BR-12 (yakılan kalori tam sayıya yuvarlanır), AC-02.1, AC-05.1. | §2.3, §2.5 |
+| V-15 | FR-09, FR-11, BR-03 | FR-11'deki 'uzmanlık alanı' filtresi ve BR-03 / SRS 6.1'deki 'aynı uzmanlık alanı' uzman türünü (Diyetisyen / Spor Koçu) ifade eder; FR-09'daki serbest metin uzmanlık açıklamasıdır. | BR-03, SRS 6.1 K4, AC-08.3, AC-08.4. | §3.1, §5 (TC-S-08) |
+| V-16 | FR-01 | E-posta adresleri büyük/küçük harfe duyarsız karşılaştırılır: "Ali@ornek.com" ile "ali@ornek.com" aynı e-postadır. Benzersizlik veritabanında sağlanır (`users.email` COLLATE NOCASE, ASCII harfler; migration 0003); kayıt ve girişte e-posta ayrıca küçük harfe çevrilerek işlenir. | FR-01 "benzersiz e-posta" ve "Kayıtlı e-postayla ikinci kayıt reddedilmelidir"; AC-01.2 "Bu e-posta zaten kayıtlı". SRS harf duyarlılığını tanımlamaz; e-posta alan adı kısmı harfe duyarsızdır ve kullanıcılar adreslerini farklı harf büyüklüğüyle yazabilir. | §1.1 (TC-I-05) |
 
 ---
 
@@ -617,7 +620,7 @@ retest edilir ve regresyon yürütülür.
 | Ölçüm | `pytest --cov=03_Application/src --cov-branch --cov-report=html --cov-report=term-missing` |
 | Rapor | `05_Dynamic_Testing/Coverage_Report/` (HTML + terminal özeti) |
 | Zamanlama | Ölçüm v1.0 etiketinde yapılır; v1.1'de regresyon sonrası tekrarlanır |
-| Dışlamalar | `.coveragerc` içinde, her biri gerekçeli (bkz. STP §4) |
+| Dışlamalar | `03_Application/pyproject.toml` `[tool.coverage]` bölümünde, her biri gerekçeli (bkz. STP §4) |
 | Karmaşıklık | `radon cc -s -a`; fonksiyon başına CC ≤ 10 (NFR-10, TC-N) |
 | Eksik dallar | `term-missing` çıktısındaki kapsanmayan dallar için ek unit test yazılır; kapsanamayan dal gerekçesiyle raporlanır |
 

@@ -1,0 +1,50 @@
+"""Uygulama ayarları (pydantic-settings, .env dosyasından).
+
+Gizli değerler (SECRET_KEY, ADMIN_PASSWORD, AI_SERVICE_API_KEY) koda gömülmez;
+.env dosyasından veya ortam değişkenlerinden okunur (STP §7: parola, token ve
+anahtar depoya eklenmez).
+.env.example yalnızca değişken adlarını içerir.
+"""
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+APP_DIR = Path(__file__).resolve().parents[2]  # 03_Application/
+REPO_DIR = APP_DIR.parent
+
+# Önce depo kökündeki, sonra çalışma dizinindeki .env okunur (sonraki öncelikli).
+_ENV_FILES = (REPO_DIR / ".env", Path(".env"))
+
+
+class Settings(BaseSettings):
+    """Ortamdan okunan ayarlar. Boş bırakılan değişkenler varsayılanı kullanır."""
+
+    model_config = SettingsConfigDict(
+        env_file=_ENV_FILES,
+        env_file_encoding="utf-8",
+        env_ignore_empty=True,
+        extra="ignore",
+    )
+
+    database_url: str = f"sqlite:///{(APP_DIR / 'fitdenge.db').as_posix()}"
+    secret_key: SecretStr | None = None
+    # SRS 5.3 / NFR-02: AI servisi zaman aşımı 10 saniyedir.
+    ai_service_api_key: SecretStr | None = None
+    ai_timeout_seconds: int = Field(default=10, ge=1)
+    log_dir: Path = APP_DIR / "logs"
+    log_level: str = "INFO"
+    # AS-05: seed ile oluşturulan admin hesabı.
+    admin_email: str | None = None
+    admin_password: SecretStr | None = None
+    admin_full_name: str = "Sistem Yöneticisi"
+    # Seed --demo bayrağıyla oluşturulan uydurma hesapların ortak parolası.
+    demo_password: SecretStr | None = None
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Uygulama genelinde tek Settings örneği."""
+    return Settings()

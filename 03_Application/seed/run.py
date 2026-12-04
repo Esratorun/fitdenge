@@ -1,0 +1,267 @@
+"""Seed çalıştırıcısı – AS-02, AS-05, SRS Ek A, STP §7.
+
+Kullanım (03_Application klasöründe, migration uygulandıktan sonra)::
+
+    python -m seed            # besinler, MET tablosu, admin
+    python -m seed --demo     # + uydurma demo uzman ve kullanıcılar
+
+Tekrar çalıştırıldığında kayıt çoğaltmaz: besin adı, egzersiz türü ve e-posta
+tekil anahtar olarak kullanılır; mevcut kayıt güncellenir.
+Admin ve demo parolaları koda gömülmez; .env'den okunur (ADMIN_PASSWORD,
+DEMO_PASSWORD). Demo veriler gerçek kişilere ait değildir (@ornek.com).
+"""
+
+import argparse
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta
+from decimal import Decimal
+
+from sqlalchemy import inspect, select
+from sqlalchemy.orm import Session
+
+from fitdenge.config import Settings, get_settings
+from fitdenge.core.clock import Clock, SystemClock
+from fitdenge.core.decimal_type import to_decimal
+from fitdenge.core.security import hash_password, verify_password
+from fitdenge.db import create_db_engine, create_session_factory
+from fitdenge.models import (
+    ApplicationStatus,
+    ExpertApplication,
+    ExpertProfile,
+    Food,
+    MetValue,
+    User,
+    UserRole,
+)
+from seed.foods import FOODS
+from seed.met import MET_VALUES
+
+# Yalnızca ilk oluşturmada yazılan alanlar; tekrar çalıştırmada değiştirilmez.
+_CREATE_ONLY_FIELDS = frozenset({"created_at", "kvkk_consent_at"})
+
+REQUIRED_TABLES = ("foods", "met_values", "users", "expert_profiles", "expert_applications")
+
+
+class SeedError(Exception):
+    """Seed çalıştırılamadı (eksik ayar veya uygulanmamış migration)."""
+
+
+@dataclass
+class SeedResult:
+    """Eklenen ve güncellenen kayıt sayıları."""
+
+    created: dict[str, int] = field(default_factory=dict)
+    updated: dict[str, int] = field(default_factory=dict)
+
+    def count(self, kind: str, created: bool) -> None:
+        target = self.created if created else self.updated
+        target[kind] = target.get(kind, 0) + 1
+
+
+def seed_foods(session: Session, result: SeedResult) -> None:
+    """AS-02: en az 200 besin, 100 g başına değerler (BR-12, Decimal)."""
+    existing = {food.name: food for food in session.scalars(select(Food))}
+    for name, kcal, protein, carb, fat, _source in FOODS:
+        values = {
+            "kcal_per_100g": to_decimal(kcal),
+            "protein_per_100g": to_decimal(protein),
+            "carb_per_100g": to_decimal(carb),
+            "fat_per_100g": to_decimal(fat),
+        }
+        food = existing.get(name)
+        if food is None:
+            session.add(Food(name=name, **values))
+            result.count("besin", created=True)
+            continue
+        if any(getattr(food, key) != value for key, value in values.items()):
+            for key, value in values.items():
+                setattr(food, key, value)
+            result.count("besin", created=False)
+
+
+def seed_met_values(session: Session, result: SeedResult) -> None:
+    """SRS Ek A MET tablosu (BR-12)."""
+    for workout_type, label, met in MET_VALUES:
+        row = session.get(MetValue, workout_type)
+        if row is None:
+            session.add(MetValue(workout_type=workout_type, label=label, met=to_decimal(met)))
+            result.count("met", created=True)
+        elif row.label != label or row.met != to_decimal(met):
+            row.label, row.met = label, to_decimal(met)
+            result.count("met", created=False)
+
+
+def _upsert_user(
+    session: Session, result: SeedResult, email: str, password: str, **fields: object
+) -> User:
+    user = session.scalar(select(User).where(User.email == email))
+    if user is None:
+        user = User(email=email, password_hash=hash_password(password), **fields)
+        session.add(user)
+        session.flush()
+        result.count("kullanıcı", created=True)
+        return user
+    changed = False
+    for key, value in fields.items():
+        if key not in _CREATE_ONLY_FIELDS and getattr(user, key) != value:
+            setattr(user, key, value)
+            changed = True
+    if not verify_password(password, user.password_hash):
+        user.password_hash = hash_password(password)
+        changed = True
+    if changed:
+        result.count("kullanıcı", created=False)
+    return user
+
+
+def seed_admin(session: Session, settings: Settings, clock: Clock, result: SeedResult) -> User:
+    """AS-05: en az bir admin hesabı. E-posta ve parola .env'den okunur."""
+    if not settings.admin_email or settings.admin_password is None:
+        raise SeedError("ADMIN_EMAIL ve ADMIN_PASSWORD .env dosyasında tanımlanmalı.")
+    return _upsert_user(
+        session,
+        result,
+        settings.admin_email,
+        settings.admin_password.get_secret_value(),
+        full_name=settings.admin_full_name,
+        role=UserRole.ADMIN,
+        created_at=clock.now(),
+    )
+
+
+# Uydurma demo hesaplar (gerçek kişi değildir).
+_DEMO_USERS: tuple[tuple[str, str, UserRole, date, int, str], ...] = (
+    ("demo.kullanici1@ornek.com", "Deniz Örnek", UserRole.USER, date(1995, 4, 12), 172, "68.5"),
+    ("demo.kullanici2@ornek.com", "Ege Örnek", UserRole.USER, date(1990, 9, 3), 180, "82.0"),
+    (
+        "demo.diyetisyen1@ornek.com",
+        "Selin Örnek",
+        UserRole.DIETITIAN,
+        date(1988, 1, 20),
+        165,
+        "58.0",
+    ),
+    ("demo.diyetisyen2@ornek.com", "Can Örnek", UserRole.DIETITIAN, date(1985, 6, 8), 178, "75.0"),
+    ("demo.koc1@ornek.com", "Ada Örnek", UserRole.COACH, date(1992, 11, 30), 170, "63.0"),
+    ("demo.koc2@ornek.com", "Mert Örnek", UserRole.COACH, date(1991, 2, 14), 183, "85.0"),
+    ("demo.diyetisyen3@ornek.com", "Ece Örnek", UserRole.DIETITIAN, date(1993, 7, 5), 160, "55.0"),
+)
+
+# e-posta → (uzmanlık açıklaması – V-15, aylık ücret TL, başvuru durumu, ret gerekçesi)
+_DEMO_EXPERTS: dict[str, tuple[str, str, ApplicationStatus, str | None]] = {
+    "demo.diyetisyen1@ornek.com": ("Klinik beslenme", "750.00", ApplicationStatus.APPROVED, None),
+    "demo.diyetisyen2@ornek.com": ("Sporcu beslenmesi", "900.00", ApplicationStatus.APPROVED, None),
+    "demo.koc1@ornek.com": ("Fitness", "600.00", ApplicationStatus.APPROVED, None),
+    "demo.koc2@ornek.com": ("Koşu", "500.00", ApplicationStatus.PENDING, None),
+    "demo.diyetisyen3@ornek.com": (
+        "Çocuk beslenmesi",
+        "650.00",
+        ApplicationStatus.REJECTED,
+        "Yüklenen belge okunaklı değil; diploma yeniden yüklenmeli.",
+    ),
+}
+
+_DEMO_BIO = (
+    "Bu bir demo uzman profilidir; gerçek bir kişiye ait değildir ve yalnızca "
+    "uygulamanın denenmesi için oluşturulmuştur."
+)
+
+
+def _seed_expert(
+    session: Session, user: User, admin: User, now: datetime, result: SeedResult
+) -> None:
+    description, fee, status, reason = _DEMO_EXPERTS[user.email]
+    if session.get(ExpertProfile, user.id) is None:
+        session.add(
+            ExpertProfile(
+                user_id=user.id,
+                specialty_description=description,
+                bio=_DEMO_BIO,
+                monthly_fee=Decimal(fee),
+            )
+        )
+        result.count("uzman profili", created=True)
+    has_application = session.scalar(
+        select(ExpertApplication.id).where(ExpertApplication.user_id == user.id)
+    )
+    if has_application is None:
+        decided = status != ApplicationStatus.PENDING
+        session.add(
+            ExpertApplication(
+                user_id=user.id,
+                status=status,
+                submitted_at=now - timedelta(days=3),
+                decided_at=now - timedelta(days=1) if decided else None,
+                decided_by_id=admin.id if decided else None,
+                rejection_reason=reason,
+            )
+        )
+        result.count("uzman başvurusu", created=True)
+
+
+def seed_demo(
+    session: Session, settings: Settings, clock: Clock, admin: User, result: SeedResult
+) -> None:
+    """İsteğe bağlı demo veri: onaylı, bekleyen ve reddedilmiş uzmanlar, kullanıcılar."""
+    if settings.demo_password is None:
+        raise SeedError("--demo için DEMO_PASSWORD .env dosyasında tanımlanmalı.")
+    password = settings.demo_password.get_secret_value()
+    now = clock.now()
+    for email, name, role, birth, height, weight in _DEMO_USERS:
+        user = _upsert_user(
+            session,
+            result,
+            email,
+            password,
+            full_name=name,
+            role=role,
+            birth_date=birth,
+            height_cm=height,
+            weight_kg=Decimal(weight),
+            kvkk_consent_at=now,
+            created_at=now,
+        )
+        if email in _DEMO_EXPERTS:
+            _seed_expert(session, user, admin, now, result)
+
+
+def _ensure_schema(session: Session) -> None:
+    tables = set(inspect(session.get_bind()).get_table_names())
+    missing = [name for name in REQUIRED_TABLES if name not in tables]
+    if missing:
+        raise SeedError("Veritabanı şeması eksik; önce 'alembic upgrade head' çalıştırın.")
+
+
+def run_seed(
+    session: Session, settings: Settings, clock: Clock, *, demo: bool = False
+) -> SeedResult:
+    """Tüm seed adımlarını tek transaction'da uygular."""
+    _ensure_schema(session)
+    result = SeedResult()
+    seed_foods(session, result)
+    seed_met_values(session, result)
+    admin = seed_admin(session, settings, clock, result)
+    if demo:
+        seed_demo(session, settings, clock, admin, result)
+    session.commit()
+    return result
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="FitDenge seed verisini yükler.")
+    parser.add_argument("--demo", action="store_true", help="uydurma demo uzman ve kullanıcılar")
+    args = parser.parse_args(argv)
+
+    settings = get_settings()
+    engine = create_db_engine(settings.database_url)
+    try:
+        with create_session_factory(engine)() as session:
+            result = run_seed(session, settings, SystemClock(), demo=args.demo)
+    except SeedError as exc:
+        print(f"HATA: {exc}")
+        return 1
+    finally:
+        engine.dispose()
+    print(f"Eklenen: {result.created or '-'}")
+    print(f"Güncellenen: {result.updated or '-'}")
+    return 0

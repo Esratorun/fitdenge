@@ -1,0 +1,90 @@
+# FitDenge CI – STP §5.3, §6; NFR-10; CO-01.
+# Her push ve pull request'te: bağımlılık kurulumu, Ruff (lint + format),
+# Radon karmaşıklık kontrolü, Alembic migration (upgrade/downgrade), pytest + kapsam,
+# kapsam kapısı (statement ≥ %80, branch ≥ %70 ayrı ayrı).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test ve statik analiz
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 03_Application
+    env:
+      PYTHONIOENCODING: utf-8
+      # R-10 (Test_Design §6): sunucu UTC çalışsa da günler kaymamalı. Geliştirici
+      # bilgisayarları Europe/Istanbul'da çalıştığı için CI bilerek UTC'dedir; uygulama
+      # saati AS-05 gereği her zaman Europe/Istanbul'dur (fitdenge.core.clock).
+      TZ: UTC
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+
+      - name: Python 3.12 kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            03_Application/requirements.txt
+            03_Application/requirements-dev.txt
+
+      - name: Bağımlılıkları kur
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Kurulu sürümler
+        run: |
+          python --version
+          python -c "import sqlite3; print('SQLite', sqlite3.sqlite_version)"
+          python -m pip list
+
+      - name: Ruff lint
+        run: ruff check .
+
+      - name: Ruff format kontrolü
+        run: ruff format --check .
+
+      - name: Radon karmaşıklık kontrolü (CC ≤ 10, NFR-10)
+        run: |
+          radon cc -s -a src/fitdenge
+          python scripts/check_complexity.py
+
+      - name: Alembic migration (upgrade → downgrade → upgrade)
+        env:
+          DATABASE_URL: sqlite:///${{ runner.temp }}/ci-migration.db
+        run: |
+          alembic upgrade head
+          alembic downgrade base
+          alembic upgrade head
+          alembic check
+
+      - name: Testler ve kapsam (pytest + pytest-cov, branch açık)
+        run: python -m pytest
+
+      - name: Kapsam kapısı (statement ≥ %80, branch ≥ %70, NFR-10)
+        run: python scripts/check_coverage.py
+
+      - name: Kapsam ve test raporlarını yükle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kapsam-ve-test-raporlari
+          path: |
+            05_Dynamic_Testing/Coverage_Report/html/
+            05_Dynamic_Testing/Coverage_Report/coverage.xml
+            05_Dynamic_Testing/Test_Results/junit.xml
+          if-no-files-found: warn
