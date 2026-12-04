@@ -15,8 +15,10 @@ pytestmark = pytest.mark.nfr
 APP_ROOT = Path(__file__).resolve().parents[2]
 SCANNED = ("src", "tests", "alembic", "scripts", "seed")
 SUFFIXES = {".py", ".ini", ".toml"}
-# Depoda olmayan yerel not dosyası adı ve "kural N" biçimli atıflar.
-FORBIDDEN = re.compile(r"CLAUDE" r"\.md|\bkural[ _]?\d+", re.IGNORECASE)
+# Depoda olmayan yerel not dosyası adı ve "kural N" biçimli atıflar. Sol sınır \b
+# değil (?<![a-z]): alt çizgi kelime karakteri olduğu için \b, "test_" ön ekli test
+# adlarındaki atıfı kaçırıyordu (PR#2 onay notu 1).
+FORBIDDEN = re.compile(r"CLAUDE" r"\.md|(?<![a-z])kural[ _]?\d+", re.IGNORECASE)
 
 
 def _scanned_files() -> list[Path]:
@@ -34,3 +36,20 @@ def test_nfr10_atiflar_depoda_olmayan_yerel_notlara_yapilmaz() -> None:
         if FORBIDDEN.search(line)
     ]
     assert offending == []
+
+
+# Örnek dizgiler yer tutucuyla kurulur; düz yazılsalar bu dosyanın kendisi taramaya takılır.
+K, C = "kural", "CLAUDE"
+
+
+@pytest.mark.parametrize(
+    "line",
+    [f"def test_{K}9_migration_fk() -> None:", f"# {K} 4 gereği", f"{K.title()}_10", f"{C}.md"],
+)
+def test_nfr10_yasak_atif_deseni_test_adlarini_da_yakalar(line: str) -> None:
+    assert FORBIDDEN.search(line)
+
+
+@pytest.mark.parametrize("line", ["iş kuralı BR-12", "Kurallar bölümü", f"an{K}9 (sözcük içi)"])
+def test_nfr10_yasak_atif_deseni_normal_metni_yakalamaz(line: str) -> None:
+    assert FORBIDDEN.search(line) is None
