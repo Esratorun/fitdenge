@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Sürüm | v1.3 – 04.12.2026 (V-16 eklendi; TC-I-05 V-16'ya göre güncellendi; PR #2 incelemesi); v1.2 – 03.12.2026 (V-14, V-15 eklendi; TC-S-08 V-15'e göre güncellendi; §9 dışlama yeri `pyproject.toml`); v1.1 – 03.12.2026 (V-07..V-13 eklendi); v1.0 – 03.12.2026 ilk sürüm |
+| Sürüm | v1.4 – 05.12.2026 (V-17..V-19 eklendi; TC-U-113 eklendi; TC-I-01, TC-I-13, TC-I-14, TC-S-01 V-18/V-19'a göre güncellendi; TC-N-17 beklenen sonucu tasarıma göre güncellendi; TC-I-51/52 kısmi işaretlendi; PR #3 kararları); v1.3 – 04.12.2026 (V-16 eklendi; TC-I-05 V-16'ya göre güncellendi; PR #2 incelemesi); v1.2 – 03.12.2026 (V-14, V-15 eklendi; TC-S-08 V-15'e göre güncellendi; §9 dışlama yeri `pyproject.toml`); v1.1 – 03.12.2026 (V-07..V-13 eklendi); v1.0 – 03.12.2026 ilk sürüm |
 | Hazırlayanlar | Esra Torun, Hülya Cerit |
 | Dayanak | SRS v1.0, User Stories v1.0, Use Case Specifications v1.0, Project Vision v1.0 |
 | Üst belge | Software_Test_Plan.md (STP) |
@@ -48,7 +48,7 @@ belirtilmedikçe **T0 = 08.12.2026 10:00 (Europe/Istanbul)**, "bugün" = 08.12.2
 
 ### 0.4 Varsayım gösterimi
 
-SRS'in tek anlamlı olmadığı noktalarda beklenen sonuç, kayıtlı varsayımlara (V-01..V-16,
+SRS'in tek anlamlı olmadığı noktalarda beklenen sonuç, kayıtlı varsayımlara (V-01..V-19,
 §8 ve STP §15) göre yazılır ve İzlenen ID sütununda V-xx belirtilir. Varsayımlar işveren
 belgelerine dayanır; işveren farklı yanıt verirse ilgili varsayım Change Request ile
 güncellenir.
@@ -75,7 +75,7 @@ Kullanıcı, KVKK işaretli).
 
 | Test ID | Girdi / koşul | Beklenen sonuç | +/− | İzlenen ID |
 |---|---|---|---|---|
-| TC-I-01 | Taban kayıt (tüm alanlar geçerli sınıfta) | 2xx; hesap oluşur; şifre hash'li saklanır | + | FR-01, AC-01.1, NFR-04 |
+| TC-I-01 | Taban kayıt (tüm alanlar geçerli sınıfta) | 2xx; hesap oluşur; şifre hash'li saklanır; oturum açılır ve rolün ana sayfası döner (Kullanıcı → Bugün) | + | FR-01, AC-01.1, NFR-04, V-19 |
 | TC-I-02 | Rol = Diyetisyen, Spor Koçu (uzman alanları geçerli) | 2xx; hesap ve PENDING başvuru oluşur | + | FR-01, FR-09, V-06 |
 | TC-I-03 | E-posta "ayse.ornek.com" | R-400 (alan: e-posta) | − | FR-01, NFR-06 |
 | TC-I-04 | E-posta boş | R-400 (alan: e-posta) | − | FR-01, NFR-06 |
@@ -87,8 +87,8 @@ Kullanıcı, KVKK işaretli).
 | TC-I-10 | Boy "abc" | R-400 (alan: boy) | − | FR-01, NFR-06, V-07 |
 | TC-I-11 | Kilo "abc" | R-400 (alan: kilo) | − | FR-01, NFR-06 |
 | TC-I-12 | Rol = "Admin" | R-400 (alan: rol); admin hesabı oluşmaz | − | FR-01, NFR-05, NFR-06 |
-| TC-I-13 | KVKK kutusu işaretsiz | R-400 (alan: KVKK onayı) | − | FR-01, NFR-06 |
-| TC-I-14 | Uzman rolüyle KVKK kutusu işaretsiz | R-400 (alan: KVKK onayı); başvuru oluşmaz | − | FR-01, FR-09, V-06 |
+| TC-I-13 | KVKK kutusu işaretsiz | R-400 (alan: KVKK onayı) | − | FR-01, NFR-06, V-18 |
+| TC-I-14 | Uzman rolüyle KVKK kutusu işaretsiz | R-400 (alan: KVKK onayı); başvuru oluşmaz | − | FR-01, FR-09, V-06, V-18 |
 
 Şifre uzunluğu sınırları (8 ve 64) ile boy/kilo sınırları §2.2'de BVA ile ayrıca test edilir.
 
@@ -149,7 +149,7 @@ Uzunluk sınırları §2.10'da BVA ile test edilir.
 | TC-U-19 | Doğum 09.12.2008 (18. doğum günü yarın) | Ret; "18 yaşından küçükler kayıt olamaz" | − | BR-01, FR-01, AC-01.3 |
 | TC-I-15 | Uzman rolüyle doğum 09.12.2008 | Ret; "18 yaşından küçükler kayıt olamaz"; başvuru oluşmaz | − | BR-01, FR-09, V-06 |
 
-### 2.2 FR-01 şifre, boy ve kilo sınırları
+### 2.2 FR-01 ad soyad, şifre, boy ve kilo sınırları
 
 | Test ID | Girdi / koşul | Beklenen sonuç | +/− | İzlenen ID |
 |---|---|---|---|---|
@@ -158,6 +158,7 @@ Uzunluk sınırları §2.10'da BVA ile test edilir.
 | TC-U-22 | Kilo 29 / 30 / 300 / 301 kg | 29 ret, 30 kabul, 300 kabul, 301 ret | +/− | FR-01, NFR-06, V-13 |
 | TC-U-111 | Boy 175.5 cm (ondalık) | Ret; 400 (alan: boy) | − | FR-01, NFR-06, V-13, V-07 |
 | TC-U-112 | Kilo 70.5 / 29.9 / 300.1 / 70.55 kg | 70.5 kabul; 29.9 ret; 300.1 ret; 70.55 ret (en fazla bir ondalık) | +/− | FR-01, NFR-06, V-13 |
+| TC-U-113 | Ad soyad kırpıldıktan sonra 0 / 1 / 100 / 101 karakter ("   ", "A", 100 harf, 101 harf; baş/son boşluklu " Ayşe Deneme ") | 0 ret, 1 kabul, 100 kabul, 101 ret; kabul edilen değer kırpılmış saklanır | +/− | FR-01, NFR-06, V-17, V-07 |
 
 ### 2.3 FR-03 arama ve miktar
 
@@ -448,8 +449,13 @@ stateDiagram-v2
 | TC-I-50 | Admin PENDING başvuruyu 10 karakter gerekçeyle reddeder | REJECTED; uzman gerekçeyi ve ret + 7 gün tarihini görür | + | FR-10, UC-03 4a, V-04 |
 | TC-U-96 | APPROVED başvuruya reddet ve tekrar onayla | Ret, 409; durum APPROVED kalır | − | FR-10, SRS 6.3, V-11 |
 | TC-U-97 | REJECTED başvuruya doğrudan onayla | Ret, 409; durum REJECTED kalır | − | FR-10, SRS 6.3, V-11 |
-| TC-I-51 | PENDING uzman giriş yapar | "Başvuru durumu" ekranı; uzman sayfaları (ör. Danışanlarım) 403 | − | FR-09, UI-02, V-04 |
-| TC-I-52 | REJECTED uzman giriş yapar | "Başvuru durumu" ekranında gerekçe ve yeniden başvuru tarihi; uzman sayfaları 403 | − | FR-09, UI-02, V-04 |
+| TC-I-51 | PENDING uzman giriş yapar | "Başvuru durumu" ekranı; uzman sayfaları (ör. Danışanlarım) 403 (kısmi – kalan kısım M4) | − | FR-09, UI-02, V-04 |
+| TC-I-52 | REJECTED uzman giriş yapar | "Başvuru durumu" ekranında gerekçe ve yeniden başvuru tarihi; uzman sayfaları 403 (kısmi – kalan kısım M4) | − | FR-09, UI-02, V-04 |
+
+TC-I-51 ve TC-I-52 kısmidir – kalan kısım M4. M1'de (PR #3) yalnızca yönlendirme kısmı
+otomatikleştirilmiştir: giriş yanıtındaki ana sayfa "Başvuru durumu" (`/basvuru-durumu`)
+olur. Ret gerekçesi, yeniden başvuru tarihi (ret + 7 gün) ve uzman sayfalarının 403'ü uzman
+başvurusu (FR-09, FR-10) ve uzman ekranlarıyla birlikte M4'te aynı test fonksiyonlarına eklenir.
 
 ### 4.3 Program maddesi
 
@@ -492,7 +498,7 @@ servisi mock'tur.
 
 | Test ID | Girdi / koşul | Beklenen sonuç | +/− | İzlenen ID |
 |---|---|---|---|---|
-| TC-S-01 | 20 yaşında kişi AC-01.1 verileriyle kaydolur, çıkış yapar, tekrar giriş yapar | Hesap oluşur, "Bugün" paneline yönlenir; çıkıştan sonra korumalı istekler 401 | + | FR-01, FR-02, UI-02, AC-01.1 |
+| TC-S-01 | 20 yaşında kişi AC-01.1 verileriyle kaydolur, çıkış yapar, tekrar giriş yapar | Hesap oluşur, oturum otomatik açılır ve "Bugün" paneline yönlenir; çıkıştan sonra korumalı istekler 401 | + | FR-01, FR-02, UI-02, AC-01.1, V-19 |
 | TC-S-02 | Kayıtlı hesapla yanlış şifre ve kayıtsız e-postayla giriş | İkisinde de aynı "E-posta veya şifre hatalı" mesajı | − | FR-02, AC-01.4 |
 | TC-S-03 | Profilde boy ve kilo güncellenir; önceki gün egzersiz kaydı vardır | Profil güncellenir; geçmiş egzersizin kalorisi ve saklanan kilosu değişmez, yeni kayıt yeni kiloyla hesaplanır | + | FR-01, FR-07, BR-12 |
 | TC-S-04 | "pil" arar, Pirinç pilavı 200 g Öğle öğününe ekler; miktarı 100 g yapar; siler | Öğle listesinde görünür, günlük toplam +260.0; düzenlemede 130.0; silmede toplamdan düşer; öğün bazlı ve toplam makrolar doğru | + | FR-03, FR-05, AC-02.1, AC-02.2, UC-01 6a |
@@ -569,7 +575,7 @@ Gerekçeler:
 | TC-N-14 | Danışan, başka bir danışanın odasının programını okur | 403 | − | NFR-05, FR-14 |
 | TC-N-15 | Danışan rolüyle PUT /rooms/{id}/program | 403 | − | NFR-05, FR-14, BR-02 |
 | TC-N-16 | Kullanıcı başkasının gönderisini siler | 403 | − | NFR-05, FR-17 |
-| TC-N-17 | Kullanıcı başkasının profilini PUT /me ile değil, ID manipülasyonuyla değiştirmeye çalışır | 403; profil değişmez | − | NFR-05, FR-01 |
+| TC-N-17 | Kullanıcı başkasının profilini PUT /me ile değil, ID manipülasyonuyla değiştirmeye çalışır | Profil yalnızca /me üzerinden, oturum sahibine ait olarak güncellenir; gövdeye başka kullanıcının id'si eklenirse istek 400 ile reddedilir (V-07) ve diğer kullanıcının verisi değişmez. | − | NFR-05, FR-01, V-07 |
 | TC-N-18 | API'ye doğrudan istek: tüm FR girdileri için tür hatası (sayı yerine metin, eksik alan, fazladan alan, JSON bozuk) | Her biri R-400; hiçbiri 500 değil | − | NFR-06 |
 | TC-N-19 | 5 katılımcı (UAT grubundan 2, ekip dışından 3); görevler: metinle öğün ekleme, uzmana abone olma, gönderi paylaşma | ≥ 4/5 katılımcı üç görevi yardımsız tamamlar; her görev ≤ 3 dk; tamamlama, süre, hata, geri bildirim kaydedilir | + | NFR-07, BG-01 |
 | TC-N-20 | Veri girilir, sunucu süreci durdurulup yeniden başlatılır | Tüm kayıtlar (kullanıcı, öğün, abonelik, oda, gönderi) korunur | + | NFR-08 |
@@ -579,8 +585,35 @@ Gerekçeler:
 | TC-N-24 | `pytest --cov=03_Application/src --cov-branch` (v1.0) | Statement ≥ %80, branch ≥ %70 | + | NFR-10 |
 | TC-N-25 | `radon cc -s 03_Application/src` ve Ruff | Hiçbir fonksiyonun CC'si > 10 değil; Ruff hatası yok | + | NFR-10 |
 
-NFR-05 için §3.4 (TC-I, BR-13) ve §4 (rol/taraf kontrolleri) testleriyle birlikte 10'dan fazla
-yetkisiz erişim senaryosu vardır; hedef %100 ret.
+TC-N-17 gerekçesi (v1.4): SRS 5.2'de profil uç noktası yalnızca `/me`'dir; ID alan bir profil
+uç noktası (ör. `PUT /users/{id}`) yoktur. Bu nedenle "ID manipülasyonu" ancak gövdeye başka
+kullanıcının `id`'sini eklemekle denenebilir; gövde şeması `id` alanını kabul etmediği için istek
+400 ile reddedilir (NFR-06, V-07) ve güncelleme her zaman oturum sahibinin profiline uygulanır.
+ID tabanlı 403 senaryoları başka kaynaklar üzerinden diğer NFR-05 testlerinde sınanır (TC-N-10..TC-N-16,
+TC-I-37, TC-I-38, TC-I-53).
+
+NFR-05 yetkisiz erişim senaryoları (İzlenen ID'sinde NFR-05 olan negatif TC'ler; v1.4 sayımı):
+
+| # | Test ID | Senaryo | Beklenen |
+|---|---|---|---|
+| 1 | TC-N-08 | Oturumsuz istek | 401 |
+| 2 | TC-N-09 | Çıkış yapılmış oturumun token'ı | 401 |
+| 3 | TC-N-10 | Kullanıcı rolüyle başvuru onayı | 403 |
+| 4 | TC-N-11 | Uzman rolüyle başvuru listesi | 403 |
+| 5 | TC-N-12 | Başkasının öğün/egzersiz/su kaydı (ID ile) | 403 |
+| 6 | TC-N-13 | Tarafı olmadığı odanın mesajları (ID ile) | 403 |
+| 7 | TC-N-14 | Başka danışanın odasının programı (ID ile) | 403 |
+| 8 | TC-N-15 | Danışan rolüyle program yazma | 403 |
+| 9 | TC-N-16 | Başkasının gönderisini silme (ID ile) | 403 |
+| 10 | TC-N-17 | Gövdeye başka kullanıcının id'si ile profil güncelleme | 400; diğer profil değişmez |
+| 11 | TC-I-12 | Kayıtta Admin rolü talebi | 400 |
+| 12 | TC-I-37 | Uzman, danışanı olmayan kullanıcının kayıtları (ID ile) | 403 |
+| 13 | TC-I-38 | CANCELLED abonelikte danışan kayıtları | 403 |
+| 14 | TC-I-53 | Uzman, danışanın program maddesini işaretler | 403 |
+| 15 | TC-A-08 | UAT: URL/ID değiştirerek başkasının verisi | Erişim reddedilir |
+
+TC-N-17 403 yerine 400 beklese de 15 senaryonun 14'ü 401/403 ile, tamamı ret ile sonuçlanır;
+NFR-05 için STP §10 R-08'deki "≥ 10 yetkisiz erişim senaryosu" ölçütü sağlanır. Hedef %100 ret.
 
 ---
 
@@ -609,6 +642,9 @@ retest edilir ve regresyon yürütülür.
 | V-14 | FR-03, FR-07 | Öğün miktarı tam sayı gram (1–2000), yakılan kalori tam sayı kcal (0–3000). | FR-03, FR-07, BR-12 (yakılan kalori tam sayıya yuvarlanır), AC-02.1, AC-05.1. | §2.3, §2.5 |
 | V-15 | FR-09, FR-11, BR-03 | FR-11'deki 'uzmanlık alanı' filtresi ve BR-03 / SRS 6.1'deki 'aynı uzmanlık alanı' uzman türünü (Diyetisyen / Spor Koçu) ifade eder; FR-09'daki serbest metin uzmanlık açıklamasıdır. | BR-03, SRS 6.1 K4, AC-08.3, AC-08.4. | §3.1, §5 (TC-S-08) |
 | V-16 | FR-01 | E-posta adresleri büyük/küçük harfe duyarsız karşılaştırılır: "Ali@ornek.com" ile "ali@ornek.com" aynı e-postadır. Benzersizlik veritabanında sağlanır (`users.email` COLLATE NOCASE, ASCII harfler; migration 0003); kayıt ve girişte e-posta ayrıca küçük harfe çevrilerek işlenir. | FR-01 "benzersiz e-posta" ve "Kayıtlı e-postayla ikinci kayıt reddedilmelidir"; AC-01.2 "Bu e-posta zaten kayıtlı". SRS harf duyarlılığını tanımlamaz; e-posta alan adı kısmı harfe duyarsızdır ve kullanıcılar adreslerini farklı harf büyüklüğüyle yazabilir. | §1.1 (TC-I-05) |
+| V-17 | FR-01 | Ad soyad baştaki ve sondaki boşluklar kırpıldıktan sonra 1–100 karakterdir; kırpılmış değer saklanır. Boş (veya yalnızca boşluk) "Ad soyad zorunludur", 101+ karakter "Ad soyad en fazla 100 karakter olabilir" ile reddedilir (V-07). | SRS ad soyad için sınır vermez; veritabanı sütunu `users.full_name` 100 karakterdir (migration 0001). | §2.2 (TC-U-113) |
+| V-18 | FR-01 | KVKK aydınlatma metni SRS'te verilmemiştir. Kayıt formundaki onay kutusunun yanında "Aydınlatma metni" bağlantısı bulunur; açılan kısa sayfada (`/kvkk-aydinlatma`) genel bir örnek metin yer alır ve en üstte "Bu metin ders projesi için örnektir; gerçek metin veri sorumlusu tarafından sağlanır." yazar. | FR-01 KVKK açık rıza onayını zorunlu tutar ama metni vermez; gerçek metin veri sorumlusunun sorumluluğundadır. | §1.1 (TC-I-13, TC-I-14) |
+| V-19 | FR-01, FR-02, UI-02 | Başarılı kayıttan sonra oturum otomatik açılır ve kullanıcı rolüne göre yönlendirilir (UI-02; Kullanıcı → Bugün). | AC-01.1 "Bugün paneline yönlendirilirim". | §1.1 (TC-I-01), §5 (TC-S-01) |
 
 ---
 

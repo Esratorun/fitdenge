@@ -7,12 +7,12 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 
 | Seviye | Önek | Pozitif (+) | Negatif (−) | Karma (+/−) | Toplam |
 |---|---|---|---|---|---|
-| Unit | TC-U | 55 | 52 | 5 | 112 |
+| Unit | TC-U | 55 | 52 | 6 | 113 |
 | Integration | TC-I | 15 | 43 | 0 | 58 |
 | System | TC-S | 13 | 4 | 2 | 19 |
 | Fonksiyonel olmayan | TC-N | 11 | 14 | 0 | 25 |
 | UAT senaryosu | TC-A | 7 | 1 | 0 | 8 |
-| **Toplam** | | | | | **222** |
+| **Toplam** | | | | | **223** |
 
 ## Unit (TC-U)
 
@@ -37,11 +37,12 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-U-17 | Doğum 07.12.2008 (18. doğum günü dün) | + | BR-01, FR-01 | 2.1 BR-01 yaş (T0 = 08.12.2026) |
 | TC-U-18 | Doğum 08.12.2008 (18. doğum günü bugün) | + | BR-01, FR-01 | 2.1 BR-01 yaş (T0 = 08.12.2026) |
 | TC-U-19 | Doğum 09.12.2008 (18. doğum günü yarın) | − | BR-01, FR-01, AC-01.3 | 2.1 BR-01 yaş (T0 = 08.12.2026) |
-| TC-U-20 | Şifre uzunluğu 7 / 8 / 64 / 65 (harf+rakam) | +/− | FR-01, NFR-06 | 2.2 FR-01 şifre, boy ve kilo sınırları |
-| TC-U-21 | Boy 99 / 100 / 250 / 251 cm | +/− | FR-01, NFR-06, V-13 | 2.2 FR-01 şifre, boy ve kilo sınırları |
-| TC-U-22 | Kilo 29 / 30 / 300 / 301 kg | +/− | FR-01, NFR-06, V-13 | 2.2 FR-01 şifre, boy ve kilo sınırları |
-| TC-U-111 | Boy 175.5 cm (ondalık) | − | FR-01, NFR-06, V-13, V-07 | 2.2 FR-01 şifre, boy ve kilo sınırları |
-| TC-U-112 | Kilo 70.5 / 29.9 / 300.1 / 70.55 kg | +/− | FR-01, NFR-06, V-13 | 2.2 FR-01 şifre, boy ve kilo sınırları |
+| TC-U-20 | Şifre uzunluğu 7 / 8 / 64 / 65 (harf+rakam) | +/− | FR-01, NFR-06 | 2.2 FR-01 ad soyad, şifre, boy ve kilo sınırları |
+| TC-U-21 | Boy 99 / 100 / 250 / 251 cm | +/− | FR-01, NFR-06, V-13 | 2.2 FR-01 ad soyad, şifre, boy ve kilo sınırları |
+| TC-U-22 | Kilo 29 / 30 / 300 / 301 kg | +/− | FR-01, NFR-06, V-13 | 2.2 FR-01 ad soyad, şifre, boy ve kilo sınırları |
+| TC-U-111 | Boy 175.5 cm (ondalık) | − | FR-01, NFR-06, V-13, V-07 | 2.2 FR-01 ad soyad, şifre, boy ve kilo sınırları |
+| TC-U-112 | Kilo 70.5 / 29.9 / 300.1 / 70.55 kg | +/− | FR-01, NFR-06, V-13 | 2.2 FR-01 ad soyad, şifre, boy ve kilo sınırları |
+| TC-U-113 | Ad soyad kırpıldıktan sonra 0 / 1 / 100 / 101 karakter ("   ", "A", 100 harf, 101 harf; baş/son boşluklu " Ayşe Deneme ") | +/− | FR-01, NFR-06, V-17, V-07 | 2.2 FR-01 ad soyad, şifre, boy ve kilo sınırları |
 | TC-U-23 | Miktar 0 g | − | FR-03, NFR-06, V-14 | 2.3 FR-03 arama ve miktar |
 | TC-U-24 | Miktar 1 g | + | FR-03, BR-12, V-14 | 2.3 FR-03 arama ve miktar |
 | TC-U-25 | Miktar 2 g | + | FR-03, V-14 | 2.3 FR-03 arama ve miktar |
@@ -135,7 +136,7 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 
 | Test ID | Girdi / koşul | +/− | İzlenen ID | Test_Design bölümü |
 |---|---|---|---|---|
-| TC-I-01 | Taban kayıt (tüm alanlar geçerli sınıfta) | + | FR-01, AC-01.1, NFR-04 | 1.1 FR-01 kayıt alanları |
+| TC-I-01 | Taban kayıt (tüm alanlar geçerli sınıfta) | + | FR-01, AC-01.1, NFR-04, V-19 | 1.1 FR-01 kayıt alanları |
 | TC-I-02 | Rol = Diyetisyen, Spor Koçu (uzman alanları geçerli) | + | FR-01, FR-09, V-06 | 1.1 FR-01 kayıt alanları |
 | TC-I-03 | E-posta "ayse.ornek.com" | − | FR-01, NFR-06 | 1.1 FR-01 kayıt alanları |
 | TC-I-04 | E-posta boş | − | FR-01, NFR-06 | 1.1 FR-01 kayıt alanları |
@@ -147,8 +148,8 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-I-10 | Boy "abc" | − | FR-01, NFR-06, V-07 | 1.1 FR-01 kayıt alanları |
 | TC-I-11 | Kilo "abc" | − | FR-01, NFR-06 | 1.1 FR-01 kayıt alanları |
 | TC-I-12 | Rol = "Admin" | − | FR-01, NFR-05, NFR-06 | 1.1 FR-01 kayıt alanları |
-| TC-I-13 | KVKK kutusu işaretsiz | − | FR-01, NFR-06 | 1.1 FR-01 kayıt alanları |
-| TC-I-14 | Uzman rolüyle KVKK kutusu işaretsiz | − | FR-01, FR-09, V-06 | 1.1 FR-01 kayıt alanları |
+| TC-I-13 | KVKK kutusu işaretsiz | − | FR-01, NFR-06, V-18 | 1.1 FR-01 kayıt alanları |
+| TC-I-14 | Uzman rolüyle KVKK kutusu işaretsiz | − | FR-01, FR-09, V-06, V-18 | 1.1 FR-01 kayıt alanları |
 | TC-I-15 | Uzman rolüyle doğum 09.12.2008 | − | BR-01, FR-09, V-06 | 2.1 BR-01 yaş (T0 = 08.12.2026) |
 | TC-I-16 | Arama "p" (1 karakter) | − | FR-03, AC-02.4 | 2.3 FR-03 arama ve miktar |
 | TC-I-17 | Arama "pil" (3 karakter) | + | FR-03, AC-02.1 | 2.3 FR-03 arama ve miktar |
@@ -198,7 +199,7 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 
 | Test ID | Girdi / koşul | +/− | İzlenen ID | Test_Design bölümü |
 |---|---|---|---|---|
-| TC-S-01 | 20 yaşında kişi AC-01.1 verileriyle kaydolur, çıkış yapar, tekrar giriş yapar | + | FR-01, FR-02, UI-02, AC-01.1 | 5. Sistem testleri (uçtan uca akışlar) |
+| TC-S-01 | 20 yaşında kişi AC-01.1 verileriyle kaydolur, çıkış yapar, tekrar giriş yapar | + | FR-01, FR-02, UI-02, AC-01.1, V-19 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-02 | Kayıtlı hesapla yanlış şifre ve kayıtsız e-postayla giriş | − | FR-02, AC-01.4 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-03 | Profilde boy ve kilo güncellenir; önceki gün egzersiz kaydı vardır | + | FR-01, FR-07, BR-12 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-04 | "pil" arar, Pirinç pilavı 200 g Öğle öğününe ekler; miktarı 100 g yapar; siler | + | FR-03, FR-05, AC-02.1, AC-02.2, UC-01 6a | 5. Sistem testleri (uçtan uca akışlar) |
@@ -238,7 +239,7 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-N-14 | Danışan, başka bir danışanın odasının programını okur | − | NFR-05, FR-14 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-15 | Danışan rolüyle PUT /rooms/{id}/program | − | NFR-05, FR-14, BR-02 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-16 | Kullanıcı başkasının gönderisini siler | − | NFR-05, FR-17 | 7. Fonksiyonel olmayan testler (NFR) |
-| TC-N-17 | Kullanıcı başkasının profilini PUT /me ile değil, ID manipülasyonuyla değiştirmeye çalışır | − | NFR-05, FR-01 | 7. Fonksiyonel olmayan testler (NFR) |
+| TC-N-17 | Kullanıcı başkasının profilini PUT /me ile değil, ID manipülasyonuyla değiştirmeye çalışır | − | NFR-05, FR-01, V-07 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-18 | API'ye doğrudan istek: tüm FR girdileri için tür hatası (sayı yerine metin, eksik alan, fazladan alan, JSON bozuk) | − | NFR-06 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-19 | 5 katılımcı (UAT grubundan 2, ekip dışından 3); görevler: metinle öğün ekleme, uzmana abone olma, gönderi paylaşma | + | NFR-07, BG-01 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-20 | Veri girilir, sunucu süreci durdurulup yeniden başlatılır | + | NFR-08 | 7. Fonksiyonel olmayan testler (NFR) |
@@ -265,7 +266,7 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 
 | Gereksinim | Test sayısı | Test ID'leri |
 |---|---|---|
-| FR-01 | 27 | TC-I-01, TC-I-02, TC-I-03, TC-I-04, TC-I-05, TC-I-06, TC-I-07, TC-I-08, TC-I-09, TC-I-10, TC-I-11, TC-I-12, TC-I-13, TC-I-14, TC-U-17, TC-U-18, TC-U-19, TC-U-20, TC-U-21, TC-U-22, TC-U-111, TC-U-112, TC-S-01, TC-S-03, TC-I-55, TC-N-17, TC-A-01 |
+| FR-01 | 28 | TC-I-01, TC-I-02, TC-I-03, TC-I-04, TC-I-05, TC-I-06, TC-I-07, TC-I-08, TC-I-09, TC-I-10, TC-I-11, TC-I-12, TC-I-13, TC-I-14, TC-U-17, TC-U-18, TC-U-19, TC-U-20, TC-U-21, TC-U-22, TC-U-111, TC-U-112, TC-U-113, TC-S-01, TC-S-03, TC-I-55, TC-N-17, TC-A-01 |
 | FR-02 | 4 | TC-S-01, TC-S-02, TC-N-08, TC-N-09 |
 | FR-03 | 15 | TC-U-09, TC-U-23, TC-U-24, TC-U-25, TC-U-26, TC-U-27, TC-U-28, TC-I-16, TC-I-17, TC-I-18, TC-I-36, TC-S-04, TC-I-55, TC-N-01, TC-A-01 |
 | FR-04 | 17 | TC-U-65, TC-U-66, TC-U-67, TC-U-69, TC-U-72, TC-U-73, TC-U-74, TC-I-30, TC-I-31, TC-I-32, TC-I-33, TC-I-35, TC-I-36, TC-S-05, TC-I-58, TC-N-02, TC-A-02 |
@@ -289,7 +290,7 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | NFR-03 | 2 | TC-N-04, TC-N-05 |
 | NFR-04 | 3 | TC-I-01, TC-N-06, TC-N-07 |
 | NFR-05 | 15 | TC-I-12, TC-I-37, TC-I-38, TC-I-53, TC-N-08, TC-N-09, TC-N-10, TC-N-11, TC-N-12, TC-N-13, TC-N-14, TC-N-15, TC-N-16, TC-N-17, TC-A-08 |
-| NFR-06 | 38 | TC-I-03, TC-I-04, TC-I-06, TC-I-07, TC-I-08, TC-I-09, TC-I-10, TC-I-11, TC-I-12, TC-I-13, TC-U-02, TC-U-03, TC-U-05, TC-U-06, TC-U-08, TC-U-20, TC-U-21, TC-U-22, TC-U-111, TC-U-112, TC-U-23, TC-U-31, TC-U-32, TC-U-34, TC-U-38, TC-U-41, TC-U-43, TC-U-74, TC-U-78, TC-U-80, TC-U-81, TC-U-83, TC-I-30, TC-S-17, TC-I-54, TC-I-55, TC-I-58, TC-N-18 |
+| NFR-06 | 39 | TC-I-03, TC-I-04, TC-I-06, TC-I-07, TC-I-08, TC-I-09, TC-I-10, TC-I-11, TC-I-12, TC-I-13, TC-U-02, TC-U-03, TC-U-05, TC-U-06, TC-U-08, TC-U-20, TC-U-21, TC-U-22, TC-U-111, TC-U-112, TC-U-113, TC-U-23, TC-U-31, TC-U-32, TC-U-34, TC-U-38, TC-U-41, TC-U-43, TC-U-74, TC-U-78, TC-U-80, TC-U-81, TC-U-83, TC-I-30, TC-S-17, TC-I-54, TC-I-55, TC-I-58, TC-N-18 |
 | NFR-07 | 2 | TC-N-19, TC-A-01 |
 | NFR-08 | 3 | TC-I-57, TC-N-20, TC-N-21 |
 | NFR-09 | 4 | TC-I-33, TC-I-55, TC-N-22, TC-N-23 |

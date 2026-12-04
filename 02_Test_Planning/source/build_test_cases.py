@@ -74,7 +74,7 @@ def sheet_execution(wb: Workbook, cases: list[dict]) -> None:
     ws.append(["TC ID", "Sürüm", "Commit SHA", "Tarih", "Yürüten", "Gerçek sonuç",
                "Durum", "Kanıt", "Bug ID", "Not"])
     for c in cases:
-        ws.append([c["id"], FIRST_VERSION, None, None, None, None, "Not Run", None, None, None])
+        ws.append([c["id"], FIRST_VERSION, None, None, None, None, "Not Run", None, None, c["note"] or None])
     last = ws.max_row
     dv = DataValidation(type="list", formula1='"' + ",".join(STATUSES) + '"', allow_blank=False,
                         showErrorMessage=True, errorTitle="Geçersiz durum",
