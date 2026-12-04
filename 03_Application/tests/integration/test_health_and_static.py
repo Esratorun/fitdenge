@@ -92,7 +92,7 @@ def test_co02_get_db_istek_basina_oturum_verir(client: TestClient) -> None:
     assert client.get("/_test/db").json() == {"fk": 1}
 
 
-def test_kural10_get_settings_tek_ornek_dondurur() -> None:
+def test_stp7_get_settings_tek_ornek_dondurur() -> None:
     from fitdenge.config import get_settings
 
     assert get_settings() is get_settings()

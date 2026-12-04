@@ -1,4 +1,4 @@
-"""Cyclomatic complexity kontrolü – NFR-10, TC-N-25, CLAUDE.md kural 8.
+"""Cyclomatic complexity kontrolü – NFR-10, TC-N-25 (fonksiyon başına CC ≤ 10).
 
 Radon ile ``src/fitdenge`` altındaki her fonksiyon ve metodun karmaşıklığını
 ölçer; 10'u aşan varsa listeleyip 1 koduyla çıkar (CI'da adımı başarısız yapar).

@@ -74,7 +74,7 @@ def test_nfr06_alan_adi_istek_bolumu_olmadan_yazilir() -> None:
 
 
 def test_v07_ozel_dogrulayici_mesaji_birebir_kullanilir() -> None:
-    """CLAUDE.md kural 3: AC mesajı (ör. AC-02.3) olduğu gibi aktarılır."""
+    """V-07, UI-04: AC mesajı (ör. AC-02.3) olduğu gibi aktarılır."""
     errors = [
         {
             "type": "value_error",

@@ -1,4 +1,4 @@
-"""Alembic ortamı – CLAUDE.md kural 9.
+"""Alembic ortamı – CO-02 (şema değişikliği yeni migration ile, veri korunarak).
 
 Veritabanı adresi önce Alembic yapılandırmasındaki ``sqlalchemy.url``'den
 (testler ``Config.set_main_option`` ile verir), yoksa uygulama ayarlarından

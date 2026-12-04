@@ -1,4 +1,4 @@
-"""Cyclomatic complexity kontrolü – NFR-10, TC-N-25 (CC kısmı), CLAUDE.md kural 8."""
+"""Cyclomatic complexity kontrolü – NFR-10, TC-N-25 (CC kısmı)."""
 
 from pathlib import Path
 

@@ -1,4 +1,4 @@
-"""UTC zaman sütun tipi – AS-05, CLAUDE.md kural 5.
+"""UTC zaman sütun tipi – AS-05, STP §5.3.
 
 Zamanlar veritabanında UTC saklanır. Yazarken saat dilimi bilgisi zorunludur
 (saat dilimsiz zaman, hangi dilimde olduğu belirsiz olduğundan reddedilir);

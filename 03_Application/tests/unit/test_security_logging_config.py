@@ -1,4 +1,4 @@
-"""Parola özeti (NFR-04), log yapılandırması (NFR-09) ve ayarlar (kural 10)."""
+"""Parola özeti (NFR-04), log yapılandırması (NFR-09) ve ayarlar (STP §7)."""
 
 import logging
 import re
@@ -69,7 +69,7 @@ def test_nfr09_log_tekrar_kurulunca_islemci_cogalmaz(tmp_path: Path) -> None:
     assert logging.getLogger(LOGGER_NAME) is logger
 
 
-def test_kural10_bos_ortam_degiskeni_varsayilani_kullanir(
+def test_stp7_bos_ortam_degiskeni_varsayilani_kullanir(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("DATABASE_URL", "")

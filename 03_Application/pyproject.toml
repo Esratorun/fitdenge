@@ -59,7 +59,7 @@ show_missing = true
 skip_empty = true
 # Yalnızca çalışma zamanında yürümeyen satırlar dışlanır:
 exclude_also = [
-    # Protocol gövdeleri ("...") çalıştırılmaz; arabirim tanımıdır (CO-04, kural 5).
+    # Protocol gövdeleri ("...") çalıştırılmaz; arabirim tanımıdır (CO-04, AS-05).
     '^\s*\.\.\.$',
     # Tip denetimi için içe aktarmalar çalışma zamanında yürümez.
     "if TYPE_CHECKING:",

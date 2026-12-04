@@ -1,4 +1,4 @@
-"""Saat (clock) bağımlılığı – AS-05, BR-08, V-08, CLAUDE.md kural 5."""
+"""Saat (clock) bağımlılığı – AS-05, BR-08, V-08, STP §5.3."""
 
 from datetime import UTC, date, datetime, timedelta
 

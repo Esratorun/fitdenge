@@ -1,4 +1,4 @@
-"""Tek biçimli hata yanıtı – SRS 5.2, NFR-06, NFR-09, CLAUDE.md kural 7.
+"""Tek biçimli hata yanıtı – SRS 5.2, NFR-06, NFR-09.
 
 Tüm hatalar ``{code, message, fieldErrors}`` gövdesiyle döner:
 
@@ -162,7 +162,7 @@ def _field_name(error: dict[str, Any]) -> str:
 
 def _field_message(error: dict[str, Any]) -> str:
     # Özel doğrulayıcıların (ValueError) Türkçe mesajı olduğu gibi kullanılır
-    # (CLAUDE.md kural 3: AC mesajları birebir).
+    # (V-07, UI-04: AC mesajları birebir).
     if error.get("type") == "value_error":
         ctx_error = (error.get("ctx") or {}).get("error")
         if ctx_error is not None:

@@ -1,4 +1,4 @@
-"""FoodRecognizer arabirimi ve mock – CO-04, SRS 5.3, V-05, CLAUDE.md kural 6."""
+"""FoodRecognizer arabirimi ve mock – CO-04, SRS 5.3, V-05."""
 
 from decimal import Decimal
 from types import SimpleNamespace

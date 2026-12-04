@@ -1,7 +1,8 @@
 """Uygulama ayarları (pydantic-settings, .env dosyasından).
 
 Gizli değerler (SECRET_KEY, ADMIN_PASSWORD, AI_SERVICE_API_KEY) koda gömülmez;
-.env dosyasından veya ortam değişkenlerinden okunur (CLAUDE.md kural 10).
+.env dosyasından veya ortam değişkenlerinden okunur (STP §7: parola, token ve
+anahtar depoya eklenmez).
 .env.example yalnızca değişken adlarını içerir.
 """
 

@@ -159,14 +159,14 @@ def test_stp7_demo_veri_onayli_bekleyen_reddedilmis_uzman_icerir(
         ({"demo_password": None}, True),
     ],
 )
-def test_kural10_parola_envde_yoksa_seed_durur(
+def test_stp7_parola_envde_yoksa_seed_durur(
     db_session: Session, settings: Settings, fixed_clock: FixedClock, update: dict, demo: bool
 ) -> None:
     with pytest.raises(SeedError):
         run_seed(db_session, settings.model_copy(update=update), fixed_clock, demo=demo)
 
 
-def test_kural9_sema_yoksa_seed_migration_ister(settings: Settings, tmp_path) -> None:
+def test_co02_sema_yoksa_seed_migration_ister(settings: Settings, tmp_path) -> None:
     engine = create_db_engine(sqlite_url(tmp_path / "bos.db"))
     try:
         with create_session_factory(engine)() as session, pytest.raises(SeedError):

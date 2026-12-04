@@ -38,5 +38,5 @@ def enum_column(enum_cls: type[enum.Enum], name: str) -> Enum:
 
 
 def created_at_column() -> Mapped[datetime]:
-    """Kayıt oluşturma anı (UTC). Değer uygulamada Clock'tan verilir (kural 5)."""
+    """Kayıt oluşturma anı (UTC). Değer uygulamada Clock'tan verilir (AS-05, STP §5.3)."""
     return mapped_column(UTCDateTime(), nullable=False)

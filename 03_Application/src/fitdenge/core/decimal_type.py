@@ -1,4 +1,4 @@
-"""Ondalık değerler – BR-12, R-09, CLAUDE.md kural 4.
+"""Ondalık değerler – BR-12, R-09.
 
 SQLite ``Numeric`` sütunlarını kayan nokta (REAL) olarak saklar; bu BR-12'nin
 "float yerine decimal" kuralını bozar (R-09). ``DecimalText`` değeri TEXT

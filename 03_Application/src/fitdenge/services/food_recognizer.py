@@ -1,4 +1,4 @@
-"""AI görüntü tanıma arabirimi – CO-04, SRS 5.3, CLAUDE.md kural 6.
+"""AI görüntü tanıma arabirimi – CO-04, SRS 5.3.
 
 Sunucu AI servisini yalnızca ``FoodRecognizer`` arabirimi üzerinden çağırır.
 Girdi: fotoğraf baytları; çıktı: aday listesi (besin adı, 0-1 güven skoru).

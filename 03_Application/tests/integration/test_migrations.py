@@ -1,4 +1,4 @@
-"""Alembic migration'ları – CLAUDE.md kural 9, CO-02.
+"""Alembic migration'ları – CO-02 (şema değişikliği yeni migration ile).
 
 upgrade head → şema modelle birebir; downgrade base → tablolar silinir; tekrar upgrade.
 """
@@ -35,14 +35,14 @@ def _tables(url: str) -> set[str]:
         engine.dispose()
 
 
-def test_kural9_upgrade_head_tum_tablolari_olusturur(alembic_config: Config) -> None:
+def test_co02_upgrade_head_tum_tablolari_olusturur(alembic_config: Config) -> None:
     command.upgrade(alembic_config, "head")
     url = alembic_config.get_main_option("sqlalchemy.url")
     assert url is not None
     assert _tables(url) == set(Base.metadata.tables) | {"alembic_version"}
 
 
-def test_kural9_migration_sonrasi_sema_modelle_ayni(alembic_config: Config) -> None:
+def test_co02_migration_sonrasi_sema_modelle_ayni(alembic_config: Config) -> None:
     command.upgrade(alembic_config, "head")
     url = alembic_config.get_main_option("sqlalchemy.url")
     assert url is not None
@@ -66,7 +66,7 @@ def test_kural9_migration_sonrasi_sema_modelle_ayni(alembic_config: Config) -> N
     assert "status = 'PENDING'" in names["uq_expert_applications_one_pending"]
 
 
-def test_kural9_downgrade_base_ve_tekrar_upgrade(alembic_config: Config) -> None:
+def test_co02_downgrade_base_ve_tekrar_upgrade(alembic_config: Config) -> None:
     url = alembic_config.get_main_option("sqlalchemy.url")
     assert url is not None
     command.upgrade(alembic_config, "head")

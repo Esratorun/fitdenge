@@ -1,4 +1,4 @@
-"""Saat (clock) bağımlılığı – AS-05, CLAUDE.md kural 5.
+"""Saat (clock) bağımlılığı – AS-05, STP §5.3 (tek clock, testlerde sabitlenir).
 
 Uygulamada şimdiki zaman yalnızca bu modüldeki Clock üzerinden okunur
 (FastAPI bağımlılığı: ``get_clock``). Testlerde ``FixedClock`` ile sabitlenir

@@ -1,7 +1,7 @@
 """Uygulama fabrikası.
 
 ``create_app`` saat (Clock), AI tanıyıcı (FoodRecognizer) ve ayarları dışarıdan
-alabilir; testlerde FixedClock ve MockFoodRecognizer verilir (CLAUDE.md kural 5, 6).
+alabilir; testlerde FixedClock ve MockFoodRecognizer verilir (AS-05, CO-04, STP §5.3).
 
 Çalıştırma (03_Application klasöründe):
 ``uvicorn fitdenge.main:create_app --factory --app-dir src``

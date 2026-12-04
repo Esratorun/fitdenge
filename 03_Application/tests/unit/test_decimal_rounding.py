@@ -1,4 +1,4 @@
-"""Decimal ve half-up yuvarlama yardımcıları – BR-12, R-09, CLAUDE.md kural 4."""
+"""Decimal ve half-up yuvarlama yardımcıları – BR-12, R-09."""
 
 from decimal import Decimal
 
