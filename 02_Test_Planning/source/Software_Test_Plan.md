@@ -21,7 +21,7 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | v1.1 | 03.12.2026 | V-07..V-13 varsayımları; rol dağılımı; Test_Cases ve RTM; test sayıları güncellendi | Esra Torun, Hülya Cerit |
 | v1.3 | 03.12.2026 | V-14 (tam sayı miktar ve yakılan kalori) ve V-15 (uzmanlık alanı = uzman türü) eklendi (§15) | Esra Torun |
 | v1.2 | 03.12.2026 | 3. Altyapı adımı: §6 araç sürümleri kurulu sürümlerle dolduruldu; §4 kapsam/karmaşıklık komutları ve dışlama yeri (`pyproject.toml`) uygulamayla hizalandı | Esra Torun |
-| v1.4 | 04.12.2026 | PR #2 incelemesi: §6 parola özeti (SHA-256 ön özet) | Esra Torun |
+| v1.4 | 04.12.2026 | PR #2 incelemesi: §6 parola özeti (SHA-256 ön özet); §4 kapsam kapısı (`check_coverage.py`) | Esra Torun |
 
 ## 2. Amaçlar
 
@@ -94,8 +94,8 @@ Sayılar `test_id_listesi.md`'den alınmıştır; seviye bazında ayrıntı orad
 
 | Ölçüt | Hedef | Ölçüm |
 |---|---|---|
-| Statement coverage | ≥ %80 | `03_Application/` içinde `python -m pytest` (`--cov=src/fitdenge --cov-branch`, `pyproject.toml`) |
-| Branch coverage | ≥ %70 | aynı komut (branch açık) |
+| Statement coverage | ≥ %80 | `03_Application/` içinde `python -m pytest` (`--cov=src/fitdenge --cov-branch`, `pyproject.toml`); kapı: `python scripts/check_coverage.py` (CI'da hedef altı başarısız) |
+| Branch coverage | ≥ %70 | aynı komut (branch açık); aynı kapı, statement'tan ayrı denetlenir (`fail_under` birleşik yüzde verdiği için kullanılmaz) |
 | Cyclomatic complexity | Fonksiyon başına ≤ 10 | `radon cc -s -a src/fitdenge` ve `python scripts/check_complexity.py` (CC > 10 ise başarısız) |
 | Gereksinim kapsamı | %100 (FR + NFR; BR de izlenir) | RTM; `build_test_id_list.py` kontrolü |
 

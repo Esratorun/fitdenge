@@ -1,6 +1,7 @@
 # FitDenge CI – STP §5.3, §6; NFR-10; CO-01.
 # Her push ve pull request'te: bağımlılık kurulumu, Ruff (lint + format),
-# Radon karmaşıklık kontrolü, Alembic migration (upgrade/downgrade), pytest + kapsam.
+# Radon karmaşıklık kontrolü, Alembic migration (upgrade/downgrade), pytest + kapsam,
+# kapsam kapısı (statement ≥ %80, branch ≥ %70 ayrı ayrı).
 name: CI
 
 on:
@@ -70,6 +71,9 @@ jobs:
 
       - name: Testler ve kapsam (pytest + pytest-cov, branch açık)
         run: python -m pytest
+
+      - name: Kapsam kapısı (statement ≥ %80, branch ≥ %70, NFR-10)
+        run: python scripts/check_coverage.py
 
       - name: Kapsam ve test raporlarını yükle
         if: always()

@@ -122,6 +122,7 @@ HTML/CSS/JS'dir (`src/fitdenge/static/`).
 ```bash
 python -m pytest                    # tüm testler + kapsam (branch açık)
 python -m pytest -m unit            # tek seviye: unit, integration, system veya nfr
+python scripts/check_coverage.py    # statement < %80 veya branch < %70 ise başarısız (NFR-10)
 ```
 
 `pyproject.toml` ayarlarıyla her çalıştırmada şunlar üretilir:
@@ -135,7 +136,8 @@ python -m pytest -m unit            # tek seviye: unit, integration, system veya
 
 Kapsam yalnızca `src/fitdenge` üzerinden ölçülür; dışlamalar `pyproject.toml`
 `[tool.coverage]` bölümünde gerekçesiyle yazılır (NFR-10: statement ≥ %80,
-branch ≥ %70). Üretilen raporlar dallarda commit edilmez; CI'da artifact olarak
+branch ≥ %70; iki hedef `scripts/check_coverage.py` ile ayrı ayrı denetlenir, CI'da
+karşılanmazsa iş başarısız olur). Üretilen raporlar dallarda commit edilmez; CI'da artifact olarak
 yüklenir.
 
 Test klasörleri: `tests/unit` (TC-U), `tests/integration` (TC-I), `tests/system`
@@ -155,7 +157,7 @@ python scripts/check_complexity.py  # CC > 10 varsa başarısız olur (NFR-10)
 
 `.github/workflows/ci.yml` her push ve pull request'te `ubuntu-latest` üzerinde
 Python 3.12 ile çalışır: bağımlılık kurulumu → Ruff (lint + format) → Radon kontrolü →
-Alembic `upgrade` / `downgrade` / `upgrade` / `check` → pytest + kapsam. Kapsam
+Alembic `upgrade` / `downgrade` / `upgrade` / `check` → pytest + kapsam → kapsam kapısı (`scripts/check_coverage.py`). Kapsam
 HTML/XML ve JUnit XML raporları `kapsam-ve-test-raporlari` adlı artifact olarak
 yüklenir. Çalışmalar: <https://github.com/Esratorun/fitdenge/actions/workflows/ci.yml>
 
