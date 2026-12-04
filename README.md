@@ -130,6 +130,24 @@ Uygulama <http://127.0.0.1:8000> adresinde açılır. Sağlık kontrolü: `GET /
 (veritabanı bağlantısını da kontrol eder). Arayüz FastAPI'nin sunduğu statik
 HTML/CSS/JS'dir (`src/fitdenge/static/`).
 
+### M1 Hesap ve kimlik (FR-01, FR-02, NFR-05, UI-02)
+
+| Ekran | Adres | API |
+|---|---|---|
+| Kayıt | `/kayit` | `POST /auth/register` |
+| Giriş | `/giris` | `POST /auth/login` |
+| Profil (boy, kilo) | `/profil` | `GET /me`, `PUT /me` |
+| Çıkış | menüdeki "Çıkış" | `POST /auth/logout` |
+
+Oturum sunucu tarafında (`user_sessions`) tutulur; tarayıcıya HttpOnly + SameSite=Lax
+çerez (`fitdenge_session`) verilir, çıkışta oturum kaydı silinir. Girişten sonra
+yönlendirme (UI-02): Kullanıcı → `/bugun`, onaylı uzman → `/danisanlarim`, PENDING/REJECTED
+uzman → `/basvuru-durumu` (V-04), Admin → `/bekleyen-basvurular`. Bu dört sayfa şimdilik
+yer tutucudur. Uzman kaydı (FR-09) M4'te eklenecek; o zamana kadar Diyetisyen / Spor Koçu
+rolüyle kayıt açık bir mesajla reddedilir. Korumalı uç noktalar için
+`fitdenge.api.deps` içindeki `current_user`, `require_role(...)` ve
+`require_approved_expert` bağımlılıkları kullanılır (oturum yoksa 401, rol yetkisizse 403).
+
 ## Testler ve kapsam
 
 ```bash

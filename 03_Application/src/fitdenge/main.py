@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from fitdenge import __version__
-from fitdenge.api import health
+from fitdenge.api import auth, health, pages, profile
 from fitdenge.config import Settings, get_settings
 from fitdenge.core.clock import Clock, SystemClock
 from fitdenge.core.errors import register_error_handlers
@@ -49,6 +49,10 @@ def create_app(
 
     register_error_handlers(app)
     app.include_router(health.router)
+    # M1 Hesap ve kimlik: FR-01, FR-02, NFR-05, UI-02.
+    app.include_router(auth.router)
+    app.include_router(profile.router)
+    app.include_router(pages.router)
 
     # UI-01..UI-04: mobil uyumlu statik arayüz iskeleti.
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

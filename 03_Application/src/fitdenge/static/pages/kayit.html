@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <!-- UI-01: mobil uyumlu; 360 px ve 1280 px'te yatay kaydırma yok -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kayıt ol – FitDenge</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body data-page="kayit">
+  <header class="app-header">
+    <div class="container app-header__inner">
+      <a class="brand" href="/">FitDenge</a>
+      <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
+    </div>
+  </header>
+
+  <main class="container app-main" id="app-main">
+    <section class="card card--narrow">
+      <h1>Kayıt ol</h1>
+      <!-- FR-01; UI-04: hata mesajları alanın yanında ve Türkçe (novalidate: tarayıcının
+           kendi dilindeki uyarıları yerine sunucunun Türkçe mesajları gösterilir). -->
+      <form id="kayit-formu" novalidate>
+        <div class="form-field">
+          <label for="fullName">Ad soyad</label>
+          <input id="fullName" name="fullName" type="text" autocomplete="name" required>
+        </div>
+        <div class="form-field">
+          <label for="email">E-posta</label>
+          <input id="email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="form-field">
+          <label for="password">Şifre</label>
+          <input id="password" name="password" type="password" autocomplete="new-password"
+                 aria-describedby="password-ipucu" required>
+          <small id="password-ipucu" class="hint">8-64 karakter; en az bir harf ve bir rakam.</small>
+        </div>
+        <div class="form-field">
+          <label for="birthDate">Doğum tarihi</label>
+          <input id="birthDate" name="birthDate" type="date" autocomplete="bday" required>
+        </div>
+        <div class="grid grid--2">
+          <div class="form-field">
+            <label for="heightCm">Boy (cm)</label>
+            <input id="heightCm" name="heightCm" type="number" inputmode="numeric" step="1"
+                   min="100" max="250" required>
+          </div>
+          <div class="form-field">
+            <label for="weightKg">Kilo (kg)</label>
+            <input id="weightKg" name="weightKg" type="number" inputmode="decimal" step="0.1"
+                   min="30" max="300" required>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="role">Rol</label>
+          <select id="role" name="role" required>
+            <option value="USER" selected>Kullanıcı</option>
+            <option value="DIETITIAN">Diyetisyen</option>
+            <option value="COACH">Spor Koçu</option>
+          </select>
+        </div>
+        <div class="form-field form-field--check">
+          <div class="check-row">
+            <input id="kvkkConsent" name="kvkkConsent" type="checkbox" required>
+            <label for="kvkkConsent">KVKK aydınlatma metnini okudum; sağlık verilerimin
+              işlenmesine açık rıza veriyorum.</label>
+          </div>
+        </div>
+        <button class="button button--block" type="submit">Kaydol</button>
+      </form>
+      <p class="form-footer">Hesabınız var mı? <a href="/giris">Giriş yapın</a></p>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">FitDenge</div>
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/hesap.js"></script>
+</body>
+</html>

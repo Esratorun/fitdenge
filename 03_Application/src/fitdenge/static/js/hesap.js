@@ -1,0 +1,176 @@
+/*
+ * FitDenge M1 Hesap ve kimlik ekranları – FR-01, FR-02, UI-02, UI-04, NFR-05.
+ *
+ * - Kayıt (/kayit) ve giriş (/giris) formları; başarıda role göre hedef sayfaya
+ *   (homePath) gidilir (UI-02).
+ * - Korumalı sayfalar GET /me ile oturumu denetler; 401'de giriş ekranına gidilir.
+ * - Profil (/profil): boy ve kilo güncelleme (FR-01).
+ * - Menü: hedef sayfa, Profil ve Çıkış (FR-02).
+ * Metinler her zaman textContent ile yazılır; HTML işlenmez (NFR-06).
+ */
+(function (FitDenge) {
+  "use strict";
+
+  var HOME_LABELS = {
+    "/bugun": "Bugün",
+    "/danisanlarim": "Danışanlarım",
+    "/basvuru-durumu": "Başvuru durumu",
+    "/bekleyen-basvurular": "Bekleyen Başvurular",
+  };
+  var ROLE_LABELS = { USER: "Kullanıcı", DIETITIAN: "Diyetisyen", COACH: "Spor Koçu", ADMIN: "Admin" };
+
+  function go(path) {
+    window.location.assign(path);
+  }
+
+  function formValues(form) {
+    // Boş alanlar gönderilmez; sunucu "Bu alan zorunludur." der (UI-04).
+    var values = {};
+    form.querySelectorAll("input[name], select[name]").forEach(function (field) {
+      if (field.type === "checkbox") {
+        values[field.name] = field.checked;
+      } else if (field.value.trim() !== "") {
+        values[field.name] = field.value;
+      }
+    });
+    return values;
+  }
+
+  function bindForm(form, submit) {
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      var button = form.querySelector("button[type=submit]");
+      button.disabled = true;
+      FitDenge.clearFieldErrors(form);
+      try {
+        await submit(formValues(form));
+      } catch (error) {
+        FitDenge.showApiError(form, error);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
+  async function loadMe() {
+    try {
+      return await FitDenge.apiRequest("GET", "/me");
+    } catch (error) {
+      if (error instanceof FitDenge.ApiError && error.status === 401) {
+        return null;
+      }
+      throw error;
+    }
+  }
+
+  function navLink(href, text) {
+    var link = document.createElement("a");
+    link.href = href;
+    link.textContent = text;
+    if (window.location.pathname === href) {
+      link.setAttribute("aria-current", "page");
+    }
+    return link;
+  }
+
+  function renderNav(me) {
+    var nav = document.getElementById("app-nav");
+    if (!nav) {
+      return;
+    }
+    nav.replaceChildren();
+    if (!me) {
+      nav.append(navLink("/giris", "Giriş yap"), navLink("/kayit", "Kayıt ol"));
+      return;
+    }
+    var logout = document.createElement("button");
+    logout.type = "button";
+    logout.className = "link-button";
+    logout.textContent = "Çıkış";
+    logout.addEventListener("click", async function () {
+      try {
+        await FitDenge.apiRequest("POST", "/auth/logout");
+      } finally {
+        go("/giris");
+      }
+    });
+    nav.append(navLink(me.homePath, HOME_LABELS[me.homePath] || "Ana sayfa"));
+    if (me.role !== "ADMIN") {
+      nav.append(navLink("/profil", "Profil"));
+    }
+    nav.append(logout);
+  }
+
+  function fillProfile(me) {
+    var shown = {
+      fullName: me.fullName,
+      email: me.email,
+      role: ROLE_LABELS[me.role] || me.role,
+      birthDate: me.birthDate ? me.birthDate.split("-").reverse().join(".") : "–",
+    };
+    document.querySelectorAll("[data-alan]").forEach(function (node) {
+      node.textContent = shown[node.getAttribute("data-alan")];
+    });
+    var form = document.getElementById("profil-formu");
+    form.elements.heightCm.value = me.heightCm === null ? "" : me.heightCm;
+    form.elements.weightKg.value = me.weightKg === null ? "" : me.weightKg;
+  }
+
+  function initRegister() {
+    bindForm(document.getElementById("kayit-formu"), async function (values) {
+      var me = await FitDenge.apiRequest("POST", "/auth/register", values);
+      go(me.homePath);
+    });
+  }
+
+  function initLogin() {
+    bindForm(document.getElementById("giris-formu"), async function (values) {
+      var me = await FitDenge.apiRequest("POST", "/auth/login", values);
+      go(me.homePath);
+    });
+  }
+
+  function initProfile(me) {
+    fillProfile(me);
+    var result = document.getElementById("profil-sonuc");
+    bindForm(document.getElementById("profil-formu"), async function (values) {
+      result.textContent = "";
+      var updated = await FitDenge.apiRequest("PUT", "/me", {
+        heightCm: values.heightCm,
+        weightKg: values.weightKg,
+      });
+      fillProfile(updated);
+      result.textContent = "Profil güncellendi.";
+    });
+  }
+
+  async function init() {
+    var page = document.body.getAttribute("data-page");
+    var me = await loadMe();
+    var publicPage = page === "index" || page === "kayit" || page === "giris";
+    if (me && publicPage) {
+      go(me.homePath); // Oturum açıkken giriş/kayıt yerine hedef sayfa (UI-02).
+      return;
+    }
+    if (!me && !publicPage) {
+      go("/giris"); // Oturumsuz kullanıcı korumalı sayfayı göremez (NFR-05).
+      return;
+    }
+    renderNav(me);
+    if (page === "kayit") {
+      initRegister();
+    } else if (page === "giris") {
+      initLogin();
+    } else if (page === "profil") {
+      initProfile(me);
+    }
+  }
+
+  init().catch(function () {
+    var main = document.getElementById("app-main");
+    var form = main && main.querySelector("form");
+    if (form) {
+      FitDenge.showApiError(form, null);
+    }
+  });
+})(window.FitDenge);

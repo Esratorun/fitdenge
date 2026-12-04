@@ -101,10 +101,21 @@
       field.classList.add("is-invalid");
       field.setAttribute("aria-invalid", "true");
       field.setAttribute("aria-describedby", node.id);
-      field.insertAdjacentElement("afterend", node);
+      // Hata, alanın kapsayıcısının (.form-field) sonuna; yoksa alanın hemen ardına (UI-04).
+      var container = field.closest(".form-field");
+      if (container) {
+        container.appendChild(node);
+      } else {
+        field.insertAdjacentElement("afterend", node);
+      }
     });
-    if (message || unmatched.length) {
-      showFormError(form, [message].concat(unmatched).filter(Boolean).join(" "));
+    // Genel mesaj bir alan mesajıyla aynıysa (ör. AC-01.2, AC-01.3) iki kez gösterilmez.
+    var shown = Object.keys(fieldErrors || {}).map(function (name) {
+      return fieldErrors[name];
+    });
+    var general = shown.indexOf(message) === -1 ? message : null;
+    if (general || unmatched.length) {
+      showFormError(form, [general].concat(unmatched).filter(Boolean).join(" "));
     }
   }
 

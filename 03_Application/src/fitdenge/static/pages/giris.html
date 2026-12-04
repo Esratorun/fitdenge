@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <!-- UI-01: mobil uyumlu; 360 px ve 1280 px'te yatay kaydırma yok -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giriş yap – FitDenge</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body data-page="giris">
+  <header class="app-header">
+    <div class="container app-header__inner">
+      <a class="brand" href="/">FitDenge</a>
+      <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
+    </div>
+  </header>
+
+  <main class="container app-main" id="app-main">
+    <section class="card card--narrow">
+      <h1>Giriş yap</h1>
+      <!-- FR-02: hatalı bilgide hangi alanın yanlış olduğu belirtilmez (AC-01.4). -->
+      <form id="giris-formu" novalidate>
+        <div class="form-field">
+          <label for="email">E-posta</label>
+          <input id="email" name="email" type="email" autocomplete="username" required>
+        </div>
+        <div class="form-field">
+          <label for="password">Şifre</label>
+          <input id="password" name="password" type="password" autocomplete="current-password"
+                 required>
+        </div>
+        <button class="button button--block" type="submit">Giriş yap</button>
+      </form>
+      <p class="form-footer">Hesabınız yok mu? <a href="/kayit">Kayıt olun</a></p>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">FitDenge</div>
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/hesap.js"></script>
+</body>
+</html>

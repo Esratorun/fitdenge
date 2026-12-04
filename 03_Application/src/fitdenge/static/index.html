@@ -7,12 +7,11 @@
   <title>FitDenge</title>
   <link rel="stylesheet" href="/static/css/app.css">
 </head>
-<body>
+<body data-page="index">
   <header class="app-header">
     <div class="container app-header__inner">
       <a class="brand" href="/">FitDenge</a>
       <nav class="app-nav" aria-label="Ana menü" id="app-nav">
-        <!-- Ekran bağlantıları ilgili modül adımlarında eklenecek (UI-02). -->
       </nav>
     </div>
   </header>
@@ -20,7 +19,12 @@
   <main class="container app-main" id="app-main">
     <section class="card">
       <h1>FitDenge</h1>
-      <p>Arayüz iskeleti. Ekranlar sonraki adımlarda eklenecek.</p>
+      <p>Kalori, su, egzersiz ve uzman desteği tek yerde.</p>
+      <!-- Oturum açıksa betik, role göre hedef sayfaya yönlendirir (UI-02). -->
+      <p class="link-row">
+        <a class="button" href="/giris">Giriş yap</a>
+        <a class="button button--secondary" href="/kayit">Kayıt ol</a>
+      </p>
     </section>
   </main>
 
@@ -29,5 +33,6 @@
   </footer>
 
   <script src="/static/js/api.js"></script>
+  <script src="/static/js/hesap.js"></script>
 </body>
 </html>
