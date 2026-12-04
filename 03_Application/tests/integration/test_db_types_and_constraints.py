@@ -320,13 +320,17 @@ def test_fr10_reddedilen_basvuruda_gerekce_zorunlu(
 
 
 def test_co02_gecersiz_enum_degeri_reddedilir(db_session: Session) -> None:
-    with pytest.raises(IntegrityError):
-        db_session.execute(
-            text(
-                "INSERT INTO users (full_name, email, password_hash, role, created_at) "
-                "VALUES ('x', 'x@ornek.com', 'h', 'SUPERUSER', '2026-12-08 07:00:00')"
-            )
-        )
+    """PR#2 inceleme bulgusu 2: profil alanları dolu olduğu için satır yalnızca
+    rol enum kısıtına (ck_users_user_role) takılır; kısıt adıyla doğrulanır."""
+    insert = text(
+        "INSERT INTO users (full_name, email, password_hash, role, birth_date, height_cm, "
+        "weight_kg, kvkk_consent_at, created_at) VALUES ('x', :email, 'h', :role, "
+        "'2000-01-01', 175, '70.0', '2026-12-08 07:00:00', '2026-12-08 07:00:00')"
+    )
+    # Kontrol: aynı satır geçerli rolle kabul edilir (başka bir kısıta takılmaz).
+    db_session.execute(insert, {"email": "gecerli@ornek.com", "role": "USER"})
+    with pytest.raises(IntegrityError, match="ck_users_user_role"):
+        db_session.execute(insert, {"email": "x@ornek.com", "role": "SUPERUSER"})
 
 
 def test_v15_abonelikteki_uzman_turu_yalnizca_diyetisyen_veya_spor_kocu(
