@@ -10,7 +10,7 @@ from logging.config import fileConfig
 from alembic import context
 
 from fitdenge.config import get_settings
-from fitdenge.db import create_db_engine
+from fitdenge.db import create_db_engine, migration_connection
 from fitdenge.models import Base
 
 config = context.config
@@ -39,9 +39,14 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    """Migration'ları veritabanına uygular (yabancı anahtar denetimi açık)."""
+    """Migration'ları veritabanına uygular.
+
+    Yabancı anahtar denetimi migration boyunca kapalıdır; SQLite batch kipindeki
+    DROP TABLE, ON DELETE CASCADE ile bağlı satırları silmesin diye. Sonunda
+    ``PRAGMA foreign_key_check`` yapılır (``fitdenge.db.migration_connection``).
+    """
     engine = create_db_engine(_database_url())
-    with engine.connect() as connection:
+    with migration_connection(engine) as connection:
         context.configure(
             connection=connection,
             target_metadata=target_metadata,

@@ -1,15 +1,17 @@
 """Veritabanı bağlantısı – CO-02, NFR-08.
 
 SQLite'ta yabancı anahtar denetimi bağlantı başına kapalı gelir; her bağlantıda
-``PRAGMA foreign_keys=ON`` çalıştırılır. Oturumlar FastAPI bağımlılığı olarak
-verilir (``get_db``).
+``PRAGMA foreign_keys=ON`` çalıştırılır. Migration'lar ise ``migration_connection``
+ile denetim kapalıyken çalışır (batch kipinde veri kaybını önlemek için).
+Oturumlar FastAPI bağımlılığı olarak verilir (``get_db``).
 """
 
 from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Any
 
 from fastapi import Request
-from sqlalchemy import Engine, create_engine, event, text
+from sqlalchemy import Connection, Engine, create_engine, event, text
 from sqlalchemy.orm import Session, sessionmaker
 
 
@@ -29,6 +31,38 @@ def create_db_engine(database_url: str) -> Engine:
     if is_sqlite:
         event.listen(engine, "connect", _enable_sqlite_foreign_keys)
     return engine
+
+
+class ForeignKeyViolationError(RuntimeError):
+    """Migration sonrası ``PRAGMA foreign_key_check`` ihlal buldu (CO-02)."""
+
+
+@contextmanager
+def migration_connection(engine: Engine) -> Iterator[Connection]:
+    """Migration'lar için yabancı anahtar denetimi kapalı SQLite bağlantısı (CO-02, NFR-08).
+
+    Alembic'in SQLite batch kipi tabloyu yeniden oluşturup eskisini DROP eder; denetim
+    açıkken DROP, ON DELETE CASCADE ile bağlı satırları da siler. Bu yüzden migration
+    denetim kapalıyken çalışır; çıkışta ``PRAGMA foreign_key_check`` ihlal bulursa
+    ``ForeignKeyViolationError`` fırlatılır. Bağlantı havuza dönmeden denetim yeniden
+    açılır. PRAGMA bir işlem (transaction) içinde etkisiz olduğu için işlem dışında
+    çalıştırılır.
+    """
+    with engine.connect() as connection:
+        connection.exec_driver_sql("PRAGMA foreign_keys=OFF")
+        connection.commit()
+        try:
+            yield connection
+            violations = connection.exec_driver_sql("PRAGMA foreign_key_check").fetchall()
+            connection.rollback()
+        finally:
+            connection.exec_driver_sql("PRAGMA foreign_keys=ON")
+            connection.commit()
+        if violations:
+            tables = sorted({str(row[0]) for row in violations})
+            raise ForeignKeyViolationError(
+                f"Migration sonrası yabancı anahtar ihlali: {', '.join(tables)}"
+            )
 
 
 def create_session_factory(engine: Engine) -> sessionmaker[Session]:
