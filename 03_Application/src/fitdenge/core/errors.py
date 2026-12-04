@@ -52,6 +52,7 @@ _FIELD_MESSAGES: dict[str, str] = {
     "greater_than": "Değer çok küçük.",
     "less_than": "Değer çok büyük.",
     "model_attributes_type": "Geçersiz istek gövdesi.",
+    "model_type": "Geçersiz istek gövdesi.",
     "dict_type": "Geçersiz istek gövdesi.",
 }
 
