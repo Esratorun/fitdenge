@@ -62,8 +62,12 @@
         <div class="form-field form-field--check">
           <div class="check-row">
             <input id="kvkkConsent" name="kvkkConsent" type="checkbox" required>
-            <label for="kvkkConsent">KVKK aydınlatma metnini okudum; sağlık verilerimin
-              işlenmesine açık rıza veriyorum.</label>
+            <span>
+              <label for="kvkkConsent">KVKK aydınlatma metnini okudum; sağlık verilerimin
+                işlenmesine açık rıza veriyorum.</label>
+              <!-- V-18: metin yeni sekmede açılır; formdaki girdiler kaybolmaz. -->
+              <a href="/kvkk-aydinlatma" target="_blank" rel="noopener">Aydınlatma metni</a>
+            </span>
           </div>
         </div>
         <button class="button button--block" type="submit">Kaydol</button>

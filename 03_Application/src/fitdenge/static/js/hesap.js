@@ -147,6 +147,10 @@
   async function init() {
     var page = document.body.getAttribute("data-page");
     var me = await loadMe();
+    if (page === "kvkk-aydinlatma") {
+      renderNav(me); // V-18: aydınlatma metni oturum açık da kapalı da okunur.
+      return;
+    }
     var publicPage = page === "index" || page === "kayit" || page === "giris";
     if (me && publicPage) {
       go(me.homePath); // Oturum açıkken giriş/kayıt yerine hedef sayfa (UI-02).

@@ -1,5 +1,5 @@
 """FR-01 kayıt (EP, API + veritabanı) – TC-I-01, TC-I-03..TC-I-14; AC-01.1, AC-01.2, NFR-04,
-NFR-06, V-06, V-16 (Test_Design §1.1).
+NFR-06, V-06, V-16, V-18, V-19 (Test_Design §1.1).
 
 TC-I-02 (uzman rolüyle kayıt → PENDING başvuru) M4 kapsamındadır (FR-09); bu adımda
 uzman rolleri açık bir mesajla reddedilir (``test_fr01_v06_uzman_rolu_...``).
@@ -53,7 +53,7 @@ def test_tc_i_01_taban_kayit_tum_alanlar_gecerli(client: TestClient, db_session:
     # AS-05: KVKK onayı ve kayıt anı saatten alınır.
     assert user.kvkk_consent_at == T0
     assert user.created_at == T0
-    # AC-01.1 "Bugün" paneline yönlenir: kayıt sonrası oturum açıktır.
+    # V-19 (AC-01.1 "Bugün" paneline yönlenir): kayıt sonrası oturum otomatik açılır.
     token = response.cookies[SESSION_COOKIE]
     stored = db_session.scalars(select(UserSession)).one()
     assert stored.token_hash == token_digest(token) != token
@@ -114,6 +114,7 @@ def test_tc_i_12_rol_admin(client: TestClient, db_session: Session, role: str) -
 
 
 def test_tc_i_13_kvkk_kutusu_isaretsiz(client: TestClient, db_session: Session) -> None:
+    """FR-01, V-18: aydınlatma metni okunsa da açık rıza kutusu işaretlenmeden kayıt olmaz."""
     _assert_r400(client, db_session, "kvkkConsent", kvkkConsent=False)
 
 

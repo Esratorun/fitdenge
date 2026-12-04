@@ -1,4 +1,4 @@
-"""FR-01 alan sınırları (BVA) – TC-U-20..22, TC-U-111, TC-U-112; NFR-06, V-13 (Test_Design §2.2).
+"""FR-01 alan sınırları (BVA) – TC-U-20..22, TC-U-111..113; NFR-06, V-13, V-17 (Test_Design §2.2).
 
 Her geçersiz değer tek başına denenir; diğer alanlar taban kayıttan gelir. Ret, ilgili
 alanın ``fieldErrors`` içinde yer almasıyla doğrulanır (V-07).
@@ -145,10 +145,28 @@ def test_v16_eposta_kirpilir_ve_kucuk_harfe_cevrilir() -> None:
     assert _validate(email=" Ayse@ORNEK.com ").email == "ayse@ornek.com"
 
 
-def test_fr01_ad_soyad_kirpilir_bos_ve_uzun_reddedilir() -> None:
-    assert _validate(fullName="  Ayşe Deneme ").full_name == "Ayşe Deneme"
-    assert _errors(fullName="   ") == {"fullName": FULL_NAME_REQUIRED}
-    assert _errors(fullName="a" * 101) == {"fullName": FULL_NAME_TOO_LONG}
+@pytest.mark.parametrize(
+    ("full_name", "stored", "message"),
+    [
+        ("", None, FULL_NAME_REQUIRED),  # 0 karakter
+        ("   ", None, FULL_NAME_REQUIRED),  # kırpıldıktan sonra 0
+        ("A", "A", None),  # 1 karakter
+        ("a" * 100, "a" * 100, None),  # 100 karakter
+        ("  " + "a" * 100 + "  ", "a" * 100, None),  # kırpıldıktan sonra 100
+        ("a" * 101, None, FULL_NAME_TOO_LONG),  # 101 karakter
+        ("  " + "a" * 101 + "  ", None, FULL_NAME_TOO_LONG),  # kırpıldıktan sonra 101
+        (" Ayşe Deneme ", "Ayşe Deneme", None),
+    ],
+)
+def test_tc_u_113_ad_soyad_kirpildiktan_sonra_0(
+    full_name: str, stored: str | None, message: str | None
+) -> None:
+    """V-17: kırpılmış ad soyad 1–100 karakterse kabul ve kırpılmış saklanır; 0 veya 101+
+    karakterse ret (fieldErrors.fullName, V-07)."""
+    if message is None:
+        assert _validate(fullName=full_name).full_name == stored
+    else:
+        assert _errors(fullName=full_name) == {"fullName": message}
 
 
 @pytest.mark.parametrize("role", ["ADMIN", "Admin", "user", "", 1, None])

@@ -1,7 +1,7 @@
-"""Kimlik uç noktaları – FR-01, FR-02, BR-01, NFR-04, NFR-05, NFR-06, UI-02, V-06, V-16.
+"""Kimlik uç noktaları – FR-01, FR-02, BR-01, NFR-04, NFR-05, NFR-06, UI-02, V-06, V-16, V-19.
 
 * ``POST /auth/register``: FR-01 kaydı (ortak kurallar ``services.registration``);
-  başarılı kayıtta oturum açılır ve "Bugün" sayfasına yönlendirilir (AC-01.1, UI-02).
+  başarılı kayıtta oturum otomatik açılır ve rolün ana sayfası döner (V-19; AC-01.1, UI-02).
 * ``POST /auth/login``: FR-02 girişi; hatada alan belirtmeyen genel mesaj (AC-01.4).
 * ``POST /auth/logout``: FR-02 çıkışı; sunucu oturumu silinir, çerez temizlenir.
 

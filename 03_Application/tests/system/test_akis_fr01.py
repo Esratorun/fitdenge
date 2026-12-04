@@ -26,7 +26,8 @@ AC_01_1 = {
 
 
 def test_tc_s_01_20_yasinda_kisi_ac_01(client: TestClient) -> None:
-    # 1. Kayıt: hesap oluşur, "Bugün" paneline yönlenir (AC-01.1, UI-02).
+    # 1. Kayıt: hesap oluşur, oturum otomatik açılır ve "Bugün" paneline yönlenir
+    #    (V-19; AC-01.1, UI-02).
     response = client.post("/auth/register", json=AC_01_1)
     assert response.status_code == 201
     assert response.json()["homePath"] == "/bugun"

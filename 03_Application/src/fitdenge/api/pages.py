@@ -1,9 +1,10 @@
-"""Arayüz sayfaları – UI-01, UI-02, UI-04.
+"""Arayüz sayfaları – UI-01, UI-02, UI-04, V-18.
 
 Sayfalar statik HTML'dir; veriyi ``/auth`` ve ``/me`` uç noktalarından alır. Yetki
 denetimi API'dedir (NFR-05); oturumu olmayan kullanıcıyı sayfa betiği giriş ekranına
 gönderir. UI-02 hedef sayfaları (Bugün, Danışanlarım, Başvuru durumu, Bekleyen
 Başvurular) bu adımda yer tutucudur; içerikleri ilgili modüllerde eklenir.
+KVKK aydınlatma metni sayfası (V-18) oturumdan bağımsız herkese açıktır ve örnek metindir.
 """
 
 from collections.abc import Callable
@@ -23,6 +24,7 @@ PAGES = {
     "/danisanlarim": "danisanlarim.html",
     "/basvuru-durumu": "basvuru-durumu.html",
     "/bekleyen-basvurular": "bekleyen-basvurular.html",
+    "/kvkk-aydinlatma": "kvkk-aydinlatma.html",
 }
 
 router = APIRouter(include_in_schema=False)

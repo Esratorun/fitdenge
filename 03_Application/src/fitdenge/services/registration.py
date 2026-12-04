@@ -61,7 +61,7 @@ ADULT_AGE = 18  # BR-01
 PASSWORD_MIN, PASSWORD_MAX = 8, 64  # FR-01
 HEIGHT_MIN, HEIGHT_MAX = 100, 250  # FR-01, V-13 (tam sayı cm)
 WEIGHT_MIN, WEIGHT_MAX = Decimal(30), Decimal(300)  # FR-01, V-13 (en fazla bir ondalık)
-FULL_NAME_MAX = 100  # users.full_name sütun uzunluğu (migration 0001)
+FULL_NAME_MAX = 100  # V-17: kırpıldıktan sonra 1–100; users.full_name sütunu (migration 0001)
 EMAIL_MAX = 254  # users.email sütun uzunluğu (migration 0001)
 
 # FR-01: kayıtla seçilebilen roller; ADMIN yalnızca seed ile oluşur (AS-05, TC-I-12).
@@ -102,7 +102,7 @@ def check_password(value: str) -> str:
 
 
 def check_full_name(value: str) -> str:
-    """Ad soyad zorunlu; baştaki ve sondaki boşluklar kırpılır."""
+    """FR-01, V-17: ad soyad kırpılır; kırpılmış hali 1–100 karakter olmalıdır."""
     name = value.strip()
     if not name:
         raise ValueError(FULL_NAME_REQUIRED)
