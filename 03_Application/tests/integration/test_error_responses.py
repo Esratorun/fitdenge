@@ -102,8 +102,9 @@ def test_nfr06_bozuk_json_400(test_client: TestClient) -> None:
     assert response.status_code == 400
     body = response.json()
     _assert_error_shape(body)
-    assert body["fieldErrors"]
-    assert all(message.strip() for message in body["fieldErrors"].values())
+    # PR#2 inceleme bulgusu 1: FastAPI konumu ("body", <karakter konumu>) verir;
+    # hata bir alana değil gövdenin tamamına bağlanır (NFR-06, UI-04).
+    assert body["fieldErrors"] == {"body": "Geçersiz JSON gövdesi."}
 
 
 def test_nfr06_yol_parametresi_hatasi_400(test_client: TestClient) -> None:

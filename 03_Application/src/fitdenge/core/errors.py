@@ -149,8 +149,12 @@ def error_body(code: str, message: str, field_errors: dict[str, str] | None = No
     return {"code": code, "message": message, "fieldErrors": dict(field_errors or {})}
 
 
-def _field_name(location: tuple[Any, ...] | list[Any]) -> str:
-    parts = [str(part) for part in location]
+def _field_name(error: dict[str, Any]) -> str:
+    # Bozuk JSON'da konum ("body", <karakter konumu>) gelir; karakter konumu bir alan
+    # adı olmadığı için hata gövdenin tamamına ("body") bağlanır (NFR-06, UI-04).
+    if error.get("type") == "json_invalid":
+        return "body"
+    parts = [str(part) for part in error.get("loc", ())]
     if parts and parts[0] in _LOCATION_PREFIXES:
         parts = parts[1:]
     return ".".join(parts) or "body"
@@ -173,7 +177,7 @@ def field_errors_from_validation(errors: list[dict[str, Any]]) -> dict[str, str]
     """
     result: dict[str, str] = {}
     for error in errors:
-        name = _field_name(error.get("loc", ()))
+        name = _field_name(error)
         result.setdefault(name, _field_message(error))
     return result
 

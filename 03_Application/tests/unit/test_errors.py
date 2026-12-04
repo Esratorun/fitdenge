@@ -101,9 +101,15 @@ def test_nfr06_ayni_alandaki_ilk_hata_kullanilir_ve_bos_konum_body_olur() -> Non
     errors = [
         {"type": "missing", "loc": ("body", "email"), "msg": "x"},
         {"type": "string_type", "loc": ("body", "email"), "msg": "x"},
-        {"type": "json_invalid", "loc": ("body",), "msg": "x"},
+        {"type": "missing", "loc": ("body",), "msg": "x"},
     ]
     assert field_errors_from_validation(errors) == {
         "email": "Bu alan zorunludur.",
-        "body": "Geçersiz JSON gövdesi.",
+        "body": "Bu alan zorunludur.",
     }
+
+
+def test_nfr06_bozuk_json_hatasi_karakter_konumu_yerine_body_anahtarina_baglanir() -> None:
+    """PR#2 inceleme bulgusu 1: FastAPI bozuk JSON'da gerçek konumu ("body", 1) verir."""
+    errors = [{"type": "json_invalid", "loc": ("body", 1), "msg": "x", "ctx": {"error": "x"}}]
+    assert field_errors_from_validation(errors) == {"body": "Geçersiz JSON gövdesi."}
