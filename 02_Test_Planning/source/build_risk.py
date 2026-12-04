@@ -67,7 +67,8 @@ RISKS = [
      "BR-06 72 saat sınırı, BR-08 7 gün penceresi; saat dilimi ve gece yarısı kayması.",
      "BR-05, BR-06, BR-08, FR-12, FR-05, FR-06, FR-07", 4, 4,
      "Tek clock bağımlılığı, testlerde sabit saat; Europe/Istanbul; 71:59/72:00/72:01 "
-     "ve bugün±sınır testleri; V-01, V-02 varsayımları.", ESRA),
+     "ve bugün±sınır testleri; V-01, V-02 varsayımları; CI süreç saat dilimi UTC "
+     "(sunucu UTC iken kayma denenir).", ESRA),
     ("R-11", "Ürün", "BR-01 yaş sınırının yanlış hesaplanması (doğum günü bugün/yarın, "
      "saat dilimi).",
      "BR-01, FR-01", 3, 4,

@@ -21,7 +21,7 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | v1.1 | 03.12.2026 | V-07..V-13 varsayımları; rol dağılımı; Test_Cases ve RTM; test sayıları güncellendi | Esra Torun, Hülya Cerit |
 | v1.3 | 03.12.2026 | V-14 (tam sayı miktar ve yakılan kalori) ve V-15 (uzmanlık alanı = uzman türü) eklendi (§15) | Esra Torun |
 | v1.2 | 03.12.2026 | 3. Altyapı adımı: §6 araç sürümleri kurulu sürümlerle dolduruldu; §4 kapsam/karmaşıklık komutları ve dışlama yeri (`pyproject.toml`) uygulamayla hizalandı | Esra Torun |
-| v1.4 | 04.12.2026 | PR #2 incelemesi: §6 parola özeti (SHA-256 ön özet); §4 kapsam kapısı (`check_coverage.py`) | Esra Torun |
+| v1.4 | 04.12.2026 | PR #2 incelemesi: §6 parola özeti (SHA-256 ön özet); §4 kapsam kapısı (`check_coverage.py`); §6, §10 R-10: CI `TZ: UTC` | Esra Torun |
 
 ## 2. Amaçlar
 
@@ -170,7 +170,7 @@ testlerden ödün verilmez. Ertelenen her test raporda gösterilir.
 | Bileşen | Seçim | Sürüm |
 |---|---|---|
 | Geliştirme makinesi | Windows 11 | Home 10.0.26300 |
-| CI | GitHub Actions, `ubuntu-latest` | – |
+| CI | GitHub Actions, `ubuntu-latest`; süreç saat dilimi `TZ: UTC` (R-10) | – |
 | Dil | Python | 3.12 (yerel 3.12.9) |
 | Web çatısı | FastAPI (Starlette), Uvicorn | 0.165.1 (Starlette 1.10.0), 0.55.0 |
 | ORM / migration | SQLAlchemy 2, Alembic | 2.1.9, 1.20.1 |
@@ -251,7 +251,7 @@ En yüksek skorlu 5 risk (tümü Yüksek seviye):
 | Risk | Tür | Özet | O × E = Skor | Önlem özeti |
 |---|---|---|---|---|
 | R-09 | Ürün | BR-12 kalori/makro yuvarlama hatası (float, banker's rounding, 4.05 sınırı) | 4 × 4 = 16 | Decimal + ROUND_HALF_UP; AC beklenen değerleri; x.x5 sınır testleri |
-| R-10 | Ürün | BR-05/BR-06/BR-08 zamana bağlı kurallar; saat dilimi ve gece yarısı kayması | 4 × 4 = 16 | Tek clock, sabit saat; Europe/Istanbul; 72:00 ve bugün±sınır testleri |
+| R-10 | Ürün | BR-05/BR-06/BR-08 zamana bağlı kurallar; saat dilimi ve gece yarısı kayması | 4 × 4 = 16 | Tek clock, sabit saat; Europe/Istanbul; 72:00 ve bugün±sınır testleri; CI `TZ: UTC` ile çalışır (sunucu UTC iken kayma denenir) |
 | R-16 | Proje | 10 günlük takvimin yetmemesi | 4 × 4 = 16 | Risk tabanlı sıra; testler kodla birlikte; günlük takip |
 | R-07 | Ürün | NFR-08 abonelik + oda tek transaction olmaması, yarım kayıt | 3 × 5 = 15 | Tek transaction; hata enjeksiyonlu integration testi |
 | R-08 | Ürün | BR-13/NFR-05 sağlık verisine yetkisiz erişim (eksik yetki kontrolü) | 3 × 5 = 15 | Merkezi yetki; ≥ 10 yetkisiz erişim senaryosu, %100 ret |

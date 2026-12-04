@@ -24,7 +24,10 @@ jobs:
         working-directory: 03_Application
     env:
       PYTHONIOENCODING: utf-8
-      TZ: Europe/Istanbul
+      # R-10 (Test_Design §6): sunucu UTC çalışsa da günler kaymamalı. Geliştirici
+      # bilgisayarları Europe/Istanbul'da çalıştığı için CI bilerek UTC'dedir; uygulama
+      # saati AS-05 gereği her zaman Europe/Istanbul'dur (fitdenge.core.clock).
+      TZ: UTC
     steps:
       - name: Depoyu al
         uses: actions/checkout@v4

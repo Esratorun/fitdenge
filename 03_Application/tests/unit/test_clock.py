@@ -1,5 +1,8 @@
-"""Saat (clock) bağımlılığı – AS-05, BR-08, V-08, STP §5.3."""
+"""Saat (clock) bağımlılığı – AS-05, BR-08, V-08, R-10, STP §5.3."""
 
+import os
+import time
+from collections.abc import Iterator
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
@@ -86,3 +89,34 @@ def test_as05_system_clock_istanbul_saat_dilimli_simdiki_zaman() -> None:
     assert before <= now <= after
     assert isinstance(clock, Clock)
     assert isinstance(FixedClock(T0), Clock)
+
+
+@pytest.fixture
+def process_tz_utc() -> Iterator[None]:
+    """Sürecin yerel saat dilimini UTC yapar (sunucu UTC çalışıyor; R-10)."""
+    previous = os.environ.get("TZ")
+    os.environ["TZ"] = "UTC"
+    time.tzset()
+    try:
+        yield
+    finally:
+        if previous is None:
+            os.environ.pop("TZ", None)
+        else:
+            os.environ["TZ"] = previous
+        time.tzset()
+
+
+@pytest.mark.skipif(not hasattr(time, "tzset"), reason="time.tzset yalnızca POSIX'te (CI Linux)")
+def test_r10_sunucu_utc_calisirken_saat_ve_gun_istanbula_gore(process_tz_utc: None) -> None:
+    """PR#2 inceleme bulgusu 7: R-10 – sunucunun yerel saat dilimi sonucu değiştirmez.
+
+    CI ayrıca TZ=UTC ile çalışır; böylece tüm test seti UTC sunucuda da denenir.
+    """
+    assert time.localtime().tm_gmtoff == 0
+    now = SystemClock().now()
+    assert now.utcoffset() == timedelta(hours=3)
+    # 08.12.2026 22:30 UTC = 09.12.2026 01:30 Istanbul → "bugün" 9 Aralık (V-08).
+    late_utc = datetime(2026, 12, 8, 22, 30, tzinfo=UTC)
+    assert today(FixedClock(late_utc)) == date(2026, 12, 9)
+    assert local_date(datetime.fromtimestamp(late_utc.timestamp(), UTC)) == date(2026, 12, 9)
