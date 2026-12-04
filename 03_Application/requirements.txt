@@ -2,6 +2,10 @@
 # Python 3.12 ile kuruldu ve test edildi.
 fastapi==0.165.1
 starlette==1.10.0
+# FastAPI'nin dolaylı bağımlılığı; sabitlenir. 1.46.0'da opentelemetry._logs.get_logger
+# imzası değişti ve FastAPI 0.165.1 telemetri ara katmanı her istekte TypeError (500)
+# veriyor (04.12.2026 CI run 47400207393).
+opentelemetry-api==1.45.3
 uvicorn==0.55.0
 SQLAlchemy==2.1.9
 alembic==1.20.1
