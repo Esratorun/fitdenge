@@ -21,6 +21,7 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | v1.1 | 03.12.2026 | V-07..V-13 varsayımları; rol dağılımı; Test_Cases ve RTM; test sayıları güncellendi | Esra Torun, Hülya Cerit |
 | v1.3 | 03.12.2026 | V-14 (tam sayı miktar ve yakılan kalori) ve V-15 (uzmanlık alanı = uzman türü) eklendi (§15) | Esra Torun |
 | v1.2 | 03.12.2026 | 3. Altyapı adımı: §6 araç sürümleri kurulu sürümlerle dolduruldu; §4 kapsam/karmaşıklık komutları ve dışlama yeri (`pyproject.toml`) uygulamayla hizalandı | Esra Torun |
+| v1.4 | 04.12.2026 | PR #2 incelemesi: §6 parola özeti (SHA-256 ön özet) | Esra Torun |
 
 ## 2. Amaçlar
 
@@ -175,7 +176,7 @@ testlerden ödün verilmez. Ertelenen her test raporda gösterilir.
 | ORM / migration | SQLAlchemy 2, Alembic | 2.1.9, 1.20.1 |
 | Veritabanı | SQLite (Python `sqlite3` modülü) | yerel 3.45.3; CI'da `ubuntu-latest` Python 3.12 ile gelen sürüm (CI günlüğünde yazılır) |
 | Doğrulama ve ayarlar | Pydantic v2, pydantic-settings | 2.14.4, 2.16.4 |
-| Parola özeti (NFR-04) | bcrypt (cost 12) | 5.1.0 |
+| Parola özeti (NFR-04) | bcrypt (cost 12); girdi SHA-256 + base64 ön özeti (FR-01'in 64 karakterlik çok baytlı parolası bcrypt'in 72 bayt sınırını aşabildiği için) | 5.1.0 |
 | Saat dilimi verisi | tzdata (Windows'ta `zoneinfo` için) | 2026.6 |
 | Test | pytest, pytest-cov (branch açık), coverage, FastAPI TestClient / httpx | 9.2.0, 7.1.0, 7.18.0, 0.29.0 |
 | Statik analiz | Ruff, Radon | 0.17.6, 6.0.1 |

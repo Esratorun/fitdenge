@@ -28,7 +28,7 @@ sabitlenmiştir (STP §6).
 | ORM / migration | SQLAlchemy, Alembic | 2.1.9, 1.20.1 |
 | Veritabanı | SQLite | yerel 3.45.3 |
 | Doğrulama / ayarlar | Pydantic, pydantic-settings | 2.14.4, 2.16.4 |
-| Parola özeti (NFR-04) | bcrypt | 5.1.0 |
+| Parola özeti (NFR-04) | bcrypt (cost 12, SHA-256 ön özetle) | 5.1.0 |
 | Saat dilimi verisi | tzdata | 2026.6 |
 | Test / kapsam | pytest, pytest-cov, coverage, httpx | 9.2.0, 7.1.0, 7.18.0, 0.29.0 |
 | Statik analiz | Ruff, Radon | 0.17.6, 6.0.1 |

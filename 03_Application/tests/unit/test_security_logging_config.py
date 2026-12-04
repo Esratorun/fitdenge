@@ -29,11 +29,22 @@ def test_nfr04_ayni_parola_farkli_tuzla_farkli_ozet_verir() -> None:
     assert hash_password("Denge2026") != hash_password("Denge2026")
 
 
-def test_nfr04_72_bayti_asan_parola() -> None:
-    long_password = "ş" * 37  # 74 bayt
-    with pytest.raises(ValueError):
-        hash_password(long_password)
-    assert not verify_password(long_password, hash_password("Denge2026"))
+def test_fr01_nfr04_64_karakterlik_turkce_parola_72_bayti_assa_da_ozetlenir() -> None:
+    """PR#2 inceleme bulgusu 3: FR-01'in izin verdiği 64 karakter (128 bayt) kabul edilir."""
+    password = "ş" * 63 + "1"
+    assert len(password) == 64
+    assert len(password.encode("utf-8")) > 72
+    hashed = hash_password(password)
+    assert hashed.startswith(f"$2b${BCRYPT_COST:02d}$")
+    assert verify_password(password, hashed)
+
+
+def test_nfr04_72_bayttan_sonraki_fark_kesilmez() -> None:
+    """bcrypt 72 baytta keser; ön özet sayesinde 72. bayttan sonraki fark da ayırt edilir."""
+    base = "a1" * 36  # 72 bayt
+    hashed = hash_password(base + "X")
+    assert verify_password(base + "X", hashed)
+    assert not verify_password(base + "Y", hashed)
 
 
 def test_nfr09_log_dosyaya_ve_konsola_istanbul_zaman_damgasiyla_yazilir(
