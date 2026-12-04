@@ -22,6 +22,7 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | v1.3 | 03.12.2026 | V-14 (tam sayı miktar ve yakılan kalori) ve V-15 (uzmanlık alanı = uzman türü) eklendi (§15) | Esra Torun |
 | v1.2 | 03.12.2026 | 3. Altyapı adımı: §6 araç sürümleri kurulu sürümlerle dolduruldu; §4 kapsam/karmaşıklık komutları ve dışlama yeri (`pyproject.toml`) uygulamayla hizalandı | Esra Torun |
 | v1.4 | 04.12.2026 | PR #2 incelemesi: §6 parola özeti (SHA-256 ön özet); §4 kapsam kapısı (`check_coverage.py`); §6, §10 R-10: CI `TZ: UTC`; V-16 (e-posta harf duyarsız) eklendi (§15) | Esra Torun |
+| v1.5 | 05.12.2026 | PR #2 onay notu 2: §6 kilit dosyası `constraints.txt` (dolaylı bağımlılıklar dahil tüm sürümler), kurulum `-c constraints.txt` ile, CI'da `check_constraints.py` denetimi | Esra Torun |
 
 ## 2. Amaçlar
 
@@ -185,7 +186,14 @@ testlerden ödün verilmez. Ertelenen her test raporda gösterilir.
 | Belge araçları | openpyxl, markdown (`source/requirements-docs.txt`) | 3.1.5, 3.11.4 |
 
 Sürümler 3. Altyapı adımında kurulan ve `03_Application/requirements.txt` ile
-`requirements-dev.txt` dosyalarında `==` ile sabitlenen sürümlerdir (v1.2). Satır sonları `.gitattributes` ile LF'ye
+`requirements-dev.txt` dosyalarında `==` ile sabitlenen sürümlerdir (v1.2). Dolaylı
+bağımlılıklar dahil kurulan tüm paketlerin (68 paket) sürümleri `03_Application/constraints.txt`
+kilit dosyasında sabittir (v1.5, PR #2 onay notu 2). Yerelde ve CI'da kurulum
+`python -m pip install -r requirements-dev.txt -c constraints.txt` komutuyla yapılır; CI
+kurulumdan sonra `python scripts/check_constraints.py` ile kurulu her paketin kilitte aynı
+sürümle bulunduğunu denetler, eksik veya farklı sürüm varsa iş başarısız olur. Gerekçe:
+04.12.2026'da sabitlenmemiş dolaylı bağımlılık `opentelemetry-api`'nin yeni sürümü CI'da her
+isteği 500'e çevirdi (run 47400207393); yerel ortam eski sürümle bu hatayı gizledi. Satır sonları `.gitattributes` ile LF'ye
 sabitlenmiştir (CI Linux'ta çalışır).
 
 ## 7. Test verisi yönetimi
