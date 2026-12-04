@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Sürüm | v1.2 – 03.12.2026 (V-14, V-15 eklendi; TC-S-08 V-15'e göre güncellendi; §9 dışlama yeri `pyproject.toml`); v1.1 – 03.12.2026 (V-07..V-13 eklendi); v1.0 – 03.12.2026 ilk sürüm |
+| Sürüm | v1.3 – 04.12.2026 (V-16 eklendi; TC-I-05 V-16'ya göre güncellendi; PR #2 incelemesi); v1.2 – 03.12.2026 (V-14, V-15 eklendi; TC-S-08 V-15'e göre güncellendi; §9 dışlama yeri `pyproject.toml`); v1.1 – 03.12.2026 (V-07..V-13 eklendi); v1.0 – 03.12.2026 ilk sürüm |
 | Hazırlayanlar | Esra Torun, Hülya Cerit |
 | Dayanak | SRS v1.0, User Stories v1.0, Use Case Specifications v1.0, Project Vision v1.0 |
 | Üst belge | Software_Test_Plan.md (STP) |
@@ -48,7 +48,7 @@ belirtilmedikçe **T0 = 08.12.2026 10:00 (Europe/Istanbul)**, "bugün" = 08.12.2
 
 ### 0.4 Varsayım gösterimi
 
-SRS'in tek anlamlı olmadığı noktalarda beklenen sonuç, kayıtlı varsayımlara (V-01..V-15,
+SRS'in tek anlamlı olmadığı noktalarda beklenen sonuç, kayıtlı varsayımlara (V-01..V-16,
 §8 ve STP §15) göre yazılır ve İzlenen ID sütununda V-xx belirtilir. Varsayımlar işveren
 belgelerine dayanır; işveren farklı yanıt verirse ilgili varsayım Change Request ile
 güncellenir.
@@ -79,7 +79,7 @@ Kullanıcı, KVKK işaretli).
 | TC-I-02 | Rol = Diyetisyen, Spor Koçu (uzman alanları geçerli) | 2xx; hesap ve PENDING başvuru oluşur | + | FR-01, FR-09, V-06 |
 | TC-I-03 | E-posta "ayse.ornek.com" | R-400 (alan: e-posta) | − | FR-01, NFR-06 |
 | TC-I-04 | E-posta boş | R-400 (alan: e-posta) | − | FR-01, NFR-06 |
-| TC-I-05 | "ali@ornek.com" ile kayıtlı hesap varken aynı e-posta | Kayıt oluşmaz; "Bu e-posta zaten kayıtlı" | − | FR-01, AC-01.2 |
+| TC-I-05 | "ali@ornek.com" ile kayıtlı hesap varken aynı e-posta; ayrıca yalnızca harf büyüklüğü farklı "Ali@ornek.com" | Kayıt oluşmaz; "Bu e-posta zaten kayıtlı" (iki girdi için de) | − | FR-01, AC-01.2, V-16 |
 | TC-I-06 | Şifre "Denge26" (7 karakter) | R-400 (alan: şifre) | − | FR-01, NFR-06 |
 | TC-I-07 | Şifre 65 karakter (harf+rakam) | R-400 (alan: şifre) | − | FR-01, NFR-06 |
 | TC-I-08 | Şifre "DengeDenge" (rakam yok) | R-400 (alan: şifre) | − | FR-01, NFR-06 |
@@ -608,6 +608,7 @@ retest edilir ve regresyon yürütülür.
 | V-13 | FR-01 | Boy tam sayıdır (cm); kilo en fazla bir ondalık basamak alır. | FR-01 boyu cm, kiloyu kg aralığıyla verir; AC-01.1 tam değerler (175 cm, 70 kg) kullanır; kilo BR-12 egzersiz hesabına girer ve bir ondalık hassasiyet yeterlidir, boyu kullanan bir hesap yoktur. | §1.1, §2.2 |
 | V-14 | FR-03, FR-07 | Öğün miktarı tam sayı gram (1–2000), yakılan kalori tam sayı kcal (0–3000). | FR-03, FR-07, BR-12 (yakılan kalori tam sayıya yuvarlanır), AC-02.1, AC-05.1. | §2.3, §2.5 |
 | V-15 | FR-09, FR-11, BR-03 | FR-11'deki 'uzmanlık alanı' filtresi ve BR-03 / SRS 6.1'deki 'aynı uzmanlık alanı' uzman türünü (Diyetisyen / Spor Koçu) ifade eder; FR-09'daki serbest metin uzmanlık açıklamasıdır. | BR-03, SRS 6.1 K4, AC-08.3, AC-08.4. | §3.1, §5 (TC-S-08) |
+| V-16 | FR-01 | E-posta adresleri büyük/küçük harfe duyarsız karşılaştırılır: "Ali@ornek.com" ile "ali@ornek.com" aynı e-postadır. Benzersizlik veritabanında sağlanır (`users.email` COLLATE NOCASE, ASCII harfler; migration 0003); kayıt ve girişte e-posta ayrıca küçük harfe çevrilerek işlenir. | FR-01 "benzersiz e-posta" ve "Kayıtlı e-postayla ikinci kayıt reddedilmelidir"; AC-01.2 "Bu e-posta zaten kayıtlı". SRS harf duyarlılığını tanımlamaz; e-posta alan adı kısmı harfe duyarsızdır ve kullanıcılar adreslerini farklı harf büyüklüğüyle yazabilir. | §1.1 (TC-I-05) |
 
 ---
 

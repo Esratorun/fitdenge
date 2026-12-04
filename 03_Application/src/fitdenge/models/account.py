@@ -1,4 +1,4 @@
-"""M1 Hesap ve kimlik – FR-01, FR-02, BR-01, NFR-04, V-13."""
+"""M1 Hesap ve kimlik – FR-01, FR-02, BR-01, NFR-04, V-13, V-16."""
 
 import enum
 from datetime import date, datetime
@@ -42,7 +42,9 @@ class User(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     full_name: Mapped[str] = mapped_column(String(100), nullable=False)
-    email: Mapped[str] = mapped_column(String(254), nullable=False, unique=True)
+    # V-16 (FR-01, AC-01.2): e-posta büyük/küçük harfe duyarsız benzersizdir
+    # ("Ali@ornek.com" = "ali@ornek.com"). SQLite NOCASE ASCII harfleri eşler.
+    email: Mapped[str] = mapped_column(String(254, collation="NOCASE"), nullable=False, unique=True)
     # NFR-04: yalnızca bcrypt özeti saklanır.
     password_hash: Mapped[str] = mapped_column(String(60), nullable=False)
     role: Mapped[UserRole] = mapped_column(enum_column(UserRole, "user_role"), nullable=False)

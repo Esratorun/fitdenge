@@ -342,3 +342,27 @@ def test_v15_abonelikteki_uzman_turu_yalnizca_diyetisyen_veya_spor_kocu(
     db_session.add(sub)
     with pytest.raises(IntegrityError):
         db_session.flush()
+
+
+def test_v16_eposta_buyuk_kucuk_harf_farkiyla_ikinci_kez_kaydedilemez(
+    db_session: Session, make_user: Callable[..., User]
+) -> None:
+    """V-16, FR-01, AC-01.2: "Ali@ornek.com", "ali@ornek.com" ile aynı e-postadır
+    (PR#2 inceleme sorusu 8). Benzersizlik veritabanında COLLATE NOCASE ile sağlanır."""
+    first = make_user()
+    first.email = "ali@ornek.com"
+    db_session.flush()
+    second = make_user()
+    second.email = "Ali@ORNEK.com"
+    with pytest.raises(IntegrityError, match="users.email"):
+        db_session.flush()
+
+
+def test_v16_eposta_aramasi_buyuk_kucuk_harfe_duyarsiz(
+    db_session: Session, make_user: Callable[..., User]
+) -> None:
+    user = make_user()
+    user.email = "ali@ornek.com"
+    db_session.flush()
+    found = db_session.scalars(select(User).where(User.email == "ALI@ornek.com")).one()
+    assert found.id == user.id

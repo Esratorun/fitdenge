@@ -139,7 +139,7 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-I-02 | Rol = Diyetisyen, Spor Koçu (uzman alanları geçerli) | + | FR-01, FR-09, V-06 | 1.1 FR-01 kayıt alanları |
 | TC-I-03 | E-posta "ayse.ornek.com" | − | FR-01, NFR-06 | 1.1 FR-01 kayıt alanları |
 | TC-I-04 | E-posta boş | − | FR-01, NFR-06 | 1.1 FR-01 kayıt alanları |
-| TC-I-05 | "ali@ornek.com" ile kayıtlı hesap varken aynı e-posta | − | FR-01, AC-01.2 | 1.1 FR-01 kayıt alanları |
+| TC-I-05 | "ali@ornek.com" ile kayıtlı hesap varken aynı e-posta; ayrıca yalnızca harf büyüklüğü farklı "Ali@ornek.com" | − | FR-01, AC-01.2, V-16 | 1.1 FR-01 kayıt alanları |
 | TC-I-06 | Şifre "Denge26" (7 karakter) | − | FR-01, NFR-06 | 1.1 FR-01 kayıt alanları |
 | TC-I-07 | Şifre 65 karakter (harf+rakam) | − | FR-01, NFR-06 | 1.1 FR-01 kayıt alanları |
 | TC-I-08 | Şifre "DengeDenge" (rakam yok) | − | FR-01, NFR-06 | 1.1 FR-01 kayıt alanları |
