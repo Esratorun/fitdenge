@@ -22,7 +22,8 @@ def test_ui03_bugun_panelinde_besin_ekle_ve_fotografi_tara_ilk_bolumde(client: T
     actions = main.split("</section>", 1)[0]  # Ana içerikteki ilk bölüm
     assert 'href="/besin-ekle">Besin Ekle</a>' in actions
     assert 'href="/fotograf-tara">Fotoğrafı Tara</a>' in actions
-    assert 'id="su-alani"' in actions  # FR-06 su düğmesi için ayrılan yer (M3)
+    # M3: FR-06 tek dokunuş su düğmesi de ilk bölümde (UI-03; TC-S-16 elle doğrulanır).
+    assert '<button class="button quick-actions__button" id="su-ekle" type="button">' in actions
     assert 'id="ogunler"' in main and 'id="gunluk-toplam"' in main
     assert '<input id="gun" name="date" type="date">' in main
     assert "/static/js/kalori.js" in html
