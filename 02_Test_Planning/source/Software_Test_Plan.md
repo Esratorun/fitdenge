@@ -28,6 +28,9 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | v1.8 | 05.12.2026 | M2: §6 AI servisi (Gemini `gemini-3.8-flash`, google-genai 3.7.0, ücretsiz katman günlük 20 istek kotası) ve Pillow; kilit dosyası 81 paket | Esra Torun |
 | v1.9 | 05.12.2026 | §6 model kararı: NFR-03 ön denemesi 2. koşusundan önce varsayılan model `gemini-3.5-flash-lite` (yedek `gemini-3.1-flash-lite`), düşünme düzeyi `minimal`; gerekçe kota ve gecikme (NFR-02), karar ölçüm sonucundan önce | Esra Torun |
 | v1.10 | 05.12.2026 | Görev dağılımı güncellendi: devir yok; M1–M7 geliştirme Esra Torun; tüm PR incelemeleri, sistem/NFR test kodları ve resmi ölçümler, UAT ve hata yönetimi Hülya Cerit (kendi PR'larıyla, Esra inceler) (§8, §9); §10 R-17 kapandı, R-22 eklendi (22 risk, Yüksek 6) | Esra Torun |
+| v1.11 | 05.12.2026 | PR #5 onay notu 5: §6 `gercek_ai` testinin ne zaman ve nasıl çalıştırılacağı (adaptör/şema/model değişen PR'da birleştirmeden önce, sonuç PR açıklamasına) | Esra Torun |
+| v1.12 | 05.12.2026 | PR #5 onay notu 7: §12 Issue etiket adları (severity, priority, modül); BUG-001 (#4) etiketlendi | Esra Torun |
+| v1.13 | 05.12.2026 | M3: V-22 (hedefsiz su kaydı, yüzde gösterilmez), V-23 (son 7 gün her zaman bugün−6 … bugün) ve V-24 (egzersiz düzenlemesinde saklanan kilo) eklendi (§15) | Esra Torun |
 
 ## 2. Amaçlar
 
@@ -217,6 +220,16 @@ Model kararı (v1.9, 05.12.2026): NFR-03 ön denemesinin 1. koşusu `gemini-3.8-
 - Ücretsiz katman kotaları: `gemini-3.5-flash-lite` dakikada 15, günde 500 istek; `gemini-3.8-flash` dakikada 5, günde 20 istek (ekibin Google AI Studio kota görünümünden aldığı değerler; resmi rate-limits sayfası model bazında sayı vermiyor; 3.8 Flash'ın 20 istek sınırı 429 yanıtındaki `quotaValue: 20` ile de gözlendi).
 - Düşünme: Gemini belgesine göre bu modelde varsayılan düzey `minimal` ("neredeyse kapalı, en düşük gecikme"); tamamen kapatma belgede tanımlı değil. Sınıflandırma görevi için adaptörde `thinking_level=MINIMAL` açıkça verilir (önceden `LOW`). `gemini-3.8-flash` `minimal` düzeyini desteklemediği için `AI_MODEL` yalnızca bu düzeyi destekleyen bir modele (3.5 / 3.1 Flash Lite) ayarlanmalıdır.
 
+Gerçek servis testi (`gercek_ai`, v1.11, PR #5 onay notu 5): Mock (`MockFoodRecognizer`) gerçek
+servisin şema ve istek kurallarını uygulamaz; BUG-001 bu yüzden mock testlerden geçip yalnızca gerçek
+serviste görüldü. Bu nedenle `services/gemini_recognizer.py` (yanıt şeması, yönerge, model veya
+düşünme ayarı), `services/food_recognizer.py` arayüzü, `google-genai` sürümü ya da `AI_MODEL`
+varsayılanı değişen her PR'da, **birleştirmeden önce** geliştirici `03_Application` içinde
+`python -m pytest -m gercek_ai --no-cov` komutunu (`.env`'de `AI_SERVICE_API_KEY` tanımlıyken) bir
+kez çalıştırır ve sonucu (geçti/kaldı, model, tarih) PR açıklamasına yazar; "skipped" çalıştırılmış
+sayılmaz. Test 1 istek harcar. İnceleyen bu satırı PR kontrol listesinde arar. CI'da gerçek servis
+çağrılmadığı için bu kural CI'ı tamamlar, yerine geçmez.
+
 ## 7. Test verisi yönetimi
 
 | Veri | İçerik | Konum / yöntem |
@@ -340,6 +353,11 @@ raporlanır.
 
 Hatalar **GitHub Issues** üzerinde kaydedilir (etiketler: `bug`, severity, priority,
 modül); özet ve kanıtlar `07_Defect_Management/` altında raporlanır.
+
+Etiket adları (v1.12, PR #5 onay notu 7): `severity: Critical|High|Medium|Low` (§12.2),
+`priority: P1|P2|P3|P4` (§12.2), `modül: M1`..`modül: M7` (§3.1). Her hata Issue'sunda `bug` ile
+birlikte birer severity, priority ve modül etiketi bulunur. İlk uygulama: BUG-001
+(https://github.com/Esratorun/fitdenge/issues/4) → `severity: High`, `priority: P1`, `modül: M2`.
 
 ### 12.1 Kayıt alanları
 
@@ -493,6 +511,9 @@ V-xx olarak belirtilir.
 | V-19 | FR-01, FR-02, UI-02 | Başarılı kayıttan sonra oturum otomatik açılır ve kullanıcı rolüne göre yönlendirilir (UI-02; Kullanıcı → Bugün). | AC-01.1 "Bugün paneline yönlendirilirim". |
 | V-20 | BR-01, FR-01 | 29 Şubat doğumlu kişi, artık yıl olmayan yıllarda 18 yaşını 1 Mart'ta doldurmuş sayılır (BR-01 temkinli yorum). Örnek: 29.02.2008 doğumlu kişi 28.02.2026'da kayıt olamaz, 01.03.2026'da olabilir. | BR-01 "kayıt tarihinde 18 yaşını doldurmamış kişi kayıt olamaz" der; artık yıl olmayan yılda 29 Şubat yoktur. Yaşın doldurulduğu günü kesin olarak geçmiş sayan temkinli yorum seçildi (PR #3 onay notu 1, 05.12.2026 kullanıcı kararı). |
 | V-21 | FR-02, NFR-05 | Yerel test ortamı HTTP üzerinden çalışır; HTTPS ile yayınlanan ortamda `SESSION_COOKIE_SECURE=true` olmalıdır. Oturum çerezinin Secure bayrağı bu ayara bağlıdır (varsayılan `false`, `.env.example`). | SRS 2.1 sistemin HTTPS üzerinden sunulmasını öngörür; ders kapsamındaki yerel ve CI test ortamı HTTP'dir ve Secure çerez HTTP'de tarayıcıya geri gönderilmez (PR #3 onay notu 2, 05.12.2026 kullanıcı kararı). |
+| V-22 | FR-06 | Su hedefi henüz belirlenmemişken tek dokunuşla su kaydı yapılır; ilerleme yüzdesi hesaplanmaz ve gösterilmez, yerine "Su hedefinizi belirleyin" ipucu gösterilir. | FR-06 ilerleme yüzdesini günlük hedefe göre tanımlar; hedef yokken yüzde tanımsızdır. Tek dokunuşla kayıt hedefe bağlanmamıştır (05.12.2026 kullanıcı kararı, M3). |
+| V-23 | FR-08 | "Son 7 gün" listesi, tarih seçicide seçilen günden bağımsız olarak her zaman bugün−6 … bugün aralığını kapsar. | FR-08 seçilen günü yalnızca o günün alınan/yakılan/net değerleri için kullanır; listeyi ayrıca "son 7 gün" olarak tanımlar; UC-02 6a listeyi seçilen tarihe bağlamaz (05.12.2026 kullanıcı kararı, M3). |
+| V-24 | FR-07 | Mevcut bir egzersiz kaydı düzenlenirken önerilen kalori kaydın saklanan (kayıt anındaki) kilosuyla hesaplanır; tür değişirse MET yeni türün Ek A değeri olur ve saklanır; profil kilosu geçmiş kaydı etkilemez. | FR-07, Requirements Review RR-07 (05.12.2026 kullanıcı kararı, M3). |
 
 İşveren ileride farklı bir yanıt verirse ilgili varsayım **Change Request** ile
 güncellenir; etkilenen testler retest edilir ve regresyon yürütülür.

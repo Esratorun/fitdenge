@@ -148,3 +148,31 @@ def meal_item_count(db: Session) -> int:
 
     db.expire_all()
     return db.scalar(select(func.count()).select_from(MealItem)) or 0
+
+
+# ---------------------------------------------------------------------------
+# M3 Su, egzersiz, enerji dengesi – FR-06, FR-07, FR-08 (Test_Design §2.4, §2.5, §5)
+# ---------------------------------------------------------------------------
+def add_workout(client: TestClient, **changes: Any) -> Response:
+    """POST /workouts; varsayılan AC-05.1: koşu 30 dk, bugün (T0), kalori önerilen."""
+    body = {"workoutType": "RUNNING", "durationMin": 30, "entryDate": T0.date().isoformat()}
+    return client.post("/workouts", json={**body, **changes})
+
+
+def add_water(client: TestClient, entry_date: str | None = None) -> Response:
+    """POST /water-logs: tek dokunuş, bir bardak (AC-04.1)."""
+    return client.post("/water-logs", json={} if entry_date is None else {"entryDate": entry_date})
+
+
+def workout_count(db: Session) -> int:
+    from fitdenge.models import Workout
+
+    db.expire_all()
+    return db.scalar(select(func.count()).select_from(Workout)) or 0
+
+
+def water_log_count(db: Session) -> int:
+    from fitdenge.models import WaterLog
+
+    db.expire_all()
+    return db.scalar(select(func.count()).select_from(WaterLog)) or 0

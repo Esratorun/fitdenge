@@ -95,3 +95,12 @@ def foods(db_session: Session) -> None:
 
     seed_foods(db_session, SeedResult())
     db_session.commit()
+
+
+@pytest.fixture
+def mets(db_session: Session) -> None:
+    """M3: SRS Ek A MET tablosu seed verisiyle yüklenir (BR-12, FR-07)."""
+    from seed.run import SeedResult, seed_met_values
+
+    seed_met_values(db_session, SeedResult())
+    db_session.commit()

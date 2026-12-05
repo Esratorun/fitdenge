@@ -9,6 +9,7 @@
  * - Fotoğrafı Tara (/fotograf-tara): fotoğraf → adaylar skorlarıyla (BR-11) → seç → gram →
  *   onay; onaylanmadan kayıt oluşmaz (AC-03.2). Aday yoksa veya servis yanıt vermezse
  *   metinle aramaya yönlendirilir (AC-03.3, AC-03.4).
+ * Bugün panelinde gün değişince "fitdenge:gun" olayı yayınlanır; M3 kartları (takip.js) dinler.
  * Değerler sunucudan gelir; tarayıcıda kalori hesaplanmaz. Metinler textContent ile yazılır.
  */
 (function (FitDenge) {
@@ -118,8 +119,9 @@
       var button = form.querySelector("button[type=submit]");
       FitDenge.clearFieldErrors(form);
       if (!form.elements.foodId.value) {
-        // BR-11: aday (veya besin) seçilmeden kayıt istenmez.
-        FitDenge.showFieldErrors(form, { aday: PICK_FIRST }, PICK_FIRST);
+        // BR-11: aday (veya besin) seçilmeden kayıt istenmez. Mesaj tek bir radyo düğmesine
+        // değil, formun en üstündeki genel uyarı alanına, aday listesinin üstüne yazılır (UI-04).
+        FitDenge.showFieldErrors(form, {}, PICK_FIRST);
         return;
       }
       button.disabled = true;
@@ -267,6 +269,8 @@
         linkWithDate("besin-ekle", "/besin-ekle", date);
         linkWithDate("fotografi-tara", "/fotograf-tara", date);
         window.history.replaceState(null, "", date === today ? "/bugun" : "/bugun?tarih=" + date);
+        // M3 (takip.js): su, egzersiz ve enerji dengesi aynı günü gösterir.
+        document.dispatchEvent(new CustomEvent("fitdenge:gun", { detail: { date: date, today: today } }));
       } catch (error) {
         if (!goLogin(error)) {
           errorNode.textContent = error.message;

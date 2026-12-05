@@ -59,7 +59,8 @@ def test_tc_i_58_jpg_uzantili_ama_icerigi_pdf(
     client: TestClient, db_session: Session, foods: None, recognizer: MockFoodRecognizer, tmp_path
 ) -> None:
     """Fotoğraf tanıma: uzantı ve bildirilen tür JPG olsa da içerik PDF/EXE → 400 (içerik
-    kontrolü, NFR-06); servis çağrılmaz; dosya saklanmaz, kayıt oluşmaz."""
+    kontrolü, NFR-06); servis çağrılmaz; dosya saklanmaz, kayıt oluşmaz.
+    Kısmi – kalan kısım M4 (uzman belgesi), M7 (gönderi görseli); Test_Design §0.5."""
     assert register(client).status_code == 201
     for content in (PDF_AS_JPG, EXE_AS_JPG):
         response = upload(client, content, "yemek.jpg", "image/jpeg")

@@ -142,7 +142,8 @@ altındaki ham adaylar gösterilmez.
   sonuca göre değiştirilmedi (BR-11 sabit 0.40).
 - **menemen_1.jpg (servis hatası):** İstek Gemini'den `ServerError` 503 aldı (2.03 sn); model
   fotoğrafı değerlendirmedi, uygulama NFR-09'a uygun olarak 503 ve metinle arama yönlendirmesi
-  verdi. Ölçüm kuralı gereği isabetsiz sayıldı ve tekrar denenmedi. Bu, koşu 1'deki makarna
+  verdi. Ölçüm kuralı gereği (Test_Design §7.1: servis hatası tekrar denenmez, isabetsiz sayılır,
+  ayrıca raporlanır) isabetsiz sayıldı ve tekrar denenmedi. Bu, koşu 1'deki makarna
   örneğinde de görülen geçici servis tarafı hatadır; BUG-001 ile ilgisi yoktur. Resmi
   ölçümlerde servis hatalarının ayrıca raporlanması gerekir.
 - **mercimek_corbasi_1.jpg (isabet, ama 2. sırada):** Model önce "Ezogelin çorbası" (0.95)
@@ -154,5 +155,8 @@ altındaki ham adaylar gösterilmez.
 
 Ön denemede NFR-03 ve NFR-02 ön göstergeleri karşılandı; RR-09 gereği Change Request
 gerekmez. BUG-001'in retest'i bu koşudur: 10 isteğin hiçbiri 400 şema hatası vermedi, 9'u
-hatasız yanıt döndü, 1'i servis tarafı 503 aldı. Kota: `gemini-3.5-flash-lite` ile günde 500
+hatasız yanıt döndü, 1'i servis tarafı 503 aldı. Retest yalnızca `gemini-3.5-flash-lite` ile
+(düşünme düzeyi `minimal`, düzeltilmiş şema) yapılmıştır; koşu 1 ile koşu 2 arasında şema, model ve
+düşünme düzeyi birlikte değiştiği için düzeltmenin `gemini-3.8-flash` ve yedek model
+`gemini-3.1-flash-lite` ile çalıştığı bu retest'le gösterilmemiştir (bu iki modelle tekrarlanmadı). Kota: `gemini-3.5-flash-lite` ile günde 500
 istek, TC-N-02 ve TC-N-05'in tek günde yapılmasına yetiyor.

@@ -1,5 +1,8 @@
 """Kapsam kapısı – NFR-10, TC-N-25 (kapsam kısmı), STP §4."""
 
+import os
+import subprocess
+import sys
 from decimal import Decimal
 from pathlib import Path
 
@@ -66,3 +69,20 @@ def test_nfr10_branch_yoksa_yuzde_100_sayilir(tmp_path: Path) -> None:
 
 def test_nfr10_rapor_yoksa_basarisiz(tmp_path: Path) -> None:
     assert main([str(tmp_path / "yok.xml")]) == 1
+
+
+def test_nfr10_script_konsol_kodlamasi_cp1254_iken_cokmez(tmp_path: Path) -> None:
+    """Windows konsolu (cp1254) "≥" yazamaz; script çıktıyı UTF-8'e zorlar, çökmez."""
+    script = Path(__file__).resolve().parents[2] / "scripts" / "check_coverage.py"
+    env = {**os.environ, "PYTHONIOENCODING": "cp1254"}  # Windows konsolunu taklit eder.
+    completed = subprocess.run(
+        [sys.executable, str(script), str(_xml(tmp_path, (90, 100), (80, 100)))],
+        capture_output=True,
+        env=env,
+        check=False,
+    )
+    assert completed.returncode == 0, completed.stderr.decode("utf-8", "replace")
+    assert completed.stdout.decode("utf-8").splitlines() == [
+        "Statement %90.00 (hedef ≥ %80)",
+        "Branch %80.00 (hedef ≥ %70)",
+    ]

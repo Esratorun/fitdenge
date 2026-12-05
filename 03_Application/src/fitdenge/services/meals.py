@@ -18,7 +18,7 @@ from fitdenge.core.errors import ForbiddenError, NotFoundError, ValidationAppErr
 from fitdenge.models import Food, MealItem, MealType, User
 from fitdenge.services.calculation import Nutrition, total
 from fitdenge.services.foods import FOOD_NOT_FOUND_MESSAGE, food_nutrition
-from fitdenge.services.tracking_date import LOCKED_MESSAGE, check_tracking_date, is_editable
+from fitdenge.services.tracking_date import check_entry_date, ensure_editable
 
 MEAL_LABELS = {
     MealType.BREAKFAST: "Kahvaltı",
@@ -60,13 +60,6 @@ def _apply(item: MealItem, food: Food, quantity_g: int) -> None:
     item.fat_g = values.fat_g
 
 
-def _check_date(entry_date: date, today: date) -> None:
-    try:
-        check_tracking_date(entry_date, today)
-    except ValueError as exc:
-        raise ValidationAppError(str(exc), field_errors={"entryDate": str(exc)}) from None
-
-
 def add_meal_item(
     session: Session,
     user: User,
@@ -79,7 +72,7 @@ def add_meal_item(
     now: datetime,
 ) -> MealItem:
     """FR-05: besin öğüne eklenir (BR-08 tarih, BR-12 hesap). Commit çağırana aittir."""
-    _check_date(entry_date, today)
+    check_entry_date(entry_date, today)
     food = session.get(Food, food_id)
     if food is None:
         raise ValidationAppError(
@@ -104,14 +97,9 @@ def owned_meal_item(session: Session, user: User, item_id: int) -> MealItem:
     return item
 
 
-def _ensure_editable(item: MealItem, today: date) -> None:
-    if not is_editable(item.entry_date, today):
-        raise ValidationAppError(LOCKED_MESSAGE, field_errors={"entryDate": LOCKED_MESSAGE})
-
-
 def update_quantity(session: Session, item: MealItem, quantity_g: int, today: date) -> MealItem:
     """FR-05, UC-01 6a: miktar düzenlenir, kalori ve makrolar yeniden hesaplanır (BR-08)."""
-    _ensure_editable(item, today)
+    ensure_editable(item.entry_date, today)
     _apply(item, session.get_one(Food, item.food_id), quantity_g)
     session.flush()
     return item
@@ -119,7 +107,7 @@ def update_quantity(session: Session, item: MealItem, quantity_g: int, today: da
 
 def delete_meal_item(session: Session, item: MealItem, today: date) -> None:
     """FR-05, UC-01 6a: kayıt silinir (BR-08)."""
-    _ensure_editable(item, today)
+    ensure_editable(item.entry_date, today)
     session.delete(item)
     session.flush()
 

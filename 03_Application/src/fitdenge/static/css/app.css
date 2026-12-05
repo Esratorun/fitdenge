@@ -316,11 +316,6 @@ textarea {
   padding: 0.875rem 0.5rem;
 }
 
-/* UI-03: su düğmesi (FR-06) M3'te bu alana eklenecek; şimdilik yer kaplamaz. */
-.quick-actions__slot:empty {
-  display: none;
-}
-
 @media (min-width: 768px) {
   .quick-actions {
     grid-template-columns: repeat(3, minmax(0, 14rem));
@@ -486,4 +481,64 @@ textarea {
 
 .candidates legend {
   font-weight: 600;
+}
+
+/* M3 Su ve egzersiz günlüğü (FR-06, FR-07, FR-08; UI-01, UI-03). */
+.quick-actions__button {
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.water-card__amount {
+  margin: 0.5rem 0;
+  font-size: 1.125rem;
+}
+
+.water-card__amount strong {
+  margin-left: 0.5rem;
+  color: var(--color-primary);
+}
+
+.progress {
+  height: 0.625rem;
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+}
+
+.progress__bar {
+  height: 100%;
+  width: 0;
+  background: var(--color-primary);
+}
+
+.totals--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.day-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.day-table caption {
+  text-align: left;
+  margin-bottom: 0.5rem;
+}
+
+.day-table th,
+.day-table td {
+  padding: 0.5rem 0.25rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.day-table th:first-child {
+  text-align: left;
+  width: 6.5rem;
+  white-space: nowrap;
 }

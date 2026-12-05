@@ -106,6 +106,20 @@ yönlendirilir (NFR-09). Ücretsiz katman model başına günde 20 istekle sın�
 Otomatik testler gerçek servisi çağırmaz (`MockFoodRecognizer`); gerçek servis testi
 `python -m pytest -m gercek_ai` ile ayrıca çalıştırılır (anahtar yoksa atlanır).
 
+**`gercek_ai` testi ne zaman çalıştırılır (STP §6):** Mock, gerçek servisin şema ve istek
+kurallarını uygulamaz (BUG-001 mock testlerden geçip yalnızca gerçek serviste görüldü). Bu yüzden
+gerçek servisle konuşan adaptöre dokunan her PR'da **birleştirmeden önce** geliştirici bu testi
+yerelde bir kez çalıştırır:
+
+- tetikleyici: `03_Application/src/fitdenge/services/gemini_recognizer.py` (yanıt şeması, yönerge,
+  model / düşünme ayarı), `food_recognizer.py` arayüzü, `google-genai` sürümü veya `.env.example`
+  içindeki `AI_MODEL` varsayılanı değiştiğinde;
+- komut (03_Application içinde, `.env`'de `AI_SERVICE_API_KEY` tanımlı):
+  `python -m pytest -m gercek_ai --no-cov`
+- kayıt: sonuç (geçti/kaldı, model adı, tarih) PR açıklamasına yazılır; "atlandı" (skipped) sonucu
+  çalıştırılmış sayılmaz. Test 1 istek harcar (günlük kota, STP §6). CI'da anahtar olmadığı için
+  çalışmaz; bu kural CI'ın yerine geçmez, onu tamamlar.
+
 ## Veritabanı: migration ve seed
 
 ```bash
@@ -184,6 +198,24 @@ NFR-03 ön denemesi (TC-N-04; gerçek Gemini, 10 fotoğraf, bir kez çalıştır
 ```bash
 python scripts/nfr03_on_deneme.py --kosu 2   # çıktı: 05_Dynamic_Testing/NFR03_On_Deneme/
 ```
+
+### M3 Su, egzersiz ve enerji dengesi (FR-06, FR-07, FR-08, BR-08, BR-12)
+
+| Ekran | Adres | API |
+|---|---|---|
+| Bugün paneli: su kartı (tek dokunuş, Geri Al) | `/bugun` | `GET /water-logs?date=`, `POST /water-logs`, `DELETE /water-logs/{id}` |
+| Bugün paneli: egzersiz listesi ve enerji dengesi | `/bugun` | `GET /workouts?date=`, `DELETE /workouts/{id}`, `GET /energy-balance?date=` |
+| Su hedefi ve bardak boyutu | `/su-hedefi` | `GET /water-goal`, `PUT /water-goal` |
+| Egzersiz Ekle / Düzenle (önerilen kalori) | `/egzersiz`, `/egzersiz?id=` | `GET /workouts/estimate?workoutType=&durationMin=[&workoutId=]`, `POST /workouts`, `GET /workouts/{id}`, `PUT /workouts/{id}` |
+| Son 7 gün (alınan, yakılan, net) | `/son-7-gun` | `GET /energy-balance` (`lastDays`) |
+
+Su hedefi 500–5000 ml, bardak 100–1000 ml (varsayılan 250); ilerleme yüzdesi tam sayıya
+half-up ve en fazla %100. Hedef belirlenmemişse dokunuş kaydedilir, yüzde gösterilmez (V-22).
+Egzersiz süresi 1–600 dk; önerilen kalori = MET × kilo × süre/60 (BR-12, MET'ler seed'deki
+SRS Ek A tablosundan), kullanıcı 0–3000 kcal arasında değiştirebilir. Kayıt anındaki kilo ve
+MET saklanır; profil kilosu değişince geçmiş kayıt yeniden hesaplanmaz, düzenlemede saklanan
+kilo kullanılır (V-24). "Son 7 gün" her zaman bugün−6 … bugün'dür (V-23). Tüm kayıtlar
+yalnızca sahibine açıktır (NFR-05) ve tarih bugün..bugün−7 olmalıdır (BR-08).
 
 ## Testler ve kapsam
 

@@ -1,4 +1,4 @@
-"""Hesaplama kuralları – BR-12 (besin kısmı; FR-03, FR-05, AC-02.1).
+"""Hesaplama kuralları – BR-12 (FR-03, FR-05, FR-07, FR-08; AC-02.1, AC-05.1, AC-05.2), V-12.
 
 Besin kalorisi ve her makro = 100 g değeri × miktar (g) / 100; sonuç bir ondalığa yarım
 yukarı (ROUND_HALF_UP) yuvarlanır. Tüm ara hesaplar ``Decimal`` ile yapılır; kayan nokta
@@ -7,16 +7,21 @@ yukarı (ROUND_HALF_UP) yuvarlanır. Tüm ara hesaplar ``Decimal`` ile yapılır
 Örnek (AC-02.1, TC-U-09): Pirinç pilavı 100 g → 130 kcal, P 2.7, K 28.0, Y 0.3;
 200 g → 260.0 kcal, P 5.4, K 56.0, Y 0.6.
 
-Yakılan kalori ve net kalori (BR-12'nin egzersiz kısmı, FR-07, FR-08) M3'te bu modüle eklenir.
+M3 (BR-12'nin egzersiz kısmı): tahmini yakılan kalori = MET × kilo (kg) × süre (saat), saat =
+dakika / 60; sonuç tam sayıya half-up (AC-05.1: 8.0 × 70 × 0.5 = 280; TC-U-11: 112.5 → 113).
+Net kalori = alınan − yakılan (AC-05.2: 1800 − 280 = 1520; negatif olabilir, TC-U-15).
+Su ilerlemesi (FR-06, V-12) = içilen / hedef × 100, tam sayıya half-up, en fazla %100.
 """
 
 from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import Decimal
 
-from fitdenge.core.decimal_type import round_one_decimal, to_decimal
+from fitdenge.core.decimal_type import round_one_decimal, round_whole, to_decimal
 
 HUNDRED_GRAMS = Decimal(100)
+MINUTES_PER_HOUR = Decimal(60)
+HUNDRED_PERCENT = 100
 ZERO = Decimal("0.0")
 
 
@@ -69,3 +74,20 @@ def total(items: Iterable[Nutrition]) -> Nutrition:
     for item in items:
         result = result + item
     return result
+
+
+def burned_kcal(met: Decimal | str, weight_kg: Decimal | str, duration_min: int) -> int:
+    """BR-12, FR-07: MET × kilo × (süre / 60), tam sayıya half-up (TC-U-10..TC-U-13)."""
+    hours = to_decimal(duration_min) / MINUTES_PER_HOUR
+    return round_whole(to_decimal(met) * to_decimal(weight_kg) * hours)
+
+
+def net_kcal(intake_kcal: Decimal, burned: int) -> Decimal:
+    """BR-12, FR-08: net = alınan − yakılan (TC-U-14, TC-U-15); alınan bir ondalıklı kalır."""
+    return to_decimal(intake_kcal) - to_decimal(burned)
+
+
+def water_progress(consumed_ml: int, goal_ml: int) -> int:
+    """FR-06, V-12: içilen / hedef × 100, tam sayıya half-up; en fazla %100 (TC-U-36, TC-U-37)."""
+    percent = round_whole(to_decimal(consumed_ml) * HUNDRED_PERCENT / to_decimal(goal_ml))
+    return min(percent, HUNDRED_PERCENT)

@@ -7,6 +7,8 @@ Başvurular) bu adımda yer tutucudur; içerikleri ilgili modüllerde eklenir.
 KVKK aydınlatma metni sayfası (V-18) oturumdan bağımsız herkese açıktır ve örnek metindir.
 M2: "Bugün" panelinde öğünler ve günlük toplamlar; "Besin Ekle" (metinle arama, FR-03/FR-05)
 ve "Fotoğrafı Tara" (FR-04) ekranları.
+M3: "Bugün" paneline su kartı, egzersiz listesi ve enerji dengesi; "Su Hedefi" ayarı (FR-06),
+"Egzersiz Ekle/Düzenle" (FR-07) ve "Son 7 gün" (FR-08) ekranları.
 """
 
 from collections.abc import Callable
@@ -29,6 +31,9 @@ PAGES = {
     "/kvkk-aydinlatma": "kvkk-aydinlatma.html",
     "/besin-ekle": "besin-ekle.html",
     "/fotograf-tara": "fotograf-tara.html",
+    "/su-hedefi": "su-hedefi.html",
+    "/egzersiz": "egzersiz.html",
+    "/son-7-gun": "son-7-gun.html",
 }
 
 router = APIRouter(include_in_schema=False)

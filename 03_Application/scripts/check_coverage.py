@@ -8,6 +8,9 @@ denetleyemez (PR#2 inceleme bulgusu 6).
 
 Kullanım (03_Application klasöründe, ``python -m pytest`` sonrası):
 ``python scripts/check_coverage.py [coverage.xml]``
+
+Çıktı UTF-8'e zorlanır: Windows konsolunun varsayılan kodlaması (ör. cp1254) "≥" karakterini
+yazamaz ve script ``PYTHONIOENCODING=utf-8`` olmadan UnicodeEncodeError ile çökerdi.
 """
 
 import sys
@@ -58,6 +61,12 @@ def failures(result: CoverageResult) -> list[str]:
     return messages
 
 
+def use_utf8_output() -> None:
+    """Konsol kodlamasından bağımsız olarak stdout/stderr'i UTF-8 yapar (Windows cp1254)."""
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+
+
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     path = Path(args[0]) if args else DEFAULT_XML
@@ -74,4 +83,5 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    use_utf8_output()
     sys.exit(main())

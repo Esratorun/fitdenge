@@ -214,6 +214,11 @@ PARTIAL = {
     "TC-I-51": "Kısmi – kalan kısım M4: M1'de yalnızca yönlendirme (Başvuru durumu); uzman sayfalarının 403'ü M4'te.",
     "TC-I-52": "Kısmi – kalan kısım M4: M1'de yalnızca yönlendirme (Başvuru durumu); ret gerekçesi, "
                "yeniden başvuru tarihi ve uzman sayfalarının 403'ü M4'te.",
+    # PR #5 onay notu 3: M2'de kısmen otomatikleştirilenler
+    "TC-I-58": "Kısmi – kalan kısım M4, M7: M2'de yalnızca fotoğraf tanıma (POST /food-recognition); uzman "
+               "belgesi M4'te (POST /auth/register), gönderi görseli M7'de (POST /posts) eklenir.",
+    "TC-N-23": "Kısmi – kalan kısım M5, M7: M2'de fotoğraf tanıma hatası, metinle arama ve öğün kaydı; "
+               "M3'te su ve egzersiz eklendi; abonelik M5'te, topluluk M7'de eklenir.",
 }
 
 MANUAL_S = {"TC-S-15", "TC-S-16", "TC-S-17", "TC-S-18", "TC-S-19"}
@@ -227,18 +232,18 @@ NFR_PLAN = {
     "TC-N-02": ("Otomatik", "python tests/nfr/olc_ai_sure.py --set 02_Test_Planning/Test_Data/ai_30",
                 "Seçilen gerçek AI servisi yapılandırılmış; 30 fotoğraf hazır",
                 ["Ölçüm script'ini 30 fotoğrafla ardışık çalıştır.", "Her istek için yükleme → aday listesi süresini kaydet.",
-                 "5 sn altındaki isteklerin oranını hesapla.", "%90 hedefiyle karşılaştır; raporla."]),
+                 "Servis hatası (503/504) alan isteği tekrar deneme; Test_Design §7.1 kuralıyla hedefi karşılamayan say ve ayrıca raporla.", "5 sn altındaki isteklerin oranını hesapla.", "%90 hedefiyle karşılaştır; raporla."]),
     "TC-N-03": ("Otomatik", "tests/nfr/test_nfr02_zaman_asimi.py::test_tc_n_03_mock_15_sn",
                 "FoodRecognizer mock 15 sn gecikmeli", ["Mock gecikmesini 15 sn ayarla.", "POST /food-recognition gönder ve süreyi ölç.",
                                                        "Yanıtın ≤ 10 sn'de 504 ve zaman aşımı mesajıyla döndüğünü doğrula."]),
     "TC-N-04": ("Otomatik", "python scripts/nfr03_on_deneme.py --kosu N (set: 02_Test_Planning/Test_Data/nfr03_on_deneme)",
                 "Seçilen gerçek AI servisi; 10 etiketli fotoğraf",
                 ["10 fotoğrafı servise gönder.", "Doğru besinin ilk 3 aday içinde olup olmadığını kaydet.",
-                 "İsabet oranını hesapla; %70 altındaysa Change Request aç."]),
+                 "Servis hatası (503/504) alan isteği tekrar deneme; Test_Design §7.1 kuralıyla isabetsiz say ve ayrıca raporla.", "İsabet oranını hesapla; %70 altındaysa Change Request aç."]),
     "TC-N-05": ("Otomatik", "python tests/nfr/olc_ai_dogruluk.py --set 02_Test_Planning/Test_Data/ai_50",
                 "50 etiketli fotoğraf (≥ 20 farklı besin, tümü veritabanında, lisans bilgisi kayıtlı)",
                 ["50 fotoğrafı servise gönder.", "Her fotoğraf için ilk 3 adayı ve etiketi kaydet.",
-                 "İsabet oranını hesapla ve %70 ile karşılaştır; raporla."]),
+                 "Servis hatası (503/504) alan isteği tekrar deneme; Test_Design §7.1 kuralıyla isabetsiz say ve ayrıca raporla.", "İsabet oranını hesapla ve %70 ile karşılaştır; raporla."]),
     "TC-N-06": ("Otomatik", "tests/nfr/test_nfr04_sifre.py::test_tc_n_06_hash_veritabani", "Kayıt yapılmış test kullanıcısı",
                 ["Test kullanıcısını kaydet.", "users tablosundaki şifre alanını oku.",
                  "Değerin düz metin olmadığını ve bcrypt (cost ≥ 10) veya Argon2 biçiminde olduğunu doğrula."]),

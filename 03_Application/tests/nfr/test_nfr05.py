@@ -1,10 +1,11 @@
 """NFR-05 yetkisiz erişim – TC-N-08, TC-N-09, TC-N-12, TC-N-17 (Test_Design §7); FR-01, FR-02,
 FR-03, FR-04, FR-05, V-07.
 
-TC-N-08/09: oturumsuz (veya çıkış yapılmış oturumla) istek; M1 (``/me``) ve M2 (``/meal-items``,
-``/foods``, ``/food-recognition``) uç noktaları. ``/experts`` (M5) ve ``/posts`` (M7) kendi
+TC-N-08/09: oturumsuz (veya çıkış yapılmış oturumla) istek; M1 (``/me``), M2 (``/meal-items``,
+``/foods``, ``/food-recognition``) ve M3 (``/water-goal``, ``/water-logs``, ``/workouts``,
+``/energy-balance``) uç noktaları. ``/experts`` (M5) ve ``/posts`` (M7) kendi
 modülleriyle ``PROTECTED`` listesine eklenecektir.
-TC-N-12: bu adımda öğün kaydı (meal-item); workout ve water-log (M3) aynı teste eklenecek.
+TC-N-12: öğün (meal-item), egzersiz (workout) ve su (water-log) kayıtları.
 TC-N-10, TC-N-11, TC-N-13..TC-N-16 diğer modüllerin uç noktalarına aittir.
 TC-N-17: profil uç noktası yalnızca ``/me``'dir (SRS 5.2); ID manipülasyonu gövdeye başka
 kullanıcının ``id``'si eklenerek denenir.
@@ -15,9 +16,17 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from fitdenge.models import MealItem, User
+from fitdenge.models import MealItem, User, WaterLog, Workout
 from fitdenge.services.auth import SESSION_COOKIE
-from tests.factories import add_meal, login, make_user, register, session_count
+from tests.factories import (
+    add_meal,
+    add_water,
+    add_workout,
+    login,
+    make_user,
+    register,
+    session_count,
+)
 
 pytestmark = pytest.mark.nfr
 
@@ -44,7 +53,23 @@ M2_PROTECTED = [
     ("GET", "/foods/1/nutrition?quantityG=200", None),
     ("POST", "/food-recognition", None),
 ]
-PROTECTED = M1_PROTECTED + M2_PROTECTED
+# M3 Su, egzersiz ve enerji dengesi (FR-06, FR-07, FR-08).
+M3_PROTECTED = [
+    ("GET", "/water-goal", None),
+    ("PUT", "/water-goal", {"dailyGoalMl": 2000}),
+    ("GET", "/water-logs", None),
+    ("POST", "/water-logs", {}),
+    ("GET", "/water-logs/1", None),
+    ("DELETE", "/water-logs/1", None),
+    ("GET", "/workouts", None),
+    ("GET", "/workouts/estimate?workoutType=RUNNING&durationMin=30", None),
+    ("POST", "/workouts", {"workoutType": "RUNNING", "durationMin": 30}),
+    ("GET", "/workouts/1", None),
+    ("PUT", "/workouts/1", {"workoutType": "RUNNING", "durationMin": 30}),
+    ("DELETE", "/workouts/1", None),
+    ("GET", "/energy-balance", None),
+]
+PROTECTED = M1_PROTECTED + M2_PROTECTED + M3_PROTECTED
 
 
 @pytest.mark.parametrize(("method", "path", "body"), PROTECTED)
@@ -108,13 +133,15 @@ def _meal(db_session: Session, item_id: int) -> tuple[int, str]:
 
 
 def test_tc_n_12_kullanici_a_kullanici_b_nin(
-    client: TestClient, db_session: Session, foods: None
+    client: TestClient, db_session: Session, foods: None, mets: None
 ) -> None:
-    """Kullanıcı A, kullanıcı B'nin öğün kaydını okur / düzenler / siler → 403; veri değişmez.
-    (Bu adımda meal-item; workout ve water-log M3'te eklenecek.)"""
+    """Kullanıcı A, kullanıcı B'nin öğün, egzersiz ve su kaydını okur / düzenler / siler → 403;
+    veri değişmez."""
     make_user(db_session, "ali@ornek.com")
     assert login(client, "ali@ornek.com").status_code == 200
     b_item = add_meal(client, db_session).json()["id"]  # B = ali@ornek.com
+    b_workout = add_workout(client).json()["id"]
+    b_water = add_water(client).json()["id"]
     assert client.post("/auth/logout").status_code == 204
     register(client)  # A = ayse@ornek.com
     forbidden = {"code": "FORBIDDEN", "message": "Bu işlem için yetkiniz yok.", "fieldErrors": {}}
@@ -122,9 +149,28 @@ def test_tc_n_12_kullanici_a_kullanici_b_nin(
         client.get(f"/meal-items/{b_item}"),
         client.put(f"/meal-items/{b_item}", json={"quantityG": 1}),
         client.delete(f"/meal-items/{b_item}"),
+        client.get(f"/workouts/{b_workout}"),
+        client.put(f"/workouts/{b_workout}", json={"workoutType": "WALKING", "durationMin": 1}),
+        client.delete(f"/workouts/{b_workout}"),
+        client.get(
+            "/workouts/estimate",
+            params={"workoutType": "RUNNING", "durationMin": 30, "workoutId": b_workout},
+        ),
+        client.get(f"/water-logs/{b_water}"),
+        client.delete(f"/water-logs/{b_water}"),
     ):
         assert response.status_code == 403
         assert response.json() == forbidden
     assert _meal(db_session, b_item) == (200, "260.0")
     # A'nın günlük listesinde B'nin kaydı görünmez.
     assert client.get("/meal-items").json()["totals"]["kcal"] == "0.0"
+    db_session.expire_all()
+    workout = db_session.get_one(Workout, b_workout)
+    assert (workout.workout_type.value, workout.duration_min, workout.burned_kcal) == (
+        "RUNNING",
+        30,
+        260,  # make_user: 65 kg → 8.0 × 65 × 0.5
+    )
+    assert db_session.get_one(WaterLog, b_water).amount_ml == 250
+    assert client.get("/workouts").json()["burnedKcal"] == 0
+    assert client.get("/water-logs").json()["consumedMl"] == 0

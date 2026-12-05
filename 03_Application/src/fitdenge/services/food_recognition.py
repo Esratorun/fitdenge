@@ -15,7 +15,7 @@ SRS 6.2 karar tablosu:
 
 import logging
 import threading
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import BinaryIO
@@ -114,6 +114,16 @@ def recognize_with_timeout(
         logger.error("Besin tanıma servisi hatası: %s", type(error).__name__)
         raise ServiceUnavailableError(UNAVAILABLE_MESSAGE)
     return list(outcome["candidates"])  # type: ignore[call-overload]
+
+
+def recognize_photo(
+    stream: BinaryIO, recognizer: Callable[[], FoodRecognizer], timeout_seconds: float
+) -> list[FoodCandidate]:
+    """K1 → K2 sırası: önce dosya doğrulanır (413 / 400), ancak geçerliyse tanıyıcı alınır ve
+    servis çağrılır (SRS 6.2 K1 "servis çağrılmaz"; TC-U-74, TC-I-30). Tanıyıcı yoksa 503 (V-05).
+    """
+    data = read_photo(stream)
+    return recognize_with_timeout(recognizer(), data, timeout_seconds)
 
 
 def select_candidates(
