@@ -136,8 +136,9 @@ class GeminiFoodRecognizer:
             response_mime_type="application/json",
             response_schema=response_schema(),
             temperature=0,
-            # NFR-02 (5 sn): sınıflandırma görevi için düşük düşünme düzeyi.
-            thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW),
+            # NFR-02 (5 sn): sınıflandırma görevi için en düşük düşünme düzeyi ("minimal":
+            # neredeyse kapalı, en düşük gecikme; Gemini 3.5 / 3.1 Flash Lite destekler).
+            thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.MINIMAL),
         )
 
     def recognize(self, image_bytes: bytes) -> list[FoodCandidate]:

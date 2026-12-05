@@ -35,7 +35,7 @@ yapılır (STP §6).
 | Test / kapsam | pytest, pytest-cov, coverage, httpx | 9.2.0, 7.1.0, 7.18.0, 0.29.0 |
 | Statik analiz | Ruff, Radon | 0.17.6, 6.0.1 |
 | Yük testi | Locust | 2.48.0 |
-| AI görüntü tanıma | Google Gemini (`gemini-3.8-flash`), google-genai | 3.7.0 |
+| AI görüntü tanıma | Google Gemini (`gemini-3.5-flash-lite`), google-genai | 3.7.0 |
 | Fotoğraf hazırlama (geliştirme) | Pillow | 13.0.0 |
 | CI | GitHub Actions (`ubuntu-latest`, Python 3.12) | – |
 
@@ -90,7 +90,7 @@ Depo kökündeki `.env.example` dosyasını `.env` olarak kopyalayın ve değerl
 | `LOG_DIR`, `LOG_LEVEL` | Boşsa `03_Application/logs`, `INFO` |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_FULL_NAME` | Seed ile oluşturulan admin hesabı (AS-05) |
 | `DEMO_PASSWORD` | `--demo` ile oluşturulan uydurma hesapların parolası |
-| `AI_SERVICE_API_KEY`, `AI_TIMEOUT_SECONDS`, `AI_MODEL` | Gemini görüntü tanıma (FR-04): anahtar, zaman aşımı (10 sn), model (`gemini-3.8-flash`) |
+| `AI_SERVICE_API_KEY`, `AI_TIMEOUT_SECONDS`, `AI_MODEL` | Gemini görüntü tanıma (FR-04): anahtar, zaman aşımı (10 sn), model (`gemini-3.5-flash-lite`; yedek `gemini-3.1-flash-lite`) |
 | `SESSION_COOKIE_SECURE` | Oturum çerezinin Secure bayrağı; HTTPS ile yayınlanan ortamda `true` (V-21) |
 
 #### AI servisi kurulumu (FR-04)
@@ -99,7 +99,7 @@ Depo kökündeki `.env.example` dosyasını `.env` olarak kopyalayın ve değerl
 2. Anahtarı **yalnızca** `.env` dosyasındaki `AI_SERVICE_API_KEY=` satırına yazın. Anahtar
    koda, belgeye, commit'e, log'a veya ekran görüntüsüne girmez; uygulama onu hiçbir yere
    yazdırmaz.
-3. İsteğe bağlı: `AI_MODEL` (varsayılan `gemini-3.8-flash`).
+3. İsteğe bağlı: `AI_MODEL` (varsayılan `gemini-3.5-flash-lite`; yedek `gemini-3.1-flash-lite`).
 
 Anahtar yoksa uygulama çalışır; fotoğraftan tanıma 503 döner ve kullanıcı metinle aramaya
 yönlendirilir (NFR-09). Ücretsiz katman model başına günde 20 istekle sınırlıdır (STP §6).

@@ -79,6 +79,8 @@ def test_fr04_gemini_istegi_fotograf_besin_listesi_ve_json_semasi_ile_gider() ->
     # Ad listesi yönergede; şemada enum yok (285 adlık enum 400 verdi, NFR-03 ön denemesi).
     assert config.response_schema.items.properties["name"].enum is None
     assert config.temperature == 0
+    # NFR-02: sınıflandırma için düşünme en aza indirilir (model kararı, STP §6).
+    assert config.thinking_config.thinking_level == types.ThinkingLevel.MINIMAL
 
 
 def test_fr04_png_fotograf_png_turuyle_gonderilir() -> None:
@@ -157,4 +159,4 @@ def test_co04_anahtar_yoksa_tanima_servisi_kurulmaz() -> None:
 
 
 def test_co04_varsayilan_model_ayari() -> None:
-    assert Settings(_env_file=None).ai_model == "gemini-3.8-flash"
+    assert Settings(_env_file=None).ai_model == "gemini-3.5-flash-lite"

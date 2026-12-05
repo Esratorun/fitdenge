@@ -26,6 +26,7 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | v1.6 | 05.12.2026 | PR #3 kararları: V-17 (ad soyad 1–100), V-18 (KVKK aydınlatma metni örnek sayfası), V-19 (kayıt sonrası otomatik oturum ve yönlendirme) eklendi (§15); §4 Unit planlanan 113 (TC-U-113) | Esra Torun |
 | v1.7 | 05.12.2026 | PR #3 onay notları: V-20 (29 Şubat doğumluların 18 yaş günü) ve V-21 (oturum çerezinin Secure bayrağı, `SESSION_COOKIE_SECURE`) eklendi (§15) | Esra Torun |
 | v1.8 | 05.12.2026 | M2: §6 AI servisi (Gemini `gemini-3.8-flash`, google-genai 3.7.0, ücretsiz katman günlük 20 istek kotası) ve Pillow; kilit dosyası 81 paket | Esra Torun |
+| v1.9 | 05.12.2026 | §6 model kararı: NFR-03 ön denemesi 2. koşusundan önce varsayılan model `gemini-3.5-flash-lite` (yedek `gemini-3.1-flash-lite`), düşünme düzeyi `minimal`; gerekçe kota ve gecikme (NFR-02), karar ölçüm sonucundan önce | Esra Torun |
 
 ## 2. Amaçlar
 
@@ -185,7 +186,7 @@ testlerden ödün verilmez. Ertelenen her test raporda gösterilir.
 | Test | pytest, pytest-cov (branch açık), coverage, FastAPI TestClient / httpx | 9.2.0, 7.1.0, 7.18.0, 0.29.0 |
 | Statik analiz | Ruff, Radon | 0.17.6, 6.0.1 |
 | Yük testi | Locust | 2.48.0 |
-| AI görüntü tanıma (FR-04, CO-04) | Google Gemini API, model `gemini-3.8-flash` (`AI_MODEL`; kararlı, ücretsiz katman), google-genai SDK; anahtar yalnızca `.env` → `AI_SERVICE_API_KEY` | SDK 3.7.0 |
+| AI görüntü tanıma (FR-04, CO-04) | Google Gemini API, model `gemini-3.5-flash-lite` (`AI_MODEL`; kararlı, görüntü girişi, ücretsiz katman; yedek `gemini-3.1-flash-lite`), düşünme düzeyi `minimal`, google-genai SDK; anahtar yalnızca `.env` → `AI_SERVICE_API_KEY` | SDK 3.7.0 |
 | Fotoğraf hazırlama (TC-N-04, geliştirme aracı) | Pillow: NFR-03 setini 1600 px / JPEG kalite 85'e küçültme | 13.0.0 |
 | Tarayıcı | Google Chrome – Android ve masaüstü (SRS 1.2) | test anında kaydedilir |
 | Belge araçları | openpyxl, markdown (`source/requirements-docs.txt`) | 3.1.5, 3.11.4 |
@@ -201,13 +202,19 @@ sürümle bulunduğunu denetler, eksik veya farklı sürüm varsa iş başarıs�
 isteği 500'e çevirdi (run 47400207393); yerel ortam eski sürümle bu hatayı gizledi. Satır sonları `.gitattributes` ile LF'ye
 sabitlenmiştir (CI Linux'ta çalışır).
 
-AI servisi (v1.8): Gemini model adı `AI_MODEL` ayarından gelir; varsayılan `gemini-3.8-flash`,
+AI servisi (v1.8): Gemini model adı `AI_MODEL` ayarından gelir; v1.8'de varsayılan `gemini-3.8-flash` idi (v1.9'da değişti, aşağıda);
 05.12.2026'da SDK model listesinde ve Gemini API model/fiyat sayfalarında kararlı ve ücretsiz
 katmanda görünen tek güncel Flash modelidir (3.5 ve 3.7 Flash kullanımdan kalkmış; ücretli
 fiyatlar 01.01.2027'de değişiyor). Ücretsiz katman model başına **günde 20 istek** ile
 sınırlıdır (429 RESOURCE_EXHAUSTED ile gözlendi); NFR-02/NFR-03 ölçümleri (TC-N-02, TC-N-04,
 TC-N-05) bu kotaya göre günlere bölünerek planlanır. CI'da gerçek servis çağrılmaz
 (`gercek_ai` işaretli testler varsayılan koşudan çıkarılır, anahtar yoksa atlanır).
+
+Model kararı (v1.9, 05.12.2026): NFR-03 ön denemesinin 1. koşusu `gemini-3.8-flash` ile yapıldı ve adaptör hatası (BUG-001, https://github.com/Esratorun/fitdenge/issues/4) nedeniyle ölçüm yapılamadı. 2. koşudan önce, günlük 20 istek kotası (kalan ölçümler yaklaşık 90 istek gerektiriyor: TC-N-04 10, TC-N-02 30, TC-N-05 50) ve ölçülen 16–86 sn gecikme (NFR-02 riski) gerekçesiyle varsayılan model **Gemini 3.5 Flash Lite** (`gemini-3.5-flash-lite`) oldu; yedek **Gemini 3.1 Flash Lite** (`gemini-3.1-flash-lite`). **Karar ölçüm sonucundan önce alınmıştır.**
+
+- Model kimliği SDK model listesinden (`models.list`, kota harcamaz) ve Gemini API model sayfasından doğrulandı: kararlı (stable), kapatma tarihi duyurulmamış; giriş metin, **görüntü**, video, ses, PDF; yapılandırılmış çıktı destekli. Yedek `gemini-3.1-flash-lite` kararlı, en erken kapatma 07.05.2027 (deprecations sayfası).
+- Ücretsiz katman kotaları: `gemini-3.5-flash-lite` dakikada 15, günde 500 istek; `gemini-3.8-flash` dakikada 5, günde 20 istek (ekibin Google AI Studio kota görünümünden aldığı değerler; resmi rate-limits sayfası model bazında sayı vermiyor; 3.8 Flash'ın 20 istek sınırı 429 yanıtındaki `quotaValue: 20` ile de gözlendi).
+- Düşünme: Gemini belgesine göre bu modelde varsayılan düzey `minimal` ("neredeyse kapalı, en düşük gecikme"); tamamen kapatma belgede tanımlı değil. Sınıflandırma görevi için adaptörde `thinking_level=MINIMAL` açıkça verilir (önceden `LOW`). `gemini-3.8-flash` `minimal` düzeyini desteklemediği için `AI_MODEL` yalnızca bu düzeyi destekleyen bir modele (3.5 / 3.1 Flash Lite) ayarlanmalıdır.
 
 ## 7. Test verisi yönetimi
 

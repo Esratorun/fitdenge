@@ -37,9 +37,11 @@ class Settings(BaseSettings):
     # SRS 5.3 / NFR-02: AI servisi zaman aşımı 10 saniyedir.
     ai_service_api_key: SecretStr | None = None
     ai_timeout_seconds: int = Field(default=10, ge=1)
-    # FR-04: Gemini model adı (google-genai SDK). Varsayılan, SDK model listesinde ve Gemini
-    # API fiyatlandırma sayfasında ücretsiz katmanda görünen kararlı Flash modelidir (STP §6).
-    ai_model: str = "gemini-3.8-flash"
+    # FR-04: Gemini model adı (google-genai SDK). Varsayılan Gemini 3.5 Flash Lite: kararlı,
+    # görüntü girişi ve yapılandırılmış çıktı destekli; NFR-03 ön denemesi 2. koşusundan önce
+    # kota ve gecikme (NFR-02) gerekçesiyle seçildi (STP §6). Yedek: gemini-3.1-flash-lite.
+    # Model "minimal" düşünme düzeyini desteklemelidir (gemini_recognizer.config).
+    ai_model: str = "gemini-3.5-flash-lite"
     log_dir: Path = APP_DIR / "logs"
     log_level: str = "INFO"
     # AS-05: seed ile oluşturulan admin hesabı.
