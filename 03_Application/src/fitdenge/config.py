@@ -31,6 +31,9 @@ class Settings(BaseSettings):
 
     database_url: str = f"sqlite:///{(APP_DIR / 'fitdenge.db').as_posix()}"
     secret_key: SecretStr | None = None
+    # V-21 (SRS 2.1; PR #3 onay notu 2): oturum çerezinin Secure bayrağı. Yerel test ortamı
+    # HTTP üzerinden çalıştığı için varsayılan false; HTTPS ile yayınlanan ortamda true olmalı.
+    session_cookie_secure: bool = False
     # SRS 5.3 / NFR-02: AI servisi zaman aşımı 10 saniyedir.
     ai_service_api_key: SecretStr | None = None
     ai_timeout_seconds: int = Field(default=10, ge=1)

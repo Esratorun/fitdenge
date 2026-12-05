@@ -13,7 +13,7 @@ uzman kaydını aynı ortak servisle ekleyecektir.
 
 from typing import Any
 
-from fastapi import APIRouter, Body, Depends, Response, status
+from fastapi import APIRouter, Body, Depends, Request, Response, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -43,14 +43,23 @@ EXPERT_REGISTRATION_CLOSED = (
 )
 
 
-def set_session_cookie(response: Response, token: str) -> None:
+def cookie_secure(request: Request) -> bool:
+    """V-21: Secure bayrağı SESSION_COOKIE_SECURE ayarından gelir (varsayılan false)."""
+    return bool(request.app.state.settings.session_cookie_secure)
+
+
+def set_session_cookie(response: Response, token: str, *, secure: bool) -> None:
     """Oturum çerezi: JavaScript okuyamaz (HttpOnly), başka sitelerden gelen POST'ta
-    gönderilmez (SameSite=Lax). Süre verilmez; tarayıcı oturumu boyunca geçerlidir."""
-    response.set_cookie(SESSION_COOKIE, token, httponly=True, samesite="lax", path="/")
+    gönderilmez (SameSite=Lax). Süre verilmez; tarayıcı oturumu boyunca geçerlidir.
+    ``secure`` açıkken çerez yalnızca HTTPS üzerinden gönderilir (V-21, SRS 2.1)."""
+    response.set_cookie(
+        SESSION_COOKIE, token, httponly=True, samesite="lax", path="/", secure=secure
+    )
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 def register(
+    request: Request,
     response: Response,
     payload: Any = Body(...),
     db: Session = Depends(get_db),
@@ -74,12 +83,13 @@ def register(
         # Aynı e-postayla eşzamanlı iki kayıt: benzersizlik veritabanında korunur (V-16).
         db.rollback()
         raise email_taken_error() from None
-    set_session_cookie(response, token)
+    set_session_cookie(response, token, secure=cookie_secure(request))
     return me_response(db, user)
 
 
 @router.post("/login")
 def login(
+    request: Request,
     response: Response,
     data: LoginData,
     db: Session = Depends(get_db),
@@ -89,12 +99,13 @@ def login(
     user = authenticate(db, data.email, data.password)
     token = open_session(db, user, now=clock.now())
     db.commit()
-    set_session_cookie(response, token)
+    set_session_cookie(response, token, secure=cookie_secure(request))
     return me_response(db, user)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 def logout(
+    request: Request,
     response: Response,
     user_session: UserSession = Depends(current_session),
     db: Session = Depends(get_db),
@@ -102,4 +113,10 @@ def logout(
     """FR-02: oturum sunucuda silinir; çerez tarayıcıdan kaldırılır."""
     close_session(db, user_session)
     db.commit()
-    response.delete_cookie(SESSION_COOKIE, path="/", httponly=True, samesite="lax")
+    response.delete_cookie(
+        SESSION_COOKIE,
+        path="/",
+        httponly=True,
+        samesite="lax",
+        secure=cookie_secure(request),
+    )
