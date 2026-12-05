@@ -14,7 +14,18 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from fitdenge import __version__
-from fitdenge.api import auth, foods, health, meals, pages, profile, recognition
+from fitdenge.api import (
+    auth,
+    energy,
+    foods,
+    health,
+    meals,
+    pages,
+    profile,
+    recognition,
+    water,
+    workouts,
+)
 from fitdenge.config import Settings, get_settings
 from fitdenge.core.clock import Clock, SystemClock
 from fitdenge.core.errors import register_error_handlers
@@ -60,6 +71,10 @@ def create_app(
     app.include_router(foods.router)
     app.include_router(meals.router)
     app.include_router(recognition.router)
+    # M3 Su ve egzersiz günlüğü: FR-06, FR-07, FR-08, BR-08, BR-12.
+    app.include_router(water.router)
+    app.include_router(workouts.router)
+    app.include_router(energy.router)
 
     # UI-01..UI-04: mobil uyumlu statik arayüz iskeleti.
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
