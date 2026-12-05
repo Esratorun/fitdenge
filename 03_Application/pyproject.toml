@@ -28,6 +28,8 @@ addopts = [
     "--strict-markers",
     # Gerçek AI servisine istek atan testler varsayılan koşuda seçilmez;
     # "python -m pytest -m gercek_ai" ile ayrıca çalıştırılır (anahtar yoksa atlanır).
+    # Ne zaman: AI adaptörü / şema / model değişen her PR'da birleştirmeden önce; sonuç PR
+    # açıklamasına (STP §6, README "gercek_ai testi ne zaman çalıştırılır").
     "-m", "not gercek_ai",
     "--cov=src/fitdenge",
     "--cov-branch",

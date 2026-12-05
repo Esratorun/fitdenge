@@ -28,6 +28,7 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | v1.8 | 05.12.2026 | M2: §6 AI servisi (Gemini `gemini-3.8-flash`, google-genai 3.7.0, ücretsiz katman günlük 20 istek kotası) ve Pillow; kilit dosyası 81 paket | Esra Torun |
 | v1.9 | 05.12.2026 | §6 model kararı: NFR-03 ön denemesi 2. koşusundan önce varsayılan model `gemini-3.5-flash-lite` (yedek `gemini-3.1-flash-lite`), düşünme düzeyi `minimal`; gerekçe kota ve gecikme (NFR-02), karar ölçüm sonucundan önce | Esra Torun |
 | v1.10 | 05.12.2026 | Görev dağılımı güncellendi: devir yok; M1–M7 geliştirme Esra Torun; tüm PR incelemeleri, sistem/NFR test kodları ve resmi ölçümler, UAT ve hata yönetimi Hülya Cerit (kendi PR'larıyla, Esra inceler) (§8, §9); §10 R-17 kapandı, R-22 eklendi (22 risk, Yüksek 6) | Esra Torun |
+| v1.11 | 05.12.2026 | PR #5 onay notu 5: §6 `gercek_ai` testinin ne zaman ve nasıl çalıştırılacağı (adaptör/şema/model değişen PR'da birleştirmeden önce, sonuç PR açıklamasına) | Esra Torun |
 
 ## 2. Amaçlar
 
@@ -216,6 +217,16 @@ Model kararı (v1.9, 05.12.2026): NFR-03 ön denemesinin 1. koşusu `gemini-3.8-
 - Model kimliği SDK model listesinden (`models.list`, kota harcamaz) ve Gemini API model sayfasından doğrulandı: kararlı (stable), kapatma tarihi duyurulmamış; giriş metin, **görüntü**, video, ses, PDF; yapılandırılmış çıktı destekli. Yedek `gemini-3.1-flash-lite` kararlı, en erken kapatma 07.05.2027 (deprecations sayfası).
 - Ücretsiz katman kotaları: `gemini-3.5-flash-lite` dakikada 15, günde 500 istek; `gemini-3.8-flash` dakikada 5, günde 20 istek (ekibin Google AI Studio kota görünümünden aldığı değerler; resmi rate-limits sayfası model bazında sayı vermiyor; 3.8 Flash'ın 20 istek sınırı 429 yanıtındaki `quotaValue: 20` ile de gözlendi).
 - Düşünme: Gemini belgesine göre bu modelde varsayılan düzey `minimal` ("neredeyse kapalı, en düşük gecikme"); tamamen kapatma belgede tanımlı değil. Sınıflandırma görevi için adaptörde `thinking_level=MINIMAL` açıkça verilir (önceden `LOW`). `gemini-3.8-flash` `minimal` düzeyini desteklemediği için `AI_MODEL` yalnızca bu düzeyi destekleyen bir modele (3.5 / 3.1 Flash Lite) ayarlanmalıdır.
+
+Gerçek servis testi (`gercek_ai`, v1.11, PR #5 onay notu 5): Mock (`MockFoodRecognizer`) gerçek
+servisin şema ve istek kurallarını uygulamaz; BUG-001 bu yüzden mock testlerden geçip yalnızca gerçek
+serviste görüldü. Bu nedenle `services/gemini_recognizer.py` (yanıt şeması, yönerge, model veya
+düşünme ayarı), `services/food_recognizer.py` arayüzü, `google-genai` sürümü ya da `AI_MODEL`
+varsayılanı değişen her PR'da, **birleştirmeden önce** geliştirici `03_Application` içinde
+`python -m pytest -m gercek_ai --no-cov` komutunu (`.env`'de `AI_SERVICE_API_KEY` tanımlıyken) bir
+kez çalıştırır ve sonucu (geçti/kaldı, model, tarih) PR açıklamasına yazar; "skipped" çalıştırılmış
+sayılmaz. Test 1 istek harcar. İnceleyen bu satırı PR kontrol listesinde arar. CI'da gerçek servis
+çağrılmadığı için bu kural CI'ı tamamlar, yerine geçmez.
 
 ## 7. Test verisi yönetimi
 

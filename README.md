@@ -106,6 +106,20 @@ yönlendirilir (NFR-09). Ücretsiz katman model başına günde 20 istekle sın�
 Otomatik testler gerçek servisi çağırmaz (`MockFoodRecognizer`); gerçek servis testi
 `python -m pytest -m gercek_ai` ile ayrıca çalıştırılır (anahtar yoksa atlanır).
 
+**`gercek_ai` testi ne zaman çalıştırılır (STP §6):** Mock, gerçek servisin şema ve istek
+kurallarını uygulamaz (BUG-001 mock testlerden geçip yalnızca gerçek serviste görüldü). Bu yüzden
+gerçek servisle konuşan adaptöre dokunan her PR'da **birleştirmeden önce** geliştirici bu testi
+yerelde bir kez çalıştırır:
+
+- tetikleyici: `03_Application/src/fitdenge/services/gemini_recognizer.py` (yanıt şeması, yönerge,
+  model / düşünme ayarı), `food_recognizer.py` arayüzü, `google-genai` sürümü veya `.env.example`
+  içindeki `AI_MODEL` varsayılanı değiştiğinde;
+- komut (03_Application içinde, `.env`'de `AI_SERVICE_API_KEY` tanımlı):
+  `python -m pytest -m gercek_ai --no-cov`
+- kayıt: sonuç (geçti/kaldı, model adı, tarih) PR açıklamasına yazılır; "atlandı" (skipped) sonucu
+  çalıştırılmış sayılmaz. Test 1 istek harcar (günlük kota, STP §6). CI'da anahtar olmadığı için
+  çalışmaz; bu kural CI'ın yerine geçmez, onu tamamlar.
+
 ## Veritabanı: migration ve seed
 
 ```bash
