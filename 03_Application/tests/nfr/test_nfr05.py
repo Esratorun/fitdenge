@@ -1,10 +1,13 @@
-"""NFR-05 yetkisiz erişim – TC-N-08, TC-N-09, TC-N-17 (Test_Design §7); FR-01, FR-02, V-07.
+"""NFR-05 yetkisiz erişim – TC-N-08, TC-N-09, TC-N-12, TC-N-17 (Test_Design §7); FR-01, FR-02,
+FR-03, FR-04, FR-05, V-07.
 
-TC-N-08'in M1 kısmı: oturumsuz ``GET /me`` (ve diğer M1 korumalı uç noktaları).
-``/meal-items`` (M2), ``/experts`` (M5) ve ``/posts`` (M7) uç noktaları kendi modülleriyle
-eklendiğinde ``M1_PROTECTED`` yanına eklenecektir.
-TC-N-10..TC-N-16 diğer modüllerin uç noktalarına aittir. TC-N-17: profil uç noktası yalnızca
-``/me``'dir (SRS 5.2); ID manipülasyonu gövdeye başka kullanıcının ``id``'si eklenerek denenir.
+TC-N-08/09: oturumsuz (veya çıkış yapılmış oturumla) istek; M1 (``/me``) ve M2 (``/meal-items``,
+``/foods``, ``/food-recognition``) uç noktaları. ``/experts`` (M5) ve ``/posts`` (M7) kendi
+modülleriyle ``PROTECTED`` listesine eklenecektir.
+TC-N-12: bu adımda öğün kaydı (meal-item); workout ve water-log (M3) aynı teste eklenecek.
+TC-N-10, TC-N-11, TC-N-13..TC-N-16 diğer modüllerin uç noktalarına aittir.
+TC-N-17: profil uç noktası yalnızca ``/me``'dir (SRS 5.2); ID manipülasyonu gövdeye başka
+kullanıcının ``id``'si eklenerek denenir.
 """
 
 import pytest
@@ -12,9 +15,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from fitdenge.models import User
+from fitdenge.models import MealItem, User
 from fitdenge.services.auth import SESSION_COOKIE
-from tests.factories import make_user, register, session_count
+from tests.factories import add_meal, login, make_user, register, session_count
 
 pytestmark = pytest.mark.nfr
 
@@ -30,9 +33,21 @@ M1_PROTECTED = [
     ("PUT", "/me", {"heightCm": 180, "weightKg": 80}),
     ("POST", "/auth/logout", None),
 ]
+# M2 Kalori hesaplama (FR-03, FR-04, FR-05).
+M2_PROTECTED = [
+    ("GET", "/meal-items", None),
+    ("POST", "/meal-items", {"foodId": 1, "quantityG": 200, "mealType": "LUNCH"}),
+    ("GET", "/meal-items/1", None),
+    ("PUT", "/meal-items/1", {"quantityG": 100}),
+    ("DELETE", "/meal-items/1", None),
+    ("GET", "/foods?q=pil", None),
+    ("GET", "/foods/1/nutrition?quantityG=200", None),
+    ("POST", "/food-recognition", None),
+]
+PROTECTED = M1_PROTECTED + M2_PROTECTED
 
 
-@pytest.mark.parametrize(("method", "path", "body"), M1_PROTECTED)
+@pytest.mark.parametrize(("method", "path", "body"), PROTECTED)
 def test_tc_n_08_oturumsuz_istek_get_me_meal(
     client: TestClient, method: str, path: str, body: dict | None
 ) -> None:
@@ -41,7 +56,7 @@ def test_tc_n_08_oturumsuz_istek_get_me_meal(
     assert response.json() == UNAUTHORIZED
 
 
-@pytest.mark.parametrize(("method", "path", "body"), M1_PROTECTED)
+@pytest.mark.parametrize(("method", "path", "body"), PROTECTED)
 def test_tc_n_09_cikis_yapilmis_oturumun_token_iyla(
     client: TestClient, db_session: Session, method: str, path: str, body: dict | None
 ) -> None:
@@ -84,3 +99,32 @@ def test_tc_n_17_kullanici_baskasinin_profilini_put_me(
     assert client.put("/me", json={"heightCm": 190, "weightKg": 90}).status_code == 200
     assert _profile(db_session, "ayse@ornek.com") == (190, "90.0")
     assert _profile(db_session, "ali@ornek.com") == before_other
+
+
+def _meal(db_session: Session, item_id: int) -> tuple[int, str]:
+    db_session.expire_all()
+    item = db_session.get_one(MealItem, item_id)
+    return item.quantity_g, str(item.kcal)
+
+
+def test_tc_n_12_kullanici_a_kullanici_b_nin(
+    client: TestClient, db_session: Session, foods: None
+) -> None:
+    """Kullanıcı A, kullanıcı B'nin öğün kaydını okur / düzenler / siler → 403; veri değişmez.
+    (Bu adımda meal-item; workout ve water-log M3'te eklenecek.)"""
+    make_user(db_session, "ali@ornek.com")
+    assert login(client, "ali@ornek.com").status_code == 200
+    b_item = add_meal(client, db_session).json()["id"]  # B = ali@ornek.com
+    assert client.post("/auth/logout").status_code == 204
+    register(client)  # A = ayse@ornek.com
+    forbidden = {"code": "FORBIDDEN", "message": "Bu işlem için yetkiniz yok.", "fieldErrors": {}}
+    for response in (
+        client.get(f"/meal-items/{b_item}"),
+        client.put(f"/meal-items/{b_item}", json={"quantityG": 1}),
+        client.delete(f"/meal-items/{b_item}"),
+    ):
+        assert response.status_code == 403
+        assert response.json() == forbidden
+    assert _meal(db_session, b_item) == (200, "260.0")
+    # A'nın günlük listesinde B'nin kaydı görünmez.
+    assert client.get("/meal-items").json()["totals"]["kcal"] == "0.0"

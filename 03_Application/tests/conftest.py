@@ -86,3 +86,12 @@ def client(app: FastAPI) -> Iterator[TestClient]:
     # 500 yanıtının gövdesini doğrulayabilmek için sunucu istisnaları yeniden fırlatılmaz.
     with TestClient(app, raise_server_exceptions=False) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def foods(db_session: Session) -> None:
+    """M2: besin veritabanı seed verisiyle doldurulur (AS-02; 285 besin, Pirinç pilavı AC-02.1)."""
+    from seed.run import SeedResult, seed_foods
+
+    seed_foods(db_session, SeedResult())
+    db_session.commit()

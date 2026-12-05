@@ -15,5 +15,7 @@ python-multipart==0.0.34
 bcrypt==5.1.0
 # Windows'ta zoneinfo için IANA saat dilimi verisi (Europe/Istanbul).
 tzdata==2026.6
+# FR-04: Gemini görüntü tanıma istemcisi (GeminiFoodRecognizer, STP §6).
+google-genai==3.7.0
 # Uygulama paketinin kendisi (src/fitdenge), düzenlenebilir kurulum.
 -e .

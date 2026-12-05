@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <!-- UI-01: mobil uyumlu; 360 px ve 1280 px'te yatay kaydırma yok -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Besin Ekle – FitDenge</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body data-page="korumali" data-kalori="besin-ekle">
+  <header class="app-header">
+    <div class="container app-header__inner">
+      <a class="brand" href="/">FitDenge</a>
+      <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
+    </div>
+  </header>
+
+  <main class="container app-main" id="app-main">
+    <section class="card card--narrow">
+      <h1>Besin Ekle</h1>
+      <!-- FR-03 / UC-01: arama → seç → gram → önizleme → öğün → ekle. UI-04: hata alanın yanında. -->
+      <form id="arama-formu" role="search" novalidate>
+        <div class="form-field">
+          <label for="q">Besin ara</label>
+          <input id="q" name="q" type="search" autocomplete="off" maxlength="100"
+                 placeholder="Örn. pilav" aria-describedby="arama-ipucu">
+          <span class="hint" id="arama-ipucu" aria-live="polite"></span>
+        </div>
+      </form>
+      <ul class="result-list" id="arama-sonuclari" aria-label="Arama sonuçları"></ul>
+
+      <form id="ekle-formu" novalidate hidden>
+        <p class="selected-food" id="secilen-besin"></p>
+        <input type="hidden" name="foodId">
+        <div class="form-field">
+          <label for="quantityG">Miktar (g)</label>
+          <input id="quantityG" name="quantityG" type="number" inputmode="numeric" step="1"
+                 min="1" max="2000" required>
+        </div>
+        <dl class="totals totals--compact" id="onizleme" aria-live="polite" hidden>
+          <div><dt>Kalori</dt><dd data-onizleme="kcal"></dd></div>
+          <div><dt>Protein</dt><dd data-onizleme="proteinG"></dd></div>
+          <div><dt>Karbonhidrat</dt><dd data-onizleme="carbG"></dd></div>
+          <div><dt>Yağ</dt><dd data-onizleme="fatG"></dd></div>
+        </dl>
+        <div class="grid grid--2">
+          <div class="form-field">
+            <label for="mealType">Öğün</label>
+            <select id="mealType" name="mealType">
+              <option value="BREAKFAST">Kahvaltı</option>
+              <option value="LUNCH">Öğle</option>
+              <option value="DINNER">Akşam</option>
+              <option value="SNACK">Ara öğün</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="entryDate">Tarih</label>
+            <input id="entryDate" name="entryDate" type="date">
+          </div>
+        </div>
+        <button class="button button--block" type="submit">Ekle</button>
+      </form>
+      <p class="form-footer"><a href="/bugun" id="geri-bugun">Bugün'e dön</a></p>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">FitDenge</div>
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/hesap.js"></script>
+  <script src="/static/js/kalori.js"></script>
+</body>
+</html>

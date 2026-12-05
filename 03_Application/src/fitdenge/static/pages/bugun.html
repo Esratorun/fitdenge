@@ -7,7 +7,7 @@
   <title>Bugün – FitDenge</title>
   <link rel="stylesheet" href="/static/css/app.css">
 </head>
-<body data-page="korumali">
+<body data-page="korumali" data-kalori="bugun">
   <header class="app-header">
     <div class="container app-header__inner">
       <a class="brand" href="/">FitDenge</a>
@@ -16,11 +16,37 @@
   </header>
 
   <main class="container app-main" id="app-main">
-    <section class="card">
-      <h1>Bugün</h1>
-      <!-- UI-02 hedef sayfası; içerik ilgili modülde eklenecek. -->
-      <p>Kalori, su, egzersiz ve enerji dengesi paneli sonraki adımda eklenecek.</p>
+    <!-- UI-03: hızlı işlem düğmeleri ilk ekranda, kaydırmadan görünür. Su düğmesi (FR-06) M3'te
+         ayrılan yere eklenecek. -->
+    <section class="quick-actions" aria-label="Hızlı işlemler">
+      <a class="button quick-actions__button" id="besin-ekle" href="/besin-ekle">Besin Ekle</a>
+      <a class="button quick-actions__button" id="fotografi-tara" href="/fotograf-tara">Fotoğrafı Tara</a>
+      <div class="quick-actions__slot" id="su-alani" aria-hidden="true"></div>
     </section>
+
+    <section class="card day-card">
+      <div class="day-header">
+        <h1>Bugün</h1>
+        <!-- BR-08 (V-08): bugün..bugün-7 -->
+        <form id="gun-formu" class="day-picker" novalidate>
+          <div class="form-field">
+            <label for="gun">Tarih</label>
+            <input id="gun" name="date" type="date">
+          </div>
+        </form>
+      </div>
+      <!-- FR-05: günlük toplam kalori ve makrolar -->
+      <dl class="totals" id="gunluk-toplam" aria-live="polite">
+        <div><dt>Kalori</dt><dd data-toplam="kcal">0.0 kcal</dd></div>
+        <div><dt>Protein</dt><dd data-toplam="proteinG">0.0 g</dd></div>
+        <div><dt>Karbonhidrat</dt><dd data-toplam="carbG">0.0 g</dd></div>
+        <div><dt>Yağ</dt><dd data-toplam="fatG">0.0 g</dd></div>
+      </dl>
+      <p class="form-error" id="gun-hata" role="alert" hidden></p>
+    </section>
+
+    <!-- FR-05: öğün listeleri (kahvaltı / öğle / akşam / ara öğün) -->
+    <div id="ogunler" class="meals"></div>
   </main>
 
   <footer class="app-footer">
@@ -29,5 +55,6 @@
 
   <script src="/static/js/api.js"></script>
   <script src="/static/js/hesap.js"></script>
+  <script src="/static/js/kalori.js"></script>
 </body>
 </html>
