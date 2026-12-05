@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Sürüm | v1.7 – 05.12.2026 (TC-I-22, TC-I-58, TC-N-12, TC-N-23 kısmi işaretlendi, §0.5; PR #5 onay notu 3); v1.6 – 05.12.2026 (§7.1 AI ölçüm kuralı: servis hatası tekrar denenmez, isabetsiz / hedefi karşılamayan sayılır – TC-N-02, TC-N-04, TC-N-05; PR #5 onay notu 2); v1.5 – 05.12.2026 (V-20, V-21 eklendi; PR #3 onay notları 1–2); v1.4 – 05.12.2026 (V-17..V-19 eklendi; TC-U-113 eklendi; TC-I-01, TC-I-13, TC-I-14, TC-S-01 V-18/V-19'a göre güncellendi; TC-N-17 beklenen sonucu tasarıma göre güncellendi; TC-I-51/52 kısmi işaretlendi; PR #3 kararları); v1.3 – 04.12.2026 (V-16 eklendi; TC-I-05 V-16'ya göre güncellendi; PR #2 incelemesi); v1.2 – 03.12.2026 (V-14, V-15 eklendi; TC-S-08 V-15'e göre güncellendi; §9 dışlama yeri `pyproject.toml`); v1.1 – 03.12.2026 (V-07..V-13 eklendi); v1.0 – 03.12.2026 ilk sürüm |
+| Sürüm | v1.8 – 05.12.2026 (V-22, V-23, V-24 eklendi; M3'te TC-I-22 ve TC-N-12 tamamlandı, TC-N-23 kalan kısmı M5, M7; §0.5); v1.7 – 05.12.2026 (TC-I-22, TC-I-58, TC-N-12, TC-N-23 kısmi işaretlendi, §0.5; PR #5 onay notu 3); v1.6 – 05.12.2026 (§7.1 AI ölçüm kuralı: servis hatası tekrar denenmez, isabetsiz / hedefi karşılamayan sayılır – TC-N-02, TC-N-04, TC-N-05; PR #5 onay notu 2); v1.5 – 05.12.2026 (V-20, V-21 eklendi; PR #3 onay notları 1–2); v1.4 – 05.12.2026 (V-17..V-19 eklendi; TC-U-113 eklendi; TC-I-01, TC-I-13, TC-I-14, TC-S-01 V-18/V-19'a göre güncellendi; TC-N-17 beklenen sonucu tasarıma göre güncellendi; TC-I-51/52 kısmi işaretlendi; PR #3 kararları); v1.3 – 04.12.2026 (V-16 eklendi; TC-I-05 V-16'ya göre güncellendi; PR #2 incelemesi); v1.2 – 03.12.2026 (V-14, V-15 eklendi; TC-S-08 V-15'e göre güncellendi; §9 dışlama yeri `pyproject.toml`); v1.1 – 03.12.2026 (V-07..V-13 eklendi); v1.0 – 03.12.2026 ilk sürüm |
 | Hazırlayanlar | Esra Torun, Hülya Cerit |
 | Dayanak | SRS v1.0, User Stories v1.0, Use Case Specifications v1.0, Project Vision v1.0 |
 | Üst belge | Software_Test_Plan.md (STP) |
@@ -59,8 +59,9 @@ Birden fazla modülün uç noktasını kapsayan bazı test case'ler, ilgili mod�
 aynı test fonksiyonuna eklenerek tamamlanır. Tamamlanana kadar beklenen sonuç sütununda
 "(kısmi – kalan kısım Mx)" yazar; Test_Cases.xlsx Yurutme_Kaydi sayfasının "Not" sütunu
 hangi kısmın otomatikleştirildiğini ve kalan kısmın hangi modülde ekleneceğini gösterir
-(kaynak: `tc_source.PARTIAL`). Kısmi TC'ler: TC-I-22, TC-I-51, TC-I-52, TC-I-58, TC-N-12,
-TC-N-23 (v1.7, PR #5 onay notu 3). Kalan kısım eklendiğinde işaret kaldırılır.
+(kaynak: `tc_source.PARTIAL`). Kısmi TC'ler: TC-I-51, TC-I-52, TC-I-58, TC-N-23 (v1.7, PR #5
+onay notu 3). Kalan kısım eklendiğinde işaret kaldırılır: TC-I-22 ve TC-N-12 M3'te tamamlandı;
+TC-N-23'ün M3 kısmı (su, egzersiz) eklendi, kalan kısım M5, M7 (v1.8).
 
 ---
 
@@ -233,7 +234,7 @@ Uzunluk sınırları §2.10'da BVA ile test edilir.
 | TC-U-49 | Kayıt tarihi 08.12.2026 (bugün) | Kabul | + | BR-08, V-08 |
 | TC-U-50 | Kayıt tarihi 01.12.2026 (bugün−7) | Kabul | + | BR-08, UC-01 5a, V-08 |
 | TC-U-51 | Kayıt tarihi 30.11.2026 (bugün−8) | Ret; 400 (alan: tarih) | − | BR-08, UC-01 5b, V-08, V-07 |
-| TC-I-22 | Öğün, su ve egzersiz uç noktalarına bugün−8 ve bugün+1 tarihli kayıt | Her uç noktada R-400; kayıt yok (kısmi – kalan kısım M3) | − | BR-08, FR-05, FR-06, FR-07 |
+| TC-I-22 | Öğün, su ve egzersiz uç noktalarına bugün−8 ve bugün+1 tarihli kayıt | Her uç noktada R-400; kayıt yok | − | BR-08, FR-05, FR-06, FR-07 |
 | TC-I-23 | Bugün−8 tarihli mevcut öğün kaydını düzenleme/silme | Ret; kayıt değişmez | − | BR-08, FR-05 |
 
 ### 2.9 BR-09 belge boyutu ve sayısı
@@ -579,7 +580,7 @@ Gerekçeler:
 | TC-N-09 | Çıkış yapılmış oturumun token'ıyla istek | 401 | − | NFR-05, FR-02 |
 | TC-N-10 | Kullanıcı rolüyle POST /admin/applications/{id}/approve | 403; başvuru durumu değişmez | − | NFR-05, FR-10, AC-07.3 |
 | TC-N-11 | Uzman rolüyle GET /admin/applications | 403 | − | NFR-05, FR-10 |
-| TC-N-12 | Kullanıcı A, kullanıcı B'nin meal-item/workout/water-log kaydını okur/düzenler/siler | 403; veri değişmez (kısmi – kalan kısım M3) | − | NFR-05, FR-05, FR-07, FR-06 |
+| TC-N-12 | Kullanıcı A, kullanıcı B'nin meal-item/workout/water-log kaydını okur/düzenler/siler | 403; veri değişmez | − | NFR-05, FR-05, FR-07, FR-06 |
 | TC-N-13 | Aboneliğin tarafı olmayan kullanıcı odanın mesajlarını okur/yazar | 403 | − | NFR-05, FR-13 |
 | TC-N-14 | Danışan, başka bir danışanın odasının programını okur | 403 | − | NFR-05, FR-14 |
 | TC-N-15 | Danışan rolüyle PUT /rooms/{id}/program | 403 | − | NFR-05, FR-14, BR-02 |
@@ -590,7 +591,7 @@ Gerekçeler:
 | TC-N-20 | Veri girilir, sunucu süreci durdurulup yeniden başlatılır | Tüm kayıtlar (kullanıcı, öğün, abonelik, oda, gönderi) korunur | + | NFR-08 |
 | TC-N-21 | Abonelik oluşturma sırasında oda oluşturma adımına hata enjekte edilir | Abonelik de geri alınır; yarım kayıt yok; genel hata mesajı | − | NFR-08, FR-12, FR-13, UC-04 6a |
 | TC-N-22 | Beklenmeyen istisna (ör. veritabanı hatası enjekte) | Yanıtta stack trace/SQL yok; `{code, message}`; log'da zaman damgalı hata kaydı | − | NFR-09 |
-| TC-N-23 | AI servisi kapalı (mock erişilemez) | Fotoğraf tanıma anlaşılır hata; metinle arama, su, egzersiz, abonelik, topluluk çalışır (kısmi – kalan kısım M3, M5, M7) | + | NFR-09, AC-03.4, R-02 |
+| TC-N-23 | AI servisi kapalı (mock erişilemez) | Fotoğraf tanıma anlaşılır hata; metinle arama, su, egzersiz, abonelik, topluluk çalışır (kısmi – kalan kısım M5, M7) | + | NFR-09, AC-03.4, R-02 |
 | TC-N-24 | `pytest --cov=03_Application/src --cov-branch` (v1.0) | Statement ≥ %80, branch ≥ %70 | + | NFR-10 |
 | TC-N-25 | `radon cc -s 03_Application/src` ve Ruff | Hiçbir fonksiyonun CC'si > 10 değil; Ruff hatası yok | + | NFR-10 |
 
@@ -671,6 +672,9 @@ retest edilir ve regresyon yürütülür.
 | V-19 | FR-01, FR-02, UI-02 | Başarılı kayıttan sonra oturum otomatik açılır ve kullanıcı rolüne göre yönlendirilir (UI-02; Kullanıcı → Bugün). | AC-01.1 "Bugün paneline yönlendirilirim". | §1.1 (TC-I-01), §5 (TC-S-01) |
 | V-20 | BR-01, FR-01 | 29 Şubat doğumlu kişi, artık yıl olmayan yıllarda 18 yaşını 1 Mart'ta doldurmuş sayılır (BR-01 temkinli yorum). Örnek: 29.02.2008 doğumlu kişi 28.02.2026'da kayıt olamaz, 01.03.2026'da olabilir. | BR-01 "kayıt tarihinde 18 yaşını doldurmamış kişi kayıt olamaz" der; artık yıl olmayan yılda 29 Şubat yoktur. Yaşın doldurulduğu günü kesin olarak geçmiş sayan temkinli yorum seçildi (PR #3 onay notu 1, 05.12.2026 kullanıcı kararı). | §2.1 (ek sınır testleri `test_br01_v20_*`: 28.02.2026 ret, 01.03.2026 kabul) |
 | V-21 | FR-02, NFR-05 | Yerel test ortamı HTTP üzerinden çalışır; HTTPS ile yayınlanan ortamda `SESSION_COOKIE_SECURE=true` olmalıdır. Oturum çerezinin Secure bayrağı bu ayara bağlıdır (varsayılan `false`, `.env.example`). | SRS 2.1 sistemin HTTPS üzerinden sunulmasını öngörür; ders kapsamındaki yerel ve CI test ortamı HTTP'dir ve Secure çerez HTTP'de tarayıcıya geri gönderilmez (PR #3 onay notu 2, 05.12.2026 kullanıcı kararı). | §7 NFR-05 (ek testler `test_v21_*`: varsayılan kapalı, ortam değişkeni, açıkken kayıt/giriş/çıkış çerezinde Secure) |
+| V-22 | FR-06 | Su hedefi henüz belirlenmemişken tek dokunuşla su kaydı yapılır; ilerleme yüzdesi hesaplanmaz ve gösterilmez, yerine "Su hedefinizi belirleyin" ipucu gösterilir. | FR-06 ilerleme yüzdesini günlük hedefe göre tanımlar; hedef yokken yüzde tanımsızdır. Tek dokunuşla kayıt hedefe bağlanmamıştır (05.12.2026 kullanıcı kararı, M3). | §2.4 (ek testler `test_v22_*`: hedef yokken kayıt 250 ml, yüzde boş; arayüz ipucu) |
+| V-23 | FR-08 | "Son 7 gün" listesi, tarih seçicide seçilen günden bağımsız olarak her zaman bugün−6 … bugün aralığını kapsar. | FR-08 seçilen günü yalnızca o günün alınan/yakılan/net değerleri için kullanır; listeyi ayrıca "son 7 gün" olarak tanımlar; UC-02 6a listeyi seçilen tarihe bağlamaz (05.12.2026 kullanıcı kararı, M3). | §5 TC-S-07 (ek test `test_v23_son_7_gun_tarih_secici_dun_iken_bile_bugunu_kapsar`) |
+| V-24 | FR-07 | Mevcut bir egzersiz kaydı düzenlenirken önerilen kalori kaydın saklanan (kayıt anındaki) kilosuyla hesaplanır; tür değişirse MET yeni türün Ek A değeri olur ve saklanır; profil kilosu geçmiş kaydı etkilemez. | FR-07, Requirements Review RR-07 (05.12.2026 kullanıcı kararı, M3). | §2.5, §5 TC-S-03 (ek test `test_v24_duzenlemede_saklanan_kilo_kullanilir`) |
 
 ---
 

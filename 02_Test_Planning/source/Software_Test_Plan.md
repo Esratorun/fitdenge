@@ -30,6 +30,7 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | v1.10 | 05.12.2026 | Görev dağılımı güncellendi: devir yok; M1–M7 geliştirme Esra Torun; tüm PR incelemeleri, sistem/NFR test kodları ve resmi ölçümler, UAT ve hata yönetimi Hülya Cerit (kendi PR'larıyla, Esra inceler) (§8, §9); §10 R-17 kapandı, R-22 eklendi (22 risk, Yüksek 6) | Esra Torun |
 | v1.11 | 05.12.2026 | PR #5 onay notu 5: §6 `gercek_ai` testinin ne zaman ve nasıl çalıştırılacağı (adaptör/şema/model değişen PR'da birleştirmeden önce, sonuç PR açıklamasına) | Esra Torun |
 | v1.12 | 05.12.2026 | PR #5 onay notu 7: §12 Issue etiket adları (severity, priority, modül); BUG-001 (#4) etiketlendi | Esra Torun |
+| v1.13 | 05.12.2026 | M3: V-22 (hedefsiz su kaydı, yüzde gösterilmez), V-23 (son 7 gün her zaman bugün−6 … bugün) ve V-24 (egzersiz düzenlemesinde saklanan kilo) eklendi (§15) | Esra Torun |
 
 ## 2. Amaçlar
 
@@ -510,6 +511,9 @@ V-xx olarak belirtilir.
 | V-19 | FR-01, FR-02, UI-02 | Başarılı kayıttan sonra oturum otomatik açılır ve kullanıcı rolüne göre yönlendirilir (UI-02; Kullanıcı → Bugün). | AC-01.1 "Bugün paneline yönlendirilirim". |
 | V-20 | BR-01, FR-01 | 29 Şubat doğumlu kişi, artık yıl olmayan yıllarda 18 yaşını 1 Mart'ta doldurmuş sayılır (BR-01 temkinli yorum). Örnek: 29.02.2008 doğumlu kişi 28.02.2026'da kayıt olamaz, 01.03.2026'da olabilir. | BR-01 "kayıt tarihinde 18 yaşını doldurmamış kişi kayıt olamaz" der; artık yıl olmayan yılda 29 Şubat yoktur. Yaşın doldurulduğu günü kesin olarak geçmiş sayan temkinli yorum seçildi (PR #3 onay notu 1, 05.12.2026 kullanıcı kararı). |
 | V-21 | FR-02, NFR-05 | Yerel test ortamı HTTP üzerinden çalışır; HTTPS ile yayınlanan ortamda `SESSION_COOKIE_SECURE=true` olmalıdır. Oturum çerezinin Secure bayrağı bu ayara bağlıdır (varsayılan `false`, `.env.example`). | SRS 2.1 sistemin HTTPS üzerinden sunulmasını öngörür; ders kapsamındaki yerel ve CI test ortamı HTTP'dir ve Secure çerez HTTP'de tarayıcıya geri gönderilmez (PR #3 onay notu 2, 05.12.2026 kullanıcı kararı). |
+| V-22 | FR-06 | Su hedefi henüz belirlenmemişken tek dokunuşla su kaydı yapılır; ilerleme yüzdesi hesaplanmaz ve gösterilmez, yerine "Su hedefinizi belirleyin" ipucu gösterilir. | FR-06 ilerleme yüzdesini günlük hedefe göre tanımlar; hedef yokken yüzde tanımsızdır. Tek dokunuşla kayıt hedefe bağlanmamıştır (05.12.2026 kullanıcı kararı, M3). |
+| V-23 | FR-08 | "Son 7 gün" listesi, tarih seçicide seçilen günden bağımsız olarak her zaman bugün−6 … bugün aralığını kapsar. | FR-08 seçilen günü yalnızca o günün alınan/yakılan/net değerleri için kullanır; listeyi ayrıca "son 7 gün" olarak tanımlar; UC-02 6a listeyi seçilen tarihe bağlamaz (05.12.2026 kullanıcı kararı, M3). |
+| V-24 | FR-07 | Mevcut bir egzersiz kaydı düzenlenirken önerilen kalori kaydın saklanan (kayıt anındaki) kilosuyla hesaplanır; tür değişirse MET yeni türün Ek A değeri olur ve saklanır; profil kilosu geçmiş kaydı etkilemez. | FR-07, Requirements Review RR-07 (05.12.2026 kullanıcı kararı, M3). |
 
 İşveren ileride farklı bir yanıt verirse ilgili varsayım **Change Request** ile
 güncellenir; etkilenen testler retest edilir ve regresyon yürütülür.
