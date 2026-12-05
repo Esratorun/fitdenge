@@ -118,8 +118,9 @@
       var button = form.querySelector("button[type=submit]");
       FitDenge.clearFieldErrors(form);
       if (!form.elements.foodId.value) {
-        // BR-11: aday (veya besin) seçilmeden kayıt istenmez.
-        FitDenge.showFieldErrors(form, { aday: PICK_FIRST }, PICK_FIRST);
+        // BR-11: aday (veya besin) seçilmeden kayıt istenmez. Mesaj tek bir radyo düğmesine
+        // değil, formun en üstündeki genel uyarı alanına, aday listesinin üstüne yazılır (UI-04).
+        FitDenge.showFieldErrors(form, {}, PICK_FIRST);
         return;
       }
       button.disabled = true;

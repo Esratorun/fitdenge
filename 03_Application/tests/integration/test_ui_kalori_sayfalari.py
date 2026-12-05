@@ -50,6 +50,24 @@ def test_fr04_fotograf_secici_kamera_ve_galeri_jpg_png(client: TestClient) -> No
     assert 'href="/besin-ekle">Metinle ara</a>' in html  # AC-03.3 yönlendirme
 
 
+def test_ui04_aday_secilmeden_onay_mesaji_aday_listesinin_ustunde_genel_uyari_alaninda(
+    client: TestClient,
+) -> None:
+    """BR-11, UI-04 (PR #5 onay notu 6): "Önce bir besin seçin" ilk adayın radyo düğmesine
+    bağlanmaz; formun başına eklenen genel uyarı alanında (.form-error), aday listesinin üstünde."""
+    script = client.get("/static/js/kalori.js").text
+    assert 'var PICK_FIRST = "Önce bir besin seçin";' in script
+    assert "FitDenge.showFieldErrors(form, {}, PICK_FIRST);" in script
+    assert "{ aday: PICK_FIRST }" not in script
+    api = client.get("/static/js/api.js").text
+    assert 'node.className = "form-error";' in api
+    assert "form.insertBefore(node, form.firstChild);" in api
+    html = client.get("/fotograf-tara").text
+    form = html[html.index('<form id="onay-formu"') :]
+    # Formun ilk öğesi aday listesi; genel uyarı bu listenin önüne eklenir.
+    assert form.index('<fieldset class="candidates">') < form.index('name="foodId"')
+
+
 def test_ac_02_4_ipucu_metni_ve_arama_iki_karakterden_once_yapilmaz(client: TestClient) -> None:
     script = client.get("/static/js/kalori.js").text
     assert 'var SEARCH_HINT = "En az 2 karakter girin";' in script
