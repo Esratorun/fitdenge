@@ -34,11 +34,11 @@ RISKS = [
      "FoodRecognizer mock ile servis kapalı testleri.", ESRA),
     ("R-03", "Ürün", VISION + "Sahte belgeyle uzman onaylanması.",
      "FR-09, FR-10, BR-02, BR-09", 2, 5,
-     "Admin kontrol listesi, gerekçeli ret; belge türü içerikle kontrol (NFR-06).", HULYA),
+     "Admin kontrol listesi, gerekçeli ret; belge türü içerikle kontrol (NFR-06).", ESRA),
     ("R-04", "Ürün", VISION + "Sağlık verisinin yetkisiz kişilerce görülmesi.",
      "NFR-05, BR-13, FR-15", 2, 5,
      "Rol bazlı erişim; uzman yalnızca aktif danışanının verisini görür. "
-     "Teknik uygulama riski R-08'de ayrıca değerlendirilir.", HULYA),
+     "Teknik uygulama riski R-08'de ayrıca değerlendirilir.", ESRA),
     ("R-05", "Proje", VISION + "Kapsamın süreye sığmaması.",
      "Tümü", 3, 4,
      "Kapsam dışı liste ve önceliklendirme (Yüksek önce); risk tabanlı test sırası.", EKIP),
@@ -46,18 +46,18 @@ RISKS = [
      "(sayım ve ekleme ayrı adımlarsa yarış durumu).",
      "BR-04, FR-12, NFR-08", 3, 4,
      "Kontenjan kontrolü ve ekleme tek transaction'da, kilitli/koşullu yazma; "
-     "eşzamanlı istek testi (error guessing).", HULYA),
+     "eşzamanlı istek testi (error guessing).", ESRA),
     ("R-07", "Ürün", "Abonelik oluşturma ile özel oda açmanın tek transaction olmaması; "
      "hata durumunda yarım kayıt kalması.",
      "NFR-08, FR-12, FR-13", 3, 5,
      "Tek transaction; oda adımına hata enjekte eden entegrasyon testi; "
-     "yeniden başlatma testi.", HULYA),
+     "yeniden başlatma testi.", ESRA),
     ("R-08", "Ürün", "Bir uç noktada yetki kontrolünün eksik kalması veya BR-13 durum/pencere "
      "kontrolünün yanlış uygulanması sonucu sağlık verisine yetkisiz erişim "
      "(R-04'ün uygulama düzeyindeki karşılığı).",
      "BR-13, NFR-05, FR-02, FR-15", 3, 5,
      "Merkezi yetki bağımlılığı; her korumalı uç nokta için 401/403 testi; "
-     "en az 10 yetkisiz erişim senaryosu, hedef %100 ret.", HULYA),
+     "en az 10 yetkisiz erişim senaryosu, hedef %100 ret.", ESRA),
     ("R-09", "Ürün", "Kalori/makro/net kalori hesabında yuvarlama hatası "
      "(float kullanımı, half-up yerine banker's rounding; 4.05 gibi sınırlar).",
      "BR-12, FR-03, FR-07, FR-08", 4, 4,
@@ -78,12 +78,12 @@ RISKS = [
      "içeren metinlerin işlenerek gösterilmesi (XSS).",
      "NFR-06, FR-04, FR-09, FR-17, FR-19, BR-09", 3, 4,
      "İçerik (magic byte) kontrolü; çıktıda HTML kaçışı; error guessing testleri; "
-     "yalnızca kendi test ortamında güvenlik testi (CO-05).", HULYA),
+     "yalnızca kendi test ortamında güvenlik testi (CO-05).", ESRA),
     ("R-13", "Ürün", "AI yanıt süresi (%90'da ≤ 5 sn) ve doğruluk (≥ %70) hedeflerinin "
      "seçilen serviste karşılanamaması.",
      "NFR-02, NFR-03, FR-04", 4, 3,
      "Servis seçimi ilk hafta 10 fotoğraflık ön denemeyle; 10 sn zaman aşımı; "
-     "hedef tutmazsa Change Request (NFR-03 ölçüm yöntemi).", ESRA),
+     "hedef tutmazsa Change Request (NFR-03 ölçüm yöntemi).", HULYA),
     ("R-14", "Ürün", "20 eşzamanlı kullanıcıda akış, uzman listesi ve besin aramasının "
      "p95 ≤ 2 sn / hata ≤ %1 hedefini aşması (SQLite, indeks eksikliği).",
      "NFR-01, FR-03, FR-11, FR-17", 2, 3,
@@ -91,7 +91,7 @@ RISKS = [
     ("R-15", "Ürün", "BR-07 yeniden başvuru kurallarının (7 gün, 3 hak, PENDING varken) "
      "yanlış uygulanması.",
      "BR-07, FR-09, FR-10", 2, 3,
-     "Karar tablosu testleri (R1–R5) ve durum geçişi testleri.", HULYA),
+     "Karar tablosu testleri (R1–R5) ve durum geçişi testleri.", ESRA),
     ("R-16", "Proje", "10 günlük takvimin (03.12–12.12) yetmemesi; test ve raporların "
      "geliştirmeye sıkışması.",
      "Tümü", 4, 4,
@@ -106,11 +106,11 @@ RISKS = [
      "08–09.12 penceresinde müsait olmaması.",
      "NFR-07, BG-08", 3, 4,
      "Eşleştirmeyi erken netleştirme; UAT senaryolarını v1.0'dan önce paylaşma; "
-     "yedek zaman aralığı.", EKIP),
+     "yedek zaman aralığı.", HULYA),
     ("R-19", "Proje", "NFR-07 için ekip dışından 3 gönüllü bulunamaması.",
      "NFR-07", 3, 3,
      "Gönüllüleri planlama aşamasında belirleme; kısa (≤ 15 dk) oturum; "
-     "uzaktan ekran paylaşımlı seçenek.", EKIP),
+     "uzaktan ekran paylaşımlı seçenek.", HULYA),
     ("R-20", "Proje", "SRS belirsizliklerine dayalı varsayımların (V-01..V-16: iade sınırı, "
      "abonelik bitişi, AI aday eşleme, uzman başvuru ekranı, AI hata kodları, uzman yaş/KVKK, "
      "hata mesajı metinleri, takvim günü, MB tanımı, 400/413, 409 çakışmaları, yüzde "
@@ -125,8 +125,17 @@ RISKS = [
      "başkasının gönderisini silme.",
      "FR-17, FR-18, FR-19", 3, 2,
      "Benzersizlik kısıtı (kullanıcı-gönderi beğenisi); sahiplik kontrolü; "
-     "error guessing testleri.", HULYA),
+     "error guessing testleri.", ESRA),
+    ("R-22", "Proje", "Tek geliştiricide iş yükü ve araç kullanım sınırları nedeniyle takvim "
+     "kayması (görev dağılımı 05.12.2026: M1–M7 geliştirmesi tek kişide, R-17'nin yerine).",
+     "Tümü", 4, 4,
+     "Modül başına küçük PR'lar; günlük ILERLEME takibi.", ESRA),
 ]
+
+# Varsayılan durum "Açık"; burada yalnızca farklı olanlar.
+STATUS = {
+    "R-17": "Kapandı – devir yapılmadı (05.12.2026 görev dağılımı; yerine R-22)",
+}
 
 # (ID, kısa başlık, SRS önceliği, ilgili risk ID'leri)
 REQUIREMENTS = [
@@ -225,9 +234,9 @@ def build_risks(wb: Workbook) -> dict[str, int]:
             f'=IF(G{r}>=15,"Yüksek",IF(G{r}>=8,"Orta","Düşük"))',
             action,
             f'=IF(H{r}="Yüksek","P1",IF(H{r}="Orta","P2","P3"))',
-            owner, "Açık",
+            owner, STATUS.get(rid, "Açık"),
         ])
-    style_sheet(ws, [9, 11, 60, 26, 11, 9, 8, 10, 60, 11, 22, 9])
+    style_sheet(ws, [9, 11, 60, 26, 11, 9, 8, 10, 60, 11, 22, 24])
     return rows
 
 

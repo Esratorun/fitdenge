@@ -27,6 +27,7 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | v1.7 | 05.12.2026 | PR #3 onay notları: V-20 (29 Şubat doğumluların 18 yaş günü) ve V-21 (oturum çerezinin Secure bayrağı, `SESSION_COOKIE_SECURE`) eklendi (§15) | Esra Torun |
 | v1.8 | 05.12.2026 | M2: §6 AI servisi (Gemini `gemini-3.8-flash`, google-genai 3.7.0, ücretsiz katman günlük 20 istek kotası) ve Pillow; kilit dosyası 81 paket | Esra Torun |
 | v1.9 | 05.12.2026 | §6 model kararı: NFR-03 ön denemesi 2. koşusundan önce varsayılan model `gemini-3.5-flash-lite` (yedek `gemini-3.1-flash-lite`), düşünme düzeyi `minimal`; gerekçe kota ve gecikme (NFR-02), karar ölçüm sonucundan önce | Esra Torun |
+| v1.10 | 05.12.2026 | Görev dağılımı güncellendi: devir yok; M1–M7 geliştirme Esra Torun; tüm PR incelemeleri, sistem/NFR test kodları ve resmi ölçümler, UAT ve hata yönetimi Hülya Cerit (kendi PR'larıyla, Esra inceler) (§8, §9); §10 R-17 kapandı, R-22 eklendi (22 risk, Yüksek 6) | Esra Torun |
 
 ## 2. Amaçlar
 
@@ -234,38 +235,42 @@ Model kararı (v1.9, 05.12.2026): NFR-03 ön denemesinin 1. koşusu `gemini-3.8-
 
 ## 8. Takvim
 
-| Tarih | İş | Kilometre taşı |
-|---|---|---|
-| 03.12.2026 | Test planlama (STP, risk analizi, test tasarımı) | STP v1.0 |
-| 04–07.12.2026 | Geliştirme + unit/integration testleri (altyapı, M1–M7) | – |
-| 07–08.12.2026 | System ve NFR testleri; v1.0 etiketi | **v1.0** |
-| 08–09.12.2026 | UAT (bağımsız grup) | UAT kararı |
-| 09–10.12.2026 | Hata düzeltme, Change Request, retest ve regresyon; v1.1 etiketi | **v1.1** |
-| 10–12.12.2026 | Raporlar (statik, dinamik, kapsam, UAT, hata yönetimi, final) | – |
-| 12.12.2026 | Teslim | Teslim |
-| 17.12.2026 | Sunum | Sunum |
+| Tarih | İş | Sorumlu | Kilometre taşı |
+|---|---|---|---|
+| 03.12.2026 | Test planlama (STP, risk analizi, test tasarımı) | Esra Torun, Hülya Cerit | STP v1.0 |
+| 04–07.12.2026 | Geliştirme + unit/integration testleri (altyapı, M1–M7); her PR'ın kod incelemesi | Esra Torun (geliştirme), Hülya Cerit (inceleme) | – |
+| 07–08.12.2026 | System ve NFR testleri (NFR-01 Locust, NFR-02/NFR-03 resmi ölçümleri dahil); v1.0 etiketi | Hülya Cerit (test kodu ve ölçümler, PR'larla), Esra Torun (inceleme) | **v1.0** |
+| 08–09.12.2026 | UAT (bağımsız grup) | Hülya Cerit | UAT kararı |
+| 09–10.12.2026 | Hata düzeltme, Change Request, retest ve regresyon; v1.1 etiketi | Hülya Cerit (hata yönetimi, retest), Esra Torun (düzeltme) | **v1.1** |
+| 10–12.12.2026 | Raporlar (statik, dinamik, kapsam, UAT, hata yönetimi, final) | Her üye kendi bölümü | – |
+| 12.12.2026 | Teslim | Esra Torun, Hülya Cerit | Teslim |
+| 17.12.2026 | Sunum | Esra Torun, Hülya Cerit | Sunum |
 
-**Sıralı çalışma ve devir.** Ekip aynı anda değil sırayla çalışır. Sıra: hazırlık → test
-planlama → altyapı → M1+M2 → M3 → **devir noktası** → M4+M5 → M6+M7 → sistem/NFR testleri ve
-v1.0 → UAT, hatalar, CR, v1.1 → raporlar. Devir noktası M3 tamamlandıktan sonradır; devirden
-önce tüm otomatik testler yeşil, ILERLEME.md'deki devir notları güncel ve açık PR'lar
-incelenmiş olmalıdır.
+**Çalışma sırası (v1.10, 05.12.2026'da güncellendi).** İlk planda M3'ten sonra bir devir
+noktası vardı; görev dağılımı değiştiği için **devir yapılmaz**. Sıra: hazırlık → test planlama
+→ altyapı → M1+M2 → M3 → M4+M5 → M6+M7 (geliştirme ve unit/integration testleri: Esra Torun)
+→ sistem/NFR testleri ve v1.0 (test kodu ve ölçümler: Hülya Cerit) → UAT, hatalar, CR, v1.1
+(UAT ve hata yönetimi: Hülya Cerit; düzeltmeler: Esra Torun) → raporlar. Geliştirme modül
+başına küçük PR'larla ilerler; her PR'ı diğer üye inceler. Hülya Cerit'in sistem/NFR test
+kodları ve ölçümleri geliştirme sürerken, ilgili modül `main`'e girdikçe hazırlanabilir.
 
 ## 9. Roller ve sorumluluklar
 
 | Kişi / grup | Rol | Sorumluluklar |
 |---|---|---|
-| Esra Torun | Geliştirici / QA (devir öncesi) | Test planlama; altyapı; M1–M3 geliştirme, unit ve integration testleri (BR-01, BR-08, BR-12 dahil) |
-| Hülya Cerit | Geliştirici / QA (devir sonrası) | M4–M7 geliştirme ve testleri (BR-13/NFR-05 yetki, NFR-08 transaction, eşzamanlılık dahil); sistem ve NFR testleri; UAT; Change Request'ler; son raporlar |
-| Esra Torun, Hülya Cerit | Ortak | Karşılıklı PR incelemesi; hata kayıtları; raporlarda her üye kendi bölümünü yazar |
+| Esra Torun | Geliştirici / QA | Test planlama; altyapı; M1–M7 geliştirme, unit ve integration testleri (BR-01, BR-08, BR-12, BR-13/NFR-05 yetki, NFR-08 transaction, eşzamanlılık dahil); hata düzeltmeleri; Hülya Cerit'in PR'larının incelemesi |
+| Hülya Cerit | QA / inceleyici | Tüm geliştirme PR'larının kod incelemesi; sistem testleri (TC-S) ve NFR test kodları ile ölçümleri (NFR-01 Locust yük testi, NFR-02/NFR-03 resmi ölçümleri); UAT yürütme ve koordinasyonu; hata yönetimi (hata kayıtları, retest/regresyon takibi). Bu işleri kendi GitHub hesabından açtığı PR'larla gönderir |
+| Esra Torun, Hülya Cerit | Ortak | Karşılıklı PR incelemesi (yönerge 4.3: her öğrenci diğerinin en az bir PR'ını inceler); Change Request'ler; raporlarda her üye kendi bölümünü yazar |
 | Alper Serin, Rabia Kayıkcı | İşveren ekip (gereksinim sahibi) | Gereksinim soruları ve varsayımların teyidi, Change Request onayı, kabul kararına girdi |
 | Bağımsız UAT grubu | Kabul testi | TC-A senaryolarını yürütme, NFR-07 için 2 katılımcı, kabul kararı (BG-08). **Eşleştirme bekleniyor.** |
 
 Her PR diğer ekip üyesi tarafından incelenir ve onaylanmadan `main`'e girmez
 (karşılıklı PR incelemesi; `main`'e doğrudan push yok).
 
-Planlama ve M1–M3 Esra Torun; M4–M7, sistem/NFR testleri, UAT, CR ve son raporlar
-Hülya Cerit. İki üye karşılıklı PR incelemesi yapar ve raporlarda kendi bölümlerini yazar.
+Görev dağılımı v1.10'da (05.12.2026) güncellendi: ilk plandaki M3 sonrası devir yapılmaz.
+Planlama, altyapı ve M1–M7 geliştirmesi Esra Torun; kod incelemesi, sistem/NFR testleri ve
+ölçümleri, UAT ve hata yönetimi Hülya Cerit. Esra Torun'un PR'larını Hülya Cerit, Hülya
+Cerit'in PR'larını Esra Torun inceler; raporlarda her üye kendi bölümünü yazar.
 
 ## 10. Riskler
 
@@ -274,13 +279,18 @@ dosyasındadır (üreten script: `build_risk.py`). Vision'daki R-01..R-05 kaynak
 alınmış, R-06..R-21 ürün ve proje riskleri olarak eklenmiştir (toplam 21 risk:
 Yüksek 5, Orta 13, Düşük 3 – v1.0 değerlendirmesi).
 
-En yüksek skorlu 5 risk (tümü Yüksek seviye):
+v1.10 (05.12.2026, görev dağılımı güncellendi): R-17 (M3 sonrası devirde bilgi kaybı) **Kapandı –
+devir yapılmadı**; yerine R-22 eklendi. Toplam 22 risk: Yüksek 6, Orta 13 (biri kapalı: R-17),
+Düşük 3. Risk sorumluları yeni dağılıma göre güncellendi (Sorumlu sütunu).
+
+En yüksek skorlu 6 risk (tümü Yüksek seviye):
 
 | Risk | Tür | Özet | O × E = Skor | Önlem özeti |
 |---|---|---|---|---|
 | R-09 | Ürün | BR-12 kalori/makro yuvarlama hatası (float, banker's rounding, 4.05 sınırı) | 4 × 4 = 16 | Decimal + ROUND_HALF_UP; AC beklenen değerleri; x.x5 sınır testleri |
 | R-10 | Ürün | BR-05/BR-06/BR-08 zamana bağlı kurallar; saat dilimi ve gece yarısı kayması | 4 × 4 = 16 | Tek clock, sabit saat; Europe/Istanbul; 72:00 ve bugün±sınır testleri; CI `TZ: UTC` ile çalışır (sunucu UTC iken kayma denenir) |
 | R-16 | Proje | 10 günlük takvimin yetmemesi | 4 × 4 = 16 | Risk tabanlı sıra; testler kodla birlikte; günlük takip |
+| R-22 | Proje | Tek geliştiricide iş yükü ve araç kullanım sınırları nedeniyle takvim kayması | 4 × 4 = 16 | Modül başına küçük PR'lar; günlük ILERLEME takibi |
 | R-07 | Ürün | NFR-08 abonelik + oda tek transaction olmaması, yarım kayıt | 3 × 5 = 15 | Tek transaction; hata enjeksiyonlu integration testi |
 | R-08 | Ürün | BR-13/NFR-05 sağlık verisine yetkisiz erişim (eksik yetki kontrolü) | 3 × 5 = 15 | Merkezi yetki; ≥ 10 yetkisiz erişim senaryosu, %100 ret |
 
