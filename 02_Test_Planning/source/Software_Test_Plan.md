@@ -29,6 +29,7 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | v1.9 | 05.12.2026 | §6 model kararı: NFR-03 ön denemesi 2. koşusundan önce varsayılan model `gemini-3.5-flash-lite` (yedek `gemini-3.1-flash-lite`), düşünme düzeyi `minimal`; gerekçe kota ve gecikme (NFR-02), karar ölçüm sonucundan önce | Esra Torun |
 | v1.10 | 05.12.2026 | Görev dağılımı güncellendi: devir yok; M1–M7 geliştirme Esra Torun; tüm PR incelemeleri, sistem/NFR test kodları ve resmi ölçümler, UAT ve hata yönetimi Hülya Cerit (kendi PR'larıyla, Esra inceler) (§8, §9); §10 R-17 kapandı, R-22 eklendi (22 risk, Yüksek 6) | Esra Torun |
 | v1.11 | 05.12.2026 | PR #5 onay notu 5: §6 `gercek_ai` testinin ne zaman ve nasıl çalıştırılacağı (adaptör/şema/model değişen PR'da birleştirmeden önce, sonuç PR açıklamasına) | Esra Torun |
+| v1.12 | 05.12.2026 | PR #5 onay notu 7: §12 Issue etiket adları (severity, priority, modül); BUG-001 (#4) etiketlendi | Esra Torun |
 
 ## 2. Amaçlar
 
@@ -351,6 +352,11 @@ raporlanır.
 
 Hatalar **GitHub Issues** üzerinde kaydedilir (etiketler: `bug`, severity, priority,
 modül); özet ve kanıtlar `07_Defect_Management/` altında raporlanır.
+
+Etiket adları (v1.12, PR #5 onay notu 7): `severity: Critical|High|Medium|Low` (§12.2),
+`priority: P1|P2|P3|P4` (§12.2), `modül: M1`..`modül: M7` (§3.1). Her hata Issue'sunda `bug` ile
+birlikte birer severity, priority ve modül etiketi bulunur. İlk uygulama: BUG-001
+(https://github.com/Esratorun/fitdenge/issues/4) → `severity: High`, `priority: P1`, `modül: M2`.
 
 ### 12.1 Kayıt alanları
 
