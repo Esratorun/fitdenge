@@ -101,3 +101,50 @@ def add_application(
     db.add(application)
     db.commit()
     return application
+
+
+# ---------------------------------------------------------------------------
+# M2 Kalori hesaplama – FR-03, FR-04, FR-05 (Test_Design §2.3, §2.8, §2.11, §2.12, §3.2)
+# ---------------------------------------------------------------------------
+JPEG_MAGIC = b"\xff\xd8\xff\xe0"
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+MB = 1_048_576  # V-09
+
+
+def jpeg_bytes(size: int = 2 * MB) -> bytes:
+    """İçeriği JPG imzasıyla başlayan ``size`` baytlık sahte fotoğraf (AC-03.1: 2 MB)."""
+    return JPEG_MAGIC + b"\0" * (size - len(JPEG_MAGIC))
+
+
+def png_bytes(size: int = 1024) -> bytes:
+    return PNG_MAGIC + b"\0" * (size - len(PNG_MAGIC))
+
+
+def upload(client: TestClient, data: bytes, name: str = "yemek.jpg", mime: str = "image/jpeg"):
+    """POST /food-recognition (multipart, alan adı ``photo``)."""
+    return client.post("/food-recognition", files={"photo": (name, data, mime)})
+
+
+def food_id(db: Session, name: str) -> int:
+    from fitdenge.models import Food
+
+    return db.scalars(select(Food.id).where(Food.name == name)).one()
+
+
+def add_meal(client: TestClient, db: Session, name: str = "Pirinç pilavı", **changes: Any):
+    """POST /meal-items; varsayılan AC-02.2: Pirinç pilavı 200 g, Öğle, bugün (T0)."""
+    body = {
+        "foodId": food_id(db, name),
+        "quantityG": 200,
+        "mealType": "LUNCH",
+        "entryDate": T0.date().isoformat(),
+        **changes,
+    }
+    return client.post("/meal-items", json=body)
+
+
+def meal_item_count(db: Session) -> int:
+    from fitdenge.models import MealItem
+
+    db.expire_all()
+    return db.scalar(select(func.count()).select_from(MealItem)) or 0

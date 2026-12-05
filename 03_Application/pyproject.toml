@@ -26,6 +26,9 @@ pythonpath = ["src", "."]
 addopts = [
     "-ra",
     "--strict-markers",
+    # Gerçek AI servisine istek atan testler varsayılan koşuda seçilmez;
+    # "python -m pytest -m gercek_ai" ile ayrıca çalıştırılır (anahtar yoksa atlanır).
+    "-m", "not gercek_ai",
     "--cov=src/fitdenge",
     "--cov-branch",
     "--cov-report=term-missing",
@@ -40,6 +43,7 @@ markers = [
     "integration: TC-I – API + veritabanı (geçici SQLite), AI mock",
     "system: TC-S – uçtan uca akış",
     "nfr: TC-N – fonksiyonel olmayan gereksinim ölçümü",
+    "gercek_ai: gerçek Gemini servisine istek atar; AI_SERVICE_API_KEY yoksa atlanır (CI'da anahtar yok)",
 ]
 filterwarnings = ["error::sqlalchemy.exc.SAWarning"]
 
@@ -50,8 +54,10 @@ source = ["src/fitdenge"]
 # - Şu an dışlanan dosya YOKTUR. Alembic migration'ları (alembic/), seed (seed/),
 #   script'ler (scripts/) ve testler src/fitdenge dışında olduğu için zaten ölçülmez;
 #   migration'ların doğruluğu tests/integration/test_migrations.py ile kanıtlanır.
-# - Gerçek AI servis adaptörü eklendiğinde ağ çağrısı yapan modülü buraya
-#   gerekçesiyle eklenecektir (CO-04; testlerde mock kullanılır).
+# - Gerçek AI servis adaptörü (services/gemini_recognizer.py) dışlanmaz: ağ çağrısı yapan
+#   SDK istemcisi testlerde sahte istemciyle değiştirilerek tüm dalları ölçülür
+#   (tests/unit/test_gemini_recognizer.py; CO-04). Gerçek çağrı yalnızca gercek_ai
+#   işaretli testlerde ve NFR-03 ön denemesinde yapılır; CI'da çalışmaz.
 omit = []
 
 [tool.coverage.report]

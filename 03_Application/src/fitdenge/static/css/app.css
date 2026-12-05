@@ -300,3 +300,190 @@ textarea {
   background: var(--color-bg);
   overflow-wrap: anywhere;
 }
+
+/* M2 Kalori hesaplama (FR-03, FR-04, FR-05; UI-01, UI-03). */
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: var(--space);
+}
+
+.quick-actions__button {
+  text-align: center;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 0.875rem 0.5rem;
+}
+
+/* UI-03: su düğmesi (FR-06) M3'te bu alana eklenecek; şimdilik yer kaplamaz. */
+.quick-actions__slot:empty {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .quick-actions {
+    grid-template-columns: repeat(3, minmax(0, 14rem));
+  }
+}
+
+.day-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.day-header h1 {
+  margin: 0 0 0.75rem;
+}
+
+.day-picker {
+  min-width: 0;
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.totals div {
+  background: var(--color-bg);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.625rem;
+  min-width: 0;
+}
+
+.totals dt {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.totals dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .totals {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.totals--compact {
+  margin: 0 0 0.75rem;
+}
+
+.meal__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.meal__header h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.meal__total {
+  font-weight: 700;
+}
+
+.meal__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.meal-item {
+  border-top: 1px solid var(--color-border);
+  padding: 0.75rem 0;
+}
+
+.meal-item__name {
+  margin: 0;
+  font-weight: 600;
+}
+
+.meal-item__detail {
+  margin: 0 0 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.meal-item__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.meal-item__form .form-field {
+  flex: 1 1 8rem;
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+.meal-item__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.button--danger {
+  background: var(--color-surface);
+  color: var(--color-error);
+  border: 1px solid var(--color-error);
+}
+
+.button--danger:hover,
+.button--danger:focus-visible {
+  background: var(--color-bg);
+}
+
+.result-list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.result-list__item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.625rem;
+  margin-bottom: 0.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.result-list__item:hover,
+.result-list__item:focus-visible {
+  border-color: var(--color-primary);
+}
+
+.selected-food {
+  font-weight: 600;
+  margin: 0 0 0.75rem;
+}
+
+.candidates {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  min-width: 0;
+}
+
+.candidates legend {
+  font-weight: 600;
+}

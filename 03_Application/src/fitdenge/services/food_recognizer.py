@@ -3,20 +3,24 @@
 Sunucu AI servisini yalnızca ``FoodRecognizer`` arabirimi üzerinden çağırır.
 Girdi: fotoğraf baytları; çıktı: aday listesi (besin adı, 0-1 güven skoru).
 Testlerde ``MockFoodRecognizer`` kullanılır (aday listesi, gecikme ve hata
-ayarlanabilir; STP §7). Gerçek servis bağlantısı bu adımda yoktur.
+ayarlanabilir; STP §7). Gerçek servis ``GeminiFoodRecognizer``'dır
+(``services.gemini_recognizer``); ``build_food_recognizer`` onu ayarlardan kurar.
 
-Zaman aşımı (10 sn, NFR-02), eşik (BR-11) ve eşleme (V-03) kuralları M2'de,
-bu arabirimi çağıran katmanda uygulanır.
+Zaman aşımı (10 sn, NFR-02), eşik (BR-11) ve eşleme (V-03) kuralları bu arabirimi
+çağıran katmanda (``services.food_recognition``) uygulanır.
 """
 
 import time
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Protocol, runtime_checkable
 
 from fastapi import Request
+from sqlalchemy import select
+from sqlalchemy.orm import Session, sessionmaker
 
+from fitdenge.config import Settings
 from fitdenge.core.decimal_type import to_decimal
 from fitdenge.core.errors import ServiceUnavailableError
 
@@ -98,3 +102,34 @@ def get_food_recognizer(request: Request) -> FoodRecognizer:
     if recognizer is None:
         raise ServiceUnavailableError()
     return recognizer
+
+
+def food_names_loader(session_factory: sessionmaker[Session]) -> Callable[[], Sequence[str]]:
+    """Besin veritabanındaki adları okuyan fonksiyon (Gemini'ye verilen liste, V-03)."""
+
+    def load() -> list[str]:
+        from fitdenge.models import Food
+
+        with session_factory() as session:
+            return list(session.scalars(select(Food.name).order_by(Food.name)))
+
+    return load
+
+
+def build_food_recognizer(
+    settings: Settings, session_factory: sessionmaker[Session]
+) -> FoodRecognizer | None:
+    """AI_SERVICE_API_KEY tanımlıysa Gemini tanıyıcısı; değilse None (istek 503, NFR-09).
+
+    SDK yalnızca anahtar varken içe aktarılır; anahtar hiçbir yere yazılmaz.
+    """
+    if settings.ai_service_api_key is None:
+        return None
+    from fitdenge.services.gemini_recognizer import GeminiFoodRecognizer
+
+    return GeminiFoodRecognizer(
+        api_key=settings.ai_service_api_key.get_secret_value(),
+        model=settings.ai_model,
+        food_names=food_names_loader(session_factory),
+        timeout_seconds=settings.ai_timeout_seconds,
+    )

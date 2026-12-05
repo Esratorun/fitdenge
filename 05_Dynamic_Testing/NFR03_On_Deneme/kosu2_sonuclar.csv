@@ -1,0 +1,11 @@
+dosya,beklenen_besin,aday_1,aday_2,aday_3,isabet,sure_sn,hata,servis_hatasi,ham_adaylar
+mercimek_corbasi_1.jpg,Mercimek çorbası,Ezogelin çorbası (0.95),Mercimek çorbası (0.85),,evet,1.90,,,Ezogelin çorbası (0.95); Mercimek çorbası (0.85)
+menemen_1.jpg,Menemen,,,,hayır,2.03,503 Besin tanıma servisi şu anda kullanılamıyor. Lütfen metinle arama yapın.,Gemini isteği başarısız: ServerError (503),
+makarna_domates_soslu_1.jpg,Makarna (domates soslu),Makarna (domates soslu) (0.98),,,evet,1.78,,,Makarna (domates soslu) (0.98); Makarna (haşlanmış) (0.35)
+simit_1.jpg,Simit,Simit (0.99),,,evet,3.94,,,Simit (0.99)
+elma_1.jpg,Elma,Elma (0.99),,,evet,2.89,,,Elma (0.99)
+muz_1.jpg,Muz,Muz (0.99),,,evet,1.85,,,Muz (0.99)
+cacik_1.jpg,Cacık,Haydari (0.95),,,hayır,3.04,,,Haydari (0.95); Cacık (0.35)
+lahmacun_1.jpg,Lahmacun,Lahmacun (0.98),Kıymalı pide (0.45),,evet,2.76,,,Lahmacun (0.98); Kıymalı pide (0.45); Lavaş (0.2)
+baklava_fistikli_1.jpg,Baklava (fıstıklı),Baklava (fıstıklı) (0.99),,,evet,3.73,,,Baklava (fıstıklı) (0.99)
+manti_yogurtlu_1.jpg,Mantı (yoğurtlu),Mantı (yoğurtlu) (0.99),,,evet,2.30,,,Mantı (yoğurtlu) (0.99)

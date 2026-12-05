@@ -4,7 +4,9 @@
 # requirements*.txt NEYİN kurulacağını, bu dosya HANGİ SÜRÜMÜN kurulacağını söyler.
 # Üretim: temiz bir Python 3.12 sanal ortamında yukarıdaki komut constraints olmadan
 # çalıştırılıp "pip freeze --exclude-editable" alındı (05.12.2026); platforma özgü
-# paketler ortam işaretçisiyle yazıldı. Bir bağımlılık değişirse bu dosya aynı yolla
+# paketler ortam işaretçisiyle yazıldı. M2'de (05.12.2026) google-genai ve pillow
+# eklenince temiz ortamda bu dosyayla kurulup yeni dolaylı bağımlılıklar freeze'den
+# eklendi; mevcut sürümler değişmedi. Bir bağımlılık değişirse bu dosya aynı yolla
 # yeniden üretilir; scripts/check_constraints.py kurulu her paketin burada olduğunu denetler.
 alembic==1.20.1
 annotated-doc==0.0.7
@@ -21,16 +23,22 @@ click==8.5.1
 colorama==0.4.6; sys_platform == "win32"
 ConfigArgParse==1.10.2
 coverage==7.18.0
+cryptography==51.0.1
+distro==1.9.0
 fastapi==0.165.1
 Flask==3.1.3
 flask-cors==6.0.5
 Flask-Login==0.6.3
 gevent==26.9.0
 geventhttpclient==2.6.2
+google-auth==2.63.3
+google-genai==3.7.0
 greenlet==3.5.6
 h11==0.16.0
 httpcore==1.0.9
+httpcore2==2.18.0
 httpx==0.29.0
+httpx2==2.18.0
 idna==3.21
 iniconfig==2.3.1
 itsdangerous==2.2.0
@@ -42,8 +50,11 @@ MarkupSafe==3.0.4
 msgpack==1.2.4
 opentelemetry-api==1.45.3
 packaging==26.4
+pillow==13.0.0
 pluggy==1.7.0
 psutil==7.2.2
+pyasn1==0.6.5
+pyasn1_modules==0.4.2
 pycparser==3.12
 pydantic==2.14.4
 pydantic-settings==2.16.4
@@ -62,14 +73,18 @@ requests==2.34.2
 ruff==0.17.6
 simple-websocket==1.1.0
 six==1.17.0
+sniffio==1.3.1
 SQLAlchemy==2.1.9
 starlette==1.10.0
+tenacity==9.1.4
+truststore==0.10.5
 typing-inspection==0.4.5
 typing_extensions==4.16.0
 tzdata==2026.6
 urllib3==2.8.0
 uvicorn==0.55.0
 websocket-client==1.9.2
+websockets==17.4
 Werkzeug==3.1.9
 wsproto==1.3.2
 zope.event==6.2

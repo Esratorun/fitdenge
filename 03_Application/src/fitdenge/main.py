@@ -14,13 +14,13 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from fitdenge import __version__
-from fitdenge.api import auth, health, pages, profile
+from fitdenge.api import auth, foods, health, meals, pages, profile, recognition
 from fitdenge.config import Settings, get_settings
 from fitdenge.core.clock import Clock, SystemClock
 from fitdenge.core.errors import register_error_handlers
 from fitdenge.core.logging import configure_logging
 from fitdenge.db import create_db_engine, create_session_factory
-from fitdenge.services.food_recognizer import FoodRecognizer
+from fitdenge.services.food_recognizer import FoodRecognizer, build_food_recognizer
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -33,8 +33,9 @@ def create_app(
 ) -> FastAPI:
     """FitDenge uygulamasını kurar.
 
-    ``food_recognizer`` verilmezse tanıma isteği 503 döner (V-05); gerçek servis
-    bağlantısı sonraki adımda eklenecektir.
+    ``food_recognizer`` verilmezse ayarlardaki ``AI_SERVICE_API_KEY`` ile gerçek servis
+    (Gemini, ``AI_MODEL``) kurulur; anahtar yoksa tanıma isteği 503 döner, metinle arama ve
+    diğer işlevler çalışır (V-05, NFR-09).
     """
     settings = settings or get_settings()
     configure_logging(settings.log_dir, settings.log_level)
@@ -45,7 +46,9 @@ def create_app(
     app.state.engine = engine
     app.state.session_factory = create_session_factory(engine)
     app.state.clock = clock or SystemClock()
-    app.state.food_recognizer = food_recognizer
+    app.state.food_recognizer = food_recognizer or build_food_recognizer(
+        settings, app.state.session_factory
+    )
 
     register_error_handlers(app)
     app.include_router(health.router)
@@ -53,6 +56,10 @@ def create_app(
     app.include_router(auth.router)
     app.include_router(profile.router)
     app.include_router(pages.router)
+    # M2 Kalori hesaplama: FR-03, FR-04, FR-05, BR-08, BR-11, BR-12.
+    app.include_router(foods.router)
+    app.include_router(meals.router)
+    app.include_router(recognition.router)
 
     # UI-01..UI-04: mobil uyumlu statik arayüz iskeleti.
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
