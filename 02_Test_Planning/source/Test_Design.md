@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Sürüm | v1.5 – 05.12.2026 (V-20, V-21 eklendi; PR #3 onay notları 1–2); v1.4 – 05.12.2026 (V-17..V-19 eklendi; TC-U-113 eklendi; TC-I-01, TC-I-13, TC-I-14, TC-S-01 V-18/V-19'a göre güncellendi; TC-N-17 beklenen sonucu tasarıma göre güncellendi; TC-I-51/52 kısmi işaretlendi; PR #3 kararları); v1.3 – 04.12.2026 (V-16 eklendi; TC-I-05 V-16'ya göre güncellendi; PR #2 incelemesi); v1.2 – 03.12.2026 (V-14, V-15 eklendi; TC-S-08 V-15'e göre güncellendi; §9 dışlama yeri `pyproject.toml`); v1.1 – 03.12.2026 (V-07..V-13 eklendi); v1.0 – 03.12.2026 ilk sürüm |
+| Sürüm | v1.6 – 05.12.2026 (§7.1 AI ölçüm kuralı: servis hatası tekrar denenmez, isabetsiz / hedefi karşılamayan sayılır – TC-N-02, TC-N-04, TC-N-05; PR #5 onay notu 2); v1.5 – 05.12.2026 (V-20, V-21 eklendi; PR #3 onay notları 1–2); v1.4 – 05.12.2026 (V-17..V-19 eklendi; TC-U-113 eklendi; TC-I-01, TC-I-13, TC-I-14, TC-S-01 V-18/V-19'a göre güncellendi; TC-N-17 beklenen sonucu tasarıma göre güncellendi; TC-I-51/52 kısmi işaretlendi; PR #3 kararları); v1.3 – 04.12.2026 (V-16 eklendi; TC-I-05 V-16'ya göre güncellendi; PR #2 incelemesi); v1.2 – 03.12.2026 (V-14, V-15 eklendi; TC-S-08 V-15'e göre güncellendi; §9 dışlama yeri `pyproject.toml`); v1.1 – 03.12.2026 (V-07..V-13 eklendi); v1.0 – 03.12.2026 ilk sürüm |
 | Hazırlayanlar | Esra Torun, Hülya Cerit |
 | Dayanak | SRS v1.0, User Stories v1.0, Use Case Specifications v1.0, Project Vision v1.0 |
 | Üst belge | Software_Test_Plan.md (STP) |
@@ -560,10 +560,10 @@ Gerekçeler:
 | Test ID | Girdi / koşul | Beklenen sonuç | +/− | İzlenen ID |
 |---|---|---|---|---|
 | TC-N-01 | Locust, 20 eşzamanlı sanal kullanıcı, 5 dk; akış, uzman listesi, besin arama; veri: 1000 gönderi, 50 uzman, 200 besin | Her uç noktada p95 ≤ 2 sn ve hata oranı ≤ %1; p95 ve hata oranı raporlanır | + | NFR-01, FR-17, FR-11, FR-03 |
-| TC-N-02 | 30 fotoğrafla ardışık yükleme (seçilen gerçek servis) | İsteklerin ≥ %90'ında aday listesi ≤ 5 sn | + | NFR-02, FR-04 |
+| TC-N-02 | 30 fotoğrafla ardışık yükleme (seçilen gerçek servis) | İsteklerin ≥ %90'ında aday listesi ≤ 5 sn. Ölçüm kuralı (§7.1): servis hatası (503/504) tekrar denenmez, hedefi karşılamayan istek sayılır ve ayrıca raporlanır | + | NFR-02, FR-04 |
 | TC-N-03 | Mock servis 15 sn bekletir | İstek 10 sn'de sonlanır, zaman aşımı mesajı | − | NFR-02, V-05 |
-| TC-N-04 | 10 fotoğraflık ön deneme (geliştirmenin ilk haftası) | İlk 3 aday isabet oranı raporlanır; %70 altındaysa Change Request açılır | + | NFR-03 |
-| TC-N-05 | 50 fotoğraflık etiketli set (≥ 20 farklı besin, tümü veritabanında) | Doğru besin ilk 3 aday arasında ≥ %70 | + | NFR-03, BG-02 |
+| TC-N-04 | 10 fotoğraflık ön deneme (geliştirmenin ilk haftası) | İlk 3 aday isabet oranı raporlanır; %70 altındaysa Change Request açılır. Ölçüm kuralı (§7.1): servis hatası (503/504) tekrar denenmez, isabetsiz sayılır ve ayrıca raporlanır | + | NFR-03 |
+| TC-N-05 | 50 fotoğraflık etiketli set (≥ 20 farklı besin, tümü veritabanında) | Doğru besin ilk 3 aday arasında ≥ %70. Ölçüm kuralı (§7.1): servis hatası (503/504) tekrar denenmez, isabetsiz sayılır ve ayrıca raporlanır | + | NFR-03, BG-02 |
 | TC-N-06 | Kayıt sonrası veritabanında users tablosu incelenir | Düz metin şifre yok; bcrypt cost ≥ 10 veya Argon2 hash | + | NFR-04, BG-07 |
 | TC-N-07 | Şifre saklama kodunun incelemesi | Hash fonksiyonu ve parametreleri kodda doğrulanır; şifre log'a yazılmaz | + | NFR-04 |
 | TC-N-08 | Oturumsuz istek: GET /me, /meal-items, /experts, /posts | 401 | − | NFR-05, FR-02 |
@@ -584,6 +584,21 @@ Gerekçeler:
 | TC-N-23 | AI servisi kapalı (mock erişilemez) | Fotoğraf tanıma anlaşılır hata; metinle arama, su, egzersiz, abonelik, topluluk çalışır | + | NFR-09, AC-03.4, R-02 |
 | TC-N-24 | `pytest --cov=03_Application/src --cov-branch` (v1.0) | Statement ≥ %80, branch ≥ %70 | + | NFR-10 |
 | TC-N-25 | `radon cc -s 03_Application/src` ve Ruff | Hiçbir fonksiyonun CC'si > 10 değil; Ruff hatası yok | + | NFR-10 |
+
+### 7.1 AI ölçüm kuralı (TC-N-02, TC-N-04, TC-N-05)
+
+Bu kural resmi ölçümlerden (TC-N-02, TC-N-05) önce yazılmıştır (v1.6, PR #5 onay notu 2) ve
+ölçüm sonuçlarına göre değiştirilmez:
+
+- Her fotoğraf servise **bir kez** gönderilir; servis hatası (503) veya zaman aşımı (504) alan
+  istek **tekrar denenmez**.
+- TC-N-04 ve TC-N-05'te servis hatası alan fotoğraf **isabetsiz** sayılır (paydada kalır).
+- TC-N-02'de servis hatası alan istek **5 sn hedefini karşılamayan** istek sayılır.
+- Servis hataları raporda **ayrıca** (fotoğraf, HTTP kodu, süre) listelenir; böylece model
+  hatası ile servis tarafı hata ayrılabilir.
+
+Dayanak: NFR-02 ve NFR-03 kullanıcının gördüğü sonucu ölçer; servis hatasında kullanıcı aday
+görmez (V-05, NFR-09). Kural ön denemenin 2. koşusunda (menemen_1, 503) uygulanmıştır.
 
 TC-N-17 gerekçesi (v1.4): SRS 5.2'de profil uç noktası yalnızca `/me`'dir; ID alan bir profil
 uç noktası (ör. `PUT /users/{id}`) yoktur. Bu nedenle "ID manipülasyonu" ancak gövdeye başka

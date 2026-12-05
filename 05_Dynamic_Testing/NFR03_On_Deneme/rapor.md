@@ -142,7 +142,8 @@ altındaki ham adaylar gösterilmez.
   sonuca göre değiştirilmedi (BR-11 sabit 0.40).
 - **menemen_1.jpg (servis hatası):** İstek Gemini'den `ServerError` 503 aldı (2.03 sn); model
   fotoğrafı değerlendirmedi, uygulama NFR-09'a uygun olarak 503 ve metinle arama yönlendirmesi
-  verdi. Ölçüm kuralı gereği isabetsiz sayıldı ve tekrar denenmedi. Bu, koşu 1'deki makarna
+  verdi. Ölçüm kuralı gereği (Test_Design §7.1: servis hatası tekrar denenmez, isabetsiz sayılır,
+  ayrıca raporlanır) isabetsiz sayıldı ve tekrar denenmedi. Bu, koşu 1'deki makarna
   örneğinde de görülen geçici servis tarafı hatadır; BUG-001 ile ilgisi yoktur. Resmi
   ölçümlerde servis hatalarının ayrıca raporlanması gerekir.
 - **mercimek_corbasi_1.jpg (isabet, ama 2. sırada):** Model önce "Ezogelin çorbası" (0.95)
