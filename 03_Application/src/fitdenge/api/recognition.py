@@ -16,11 +16,10 @@ from fitdenge.db import get_db
 from fitdenge.models import Food, User, UserRole
 from fitdenge.services.food_recognition import (
     NOT_RECOGNIZED_MESSAGE,
-    read_photo,
-    recognize_with_timeout,
+    recognize_photo,
     select_candidates,
 )
-from fitdenge.services.food_recognizer import FoodRecognizer, get_food_recognizer
+from fitdenge.services.food_recognizer import get_food_recognizer
 
 router = APIRouter(tags=["fotoğraftan tanıma"])
 
@@ -33,10 +32,12 @@ def recognize(
     db: Session = Depends(get_db),
 ) -> RecognitionOut:
     """SRS 6.2 K1–K4. Dosya geçerliyse servis çağrılır; kayıt oluşmaz (BR-11)."""
-    data = read_photo(photo.file)  # K1: 413 / 400, servis çağrılmaz.
-    recognizer: FoodRecognizer = get_food_recognizer(request)  # Yoksa 503 (V-05, NFR-09).
-    timeout = request.app.state.settings.ai_timeout_seconds
-    raw = recognize_with_timeout(recognizer, data, timeout)  # K2: 504 / 503.
+    # K1: 413 / 400 ve servis çağrılmaz; K2: 504 / 503; tanıyıcı yoksa 503 (V-05, NFR-09).
+    raw = recognize_photo(
+        photo.file,
+        lambda: get_food_recognizer(request),
+        request.app.state.settings.ai_timeout_seconds,
+    )
     candidates = select_candidates(raw, db.scalars(select(Food)))  # V-03, BR-11.
     if not candidates:  # K3
         return RecognitionOut(

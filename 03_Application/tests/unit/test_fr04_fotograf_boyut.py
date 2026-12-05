@@ -14,6 +14,7 @@ from fitdenge.services.food_recognition import (
     PHOTO_TYPE_MESSAGE,
     photo_mime,
     read_photo,
+    recognize_photo,
 )
 from fitdenge.services.food_recognizer import MockFoodRecognizer
 from tests.factories import jpeg_bytes, png_bytes
@@ -33,13 +34,28 @@ def test_tc_u_73_jpg_10_485_760_bayt() -> None:
 
 
 def test_tc_u_74_jpg_10_485_761_bayt() -> None:
-    """413; doğrulama servisten önce yapıldığı için servis çağrılmaz (SRS 6.2 K1)."""
-    mock = MockFoodRecognizer(candidates=[("Elma", "0.9")])
+    """413; servis çağrılmaz (SRS 6.2 K1).
+
+    Çağrıyı kaydeden sahte tanıyıcı (``MockFoodRecognizer.calls``) üretim akışı
+    ``recognize_photo``'ya verilir: doğrulama servisten sonra yapılsaydı ya da hiç yapılmasaydı
+    ``calls`` dolu olur ve test KIRMIZI olurdu (PR #5 onay notu 4; eski sürüm ``mock.recognize``'ı
+    ``read_photo`` sonucuyla kendisi çağırdığı için bu durumu yakalayamıyordu).
+    """
+    kaydeden = MockFoodRecognizer(candidates=[("Elma", "0.9")])
     with pytest.raises(PayloadTooLargeError) as raised:
-        mock.recognize(read_photo(io.BytesIO(jpeg_bytes(10_485_761))))
+        recognize_photo(io.BytesIO(jpeg_bytes(10_485_761)), lambda: kaydeden, 10)
     assert raised.value.status_code == 413
     assert raised.value.field_errors == {"photo": PHOTO_TOO_LARGE_MESSAGE}
-    assert mock.calls == []
+    assert kaydeden.calls == []
+
+
+def test_tc_u_74_kontrol_gecerli_fotografta_kaydeden_sahte_cagriyi_gorur() -> None:
+    """Sahte nesnenin çağrıyı gerçekten kaydettiğinin kontrolü: geçerli fotoğrafta servis bir kez
+    çağrılır (``calls`` boş kalsaydı TC-U-74'teki ``calls == []`` anlamsız olurdu)."""
+    kaydeden = MockFoodRecognizer(candidates=[("Elma", "0.9")])
+    data = jpeg_bytes(100)
+    assert [c.name for c in recognize_photo(io.BytesIO(data), lambda: kaydeden, 10)] == ["Elma"]
+    assert kaydeden.calls == [data]
 
 
 @pytest.mark.parametrize(
