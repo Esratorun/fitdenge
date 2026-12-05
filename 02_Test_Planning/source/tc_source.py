@@ -209,6 +209,13 @@ OVERRIDES = {
     "TC-I-58": ("", "POST /food-recognition, POST /auth/register, POST /posts"),
 }
 
+# Kısmen otomatikleştirilmiş TC'ler: kalan kısım ve modülü (Yurutme_Kaydi "Not" sütunu)
+PARTIAL = {
+    "TC-I-51": "Kısmi – kalan kısım M4: M1'de yalnızca yönlendirme (Başvuru durumu); uzman sayfalarının 403'ü M4'te.",
+    "TC-I-52": "Kısmi – kalan kısım M4: M1'de yalnızca yönlendirme (Başvuru durumu); ret gerekçesi, "
+               "yeniden başvuru tarihi ve uzman sayfalarının 403'ü M4'te.",
+}
+
 MANUAL_S = {"TC-S-15", "TC-S-16", "TC-S-17", "TC-S-18", "TC-S-19"}
 
 # Elle yazılmış adımlar ve yürütme yöntemi: NFR ve UAT testleri
@@ -425,6 +432,7 @@ def test_cases() -> list[dict]:
             "expected": row["expected"],
             "automation": auto,
             "planned": planned,
+            "note": PARTIAL.get(row["id"], ""),
         })
     return cases
 
@@ -468,6 +476,9 @@ def validate() -> list[str]:
         if not (c["reqs"] or c["brs"] or c["uis"]):
             errors.append(f"{c['id']}: hiçbir FR/NFR/BR/UI'ye bağlı değil")
     ids = {c["id"] for c in cases}
+    for tc in PARTIAL:
+        if tc not in ids:
+            errors.append(f"Kısmi işaretli {tc} yok")
     for tc, _why in REGRESSION:
         if tc not in ids:
             errors.append(f"Regresyon setindeki {tc} yok")

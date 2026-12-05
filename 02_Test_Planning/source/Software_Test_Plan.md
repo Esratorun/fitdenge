@@ -22,6 +22,8 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | v1.3 | 03.12.2026 | V-14 (tam sayı miktar ve yakılan kalori) ve V-15 (uzmanlık alanı = uzman türü) eklendi (§15) | Esra Torun |
 | v1.2 | 03.12.2026 | 3. Altyapı adımı: §6 araç sürümleri kurulu sürümlerle dolduruldu; §4 kapsam/karmaşıklık komutları ve dışlama yeri (`pyproject.toml`) uygulamayla hizalandı | Esra Torun |
 | v1.4 | 04.12.2026 | PR #2 incelemesi: §6 parola özeti (SHA-256 ön özet); §4 kapsam kapısı (`check_coverage.py`); §6, §10 R-10: CI `TZ: UTC`; V-16 (e-posta harf duyarsız) eklendi (§15) | Esra Torun |
+| v1.5 | 05.12.2026 | PR #2 onay notu 2: §6 kilit dosyası `constraints.txt` (dolaylı bağımlılıklar dahil tüm sürümler), kurulum `-c constraints.txt` ile, CI'da `check_constraints.py` denetimi | Esra Torun |
+| v1.6 | 05.12.2026 | PR #3 kararları: V-17 (ad soyad 1–100), V-18 (KVKK aydınlatma metni örnek sayfası), V-19 (kayıt sonrası otomatik oturum ve yönlendirme) eklendi (§15); §4 Unit planlanan 113 (TC-U-113) | Esra Torun |
 
 ## 2. Amaçlar
 
@@ -78,9 +80,9 @@ Ek test kısıtları:
 
 ## 4. Test seviyeleri ve hedefler
 
-| Seviye | Amaç | Hedef (en az) | Planlanan (Test_Design v1.0) | Ortam |
+| Seviye | Amaç | Hedef (en az) | Planlanan (Test_Design v1.4) | Ortam |
 |---|---|---|---|---|
-| Unit | BR ve doğrulama fonksiyonları, durum makineleri | ≥ 15 otomatik test | 112 (TC-U) | pytest, sabit clock |
+| Unit | BR ve doğrulama fonksiyonları, durum makineleri | ≥ 15 otomatik test | 113 (TC-U) | pytest, sabit clock |
 | Integration | API + veritabanı + mock AI; transaction, yetki, eşzamanlılık | ≥ 6 | 58 (TC-I) | pytest + TestClient/httpx, geçici SQLite |
 | System | Uçtan uca use case akışları ve UI gereksinimleri | ≥ 8 fonksiyonel | 19 (TC-S) | Çalışan uygulama, Chrome 360/1280 px |
 | Fonksiyonel olmayan | NFR-01..NFR-10 ölçümleri | Her NFR ≥ 1 | 25 (TC-N) | Locust, veritabanı incelemesi, pytest-cov, Radon |
@@ -185,7 +187,14 @@ testlerden ödün verilmez. Ertelenen her test raporda gösterilir.
 | Belge araçları | openpyxl, markdown (`source/requirements-docs.txt`) | 3.1.5, 3.11.4 |
 
 Sürümler 3. Altyapı adımında kurulan ve `03_Application/requirements.txt` ile
-`requirements-dev.txt` dosyalarında `==` ile sabitlenen sürümlerdir (v1.2). Satır sonları `.gitattributes` ile LF'ye
+`requirements-dev.txt` dosyalarında `==` ile sabitlenen sürümlerdir (v1.2). Dolaylı
+bağımlılıklar dahil kurulan tüm paketlerin (68 paket) sürümleri `03_Application/constraints.txt`
+kilit dosyasında sabittir (v1.5, PR #2 onay notu 2). Yerelde ve CI'da kurulum
+`python -m pip install -r requirements-dev.txt -c constraints.txt` komutuyla yapılır; CI
+kurulumdan sonra `python scripts/check_constraints.py` ile kurulu her paketin kilitte aynı
+sürümle bulunduğunu denetler, eksik veya farklı sürüm varsa iş başarısız olur. Gerekçe:
+04.12.2026'da sabitlenmemiş dolaylı bağımlılık `opentelemetry-api`'nin yeni sürümü CI'da her
+isteği 500'e çevirdi (run 47400207393); yerel ortam eski sürümle bu hatayı gizledi. Satır sonları `.gitattributes` ile LF'ye
 sabitlenmiştir (CI Linux'ta çalışır).
 
 ## 7. Test verisi yönetimi
@@ -450,6 +459,9 @@ V-xx olarak belirtilir.
 | V-14 | FR-03, FR-07 | Öğün miktarı tam sayı gram (1–2000), yakılan kalori tam sayı kcal (0–3000). | FR-03, FR-07, BR-12 (yakılan kalori tam sayıya yuvarlanır), AC-02.1, AC-05.1. |
 | V-15 | FR-09, FR-11, BR-03 | FR-11'deki 'uzmanlık alanı' filtresi ve BR-03 / SRS 6.1'deki 'aynı uzmanlık alanı' uzman türünü (Diyetisyen / Spor Koçu) ifade eder; FR-09'daki serbest metin uzmanlık açıklamasıdır. | BR-03, SRS 6.1 K4, AC-08.3, AC-08.4. |
 | V-16 | FR-01 | E-posta adresleri büyük/küçük harfe duyarsız karşılaştırılır: "Ali@ornek.com" ile "ali@ornek.com" aynı e-postadır. Benzersizlik veritabanında sağlanır (`users.email` COLLATE NOCASE, ASCII harfler; migration 0003); kayıt ve girişte e-posta ayrıca küçük harfe çevrilerek işlenir. | FR-01 "benzersiz e-posta" ve "Kayıtlı e-postayla ikinci kayıt reddedilmelidir"; AC-01.2 "Bu e-posta zaten kayıtlı". SRS harf duyarlılığını tanımlamaz; e-posta alan adı kısmı harfe duyarsızdır ve kullanıcılar adreslerini farklı harf büyüklüğüyle yazabilir. |
+| V-17 | FR-01 | Ad soyad baştaki ve sondaki boşluklar kırpıldıktan sonra 1–100 karakterdir; kırpılmış değer saklanır. Boş (veya yalnızca boşluk) "Ad soyad zorunludur", 101+ karakter "Ad soyad en fazla 100 karakter olabilir" ile reddedilir (V-07). | SRS ad soyad için sınır vermez; veritabanı sütunu `users.full_name` 100 karakterdir (migration 0001). |
+| V-18 | FR-01 | KVKK aydınlatma metni SRS'te verilmemiştir. Kayıt formundaki onay kutusunun yanında "Aydınlatma metni" bağlantısı bulunur; açılan kısa sayfada (`/kvkk-aydinlatma`) genel bir örnek metin yer alır ve en üstte "Bu metin ders projesi için örnektir; gerçek metin veri sorumlusu tarafından sağlanır." yazar. | FR-01 KVKK açık rıza onayını zorunlu tutar ama metni vermez; gerçek metin veri sorumlusunun sorumluluğundadır. |
+| V-19 | FR-01, FR-02, UI-02 | Başarılı kayıttan sonra oturum otomatik açılır ve kullanıcı rolüne göre yönlendirilir (UI-02; Kullanıcı → Bugün). | AC-01.1 "Bugün paneline yönlendirilirim". |
 
 İşveren ileride farklı bir yanıt verirse ilgili varsayım **Change Request** ile
 güncellenir; etkilenen testler retest edilir ve regresyon yürütülür.

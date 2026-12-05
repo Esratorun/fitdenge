@@ -15,7 +15,7 @@ requires-python = ">=3.12,<3.13"
 where = ["src"]
 
 [tool.setuptools.package-data]
-fitdenge = ["static/*.html", "static/css/*.css", "static/js/*.js"]
+fitdenge = ["static/*.html", "static/pages/*.html", "static/css/*.css", "static/js/*.js"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

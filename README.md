@@ -18,8 +18,10 @@ doğruluk kaynağı `01_Requirements/SRS.pdf` (SRS v1.0) belgesidir.
 
 ## Teknoloji ve sürümler
 
-Sürümler `03_Application/requirements.txt` ve `requirements-dev.txt` dosyalarında `==` ile
-sabitlenmiştir (STP §6).
+Doğrudan bağımlılıklar `03_Application/requirements.txt` ve `requirements-dev.txt`
+dosyalarında `==` ile sabitlenmiştir. Dolaylı bağımlılıklar dahil kurulan **tüm** paketlerin
+sürümleri `03_Application/constraints.txt` kilit dosyasındadır; kurulum her zaman bu dosyayla
+yapılır (STP §6).
 
 | Bileşen | Araç | Sürüm |
 |---|---|---|
@@ -48,7 +50,7 @@ kökündeki `.venv` klasörüdür.
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 cd 03_Application
-python -m pip install -r requirements-dev.txt
+python -m pip install -r requirements-dev.txt -c constraints.txt
 ```
 
 **Linux / macOS:**
@@ -57,12 +59,23 @@ python -m pip install -r requirements-dev.txt
 python3.12 -m venv .venv
 source .venv/bin/activate
 cd 03_Application
-python -m pip install -r requirements-dev.txt
+python -m pip install -r requirements-dev.txt -c constraints.txt
 ```
 
 `requirements-dev.txt` uygulama bağımlılıklarını (`requirements.txt`) ve uygulama
 paketinin kendisini (`pip install -e .`) da kurar. Yalnızca çalıştırmak için
-`requirements.txt` yeterlidir.
+`python -m pip install -r requirements.txt -c constraints.txt` yeterlidir.
+
+**Kilit dosyası (`constraints.txt`):** `requirements*.txt` neyin kurulacağını,
+`constraints.txt` hangi sürümün kurulacağını söyler; FastAPI'nin dolaylı bağımlılığı gibi
+sabitlenmemiş bir paketin CI'da yeni sürümle gelip yerelde görünmeyen bir hataya yol açması
+böylece önlenir. `python scripts/check_constraints.py` kurulu her paketin kilitte aynı
+sürümle bulunduğunu denetler (CI'da kurulumdan hemen sonra çalışır; yerel ortamda belge
+araçları – `02_Test_Planning/source/requirements-docs.txt` – kuruluysa onları "kilitte yok"
+diye listeler, bu beklenen durumdur). Bir doğrudan bağımlılık değiştiğinde kilit, temiz bir
+Python 3.12 sanal ortamında `python -m pip install -r requirements-dev.txt` ve
+`python -m pip freeze --exclude-editable` ile yeniden üretilir; platforma özgü paketler
+(`colorama`, `pywin32`) `; sys_platform == "win32"` işaretçisiyle yazılır.
 
 ### .env hazırlama
 
@@ -116,6 +129,24 @@ uvicorn fitdenge.main:create_app --factory --reload
 Uygulama <http://127.0.0.1:8000> adresinde açılır. Sağlık kontrolü: `GET /health`
 (veritabanı bağlantısını da kontrol eder). Arayüz FastAPI'nin sunduğu statik
 HTML/CSS/JS'dir (`src/fitdenge/static/`).
+
+### M1 Hesap ve kimlik (FR-01, FR-02, NFR-05, UI-02)
+
+| Ekran | Adres | API |
+|---|---|---|
+| Kayıt | `/kayit` | `POST /auth/register` |
+| Giriş | `/giris` | `POST /auth/login` |
+| Profil (boy, kilo) | `/profil` | `GET /me`, `PUT /me` |
+| Çıkış | menüdeki "Çıkış" | `POST /auth/logout` |
+
+Oturum sunucu tarafında (`user_sessions`) tutulur; tarayıcıya HttpOnly + SameSite=Lax
+çerez (`fitdenge_session`) verilir, çıkışta oturum kaydı silinir. Girişten sonra
+yönlendirme (UI-02): Kullanıcı → `/bugun`, onaylı uzman → `/danisanlarim`, PENDING/REJECTED
+uzman → `/basvuru-durumu` (V-04), Admin → `/bekleyen-basvurular`. Bu dört sayfa şimdilik
+yer tutucudur. Uzman kaydı (FR-09) M4'te eklenecek; o zamana kadar Diyetisyen / Spor Koçu
+rolüyle kayıt açık bir mesajla reddedilir. Korumalı uç noktalar için
+`fitdenge.api.deps` içindeki `current_user`, `require_role(...)` ve
+`require_approved_expert` bağımlılıkları kullanılır (oturum yoksa 401, rol yetkisizse 403).
 
 ## Testler ve kapsam
 
