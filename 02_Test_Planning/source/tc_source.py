@@ -214,6 +214,14 @@ PARTIAL = {
     "TC-I-51": "Kısmi – kalan kısım M4: M1'de yalnızca yönlendirme (Başvuru durumu); uzman sayfalarının 403'ü M4'te.",
     "TC-I-52": "Kısmi – kalan kısım M4: M1'de yalnızca yönlendirme (Başvuru durumu); ret gerekçesi, "
                "yeniden başvuru tarihi ve uzman sayfalarının 403'ü M4'te.",
+    # PR #5 onay notu 3: M2'de kısmen otomatikleştirilenler
+    "TC-I-22": "Kısmi – kalan kısım M3: M2'de yalnızca öğün uç noktası (POST /meal-items); su ve egzersiz "
+               "uç noktaları M3'te aynı teste eklenir.",
+    "TC-I-58": "Kısmi – kalan kısım M4, M7: M2'de yalnızca fotoğraf tanıma (POST /food-recognition); uzman "
+               "belgesi M4'te (POST /auth/register), gönderi görseli M7'de (POST /posts) eklenir.",
+    "TC-N-12": "Kısmi – kalan kısım M3: M2'de yalnızca meal-item; workout ve water-log M3'te aynı teste eklenir.",
+    "TC-N-23": "Kısmi – kalan kısım M3, M5, M7: M2'de fotoğraf tanıma hatası, metinle arama ve öğün kaydı; "
+               "su ve egzersiz M3'te, abonelik M5'te, topluluk M7'de eklenir.",
 }
 
 MANUAL_S = {"TC-S-15", "TC-S-16", "TC-S-17", "TC-S-18", "TC-S-19"}

@@ -56,6 +56,7 @@ def test_tc_n_22_beklenmeyen_istisna_or_veritabani_hatasi(
 def test_tc_n_23_ai_servisi_kapali_mock_erisilemez(
     client: TestClient, db_session: Session, foods: None, recognizer: MockFoodRecognizer
 ) -> None:
+    """Kısmi – kalan kısım M3 (su, egzersiz), M5 (abonelik), M7 (topluluk); Test_Design §0.5."""
     recognizer.error = ConnectionError("servis erişilemiyor")
     assert register(client).status_code == 201
     response = upload(client, jpeg_bytes())

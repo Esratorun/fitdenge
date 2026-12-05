@@ -1,7 +1,7 @@
 """BR-08 uç nokta testleri – TC-I-22 (öğün kısmı), TC-I-23; FR-05, V-08, AC-05.4 (Test_Design §2.8).
 
-TC-I-22 kısmi: bu adımda yalnızca öğün uç noktası (``POST /meal-items``); su ve egzersiz uç
-noktaları M3'te aynı teste eklenecek.
+TC-I-22 kısmi – kalan kısım M3 (Test_Design §0.5): bu adımda yalnızca öğün uç noktası
+(``POST /meal-items``); su ve egzersiz uç noktaları M3'te aynı teste eklenecek.
 """
 
 from datetime import date

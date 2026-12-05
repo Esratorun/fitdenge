@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Sürüm | v1.6 – 05.12.2026 (§7.1 AI ölçüm kuralı: servis hatası tekrar denenmez, isabetsiz / hedefi karşılamayan sayılır – TC-N-02, TC-N-04, TC-N-05; PR #5 onay notu 2); v1.5 – 05.12.2026 (V-20, V-21 eklendi; PR #3 onay notları 1–2); v1.4 – 05.12.2026 (V-17..V-19 eklendi; TC-U-113 eklendi; TC-I-01, TC-I-13, TC-I-14, TC-S-01 V-18/V-19'a göre güncellendi; TC-N-17 beklenen sonucu tasarıma göre güncellendi; TC-I-51/52 kısmi işaretlendi; PR #3 kararları); v1.3 – 04.12.2026 (V-16 eklendi; TC-I-05 V-16'ya göre güncellendi; PR #2 incelemesi); v1.2 – 03.12.2026 (V-14, V-15 eklendi; TC-S-08 V-15'e göre güncellendi; §9 dışlama yeri `pyproject.toml`); v1.1 – 03.12.2026 (V-07..V-13 eklendi); v1.0 – 03.12.2026 ilk sürüm |
+| Sürüm | v1.7 – 05.12.2026 (TC-I-22, TC-I-58, TC-N-12, TC-N-23 kısmi işaretlendi, §0.5; PR #5 onay notu 3); v1.6 – 05.12.2026 (§7.1 AI ölçüm kuralı: servis hatası tekrar denenmez, isabetsiz / hedefi karşılamayan sayılır – TC-N-02, TC-N-04, TC-N-05; PR #5 onay notu 2); v1.5 – 05.12.2026 (V-20, V-21 eklendi; PR #3 onay notları 1–2); v1.4 – 05.12.2026 (V-17..V-19 eklendi; TC-U-113 eklendi; TC-I-01, TC-I-13, TC-I-14, TC-S-01 V-18/V-19'a göre güncellendi; TC-N-17 beklenen sonucu tasarıma göre güncellendi; TC-I-51/52 kısmi işaretlendi; PR #3 kararları); v1.3 – 04.12.2026 (V-16 eklendi; TC-I-05 V-16'ya göre güncellendi; PR #2 incelemesi); v1.2 – 03.12.2026 (V-14, V-15 eklendi; TC-S-08 V-15'e göre güncellendi; §9 dışlama yeri `pyproject.toml`); v1.1 – 03.12.2026 (V-07..V-13 eklendi); v1.0 – 03.12.2026 ilk sürüm |
 | Hazırlayanlar | Esra Torun, Hülya Cerit |
 | Dayanak | SRS v1.0, User Stories v1.0, Use Case Specifications v1.0, Project Vision v1.0 |
 | Üst belge | Software_Test_Plan.md (STP) |
@@ -52,6 +52,15 @@ SRS'in tek anlamlı olmadığı noktalarda beklenen sonuç, kayıtlı varsayıml
 §8 ve STP §15) göre yazılır ve İzlenen ID sütununda V-xx belirtilir. Varsayımlar işveren
 belgelerine dayanır; işveren farklı yanıt verirse ilgili varsayım Change Request ile
 güncellenir.
+
+### 0.5 Kısmi test case'ler
+
+Birden fazla modülün uç noktasını kapsayan bazı test case'ler, ilgili modül geliştirildikçe
+aynı test fonksiyonuna eklenerek tamamlanır. Tamamlanana kadar beklenen sonuç sütununda
+"(kısmi – kalan kısım Mx)" yazar; Test_Cases.xlsx Yurutme_Kaydi sayfasının "Not" sütunu
+hangi kısmın otomatikleştirildiğini ve kalan kısmın hangi modülde ekleneceğini gösterir
+(kaynak: `tc_source.PARTIAL`). Kısmi TC'ler: TC-I-22, TC-I-51, TC-I-52, TC-I-58, TC-N-12,
+TC-N-23 (v1.7, PR #5 onay notu 3). Kalan kısım eklendiğinde işaret kaldırılır.
 
 ---
 
@@ -224,7 +233,7 @@ Uzunluk sınırları §2.10'da BVA ile test edilir.
 | TC-U-49 | Kayıt tarihi 08.12.2026 (bugün) | Kabul | + | BR-08, V-08 |
 | TC-U-50 | Kayıt tarihi 01.12.2026 (bugün−7) | Kabul | + | BR-08, UC-01 5a, V-08 |
 | TC-U-51 | Kayıt tarihi 30.11.2026 (bugün−8) | Ret; 400 (alan: tarih) | − | BR-08, UC-01 5b, V-08, V-07 |
-| TC-I-22 | Öğün, su ve egzersiz uç noktalarına bugün−8 ve bugün+1 tarihli kayıt | Her uç noktada R-400; kayıt yok | − | BR-08, FR-05, FR-06, FR-07 |
+| TC-I-22 | Öğün, su ve egzersiz uç noktalarına bugün−8 ve bugün+1 tarihli kayıt | Her uç noktada R-400; kayıt yok (kısmi – kalan kısım M3) | − | BR-08, FR-05, FR-06, FR-07 |
 | TC-I-23 | Bugün−8 tarihli mevcut öğün kaydını düzenleme/silme | Ret; kayıt değişmez | − | BR-08, FR-05 |
 
 ### 2.9 BR-09 belge boyutu ve sayısı
@@ -530,7 +539,7 @@ servisi mock'tur.
 | TC-I-57 | Uzmanın 19 aktif danışanı var; iki kullanıcı aynı anda son kontenjana abone olur | Yalnızca biri 2xx, diğeri 409; aktif sayı 20'yi aşmaz | − | BR-04, NFR-08, UC-04 5b |
 | TC-U-105 | 100 g değeri 8.1, miktar 50 g → 4.05 | 4.1 (half-up); float ile 4.0 çıkardı | − | BR-12 |
 | TC-U-106 | 100 g değeri 0.3, miktar 150 g → 0.45 | 0.5 | − | BR-12 |
-| TC-I-58 | `.jpg` uzantılı ama içeriği PDF/EXE olan fotoğraf, belge ve gönderi görseli | Ret (içerik kontrolü); servis çağrılmaz; dosya saklanmaz | − | NFR-06, FR-04, FR-09, FR-17, BR-09 |
+| TC-I-58 | `.jpg` uzantılı ama içeriği PDF/EXE olan fotoğraf, belge ve gönderi görseli | Ret (içerik kontrolü); servis çağrılmaz; dosya saklanmaz (kısmi – kalan kısım M4, M7) | − | NFR-06, FR-04, FR-09, FR-17, BR-09 |
 | TC-U-107 | Saat 23:59:59 → 00:00:00 (Europe/Istanbul) geçişinde "bugün" ve BR-08 | Gün değişimi İstanbul saatine göre; UTC tarihine göre değil (ör. 08.12 00:30 TR = 07.12 21:30 UTC → bugün 08.12) | − | BR-08, FR-08, AS-05 |
 | TC-U-108 | BR-01 yaş hesabı 08.12 00:30 İstanbul (UTC'de hâlâ 07.12) | Doğum 08.12.2008 kabul edilir (İstanbul tarihi esas) | − | BR-01, AS-05 |
 | TC-U-109 | BR-06 hesabı: başlangıç ve iptal farklı saat dilimi gösterimiyle (UTC ve +03:00) gelir | Süre farkı mutlak zamandan hesaplanır; 72:00 sınırı kaymaz | − | BR-06, AS-05, V-01 |
@@ -570,7 +579,7 @@ Gerekçeler:
 | TC-N-09 | Çıkış yapılmış oturumun token'ıyla istek | 401 | − | NFR-05, FR-02 |
 | TC-N-10 | Kullanıcı rolüyle POST /admin/applications/{id}/approve | 403; başvuru durumu değişmez | − | NFR-05, FR-10, AC-07.3 |
 | TC-N-11 | Uzman rolüyle GET /admin/applications | 403 | − | NFR-05, FR-10 |
-| TC-N-12 | Kullanıcı A, kullanıcı B'nin meal-item/workout/water-log kaydını okur/düzenler/siler | 403; veri değişmez | − | NFR-05, FR-05, FR-07, FR-06 |
+| TC-N-12 | Kullanıcı A, kullanıcı B'nin meal-item/workout/water-log kaydını okur/düzenler/siler | 403; veri değişmez (kısmi – kalan kısım M3) | − | NFR-05, FR-05, FR-07, FR-06 |
 | TC-N-13 | Aboneliğin tarafı olmayan kullanıcı odanın mesajlarını okur/yazar | 403 | − | NFR-05, FR-13 |
 | TC-N-14 | Danışan, başka bir danışanın odasının programını okur | 403 | − | NFR-05, FR-14 |
 | TC-N-15 | Danışan rolüyle PUT /rooms/{id}/program | 403 | − | NFR-05, FR-14, BR-02 |
@@ -581,7 +590,7 @@ Gerekçeler:
 | TC-N-20 | Veri girilir, sunucu süreci durdurulup yeniden başlatılır | Tüm kayıtlar (kullanıcı, öğün, abonelik, oda, gönderi) korunur | + | NFR-08 |
 | TC-N-21 | Abonelik oluşturma sırasında oda oluşturma adımına hata enjekte edilir | Abonelik de geri alınır; yarım kayıt yok; genel hata mesajı | − | NFR-08, FR-12, FR-13, UC-04 6a |
 | TC-N-22 | Beklenmeyen istisna (ör. veritabanı hatası enjekte) | Yanıtta stack trace/SQL yok; `{code, message}`; log'da zaman damgalı hata kaydı | − | NFR-09 |
-| TC-N-23 | AI servisi kapalı (mock erişilemez) | Fotoğraf tanıma anlaşılır hata; metinle arama, su, egzersiz, abonelik, topluluk çalışır | + | NFR-09, AC-03.4, R-02 |
+| TC-N-23 | AI servisi kapalı (mock erişilemez) | Fotoğraf tanıma anlaşılır hata; metinle arama, su, egzersiz, abonelik, topluluk çalışır (kısmi – kalan kısım M3, M5, M7) | + | NFR-09, AC-03.4, R-02 |
 | TC-N-24 | `pytest --cov=03_Application/src --cov-branch` (v1.0) | Statement ≥ %80, branch ≥ %70 | + | NFR-10 |
 | TC-N-25 | `radon cc -s 03_Application/src` ve Ruff | Hiçbir fonksiyonun CC'si > 10 değil; Ruff hatası yok | + | NFR-10 |
 

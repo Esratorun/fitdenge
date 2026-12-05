@@ -111,7 +111,7 @@ def test_tc_n_12_kullanici_a_kullanici_b_nin(
     client: TestClient, db_session: Session, foods: None
 ) -> None:
     """Kullanıcı A, kullanıcı B'nin öğün kaydını okur / düzenler / siler → 403; veri değişmez.
-    (Bu adımda meal-item; workout ve water-log M3'te eklenecek.)"""
+    (Kısmi – kalan kısım M3: workout ve water-log; Test_Design §0.5.)"""
     make_user(db_session, "ali@ornek.com")
     assert login(client, "ali@ornek.com").status_code == 200
     b_item = add_meal(client, db_session).json()["id"]  # B = ali@ornek.com
