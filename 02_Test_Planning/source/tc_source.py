@@ -231,7 +231,7 @@ NFR_PLAN = {
     "TC-N-03": ("Otomatik", "tests/nfr/test_nfr02_zaman_asimi.py::test_tc_n_03_mock_15_sn",
                 "FoodRecognizer mock 15 sn gecikmeli", ["Mock gecikmesini 15 sn ayarla.", "POST /food-recognition gönder ve süreyi ölç.",
                                                        "Yanıtın ≤ 10 sn'de 504 ve zaman aşımı mesajıyla döndüğünü doğrula."]),
-    "TC-N-04": ("Otomatik", "python tests/nfr/olc_ai_dogruluk.py --set 02_Test_Planning/Test_Data/ai_on_deneme_10",
+    "TC-N-04": ("Otomatik", "python scripts/nfr03_on_deneme.py --kosu N (set: 02_Test_Planning/Test_Data/nfr03_on_deneme)",
                 "Seçilen gerçek AI servisi; 10 etiketli fotoğraf",
                 ["10 fotoğrafı servise gönder.", "Doğru besinin ilk 3 aday içinde olup olmadığını kaydet.",
                  "İsabet oranını hesapla; %70 altındaysa Change Request aç."]),

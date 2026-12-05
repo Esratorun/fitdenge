@@ -25,6 +25,7 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | v1.5 | 05.12.2026 | PR #2 onay notu 2: §6 kilit dosyası `constraints.txt` (dolaylı bağımlılıklar dahil tüm sürümler), kurulum `-c constraints.txt` ile, CI'da `check_constraints.py` denetimi | Esra Torun |
 | v1.6 | 05.12.2026 | PR #3 kararları: V-17 (ad soyad 1–100), V-18 (KVKK aydınlatma metni örnek sayfası), V-19 (kayıt sonrası otomatik oturum ve yönlendirme) eklendi (§15); §4 Unit planlanan 113 (TC-U-113) | Esra Torun |
 | v1.7 | 05.12.2026 | PR #3 onay notları: V-20 (29 Şubat doğumluların 18 yaş günü) ve V-21 (oturum çerezinin Secure bayrağı, `SESSION_COOKIE_SECURE`) eklendi (§15) | Esra Torun |
+| v1.8 | 05.12.2026 | M2: §6 AI servisi (Gemini `gemini-3.8-flash`, google-genai 3.7.0, ücretsiz katman günlük 20 istek kotası) ve Pillow; kilit dosyası 81 paket | Esra Torun |
 
 ## 2. Amaçlar
 
@@ -184,12 +185,14 @@ testlerden ödün verilmez. Ertelenen her test raporda gösterilir.
 | Test | pytest, pytest-cov (branch açık), coverage, FastAPI TestClient / httpx | 9.2.0, 7.1.0, 7.18.0, 0.29.0 |
 | Statik analiz | Ruff, Radon | 0.17.6, 6.0.1 |
 | Yük testi | Locust | 2.48.0 |
+| AI görüntü tanıma (FR-04, CO-04) | Google Gemini API, model `gemini-3.8-flash` (`AI_MODEL`; kararlı, ücretsiz katman), google-genai SDK; anahtar yalnızca `.env` → `AI_SERVICE_API_KEY` | SDK 3.7.0 |
+| Fotoğraf hazırlama (TC-N-04, geliştirme aracı) | Pillow: NFR-03 setini 1600 px / JPEG kalite 85'e küçültme | 13.0.0 |
 | Tarayıcı | Google Chrome – Android ve masaüstü (SRS 1.2) | test anında kaydedilir |
 | Belge araçları | openpyxl, markdown (`source/requirements-docs.txt`) | 3.1.5, 3.11.4 |
 
 Sürümler 3. Altyapı adımında kurulan ve `03_Application/requirements.txt` ile
 `requirements-dev.txt` dosyalarında `==` ile sabitlenen sürümlerdir (v1.2). Dolaylı
-bağımlılıklar dahil kurulan tüm paketlerin (68 paket) sürümleri `03_Application/constraints.txt`
+bağımlılıklar dahil kurulan tüm paketlerin (68 paket; M2'de google-genai ve Pillow ile 81) sürümleri `03_Application/constraints.txt`
 kilit dosyasında sabittir (v1.5, PR #2 onay notu 2). Yerelde ve CI'da kurulum
 `python -m pip install -r requirements-dev.txt -c constraints.txt` komutuyla yapılır; CI
 kurulumdan sonra `python scripts/check_constraints.py` ile kurulu her paketin kilitte aynı
@@ -197,6 +200,14 @@ sürümle bulunduğunu denetler, eksik veya farklı sürüm varsa iş başarıs�
 04.12.2026'da sabitlenmemiş dolaylı bağımlılık `opentelemetry-api`'nin yeni sürümü CI'da her
 isteği 500'e çevirdi (run 47400207393); yerel ortam eski sürümle bu hatayı gizledi. Satır sonları `.gitattributes` ile LF'ye
 sabitlenmiştir (CI Linux'ta çalışır).
+
+AI servisi (v1.8): Gemini model adı `AI_MODEL` ayarından gelir; varsayılan `gemini-3.8-flash`,
+05.12.2026'da SDK model listesinde ve Gemini API model/fiyat sayfalarında kararlı ve ücretsiz
+katmanda görünen tek güncel Flash modelidir (3.5 ve 3.7 Flash kullanımdan kalkmış; ücretli
+fiyatlar 01.01.2027'de değişiyor). Ücretsiz katman model başına **günde 20 istek** ile
+sınırlıdır (429 RESOURCE_EXHAUSTED ile gözlendi); NFR-02/NFR-03 ölçümleri (TC-N-02, TC-N-04,
+TC-N-05) bu kotaya göre günlere bölünerek planlanır. CI'da gerçek servis çağrılmaz
+(`gercek_ai` işaretli testler varsayılan koşudan çıkarılır, anahtar yoksa atlanır).
 
 ## 7. Test verisi yönetimi
 
