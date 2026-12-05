@@ -144,7 +144,11 @@ def check_kvkk(value: bool) -> bool:
 
 
 def age_on(birth_date: date, today: date) -> int:
-    """``today`` tarihinde tamamlanmış yaş (yıl). Doğum günü bugünse yaş dolmuştur (BR-01)."""
+    """``today`` tarihinde tamamlanmış yaş (yıl). Doğum günü bugünse yaş dolmuştur (BR-01).
+
+    V-20: 29 Şubat doğumlu kişi, artık yıl olmayan yıllarda yaşını 1 Mart'ta doldurmuş sayılır
+    (BR-01 temkinli yorum): (2, 28) < (2, 29) olduğu için 28 Şubat'ta doğum günü henüz gelmemiştir.
+    """
     had_birthday = (today.month, today.day) >= (birth_date.month, birth_date.day)
     return today.year - birth_date.year - (0 if had_birthday else 1)
 

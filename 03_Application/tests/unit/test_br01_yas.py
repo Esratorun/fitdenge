@@ -62,3 +62,26 @@ def test_br01_baska_alan_hatasi_varken_genel_mesaj_ac_metni_olmaz() -> None:
     assert raised.value.message != UNDERAGE_MESSAGE
     assert raised.value.field_errors["birthDate"] == UNDERAGE_MESSAGE
     assert "heightCm" in raised.value.field_errors
+
+
+# V-20 (BR-01 temkinli yorum; PR #3 onay notu 1): 29 Şubat doğumlu kişi, artık yıl olmayan
+# yıllarda 18 yaşını 1 Mart'ta doldurmuş sayılır. 29.02.2008 → 18. doğum günü 2026'da
+# (artık yıl değil): 28.02.2026 ret, 01.03.2026 kabul.
+DOGUM_29_SUBAT = "2008-02-29"
+
+
+def test_br01_v20_29_subat_dogumlu_28_subatta_18_yasini_doldurmamis() -> None:
+    bugun = date(2026, 2, 28)
+    assert age_on(date(2008, 2, 29), bugun) == 17
+    assert not is_adult(date(2008, 2, 29), bugun)
+    with pytest.raises(ValidationAppError) as raised:
+        validate_registration(registration(birthDate=DOGUM_29_SUBAT), today=bugun)
+    assert raised.value.field_errors == {"birthDate": UNDERAGE_MESSAGE}
+
+
+def test_br01_v20_29_subat_dogumlu_1_martta_18_yasini_doldurmus() -> None:
+    bugun = date(2026, 3, 1)
+    assert age_on(date(2008, 2, 29), bugun) == 18
+    assert is_adult(date(2008, 2, 29), bugun)
+    data = validate_registration(registration(birthDate=DOGUM_29_SUBAT), today=bugun)
+    assert data.birth_date == date(2008, 2, 29)
