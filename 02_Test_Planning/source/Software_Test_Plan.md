@@ -24,6 +24,7 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | v1.4 | 04.12.2026 | PR #2 incelemesi: §6 parola özeti (SHA-256 ön özet); §4 kapsam kapısı (`check_coverage.py`); §6, §10 R-10: CI `TZ: UTC`; V-16 (e-posta harf duyarsız) eklendi (§15) | Esra Torun |
 | v1.5 | 05.12.2026 | PR #2 onay notu 2: §6 kilit dosyası `constraints.txt` (dolaylı bağımlılıklar dahil tüm sürümler), kurulum `-c constraints.txt` ile, CI'da `check_constraints.py` denetimi | Esra Torun |
 | v1.6 | 05.12.2026 | PR #3 kararları: V-17 (ad soyad 1–100), V-18 (KVKK aydınlatma metni örnek sayfası), V-19 (kayıt sonrası otomatik oturum ve yönlendirme) eklendi (§15); §4 Unit planlanan 113 (TC-U-113) | Esra Torun |
+| v1.7 | 05.12.2026 | PR #3 onay notları: V-20 (29 Şubat doğumluların 18 yaş günü) ve V-21 (oturum çerezinin Secure bayrağı, `SESSION_COOKIE_SECURE`) eklendi (§15) | Esra Torun |
 
 ## 2. Amaçlar
 
@@ -462,6 +463,8 @@ V-xx olarak belirtilir.
 | V-17 | FR-01 | Ad soyad baştaki ve sondaki boşluklar kırpıldıktan sonra 1–100 karakterdir; kırpılmış değer saklanır. Boş (veya yalnızca boşluk) "Ad soyad zorunludur", 101+ karakter "Ad soyad en fazla 100 karakter olabilir" ile reddedilir (V-07). | SRS ad soyad için sınır vermez; veritabanı sütunu `users.full_name` 100 karakterdir (migration 0001). |
 | V-18 | FR-01 | KVKK aydınlatma metni SRS'te verilmemiştir. Kayıt formundaki onay kutusunun yanında "Aydınlatma metni" bağlantısı bulunur; açılan kısa sayfada (`/kvkk-aydinlatma`) genel bir örnek metin yer alır ve en üstte "Bu metin ders projesi için örnektir; gerçek metin veri sorumlusu tarafından sağlanır." yazar. | FR-01 KVKK açık rıza onayını zorunlu tutar ama metni vermez; gerçek metin veri sorumlusunun sorumluluğundadır. |
 | V-19 | FR-01, FR-02, UI-02 | Başarılı kayıttan sonra oturum otomatik açılır ve kullanıcı rolüne göre yönlendirilir (UI-02; Kullanıcı → Bugün). | AC-01.1 "Bugün paneline yönlendirilirim". |
+| V-20 | BR-01, FR-01 | 29 Şubat doğumlu kişi, artık yıl olmayan yıllarda 18 yaşını 1 Mart'ta doldurmuş sayılır (BR-01 temkinli yorum). Örnek: 29.02.2008 doğumlu kişi 28.02.2026'da kayıt olamaz, 01.03.2026'da olabilir. | BR-01 "kayıt tarihinde 18 yaşını doldurmamış kişi kayıt olamaz" der; artık yıl olmayan yılda 29 Şubat yoktur. Yaşın doldurulduğu günü kesin olarak geçmiş sayan temkinli yorum seçildi (PR #3 onay notu 1, 05.12.2026 kullanıcı kararı). |
+| V-21 | FR-02, NFR-05 | Yerel test ortamı HTTP üzerinden çalışır; HTTPS ile yayınlanan ortamda `SESSION_COOKIE_SECURE=true` olmalıdır. Oturum çerezinin Secure bayrağı bu ayara bağlıdır (varsayılan `false`, `.env.example`). | SRS 2.1 sistemin HTTPS üzerinden sunulmasını öngörür; ders kapsamındaki yerel ve CI test ortamı HTTP'dir ve Secure çerez HTTP'de tarayıcıya geri gönderilmez (PR #3 onay notu 2, 05.12.2026 kullanıcı kararı). |
 
 İşveren ileride farklı bir yanıt verirse ilgili varsayım **Change Request** ile
 güncellenir; etkilenen testler retest edilir ve regresyon yürütülür.

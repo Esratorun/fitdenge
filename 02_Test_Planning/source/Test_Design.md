@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Sürüm | v1.4 – 05.12.2026 (V-17..V-19 eklendi; TC-U-113 eklendi; TC-I-01, TC-I-13, TC-I-14, TC-S-01 V-18/V-19'a göre güncellendi; TC-N-17 beklenen sonucu tasarıma göre güncellendi; TC-I-51/52 kısmi işaretlendi; PR #3 kararları); v1.3 – 04.12.2026 (V-16 eklendi; TC-I-05 V-16'ya göre güncellendi; PR #2 incelemesi); v1.2 – 03.12.2026 (V-14, V-15 eklendi; TC-S-08 V-15'e göre güncellendi; §9 dışlama yeri `pyproject.toml`); v1.1 – 03.12.2026 (V-07..V-13 eklendi); v1.0 – 03.12.2026 ilk sürüm |
+| Sürüm | v1.5 – 05.12.2026 (V-20, V-21 eklendi; PR #3 onay notları 1–2); v1.4 – 05.12.2026 (V-17..V-19 eklendi; TC-U-113 eklendi; TC-I-01, TC-I-13, TC-I-14, TC-S-01 V-18/V-19'a göre güncellendi; TC-N-17 beklenen sonucu tasarıma göre güncellendi; TC-I-51/52 kısmi işaretlendi; PR #3 kararları); v1.3 – 04.12.2026 (V-16 eklendi; TC-I-05 V-16'ya göre güncellendi; PR #2 incelemesi); v1.2 – 03.12.2026 (V-14, V-15 eklendi; TC-S-08 V-15'e göre güncellendi; §9 dışlama yeri `pyproject.toml`); v1.1 – 03.12.2026 (V-07..V-13 eklendi); v1.0 – 03.12.2026 ilk sürüm |
 | Hazırlayanlar | Esra Torun, Hülya Cerit |
 | Dayanak | SRS v1.0, User Stories v1.0, Use Case Specifications v1.0, Project Vision v1.0 |
 | Üst belge | Software_Test_Plan.md (STP) |
@@ -48,7 +48,7 @@ belirtilmedikçe **T0 = 08.12.2026 10:00 (Europe/Istanbul)**, "bugün" = 08.12.2
 
 ### 0.4 Varsayım gösterimi
 
-SRS'in tek anlamlı olmadığı noktalarda beklenen sonuç, kayıtlı varsayımlara (V-01..V-19,
+SRS'in tek anlamlı olmadığı noktalarda beklenen sonuç, kayıtlı varsayımlara (V-01..V-21,
 §8 ve STP §15) göre yazılır ve İzlenen ID sütununda V-xx belirtilir. Varsayımlar işveren
 belgelerine dayanır; işveren farklı yanıt verirse ilgili varsayım Change Request ile
 güncellenir.
@@ -645,6 +645,8 @@ retest edilir ve regresyon yürütülür.
 | V-17 | FR-01 | Ad soyad baştaki ve sondaki boşluklar kırpıldıktan sonra 1–100 karakterdir; kırpılmış değer saklanır. Boş (veya yalnızca boşluk) "Ad soyad zorunludur", 101+ karakter "Ad soyad en fazla 100 karakter olabilir" ile reddedilir (V-07). | SRS ad soyad için sınır vermez; veritabanı sütunu `users.full_name` 100 karakterdir (migration 0001). | §2.2 (TC-U-113) |
 | V-18 | FR-01 | KVKK aydınlatma metni SRS'te verilmemiştir. Kayıt formundaki onay kutusunun yanında "Aydınlatma metni" bağlantısı bulunur; açılan kısa sayfada (`/kvkk-aydinlatma`) genel bir örnek metin yer alır ve en üstte "Bu metin ders projesi için örnektir; gerçek metin veri sorumlusu tarafından sağlanır." yazar. | FR-01 KVKK açık rıza onayını zorunlu tutar ama metni vermez; gerçek metin veri sorumlusunun sorumluluğundadır. | §1.1 (TC-I-13, TC-I-14) |
 | V-19 | FR-01, FR-02, UI-02 | Başarılı kayıttan sonra oturum otomatik açılır ve kullanıcı rolüne göre yönlendirilir (UI-02; Kullanıcı → Bugün). | AC-01.1 "Bugün paneline yönlendirilirim". | §1.1 (TC-I-01), §5 (TC-S-01) |
+| V-20 | BR-01, FR-01 | 29 Şubat doğumlu kişi, artık yıl olmayan yıllarda 18 yaşını 1 Mart'ta doldurmuş sayılır (BR-01 temkinli yorum). Örnek: 29.02.2008 doğumlu kişi 28.02.2026'da kayıt olamaz, 01.03.2026'da olabilir. | BR-01 "kayıt tarihinde 18 yaşını doldurmamış kişi kayıt olamaz" der; artık yıl olmayan yılda 29 Şubat yoktur. Yaşın doldurulduğu günü kesin olarak geçmiş sayan temkinli yorum seçildi (PR #3 onay notu 1, 05.12.2026 kullanıcı kararı). | §2.1 (ek sınır testleri `test_br01_v20_*`: 28.02.2026 ret, 01.03.2026 kabul) |
+| V-21 | FR-02, NFR-05 | Yerel test ortamı HTTP üzerinden çalışır; HTTPS ile yayınlanan ortamda `SESSION_COOKIE_SECURE=true` olmalıdır. Oturum çerezinin Secure bayrağı bu ayara bağlıdır (varsayılan `false`, `.env.example`). | SRS 2.1 sistemin HTTPS üzerinden sunulmasını öngörür; ders kapsamındaki yerel ve CI test ortamı HTTP'dir ve Secure çerez HTTP'de tarayıcıya geri gönderilmez (PR #3 onay notu 2, 05.12.2026 kullanıcı kararı). | §7 NFR-05 (ek testler `test_v21_*`: varsayılan kapalı, ortam değişkeni, açıkken kayıt/giriş/çıkış çerezinde Secure) |
 
 ---
 
