@@ -1,9 +1,10 @@
 """NFR-06 API'ye doğrudan istek – TC-N-18 (Test_Design §7).
 
-M1 (kayıt, giriş, profil) ve M2 (besin arama, hesap önizlemesi, öğün kaydı, fotoğraf tanıma)
-uç noktaları için tür hatası, eksik alan, fazladan alan ve bozuk JSON; her biri R-400
-({code, message, fieldErrors}), hiçbiri 500 değil ve kayıt oluşmaz. Diğer modüllerin FR
-girdileri, uç noktaları eklendikçe ``CASES`` listesine eklenecektir.
+M1 (kayıt, giriş, profil), M2 (besin arama, hesap önizlemesi, öğün kaydı, fotoğraf tanıma) ve
+M3 (su hedefi, su kaydı, egzersiz, kalori önerisi, enerji dengesi) uç noktaları için tür
+hatası, eksik alan, fazladan alan ve bozuk JSON; her biri R-400 ({code, message, fieldErrors}),
+hiçbiri 500 değil ve kayıt oluşmaz. Diğer modüllerin FR girdileri, uç noktaları eklendikçe
+``CASES`` listesine eklenecektir.
 """
 
 from typing import Any
@@ -13,7 +14,13 @@ from fastapi.testclient import TestClient
 from httpx import Response
 from sqlalchemy.orm import Session
 
-from tests.factories import meal_item_count, registration, user_count
+from tests.factories import (
+    meal_item_count,
+    registration,
+    user_count,
+    water_log_count,
+    workout_count,
+)
 
 pytestmark = pytest.mark.nfr
 
@@ -24,6 +31,12 @@ _BROKEN = b'{"email": "ayse@ornek.com",'
 def _meal(**changes: Any) -> dict[str, Any]:
     return {"foodId": 1, "quantityG": 200, "mealType": "LUNCH", **changes}
 
+
+def _workout(**changes: Any) -> dict[str, Any]:
+    return {"workoutType": "RUNNING", "durationMin": 30, **changes}
+
+
+_EST = "/workouts/estimate"
 
 # (ad, yöntem, adres, gövde: dict = JSON, bytes = ham gövde, beklenen alan)
 CASES: list[tuple[str, str, str, Any, str]] = [
@@ -66,6 +79,50 @@ CASES: list[tuple[str, str, str, Any, str]] = [
     ("ogun_gun_bicimsiz", "GET", "/meal-items?date=abc", None, "date"),
     ("tanima_dosya_yok", "POST", "/food-recognition", None, "photo"),
     ("tanima_json_govde", "POST", "/food-recognition", {"photo": "abc"}, "photo"),
+    # M3 (FR-06, FR-07, FR-08)
+    ("su_hedef_metin", "PUT", "/water-goal", {"dailyGoalMl": "abc"}, "dailyGoalMl"),
+    ("su_hedef_ondalik", "PUT", "/water-goal", {"dailyGoalMl": 2000.5}, "dailyGoalMl"),
+    ("su_hedef_bool", "PUT", "/water-goal", {"dailyGoalMl": True}, "dailyGoalMl"),
+    ("su_hedef_eksik", "PUT", "/water-goal", {"glassSizeMl": 250}, "dailyGoalMl"),
+    (
+        "su_bardak_metin",
+        "PUT",
+        "/water-goal",
+        {"dailyGoalMl": 2000, "glassSizeMl": "x"},
+        "glassSizeMl",
+    ),
+    ("su_hedef_fazladan", "PUT", "/water-goal", {"dailyGoalMl": 2000, "userId": 2}, "userId"),
+    ("su_hedef_bozuk_json", "PUT", "/water-goal", _BROKEN, "body"),
+    ("su_kayit_fazladan", "POST", "/water-logs", {"amountMl": 5000}, "amountMl"),
+    ("su_kayit_tarih_bicimsiz", "POST", "/water-logs", {"entryDate": "08.12.2026"}, "entryDate"),
+    ("su_kayit_bozuk_json", "POST", "/water-logs", _BROKEN, "body"),
+    ("su_gun_bicimsiz", "GET", "/water-logs?date=abc", None, "date"),
+    ("egz_sure_metin", "POST", "/workouts", _workout(durationMin="abc"), "durationMin"),
+    ("egz_sure_ondalik", "POST", "/workouts", _workout(durationMin=30.5), "durationMin"),
+    ("egz_tur_gecersiz", "POST", "/workouts", _workout(workoutType="YOGA"), "workoutType"),
+    ("egz_kalori_metin", "POST", "/workouts", _workout(burnedKcal="abc"), "burnedKcal"),
+    ("egz_eksik_alan", "POST", "/workouts", {"workoutType": "RUNNING"}, "durationMin"),
+    ("egz_fazladan_alan", "POST", "/workouts", _workout(metAtEntry="99"), "metAtEntry"),
+    ("egz_tarih_bicimsiz", "POST", "/workouts", _workout(entryDate="abc"), "entryDate"),
+    ("egz_bozuk_json", "POST", "/workouts", _BROKEN, "body"),
+    (
+        "egz_duzenle_fazladan",
+        "PUT",
+        "/workouts/1",
+        _workout(weightKgAtEntry="1"),
+        "weightKgAtEntry",
+    ),
+    ("egz_gun_bicimsiz", "GET", "/workouts?date=abc", None, "date"),
+    ("oneri_sure_metin", "GET", f"{_EST}?workoutType=RUNNING&durationMin=abc", None, "durationMin"),
+    ("oneri_tur_eksik", "GET", f"{_EST}?durationMin=30", None, "workoutType"),
+    (
+        "oneri_kayit_metin",
+        "GET",
+        f"{_EST}?workoutType=RUNNING&durationMin=3&workoutId=x",
+        None,
+        "workoutId",
+    ),
+    ("enerji_gun_bicimsiz", "GET", "/energy-balance?date=abc", None, "date"),
 ]
 
 
@@ -88,6 +145,7 @@ def test_tc_n_18_api_ye_dogrudan_istek_tum(
         assert client.post("/auth/register", json=registration()).status_code == 201
     users_before = user_count(db_session)
     meals_before = meal_item_count(db_session)
+    tracking_before = (water_log_count(db_session), workout_count(db_session))
     response = _send(client, method, path, body)
     assert response.status_code == 400
     payload = response.json()
@@ -96,3 +154,4 @@ def test_tc_n_18_api_ye_dogrudan_istek_tum(
     assert field in payload["fieldErrors"]
     assert user_count(db_session) == users_before
     assert meal_item_count(db_session) == meals_before
+    assert (water_log_count(db_session), workout_count(db_session)) == tracking_before

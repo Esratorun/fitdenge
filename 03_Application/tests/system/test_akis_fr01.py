@@ -1,13 +1,11 @@
-"""Sistem akışı: kayıt → çıkış → giriş – TC-S-01; FR-01, FR-02, UI-02, AC-01.1 (Test_Design §5).
-
-TC-S-03 (profil güncellemesi + geçmiş egzersiz kaydı) egzersiz kaydına (FR-07, M3) bağlıdır;
-M3 adımında bu dosyaya eklenecek.
+"""Sistem akışları – TC-S-01, TC-S-03; FR-01, FR-02, FR-07, BR-12, UI-02, AC-01.1, RR-07
+(Test_Design §5).
 """
 
 import pytest
 from fastapi.testclient import TestClient
 
-from tests.factories import login
+from tests.factories import add_workout, login, register
 
 pytestmark = pytest.mark.system
 
@@ -44,3 +42,29 @@ def test_tc_s_01_20_yasinda_kisi_ac_01(client: TestClient) -> None:
     assert response.status_code == 200
     assert response.json()["homePath"] == "/bugun"
     assert client.get("/me").status_code == 200
+
+
+def test_tc_s_03_profilde_boy_ve_kilo_guncellenir(client: TestClient, mets: None) -> None:
+    """Önceki gün egzersiz kaydı varken profilde boy ve kilo güncellenir: profil değişir;
+    geçmiş egzersizin kalorisi ve saklanan kilosu değişmez; yeni kayıt yeni kiloyla hesaplanır
+    (FR-07, RR-07)."""
+    assert register(client).status_code == 201  # Ayşe: 175 cm, 70 kg
+    old = add_workout(client, entryDate="2026-12-07").json()
+    assert (old["weightKgAtEntry"], old["burnedKcal"]) == ("70.0", 280)
+    # 1. Profil güncellenir.
+    response = client.put("/me", json={"heightCm": 180, "weightKg": 80})
+    assert response.status_code == 200
+    me = client.get("/me").json()
+    assert (me["heightCm"], me["weightKg"]) == (180, "80.0")
+    # 2. Geçmiş kayıt yeniden hesaplanmaz.
+    assert client.get(f"/workouts/{old['id']}").json() == old
+    balance = client.get("/energy-balance").json()["lastDays"]
+    assert balance[1] == {
+        "date": "2026-12-07",
+        "intakeKcal": "0.0",
+        "burnedKcal": 280,
+        "netKcal": "-280.0",
+    }
+    # 3. Yeni kayıt yeni kiloyla: 8.0 × 80 × 0.5 = 320.
+    new = add_workout(client).json()
+    assert (new["weightKgAtEntry"], new["estimatedKcal"], new["burnedKcal"]) == ("80.0", 320, 320)

@@ -2,9 +2,9 @@
 
 TC-N-22: M2 uç noktasında veritabanı hatası enjekte edilir; yanıtta stack trace/SQL yok, log'da
 zaman damgalı kayıt var (altyapı testi: integration/test_error_responses.py).
-TC-N-23: AI servisi kapalıyken fotoğraf tanıma anlaşılır hata verir; bu adımda metinle arama
-ve öğün kaydının çalıştığı doğrulanır. Su ve egzersiz (M3), abonelik (M5) ve topluluk (M7)
-kendi modülleriyle bu teste eklenecek.
+TC-N-23: AI servisi kapalıyken fotoğraf tanıma anlaşılır hata verir; metinle arama, öğün kaydı,
+su ve egzersiz (M3) çalışmaya devam eder. Abonelik (M5) ve topluluk (M7) kendi modülleriyle bu
+teste eklenecek.
 """
 
 import re
@@ -20,7 +20,15 @@ from fitdenge.config import Settings
 from fitdenge.core.errors import GENERIC_ERROR_MESSAGE
 from fitdenge.core.logging import LOG_FILE_NAME
 from fitdenge.services.food_recognizer import MockFoodRecognizer
-from tests.factories import add_meal, jpeg_bytes, meal_item_count, register, upload
+from tests.factories import (
+    add_meal,
+    add_water,
+    add_workout,
+    jpeg_bytes,
+    meal_item_count,
+    register,
+    upload,
+)
 
 pytestmark = pytest.mark.nfr
 
@@ -54,9 +62,13 @@ def test_tc_n_22_beklenmeyen_istisna_or_veritabani_hatasi(
 
 
 def test_tc_n_23_ai_servisi_kapali_mock_erisilemez(
-    client: TestClient, db_session: Session, foods: None, recognizer: MockFoodRecognizer
+    client: TestClient,
+    db_session: Session,
+    foods: None,
+    mets: None,
+    recognizer: MockFoodRecognizer,
 ) -> None:
-    """Kısmi – kalan kısım M3 (su, egzersiz), M5 (abonelik), M7 (topluluk); Test_Design §0.5."""
+    """Kısmi – kalan kısım M5 (abonelik), M7 (topluluk); Test_Design §0.5."""
     recognizer.error = ConnectionError("servis erişilemiyor")
     assert register(client).status_code == 201
     response = upload(client, jpeg_bytes())
@@ -71,6 +83,11 @@ def test_tc_n_23_ai_servisi_kapali_mock_erisilemez(
     assert add_meal(client, db_session).status_code == 201
     assert client.get("/meal-items").json()["totals"]["kcal"] == "260.0"
     assert meal_item_count(db_session) == 1
+    # Su ve egzersiz (M3) AI servisinden bağımsızdır.
+    assert add_water(client).status_code == 201
+    assert client.get("/water-logs").json()["consumedMl"] == 250
+    assert add_workout(client).json()["burnedKcal"] == 280
+    assert client.get("/energy-balance").json()["netKcal"] == "-20.0"
     # Servis kapalıyken yeni istekler de hızlıca anlaşılır hata alır; uygulama çökmez.
     assert upload(client, jpeg_bytes()).status_code == 503
     assert client.get("/health").status_code == 200
