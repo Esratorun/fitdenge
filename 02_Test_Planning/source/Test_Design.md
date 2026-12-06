@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Sürüm | v1.10 – 06.12.2026 (V-25..V-29 eklendi, §8; M4'te TC-I-51, TC-I-52 tamamlandı; TC-I-48, TC-I-49 kısmi – kalan kısım M5; TC-I-58 kalan kısım M7; TC-N-18 kalan kısım M5, M6, M7; §0.5); v1.9 – 06.12.2026 (TC-N-08 ve TC-N-18 kısmi işaretlendi, §0.5; PR #7 onay notu 2); v1.8 – 05.12.2026 (V-22, V-23, V-24 eklendi; M3'te TC-I-22 ve TC-N-12 tamamlandı, TC-N-23 kalan kısmı M5, M7; §0.5); v1.7 – 05.12.2026 (TC-I-22, TC-I-58, TC-N-12, TC-N-23 kısmi işaretlendi, §0.5; PR #5 onay notu 3); v1.6 – 05.12.2026 (§7.1 AI ölçüm kuralı: servis hatası tekrar denenmez, isabetsiz / hedefi karşılamayan sayılır – TC-N-02, TC-N-04, TC-N-05; PR #5 onay notu 2); v1.5 – 05.12.2026 (V-20, V-21 eklendi; PR #3 onay notları 1–2); v1.4 – 05.12.2026 (V-17..V-19 eklendi; TC-U-113 eklendi; TC-I-01, TC-I-13, TC-I-14, TC-S-01 V-18/V-19'a göre güncellendi; TC-N-17 beklenen sonucu tasarıma göre güncellendi; TC-I-51/52 kısmi işaretlendi; PR #3 kararları); v1.3 – 04.12.2026 (V-16 eklendi; TC-I-05 V-16'ya göre güncellendi; PR #2 incelemesi); v1.2 – 03.12.2026 (V-14, V-15 eklendi; TC-S-08 V-15'e göre güncellendi; §9 dışlama yeri `pyproject.toml`); v1.1 – 03.12.2026 (V-07..V-13 eklendi); v1.0 – 03.12.2026 ilk sürüm |
+| Sürüm | v1.11 – 06.12.2026 (§4.2 TC-I-51/52 paragrafı "M4'te tamamlandı" olarak düzeltildi; PR #9 onay notu 1); v1.10 – 06.12.2026 (V-25..V-29 eklendi, §8; M4'te TC-I-51, TC-I-52 tamamlandı; TC-I-48, TC-I-49 kısmi – kalan kısım M5; TC-I-58 kalan kısım M7; TC-N-18 kalan kısım M5, M6, M7; §0.5); v1.9 – 06.12.2026 (TC-N-08 ve TC-N-18 kısmi işaretlendi, §0.5; PR #7 onay notu 2); v1.8 – 05.12.2026 (V-22, V-23, V-24 eklendi; M3'te TC-I-22 ve TC-N-12 tamamlandı, TC-N-23 kalan kısmı M5, M7; §0.5); v1.7 – 05.12.2026 (TC-I-22, TC-I-58, TC-N-12, TC-N-23 kısmi işaretlendi, §0.5; PR #5 onay notu 3); v1.6 – 05.12.2026 (§7.1 AI ölçüm kuralı: servis hatası tekrar denenmez, isabetsiz / hedefi karşılamayan sayılır – TC-N-02, TC-N-04, TC-N-05; PR #5 onay notu 2); v1.5 – 05.12.2026 (V-20, V-21 eklendi; PR #3 onay notları 1–2); v1.4 – 05.12.2026 (V-17..V-19 eklendi; TC-U-113 eklendi; TC-I-01, TC-I-13, TC-I-14, TC-S-01 V-18/V-19'a göre güncellendi; TC-N-17 beklenen sonucu tasarıma göre güncellendi; TC-I-51/52 kısmi işaretlendi; PR #3 kararları); v1.3 – 04.12.2026 (V-16 eklendi; TC-I-05 V-16'ya göre güncellendi; PR #2 incelemesi); v1.2 – 03.12.2026 (V-14, V-15 eklendi; TC-S-08 V-15'e göre güncellendi; §9 dışlama yeri `pyproject.toml`); v1.1 – 03.12.2026 (V-07..V-13 eklendi); v1.0 – 03.12.2026 ilk sürüm |
 | Hazırlayanlar | Esra Torun, Hülya Cerit |
 | Dayanak | SRS v1.0, User Stories v1.0, Use Case Specifications v1.0, Project Vision v1.0 |
 | Üst belge | Software_Test_Plan.md (STP) |
@@ -466,10 +466,11 @@ stateDiagram-v2
 | TC-I-51 | PENDING uzman giriş yapar | "Başvuru durumu" ekranı; uzman sayfaları (ör. Danışanlarım) 403 | − | FR-09, UI-02, V-04 |
 | TC-I-52 | REJECTED uzman giriş yapar | "Başvuru durumu" ekranında gerekçe ve yeniden başvuru tarihi; uzman sayfaları 403 | − | FR-09, UI-02, V-04 |
 
-TC-I-51 ve TC-I-52 kısmidir – kalan kısım M4. M1'de (PR #3) yalnızca yönlendirme kısmı
-otomatikleştirilmiştir: giriş yanıtındaki ana sayfa "Başvuru durumu" (`/basvuru-durumu`)
-olur. Ret gerekçesi, yeniden başvuru tarihi (ret + 7 gün) ve uzman sayfalarının 403'ü uzman
-başvurusu (FR-09, FR-10) ve uzman ekranlarıyla birlikte M4'te aynı test fonksiyonlarına eklenir.
+TC-I-51 ve TC-I-52 M4'te tamamlandı (v1.10). M1'de (PR #3) yönlendirme kısmı
+otomatikleştirilmişti: giriş yanıtındaki ana sayfa "Başvuru durumu" (`/basvuru-durumu`) olur.
+M4'te ret gerekçesi, yeniden başvuru tarihi (ret + 7 gün) ve uzman sayfalarının 403'ü uzman
+başvurusu (FR-09, FR-10) ve uzman ekranlarıyla birlikte aynı test fonksiyonlarına eklendi
+(v1.11, PR #9 onay notu 1).
 
 ### 4.3 Program maddesi
 
