@@ -15,8 +15,10 @@ from fastapi.staticfiles import StaticFiles
 
 from fitdenge import __version__
 from fitdenge.api import (
+    admin,
     auth,
     energy,
+    experts,
     foods,
     health,
     meals,
@@ -75,6 +77,9 @@ def create_app(
     app.include_router(water.router)
     app.include_router(workouts.router)
     app.include_router(energy.router)
+    # M4 Uzman doğrulama: FR-09, FR-10, BR-02, BR-07, BR-09.
+    app.include_router(experts.router)
+    app.include_router(admin.router)
 
     # UI-01..UI-04: mobil uyumlu statik arayüz iskeleti.
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

@@ -28,6 +28,7 @@ def test_fr01_profil_okunur(client: TestClient) -> None:
         "heightCm": 175,
         "weightKg": "70.0",
         "homePath": "/bugun",
+        "approvedExpert": False,
     }
     assert "password" not in str(body).lower()
 

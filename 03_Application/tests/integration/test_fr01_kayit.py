@@ -1,8 +1,8 @@
 """FR-01 kayıt (EP, API + veritabanı) – TC-I-01, TC-I-03..TC-I-14; AC-01.1, AC-01.2, NFR-04,
 NFR-06, V-06, V-16, V-18, V-19 (Test_Design §1.1).
 
-TC-I-02 (uzman rolüyle kayıt → PENDING başvuru) M4 kapsamındadır (FR-09); bu adımda
-uzman rolleri açık bir mesajla reddedilir (``test_fr01_v06_uzman_rolu_...``).
+TC-I-02 (uzman rolüyle kayıt → PENDING başvuru, FR-09) M4'te eklendi; uzman kaydı FR-01
+alanlarına ek olarak uzman alanları ve belgelerle multipart gönderilir.
 """
 
 from typing import Any
@@ -12,13 +12,15 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from fitdenge.models import User, UserRole, UserSession
+from fitdenge.models import ApplicationStatus, User, UserRole, UserSession
 from fitdenge.services.auth import SESSION_COOKIE, token_digest
 from tests.conftest import T0
 from tests.factories import (
     BASE_PASSWORD,
     application_count,
+    latest_application,
     register,
+    register_expert,
     session_count,
     user_count,
 )
@@ -122,27 +124,37 @@ def test_tc_i_13_kvkk_kutusu_isaretsiz(client: TestClient, db_session: Session) 
 def test_tc_i_14_uzman_roluyle_kvkk_kutusu_isaretsiz(
     client: TestClient, db_session: Session, role: str
 ) -> None:
-    """V-06: KVKK açık rızası uzmanlar için de zorunlu; başvuru oluşmaz."""
-    body = _assert_r400(client, db_session, "kvkkConsent", role=role, kvkkConsent=False)
+    """V-06: KVKK açık rızası uzmanlar için de zorunlu; hesap ve başvuru oluşmaz."""
+    response = register_expert(client, role=role, kvkkConsent=False)
+    assert response.status_code == 400
+    body = response.json()
     assert body["code"] == "VALIDATION_ERROR"
+    assert set(body["fieldErrors"]) == {"kvkkConsent"}
+    assert user_count(db_session) == 0
     assert application_count(db_session) == 0
 
 
-@pytest.mark.parametrize("role", ["DIETITIAN", "COACH"])
-def test_fr01_v06_uzman_rolu_ortak_kurallardan_sonra_acik_mesajla_reddedilir(
-    client: TestClient, db_session: Session, role: str
+@pytest.mark.parametrize(
+    ("role", "user_role"), [("DIETITIAN", UserRole.DIETITIAN), ("COACH", UserRole.COACH)]
+)
+def test_tc_i_02_uzman_roluyle_kayit_pending_basvuru(
+    client: TestClient, db_session: Session, role: str, user_role: UserRole
 ) -> None:
-    """Uzman kaydı (FR-09) M4'te eklenecek; o zamana kadar açık Türkçe mesajla 400."""
-    body = _assert_r400(client, db_session, "role", role=role)
-    message = (
-        "Diyetisyen ve Spor Koçu kaydı henüz açılmadı; şimdilik Kullanıcı rolüyle kaydolabilirsiniz"
+    """FR-09, V-06: uzman alanları geçerli → 201; hesap ve PENDING başvuru oluşur; oturum açılır
+    ve Başvuru durumu sayfasına yönlenir (V-04, V-19)."""
+    response = register_expert(client, role=role)
+    assert response.status_code == 201
+    body = response.json()
+    assert (body["role"], body["homePath"], body["approvedExpert"]) == (
+        role,
+        "/basvuru-durumu",
+        False,
     )
-    assert body == {
-        "code": "EXPERT_REGISTRATION_CLOSED",
-        "message": message,
-        "fieldErrors": {"role": message},
-    }
-    assert application_count(db_session) == 0
+    application = latest_application(db_session)
+    assert application.status == ApplicationStatus.PENDING
+    assert application_count(db_session) == 1
+    assert db_session.scalars(select(User.role)).one() == user_role
+    assert client.get("/me").json()["homePath"] == "/basvuru-durumu"
 
 
 def test_v16_kayitta_eposta_kirpilip_kucuk_harfe_cevrilerek_saklanir(

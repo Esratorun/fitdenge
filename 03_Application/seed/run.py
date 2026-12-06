@@ -25,6 +25,7 @@ from fitdenge.core.decimal_type import to_decimal
 from fitdenge.core.security import hash_password, verify_password
 from fitdenge.db import create_db_engine, create_session_factory
 from fitdenge.models import (
+    ApplicationDocument,
     ApplicationStatus,
     ExpertApplication,
     ExpertProfile,
@@ -33,13 +34,21 @@ from fitdenge.models import (
     User,
     UserRole,
 )
+from fitdenge.services.experts import DocumentStore, DocumentUpload
 from seed.foods import FOODS
 from seed.met import MET_VALUES
 
 # Yalnızca ilk oluşturmada yazılan alanlar; tekrar çalıştırmada değiştirilmez.
 _CREATE_ONLY_FIELDS = frozenset({"created_at", "kvkk_consent_at"})
 
-REQUIRED_TABLES = ("foods", "met_values", "users", "expert_profiles", "expert_applications")
+REQUIRED_TABLES = (
+    "foods",
+    "met_values",
+    "users",
+    "expert_profiles",
+    "expert_applications",
+    "application_documents",
+)
 
 
 class SeedError(Exception):
@@ -161,6 +170,34 @@ _DEMO_EXPERTS: dict[str, tuple[str, str, ApplicationStatus, str | None]] = {
     ),
 }
 
+
+def demo_pdf() -> bytes:
+    """BR-09: demo başvuru belgesi – tek sayfalık, gerçek olmadığını yazan küçük PDF."""
+    text = b"FitDenge demo belgesi - gercek bir diploma veya sertifika degildir."
+    stream = b"BT /F1 14 Tf 40 780 Td (" + text + b") Tj ET"
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R "
+        b"/Resources << /Font << /F1 5 0 R >> >> >>",
+        b"<< /Length %d >>\nstream\n%s\nendstream" % (len(stream), stream),
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for number, body in enumerate(objects, start=1):
+        offsets.append(len(out))
+        out += b"%d 0 obj\n%s\nendobj\n" % (number, body)
+    xref = len(out)
+    out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1)
+    out += b"".join(b"%010d 00000 n \n" % offset for offset in offsets)
+    out += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (
+        len(objects) + 1,
+        xref,
+    )
+    return bytes(out)
+
+
 _DEMO_BIO = (
     "Bu bir demo uzman profilidir; gerçek bir kişiye ait değildir ve yalnızca "
     "uygulamanın denenmesi için oluşturulmuştur."
@@ -168,7 +205,12 @@ _DEMO_BIO = (
 
 
 def _seed_expert(
-    session: Session, user: User, admin: User, now: datetime, result: SeedResult
+    session: Session,
+    user: User,
+    admin: User,
+    now: datetime,
+    result: SeedResult,
+    store: DocumentStore,
 ) -> None:
     description, fee, status, reason = _DEMO_EXPERTS[user.email]
     if session.get(ExpertProfile, user.id) is None:
@@ -196,7 +238,29 @@ def _seed_expert(
                 rejection_reason=reason,
             )
         )
+        session.flush()
+        _seed_document(session, user, now, store)
         result.count("uzman başvurusu", created=True)
+
+
+def _seed_document(session: Session, user: User, now: datetime, store: DocumentStore) -> None:
+    """BR-09: her demo başvurusuna bir örnek PDF belge (upload_dir altında)."""
+    application = session.scalars(
+        select(ExpertApplication).where(ExpertApplication.user_id == user.id)
+    ).one()
+    document = DocumentUpload(
+        filename="demo-belge.pdf", content_type="application/pdf", data=demo_pdf()
+    )
+    session.add(
+        ApplicationDocument(
+            application_id=application.id,
+            original_filename=document.filename,
+            stored_path=store.save(application.id, document),
+            content_type=document.content_type,
+            size_bytes=len(document.data),
+            uploaded_at=now,
+        )
+    )
 
 
 def seed_demo(
@@ -207,6 +271,7 @@ def seed_demo(
         raise SeedError("--demo için DEMO_PASSWORD .env dosyasında tanımlanmalı.")
     password = settings.demo_password.get_secret_value()
     now = clock.now()
+    store = DocumentStore(settings.upload_dir)
     for email, name, role, birth, height, weight in _DEMO_USERS:
         user = _upsert_user(
             session,
@@ -222,7 +287,7 @@ def seed_demo(
             created_at=now,
         )
         if email in _DEMO_EXPERTS:
-            _seed_expert(session, user, admin, now, result)
+            _seed_expert(session, user, admin, now, result, store)
 
 
 def _ensure_schema(session: Session) -> None:
