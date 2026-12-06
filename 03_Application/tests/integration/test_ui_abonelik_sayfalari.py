@@ -7,7 +7,8 @@ AC-08.2, AC-08.3, UC-04 4a, UC-04 adım 7, V-31, V-32, V-33.
   HTML işlemez (NFR-06).
 * Davranış: gerçek ``api.js``, ``hesap.js`` ve ``abonelik.js`` Node'da sahte DOM ile çalıştırılır
   (``tests/js/abonelik_senaryolari.js``): uzman listesi ve filtre, ödeme ekranı ve Vazgeç, dolu
-  kontenjan, 409 mesajı, iptal onayı, oda özeti ve rol yönlendirmesi. Node yoksa yerelde atlanır;
+  kontenjan, 409 mesajı, iptal onayı ve rol yönlendirmesi (oda sayfası M6'da
+  ``test_ui_oda_sayfasi.py``). Node yoksa yerelde atlanır;
   CI'da zorunludur.
 
 360/1280 px görünüm tarayıcıda elle denenir (TC-S-19, PR açıklaması).
@@ -54,7 +55,6 @@ PAGE_IDS = {
         "abonelik-listesi",
         "abonelik-sablonu",
     ],
-    "/oda/3": ["oda-hata", "oda-uyari", "oda-bilgileri", "oda-not"],
 }
 
 
@@ -179,24 +179,6 @@ def test_br06_iptal_onaylaninca_iade_ve_guncel_durum() -> None:
     assert out["istekler"] == ["POST /subscriptions/5/cancel"]
     assert out["sonuc"] == "Abonelik iptal edildi. İade tutarı: 750.00 TL"
     assert (out["sonraDurum"], out["sonraIptalGizli"]) == ("İptal edildi", True)
-
-
-@pytest.mark.parametrize(
-    ("case", "expected"),
-    [
-        (
-            "odaAktif",
-            (False, True, "", "Mesajlaşma ve program bir sonraki sürümde eklenecek.", None),
-        ),
-        ("odaIptal", (False, False, "Abonelik iptal edildi; oda salt okunur.", "", None)),
-        ("odaYasak", (True, True, "", "", "Bu işlem için yetkiniz yok.")),
-    ],
-)
-def test_v31_oda_ozeti_ve_salt_okunur_uyari(case: str, expected: tuple[Any, ...]) -> None:
-    out = _run(case)
-    assert (out["bilgilerGizli"], out["uyariGizli"], out["uyari"], out["not"], out["hata"]) == (
-        expected
-    )
 
 
 @pytest.mark.parametrize(
