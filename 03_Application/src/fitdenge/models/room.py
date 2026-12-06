@@ -25,9 +25,13 @@ class Room(Base):
 
 
 class DailySummaryCard(Base):
-    """Danışanın odaya gönderdiği "Günlük özet" kartı (FR-15, AC-09.3)."""
+    """Danışanın odaya gönderdiği "Günlük özet" kartı (FR-15, AC-09.3). Oda ve gün başına tek kart
+    (V-40, migration 0004); değerler gönderim anındakilerdir, sonradan değişmez."""
 
     __tablename__ = "daily_summary_cards"
+    __table_args__ = (
+        Index("uq_daily_summary_cards_room_date", "room_id", "summary_date", unique=True),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     room_id: Mapped[int] = mapped_column(
