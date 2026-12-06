@@ -211,14 +211,10 @@ OVERRIDES = {
 
 # Kısmen otomatikleştirilmiş TC'ler: kalan kısım ve modülü (Yurutme_Kaydi "Not" sütunu)
 PARTIAL = {
-    # M5: odada mesajlaşma ve yazma işlemleri (FR-13..FR-16) M6'da gelir (V-31)
-    "TC-I-42": "Kısmi – kalan kısım M6: M5'te CANCELLED, %100 iade kaydı ve oda özetinde salt "
-               "okunur durum (readOnly, V-31); odada yazma denemesinin reddi mesajlaşma (FR-13) "
-               "ile M6'da eklenir.",
-    "TC-S-09": "Kısmi – kalan kısım M6: M5'te abone olma, ACTIVE, bitiş + 30 gün, odaya "
-               "yönlendirme ve Danışanlarım; iki tarafın mesajlaşması FR-13 ile M6'da eklenir.",
-    "TC-S-11": "Kısmi – kalan kısım M6: M5'te 5 gün sonra iptal, iade 0 ve salt okunur oda "
-               "özeti; odaya mesajın reddi FR-13 ile M6'da eklenir.",
+    # M6: TC-I-54'ün mesaj / günlük özet kısmı (FR-13, FR-15); gönderi ve yorum M7'de
+    "TC-I-54": "Kısmi – kalan kısım M7: M6'da oda mesajı ve günlük özet notu (script / olay "
+               "işleyicili metin aynen saklanır, metin olarak döner, arayüz HTML işlemez); "
+               "gönderi ve yorum (FR-17, FR-19) M7'de eklenir.",
     # PR #5 onay notu 3: M2'de kısmen otomatikleştirilenler
     "TC-I-58": "Kısmi – kalan kısım M7: M2'de fotoğraf tanıma (POST /food-recognition), M4'te uzman "
                "belgesi (POST /auth/register); gönderi görseli M7'de (POST /posts) eklenir.",
@@ -226,14 +222,17 @@ PARTIAL = {
                "M3'te su ve egzersiz, M5'te uzman listesi, abone olma ve iptal eklendi; topluluk "
                "M7'de eklenir.",
     # PR #7 onay notu 2: M1–M3'te kısmen otomatikleştirilenler
-    "TC-N-08": "Kısmi – kalan kısım M7: M1–M5'te /me, /meal-items, /foods, /food-recognition, "
+    "TC-N-08": "Kısmi – kalan kısım M7: M1–M6'da /me, /meal-items, /foods, /food-recognition, "
                "/water-goal, /water-logs, /workouts, /energy-balance, /me/application, "
                "/expert-applications, /me/monthly-fee, /experts/me/clients, /admin/applications, "
-               "/experts, /subscriptions, /me/subscriptions, /rooms; /posts M7'de eklenir.",
-    "TC-N-18": "Kısmi – kalan kısım M6, M7: M1–M5'in FR girdileri (kayıt, giriş, profil, besin, "
+               "/experts, /subscriptions, /me/subscriptions, /rooms, /rooms/{id}/messages, "
+               "/rooms/{id}/program, /program-items/{id}/status, /rooms/{id}/client-logs, "
+               "/rooms/{id}/daily-summary; /posts M7'de eklenir.",
+    "TC-N-18": "Kısmi – kalan kısım M7: M1–M6'nın FR girdileri (kayıt, giriş, profil, besin, "
                "öğün, fotoğraf, su, egzersiz, enerji dengesi, uzman kaydı, yeniden başvuru, aylık "
-               "ücret, onay/ret, uzman türü filtresi, abone olma, iptal, oda); her modül kendi FR "
-               "girdilerini ekler.",
+               "ücret, onay/ret, uzman türü filtresi, abone olma, iptal, oda, mesaj, program, "
+               "madde işareti, danışan kayıtları, günlük özet); her modül kendi FR girdilerini "
+               "ekler.",
 }
 
 MANUAL_S = {"TC-S-15", "TC-S-16", "TC-S-17", "TC-S-18", "TC-S-19"}
@@ -259,7 +258,8 @@ ACTUAL_TESTS: dict[str, list[str]] = {
                 _BELGE + "test_tc_i_58_uzanti_icerikle_uyusmazsa_ret"],
     "TC-N-18": ["tests/nfr/test_nfr06.py::test_tc_n_18_api_ye_dogrudan_istek_tum",
                 "tests/nfr/test_nfr06.py::test_tc_n_18_m4_uzman_girdileri",
-                "tests/nfr/test_nfr06.py::test_tc_n_18_m5_abonelik_girdileri"],
+                "tests/nfr/test_nfr06.py::test_tc_n_18_m5_abonelik_girdileri",
+                "tests/nfr/test_nfr06.py::test_tc_n_18_m6_oda_girdileri"],
     # M4
     "TC-I-02": [_I + "test_fr01_kayit.py::test_tc_i_02_uzman_roluyle_kayit_pending_basvuru"],
     "TC-U-01": [_BELGE + "test_tc_u_01_pdf_jpg_png_belge_kabul"],
