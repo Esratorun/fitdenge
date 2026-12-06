@@ -7,7 +7,8 @@ SRS 6.1, 6.3, V-30, V-31, V-32.
   oda kimliği (UC-04 adım 7: odaya yönlendirme).
 * ``GET /me/subscriptions``: Aboneliklerim.
 * ``POST /subscriptions/{id}/cancel``: BR-06 iptal; ACTIVE değilse 409 (AC-10.3).
-* ``GET /rooms/{id}``: oda özeti (V-31); yalnızca aboneliğin iki tarafı, diğerleri 403.
+* ``GET /rooms/{id}``: oda özeti (V-31); yalnızca aboneliğin iki tarafı, diğerleri 403. M6 içeriği
+  (mesaj, program, kayıtlar, günlük özet) ``api/rooms.py``'de.
 
 V-32: uzman listesi, profil, abone olma, Aboneliklerim ve iptal yalnızca Kullanıcı (danışan)
 rolüne açıktır (SRS 2.2, UC-04 aktörü); diğer roller 403, oturumsuz 401 (NFR-05).
@@ -29,9 +30,10 @@ from fitdenge.api.subscription_schemas import (
     expert_card_out,
     subscription_out,
 )
-from fitdenge.core.clock import Clock, get_clock
+from fitdenge.core.clock import Clock, get_clock, today
 from fitdenge.db import get_db
-from fitdenge.models import SubscriptionStatus, User, UserRole
+from fitdenge.models import User, UserRole
+from fitdenge.services.rooms import READ_ONLY_MESSAGES, subscription_end_day
 from fitdenge.services.subscriptions import (
     approved_expert,
     approved_experts,
@@ -46,14 +48,6 @@ from fitdenge.services.subscriptions import (
 router = APIRouter(tags=["abonelik"])
 
 require_client = require_role(UserRole.USER)
-
-# V-31: M6'ya kadar oda özeti; içerik FR-13..FR-16 ile M6'da gelir.
-ROOM_NOTICE_ACTIVE = "Mesajlaşma ve program bir sonraki sürümde eklenecek."
-ROOM_NOTICE = {
-    SubscriptionStatus.ACTIVE: ROOM_NOTICE_ACTIVE,
-    SubscriptionStatus.CANCELLED: "Abonelik iptal edildi; oda salt okunur.",
-    SubscriptionStatus.EXPIRED: "Abonelik sona erdi; oda salt okunur.",
-}
 
 
 @router.get("/experts")
@@ -127,8 +121,12 @@ def get_room(
     """V-31: oda özeti; yalnızca aboneliğin danışanı ve uzmanı (NFR-05, AC-09.5)."""
     expire_and_commit(db, clock.now())
     view = room_view(db, user, room_id)
+    s = view.subscription
     return RoomOut(
         id=room_id,
         subscription=subscription_out(view),
-        notice=ROOM_NOTICE[view.subscription.status],
+        notice=READ_ONLY_MESSAGES.get(s.status),  # V-41; ACTIVE'de yok
+        viewer_role="CLIENT" if user.id == s.client_id else "EXPERT",
+        today=today(clock),
+        subscription_end_date=subscription_end_day(s),
     )

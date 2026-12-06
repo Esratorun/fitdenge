@@ -30,6 +30,7 @@ from fitdenge.api import (
     pages,
     profile,
     recognition,
+    rooms,
     subscriptions,
     water,
     workouts,
@@ -118,6 +119,8 @@ def create_app(
     app.include_router(admin.router)
     # M5 Abonelik: FR-11, FR-12, BR-02..BR-06, NFR-08; zamanlayıcı V-30 (lifespan).
     app.include_router(subscriptions.router)
+    # M6 Özel oda: FR-13..FR-16, BR-05, BR-08, BR-13, V-35..V-41.
+    app.include_router(rooms.router)
 
     # UI-01..UI-04: mobil uyumlu statik arayüz iskeleti.
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
