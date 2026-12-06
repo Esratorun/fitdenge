@@ -207,6 +207,15 @@ async function reapplyScenario() {
     reddedilenUygun: await reapplyPage(Object.assign({}, BASE, {
       status: "REJECTED", reapplyDate: "2026-12-08", applicationCount: 2, profile: profile,
     })),
+    // PR #12 onay notu 3: BR-07'yi sağlamayan reddedilmiş uzman (AC-06.3, UC-03 2b).
+    reddedilenErken: await reapplyPage(Object.assign({}, BASE, {
+      status: "REJECTED", reapplyDate: "2026-12-15", applicationCount: 1, profile: profile,
+      reapplyBlock: "Yeniden başvuru 15.12.2026 tarihinden itibaren yapılabilir",
+    })),
+    hakBitti: await reapplyPage(Object.assign({}, BASE, {
+      status: "REJECTED", reapplyDate: "2026-11-08", applicationCount: 3, profile: profile,
+      reapplyBlock: "En fazla 3 başvuru yapılabilir; başvuru hakkınız bitti",
+    })),
   };
 }
 
