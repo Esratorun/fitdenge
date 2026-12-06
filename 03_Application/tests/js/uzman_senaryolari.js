@@ -210,8 +210,33 @@ async function reapplyScenario() {
   };
 }
 
+// --- Danışanlarım: ACTIVE abonelikler ve odaya bağlantı (V-04, V-31, M5) -------------------
+async function clientsPage() {
+  var document = new dom.Document();
+  var el = function (tag, attrs, children) { return dom.el(document, tag, attrs, children); };
+  var list = el("ul", { id: "danisan-listesi" });
+  page(document, { "data-page": "korumali", "data-uzman": "danisanlarim" }, [
+    el("span", { id: "onay-rozeti", hidden: "" }), el("p", { id: "danisan-hata", hidden: "" }),
+    el("p", { id: "bos-danisan", hidden: "" }), list,
+  ]);
+  function fetch(url) {
+    if (url === "/me") return Promise.resolve(dom.jsonResponse(200, { role: "DIETITIAN", homePath: "/danisanlarim" }));
+    return Promise.resolve(dom.jsonResponse(200, { clients: [{
+      clientId: 3, fullName: "Ayşe Deneme", startedAt: "2026-12-08T10:00:00+03:00",
+      endsAt: "2027-01-07T10:00:00+03:00", roomId: 9,
+    }] }));
+  }
+  dom.runScripts(document, fetch, jsDir, SCRIPTS, { pathname: "/danisanlarim" });
+  await dom.wait(20);
+  return list.children.map(function (li) {
+    var link = li.querySelector("a");
+    return { metin: li.textContent, oda: link ? link.href : null };
+  });
+}
+
 (async function main() {
   var out = {
+    danisanlarim: await clientsPage(),
     yenidenBasvuru: await reapplyScenario(),
     yonlendirme: await redirectScenario(),
     kayitUzman: await register("DIETITIAN"),

@@ -51,6 +51,7 @@ def settings(tmp_path: Path) -> Settings:
         admin_email=TEST_ADMIN_EMAIL,
         admin_password=TEST_ADMIN_PASSWORD,
         demo_password=TEST_DEMO_PASSWORD,
+        expiry_interval_seconds=0,  # V-30: zamanlayıcı testlerde kapalı (ayrı testi var)
     )
 
 

@@ -3,8 +3,8 @@
 TC-N-22: M2 uç noktasında veritabanı hatası enjekte edilir; yanıtta stack trace/SQL yok, log'da
 zaman damgalı kayıt var (altyapı testi: integration/test_error_responses.py).
 TC-N-23: AI servisi kapalıyken fotoğraf tanıma anlaşılır hata verir; metinle arama, öğün kaydı,
-su ve egzersiz (M3) çalışmaya devam eder. Abonelik (M5) ve topluluk (M7) kendi modülleriyle bu
-teste eklenecek.
+su ve egzersiz (M3) ile uzman listesi, abone olma ve iptal (M5) çalışmaya devam eder. Topluluk
+(M7) kendi modülüyle bu teste eklenecek.
 """
 
 import re
@@ -24,9 +24,11 @@ from tests.factories import (
     add_meal,
     add_water,
     add_workout,
+    approved_expert,
     jpeg_bytes,
     meal_item_count,
     register,
+    subscribe,
     upload,
 )
 
@@ -68,7 +70,7 @@ def test_tc_n_23_ai_servisi_kapali_mock_erisilemez(
     mets: None,
     recognizer: MockFoodRecognizer,
 ) -> None:
-    """Kısmi – kalan kısım M5 (abonelik), M7 (topluluk); Test_Design §0.5."""
+    """Kısmi – kalan kısım M7 (topluluk); Test_Design §0.5."""
     recognizer.error = ConnectionError("servis erişilemiyor")
     assert register(client).status_code == 201
     response = upload(client, jpeg_bytes())
@@ -88,6 +90,13 @@ def test_tc_n_23_ai_servisi_kapali_mock_erisilemez(
     assert client.get("/water-logs").json()["consumedMl"] == 250
     assert add_workout(client).json()["burnedKcal"] == 280
     assert client.get("/energy-balance").json()["netKcal"] == "-20.0"
+    # Uzman listesi, abone olma ve iptal (M5, FR-11, FR-12) AI servisinden bağımsızdır.
+    expert = approved_expert(db_session)
+    assert [e["id"] for e in client.get("/experts").json()["experts"]] == [expert.id]
+    created = subscribe(client, expert.id)
+    assert created.status_code == 201
+    cancelled = client.post(f"/subscriptions/{created.json()['id']}/cancel")
+    assert cancelled.json()["status"] == "CANCELLED"
     # Servis kapalıyken yeni istekler de hızlıca anlaşılır hata alır; uygulama çökmez.
     assert upload(client, jpeg_bytes()).status_code == 503
     assert client.get("/health").status_code == 200

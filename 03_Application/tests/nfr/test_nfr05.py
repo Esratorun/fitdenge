@@ -1,12 +1,12 @@
 """NFR-05 yetkisiz erişim – TC-N-08, TC-N-09, TC-N-10, TC-N-11, TC-N-12, TC-N-17 (Test_Design §7);
-FR-01, FR-02, FR-03, FR-04, FR-05, FR-09, FR-10, V-04, V-07.
+FR-01, FR-02, FR-03, FR-04, FR-05, FR-09, FR-10, FR-11, FR-12, V-04, V-07, V-32.
 
 TC-N-08/09: oturumsuz (veya çıkış yapılmış oturumla) istek; M1 (``/me``), M2 (``/meal-items``,
 ``/foods``, ``/food-recognition``), M3 (``/water-goal``, ``/water-logs``, ``/workouts``,
 ``/energy-balance``) ve M4 (``/me/application``, ``/expert-applications``, ``/me/monthly-fee``,
-``/experts/me/clients``, ``/admin/applications``) uç noktaları. TC-N-08 kısmi – kalan kısım
-M5, M7: ``/experts`` (M5) ve ``/posts`` (M7) kendi modülleriyle ``PROTECTED`` listesine
-eklenecektir.
+``/experts/me/clients``, ``/admin/applications``) ve M5 (``/experts``, ``/subscriptions``,
+``/me/subscriptions``, ``/rooms``) uç noktaları. TC-N-08 kısmi – kalan kısım M7: ``/posts``
+kendi modülüyle ``PROTECTED`` listesine eklenecektir.
 TC-N-12: öğün (meal-item), egzersiz (workout) ve su (water-log) kayıtları.
 TC-N-10, TC-N-11 (M4): kullanıcı rolüyle başvuru onayı ve uzman rolüyle başvuru listesi 403.
 TC-N-13..TC-N-16 diğer modüllerin uç noktalarına aittir.
@@ -89,7 +89,17 @@ M4_PROTECTED = [
     ("POST", "/admin/applications/1/approve", None),
     ("POST", "/admin/applications/1/reject", {"reason": "Belge okunaklı değil."}),
 ]
-PROTECTED = M1_PROTECTED + M2_PROTECTED + M3_PROTECTED + M4_PROTECTED
+# M5 Uzman listesi ve abonelik (FR-11, FR-12, V-31, V-32).
+M5_PROTECTED = [
+    ("GET", "/experts", None),
+    ("GET", "/experts?type=COACH", None),
+    ("GET", "/experts/1", None),
+    ("POST", "/subscriptions", {"expertId": 1}),
+    ("GET", "/me/subscriptions", None),
+    ("POST", "/subscriptions/1/cancel", None),
+    ("GET", "/rooms/1", None),
+]
+PROTECTED = M1_PROTECTED + M2_PROTECTED + M3_PROTECTED + M4_PROTECTED + M5_PROTECTED
 
 
 @pytest.mark.parametrize(("method", "path", "body"), PROTECTED)

@@ -1,10 +1,10 @@
 /*
  * Arayüz betikleri için en küçük sahte DOM – UI-04, NFR-10 (BUG-002 regresyon testi).
  *
- * Yalnızca api.js, takip.js, kalori.js, hesap.js ve uzman.js'in senaryolarda kullandığı DOM
- * özelliklerini taklit eder:
+ * Yalnızca api.js, takip.js, kalori.js, hesap.js, uzman.js ve abonelik.js'in senaryolarda
+ * kullandığı DOM özelliklerini taklit eder:
  * öğe ağacı, sınıflar, nitelikler, basit seçiciler (".a", "#a", "[a]", "e[a=b]", virgüllü
- * liste), closest, form.elements, olaylar. Gerçek tarayıcı denemesinin yerine geçmez; davranışı
+ * liste), closest, form.elements, olaylar, template.content ve cloneNode (M5). Gerçek tarayıcı denemesinin yerine geçmez; davranışı
  * CI'da tekrarlanabilir kılar. Bağımlılık yoktur (yalnızca Node).
  */
 "use strict";
@@ -101,6 +101,24 @@ Object.defineProperty(Element.prototype, "textContent", {
 Object.defineProperty(Element.prototype, "firstChild", {
   get: function () { return this.children[0] || null; },
 });
+Object.defineProperty(Element.prototype, "firstElementChild", {
+  get: function () { return this.children[0] || null; },
+});
+// <template>: içerik öğenin çocuklarıdır; betik content.firstElementChild'ı kopyalar (M5).
+Object.defineProperty(Element.prototype, "content", {
+  get: function () { return this; },
+});
+Element.prototype.cloneNode = function (deep) {
+  var copy = new Element(this.ownerDocument, this.tagName);
+  Object.assign(copy.attributes, this.attributes);
+  copy._text = this._text;
+  copy.value = this.value;
+  copy.disabled = this.disabled;
+  if (deep) {
+    this.children.forEach(function (c) { copy.appendChild(c.cloneNode(true)); });
+  }
+  return copy;
+};
 Element.prototype.appendChild = function (child) {
   if (child.parentNode) child.remove();
   child.parentNode = this;

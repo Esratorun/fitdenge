@@ -227,3 +227,12 @@ def test_br07_yeniden_basvuru_sayfasinda_form_baslangicta_gizli(client: TestClie
     assert (
         '<form id="yeniden-basvuru-formu" novalidate hidden>' in client.get("/yeniden-basvuru").text
     )
+
+
+def test_v31_danisanlarim_satirinda_odaya_baglanti() -> None:
+    """M5: Danışanlarım ACTIVE aboneleri tarih aralığı ve oda bağlantısıyla gösterir (V-31)."""
+    rows = _run("danisanlarim")
+    assert len(rows) == 1
+    assert rows[0]["metin"].startswith("Ayşe Deneme – ")
+    assert rows[0]["metin"].endswith("Odaya git")
+    assert rows[0]["oda"] == "/oda/9"

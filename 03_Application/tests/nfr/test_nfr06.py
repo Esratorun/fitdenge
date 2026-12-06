@@ -333,3 +333,45 @@ def test_tc_n_18_m4_uzman_girdileri(
 
         expected = ApplicationStatus.REJECTED if who == "reddedilen" else ApplicationStatus.PENDING
         assert latest_application(db_session).status == expected
+
+
+# M5 (FR-11, FR-12, V-15, V-31): uzman türü filtresi, abone olma ve iptal girdileri.
+M5_CASES: list[tuple[str, str, str, Any, str]] = [
+    ("uzman_turu_tanimsiz", "GET", "/experts?type=ADMIN", None, "type"),
+    ("uzman_turu_kucuk_harf", "GET", "/experts?type=dietitian", None, "type"),
+    ("uzman_kimligi_metin", "GET", "/experts/bir", None, "expert_id"),
+    ("abonelik_uzman_metin", "POST", "/subscriptions", {"expertId": "bir"}, "expertId"),
+    ("abonelik_uzman_ondalik", "POST", "/subscriptions", {"expertId": 1.5}, "expertId"),
+    ("abonelik_uzman_eksik", "POST", "/subscriptions", {}, "expertId"),
+    ("abonelik_fazladan_alan", "POST", "/subscriptions", {"expertId": 1, "fee": 1}, "fee"),
+    ("abonelik_govde_dizi", "POST", "/subscriptions", [1], "body"),
+    ("iptal_kimligi_metin", "POST", "/subscriptions/bir/cancel", None, "subscription_id"),
+    ("oda_kimligi_metin", "GET", "/rooms/bir", None, "room_id"),
+]
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "body", "field"),
+    [case[1:] for case in M5_CASES],
+    ids=[case[0] for case in M5_CASES],
+)
+def test_tc_n_18_m5_abonelik_girdileri(
+    client: TestClient,
+    db_session: Session,
+    method: str,
+    path: str,
+    body: Any,
+    field: str,
+) -> None:
+    """TC-N-18 (M5): tür hatası 400 + alan hatası; abonelik ve oda oluşmaz (NFR-06)."""
+    from tests.factories import approved_expert, login_client, room_count, subscription_rows
+
+    approved_expert(db_session)
+    login_client(client, db_session)
+    response = _send(client, method, path, body)
+    assert response.status_code == 400
+    payload = response.json()
+    assert set(payload) == {"code", "message", "fieldErrors"}
+    assert payload["code"] == "VALIDATION_ERROR"
+    assert field in payload["fieldErrors"]
+    assert (subscription_rows(db_session), room_count(db_session)) == ([], 0)
