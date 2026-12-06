@@ -216,3 +216,24 @@ def test_v31_oda_ozeti_ve_salt_okunur_uyari(case: str, expected: tuple[Any, ...]
 )
 def test_v31_v32_rol_sayfasi_yonlendirmesi(case: str, expected: str | None) -> None:
     assert _run("yonlendirme")[case] == expected
+
+
+@pytest.mark.parametrize(
+    ("path", "attr"), [("/uzmanlar", "data-kart"), ("/uzmanlar/7", "data-profil")]
+)
+def test_v15_liste_ve_profilde_uzman_turu_etiketi(client: TestClient, path: str, attr: str) -> None:
+    """PR #12 onay notu 5, V-15, FR-09, V-27: tür "Uzman türü"; "Uzmanlık alanı" FR-09'daki serbest
+    metnin (kayıt ve yeniden başvuru formundaki ``specialtyDescription``) etiketidir."""
+    html = client.get(path).text
+    assert f'<dt>Uzman türü</dt><dd {attr}="role">' in html
+    assert f'<dt>Uzmanlık alanı</dt><dd {attr}="specialtyDescription">' in html
+    for form in ("/kayit", "/yeniden-basvuru"):
+        assert '<label for="specialtyDescription">Uzmanlık alanı</label>' in client.get(form).text
+
+
+def test_v31_hidden_niteligi_display_kurallarini_ezer(client: TestClient) -> None:
+    """PR #12 onay notu 6: 403/404'te ``#oda-bilgileri`` (``.profile-list``, grid) gizli kalır;
+    genel ``[hidden]`` kuralı ``display`` kuralı olan öğelerde de geçerlidir."""
+    css = client.get("/static/css/app.css").text
+    assert re.search(r"\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}", css)
+    assert '<dl class="profile-list" id="oda-bilgileri" hidden>' in client.get("/oda/1").text

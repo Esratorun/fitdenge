@@ -6,6 +6,12 @@
   box-sizing: border-box;
 }
 
+/* hidden niteliği display kuralı olan öğelerde de (ör. .profile-list grid) geçerli kalır
+   (PR #12 onay notu 6: 403/404'te oda bilgileri boş başlıklarla görünüyordu). */
+[hidden] {
+  display: none !important;
+}
+
 :root {
   --color-bg: #f6f7f9;
   --color-surface: #ffffff;
@@ -569,11 +575,6 @@ textarea {
   margin: 0;
 }
 
-/* display kuralı olan öğelerde de hidden niteliği geçerli kalır (ör. rozet yalnızca onaylıda). */
-.badge[hidden] {
-  display: none;
-}
-
 .badge {
   display: inline-block;
   padding: 0.125rem 0.625rem;
@@ -649,10 +650,6 @@ textarea {
 
 .expert-card h2 {
   font-size: 1.125rem;
-}
-
-.button[hidden] {
-  display: none;
 }
 
 #odeme-formu .form-error {
