@@ -205,8 +205,11 @@ def test_br07_hak_bitince_neden_gosterilir_baglanti_yok() -> None:
 
 @pytest.mark.parametrize(
     ("case", "hidden", "target"),
-    [("bekleyen", True, "/basvuru-durumu"), ("onayli", True, "/basvuru-durumu"),
-     ("reddedilenUygun", False, None)],
+    [
+        ("bekleyen", True, "/basvuru-durumu"),
+        ("onayli", True, "/basvuru-durumu"),
+        ("reddedilenUygun", False, None),
+    ],
 )
 def test_br07_yeniden_basvuru_formu_engel_varken_gosterilmez(
     case: str, hidden: bool, target: str | None
@@ -221,6 +224,6 @@ def test_br07_yeniden_basvuru_formu_engel_varken_gosterilmez(
 
 def test_br07_yeniden_basvuru_sayfasinda_form_baslangicta_gizli(client: TestClient) -> None:
     """PR #9 notu 4: form betik engel olmadığını görene kadar gizlidir."""
-    assert '<form id="yeniden-basvuru-formu" novalidate hidden>' in client.get(
-        "/yeniden-basvuru"
-    ).text
+    assert (
+        '<form id="yeniden-basvuru-formu" novalidate hidden>' in client.get("/yeniden-basvuru").text
+    )
