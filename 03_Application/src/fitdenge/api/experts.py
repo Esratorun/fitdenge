@@ -6,7 +6,7 @@
   ve 1-3 ``documents``. BR-07 sağlanmazsa 409, başvuru oluşmaz ve profil değişmez.
 * ``PUT /me/monthly-fee``: V-26, başvuru durumundan bağımsız ücret değişikliği (V-28).
 * ``GET /experts/me/clients``: Danışanlarım; yalnızca onaylı uzman (``require_approved_expert``,
-  BR-02, V-04); PENDING/REJECTED uzman ve diğer roller 403.
+  BR-02, V-04); PENDING/REJECTED uzman ve diğer roller 403. M5: ACTIVE abonelikler ve oda kimliği.
 
 Uzman olmayan roller ilk üç uç noktada 403 alır (NFR-05).
 """
@@ -54,6 +54,7 @@ from fitdenge.services.experts import (
     save_profile,
     validate_application,
 )
+from fitdenge.services.subscriptions import expire_and_commit
 
 router = APIRouter(tags=["uzman"])
 
@@ -181,8 +182,10 @@ def update_monthly_fee(
 def my_clients(
     user: User = Depends(require_approved_expert),
     db: Session = Depends(get_db),
+    clock: Clock = Depends(get_clock),
 ) -> ClientsOut:
-    """Danışanlarım (UI-02): yalnızca onaylı uzman (BR-02, V-04)."""
+    """Danışanlarım (UI-02): yalnızca onaylı uzman (BR-02, V-04); ACTIVE abonelikler (M5, V-30)."""
+    expire_and_commit(db, clock.now())
     return ClientsOut(
         clients=[
             ClientOut(
@@ -191,7 +194,8 @@ def my_clients(
                 full_name=client.full_name,
                 started_at=subscription.started_at,
                 ends_at=subscription.ends_at,
+                room_id=room_id,
             )
-            for subscription, client in active_clients(db, user)
+            for subscription, client, room_id in active_clients(db, user)
         ]
     )

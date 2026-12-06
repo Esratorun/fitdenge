@@ -104,13 +104,14 @@ class DecisionOut(Out):
 
 
 class ClientOut(Out):
-    """Danışanlarım: ACTIVE abonelikteki danışan (aboneliklerle M5'te dolar)."""
+    """Danışanlarım: ACTIVE abonelikteki danışan ve özel oda (M5, V-31)."""
 
     subscription_id: int
     client_id: int
     full_name: str
     started_at: IstanbulDateTime
     ends_at: IstanbulDateTime
+    room_id: int | None
 
 
 class ClientsOut(Out):

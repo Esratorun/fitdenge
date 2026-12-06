@@ -42,6 +42,7 @@ from fitdenge.models import (
     ApplicationStatus,
     ExpertApplication,
     ExpertProfile,
+    Room,
     Subscription,
     SubscriptionStatus,
     User,
@@ -426,15 +427,16 @@ def reject(
 
 
 # --- Uzman ekranları -----------------------------------------------------------------------
-def active_clients(session: Session, expert: User) -> list[tuple[Subscription, User]]:
-    """Danışanlarım: uzmanın ACTIVE abonelikleri ve danışanları (aboneliklerle M5'te dolar)."""
+def active_clients(session: Session, expert: User) -> list[tuple[Subscription, User, int | None]]:
+    """Danışanlarım: uzmanın ACTIVE abonelikleri, danışanları ve oda kimliği (M5, V-31)."""
     rows = session.execute(
-        select(Subscription, User)
+        select(Subscription, User, Room.id)
         .join(User, User.id == Subscription.client_id)
+        .outerjoin(Room, Room.subscription_id == Subscription.id)
         .where(
             Subscription.expert_id == expert.id,
             Subscription.status == SubscriptionStatus.ACTIVE,
         )
         .order_by(Subscription.started_at, Subscription.id)
     )
-    return [(subscription, client) for subscription, client in rows]
+    return [(subscription, client, room_id) for subscription, client, room_id in rows]

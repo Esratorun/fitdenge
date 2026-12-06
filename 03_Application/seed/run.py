@@ -3,7 +3,7 @@
 Kullanım (03_Application klasöründe, migration uygulandıktan sonra)::
 
     python -m seed            # besinler, MET tablosu, admin
-    python -m seed --demo     # + uydurma demo uzman ve kullanıcılar
+    python -m seed --demo     # + uydurma demo uzman, kullanıcı ve abonelikler (M5)
 
 Tekrar çalıştırıldığında kayıt çoğaltmaz: besin adı, egzersiz türü ve e-posta
 tekil anahtar olarak kullanılır; mevcut kayıt güncellenir.
@@ -31,10 +31,13 @@ from fitdenge.models import (
     ExpertProfile,
     Food,
     MetValue,
+    Subscription,
+    SubscriptionStatus,
     User,
     UserRole,
 )
 from fitdenge.services.experts import DocumentStore, DocumentUpload
+from fitdenge.services.subscriptions import CAPACITY, DURATION, create_room
 from seed.foods import FOODS
 from seed.met import MET_VALUES
 
@@ -48,6 +51,8 @@ REQUIRED_TABLES = (
     "expert_profiles",
     "expert_applications",
     "application_documents",
+    "subscriptions",
+    "rooms",
 )
 
 
@@ -266,7 +271,8 @@ def _seed_document(session: Session, user: User, now: datetime, store: DocumentS
 def seed_demo(
     session: Session, settings: Settings, clock: Clock, admin: User, result: SeedResult
 ) -> None:
-    """İsteğe bağlı demo veri: onaylı, bekleyen ve reddedilmiş uzmanlar, kullanıcılar."""
+    """İsteğe bağlı demo veri: onaylı, bekleyen ve reddedilmiş uzmanlar, kullanıcılar ve
+    abonelikler (M5)."""
     if settings.demo_password is None:
         raise SeedError("--demo için DEMO_PASSWORD .env dosyasında tanımlanmalı.")
     password = settings.demo_password.get_secret_value()
@@ -288,6 +294,89 @@ def seed_demo(
         )
         if email in _DEMO_EXPERTS:
             _seed_expert(session, user, admin, now, result, store)
+    seed_demo_subscriptions(session, password, now, result)
+
+
+# M5 demo abonelikleri (FR-11, FR-12, BR-04): (danışan, uzman, kaç gün önce başladı).
+# demo.diyetisyen1: Danışanlarım dolu, kullanici1 iptalde %100 iade alır (1 gün, BR-06);
+# demo.koc1: kullanici1 iptalde %0 iade alır (5 gün); demo.diyetisyen2: kontenjan dolu (20/20).
+_DEMO_SUBSCRIPTIONS: tuple[tuple[str, str, int], ...] = (
+    ("demo.kullanici1@ornek.com", "demo.diyetisyen1@ornek.com", 1),
+    ("demo.kullanici1@ornek.com", "demo.koc1@ornek.com", 5),
+    ("demo.kullanici2@ornek.com", "demo.diyetisyen1@ornek.com", 2),
+)
+_FULL_EXPERT = "demo.diyetisyen2@ornek.com"
+
+
+def _capacity_emails() -> list[str]:
+    return [f"demo.kontenjan{index:02d}@ornek.com" for index in range(1, CAPACITY + 1)]
+
+
+def _seed_capacity_clients(session: Session, password: str, now: datetime) -> None:
+    """BR-04 demo: dolu kontenjan için 20 uydurma danışan; parola özeti tek kez hesaplanır."""
+    existing = set(session.scalars(select(User.email).where(User.email.in_(_capacity_emails()))))
+    missing = [email for email in _capacity_emails() if email not in existing]
+    password_hash = hash_password(password) if missing else ""
+    for email in missing:
+        number = email.removeprefix("demo.kontenjan").removesuffix("@ornek.com")
+        session.add(
+            User(
+                email=email,
+                password_hash=password_hash,
+                full_name=f"Kontenjan Örnek {number}",
+                role=UserRole.USER,
+                birth_date=date(1990, 1, 1),
+                height_cm=170,
+                weight_kg=Decimal("65.0"),
+                kvkk_consent_at=now,
+                created_at=now,
+            )
+        )
+    session.flush()
+
+
+def _seed_subscription(
+    session: Session, client_email: str, expert_email: str, days_ago: int, now: datetime
+) -> bool:
+    """ACTIVE abonelik + oda (FR-12, V-02, V-26); aynı çift için kayıt varsa eklemez."""
+    client = session.scalars(select(User).where(User.email == client_email)).one()
+    expert = session.scalars(select(User).where(User.email == expert_email)).one()
+    exists = session.scalar(
+        select(Subscription.id).where(
+            Subscription.client_id == client.id, Subscription.expert_id == expert.id
+        )
+    )
+    if exists is not None:
+        return False
+    fee = session.scalars(
+        select(ExpertProfile.monthly_fee).where(ExpertProfile.user_id == expert.id)
+    ).one()
+    started = now - timedelta(days=days_ago)
+    subscription = Subscription(
+        client_id=client.id,
+        expert_id=expert.id,
+        expert_role=expert.role,
+        status=SubscriptionStatus.ACTIVE,
+        monthly_fee=fee,
+        started_at=started,
+        ends_at=started + DURATION,
+    )
+    session.add(subscription)
+    session.flush()
+    create_room(session, subscription, started)
+    return True
+
+
+def seed_demo_subscriptions(
+    session: Session, password: str, now: datetime, result: SeedResult
+) -> None:
+    """M5 demo: Aboneliklerim, Danışanlarım ve dolu kontenjan (AC-08.2) denenebilsin."""
+    _seed_capacity_clients(session, password, now)
+    pairs = list(_DEMO_SUBSCRIPTIONS)
+    pairs += [(email, _FULL_EXPERT, 3) for email in _capacity_emails()]
+    for client_email, expert_email, days_ago in pairs:
+        if _seed_subscription(session, client_email, expert_email, days_ago, now):
+            result.count("abonelik", created=True)
 
 
 def _ensure_schema(session: Session) -> None:
