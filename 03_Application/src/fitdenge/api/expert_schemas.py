@@ -22,9 +22,10 @@ IstanbulDateTime = Annotated[datetime, AfterValidator(to_istanbul)]
 
 
 class RejectData(ApiModel):
-    """FR-10: ret gerekçesi; boş veya kısa gerekçe AC-07.2 mesajıyla reddedilir (servis)."""
+    """FR-10: ret gerekçesi; eksik, null, boş veya kısa gerekçe AC-07.2 mesajıyla reddedilir
+    (servis, V-29)."""
 
-    reason: str = ""
+    reason: str | None = None
 
 
 class ExpertProfileOut(Out):

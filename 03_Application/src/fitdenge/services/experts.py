@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Annotated, Any, BinaryIO, Protocol
 
 from pydantic import AfterValidator
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from fitdenge.core.clock import local_date
@@ -38,7 +38,6 @@ from fitdenge.core.errors import (
     ValidationAppError,
 )
 from fitdenge.models import (
-    EXPERT_ROLES,
     ApplicationDocument,
     ApplicationStatus,
     ExpertApplication,
@@ -427,10 +426,6 @@ def reject(
 
 
 # --- Uzman ekranları -----------------------------------------------------------------------
-def is_expert(user: User) -> bool:
-    return user.role in EXPERT_ROLES
-
-
 def active_clients(session: Session, expert: User) -> list[tuple[Subscription, User]]:
     """Danışanlarım: uzmanın ACTIVE abonelikleri ve danışanları (aboneliklerle M5'te dolar)."""
     rows = session.execute(
@@ -442,15 +437,4 @@ def active_clients(session: Session, expert: User) -> list[tuple[Subscription, U
         )
         .order_by(Subscription.started_at, Subscription.id)
     )
-    return [(subscription, client) for subscription, client in rows.tuples()]
-
-
-def application_count(session: Session, user: User) -> int:
-    return (
-        session.scalar(
-            select(func.count())
-            .select_from(ExpertApplication)
-            .where(ExpertApplication.user_id == user.id)
-        )
-        or 0
-    )
+    return [(subscription, client) for subscription, client in rows]
