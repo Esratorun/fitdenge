@@ -88,6 +88,7 @@ Depo kökündeki `.env.example` dosyasını `.env` olarak kopyalayın ve değerl
 |---|---|
 | `DATABASE_URL` | Boşsa `03_Application/fitdenge.db` (SQLite) |
 | `LOG_DIR`, `LOG_LEVEL` | Boşsa `03_Application/logs`, `INFO` |
+| `UPLOAD_DIR` | Uzman belgelerinin saklandığı klasör (FR-09); boşsa `03_Application/uploads` (git dışı) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_FULL_NAME` | Seed ile oluşturulan admin hesabı (AS-05) |
 | `DEMO_PASSWORD` | `--demo` ile oluşturulan uydurma hesapların parolası |
 | `AI_SERVICE_API_KEY`, `AI_TIMEOUT_SECONDS`, `AI_MODEL` | Gemini görüntü tanıma (FR-04): anahtar, zaman aşımı (10 sn), model (`gemini-3.5-flash-lite`; yedek `gemini-3.1-flash-lite`) |
@@ -142,7 +143,8 @@ veritabanı dosyası commit edilmez.
   Yüzme 6.0, Diğer 4.0.
 - **Admin** hesabı (`.env`'den).
 - `--demo`: 3 onaylı, 1 bekleyen, 1 reddedilmiş uzman ve 2 kullanıcı; tümü uydurma,
-  `@ornek.com` adresli.
+  `@ornek.com` adresli. Her demo başvurusunda küçük bir örnek PDF belge (`demo-belge.pdf`)
+  `UPLOAD_DIR` altına yazılır (FR-10'da admin görüntüleyebilsin diye).
 
 > **Yaklaşık değerler notu:** Besin değerleri yaklaşıktır. `seed/foods.py` içinde
 > `USDA` ile işaretli kayıtlar USDA FoodData Central genel kayıtlarındaki yaklaşık
@@ -172,9 +174,9 @@ HTML/CSS/JS'dir (`src/fitdenge/static/`).
 Oturum sunucu tarafında (`user_sessions`) tutulur; tarayıcıya HttpOnly + SameSite=Lax
 çerez (`fitdenge_session`) verilir, çıkışta oturum kaydı silinir. Girişten sonra
 yönlendirme (UI-02): Kullanıcı → `/bugun`, onaylı uzman → `/danisanlarim`, PENDING/REJECTED
-uzman → `/basvuru-durumu` (V-04), Admin → `/bekleyen-basvurular`. `/bugun` M2'de
-dolduruldu; diğer üç sayfa şimdilik yer tutucudur. Uzman kaydı (FR-09) M4'te eklenecek; o zamana kadar Diyetisyen / Spor Koçu
-rolüyle kayıt açık bir mesajla reddedilir. Korumalı uç noktalar için
+uzman → `/basvuru-durumu` (V-04), Admin → `/bekleyen-basvurular`. `/bugun` M2'de, diğer üç
+sayfa M4'te dolduruldu. Başka bir role ait hedef sayfa açılırsa kullanıcı kendi hedef sayfasına
+yönlendirilir (yetki denetimi yine API'dedir). Korumalı uç noktalar için
 `fitdenge.api.deps` içindeki `current_user`, `require_role(...)` ve
 `require_approved_expert` bağımlılıkları kullanılır (oturum yoksa 401, rol yetkisizse 403).
 
@@ -216,6 +218,28 @@ SRS Ek A tablosundan), kullanıcı 0–3000 kcal arasında değiştirebilir. Kay
 MET saklanır; profil kilosu değişince geçmiş kayıt yeniden hesaplanmaz, düzenlemede saklanan
 kilo kullanılır (V-24). "Son 7 gün" her zaman bugün−6 … bugün'dür (V-23). Tüm kayıtlar
 yalnızca sahibine açıktır (NFR-05) ve tarih bugün..bugün−7 olmalıdır (BR-08).
+
+### M4 Uzman kaydı ve admin onayı (FR-09, FR-10, BR-02, BR-07, BR-09)
+
+| Ekran | Adres | API | Rol |
+|---|---|---|---|
+| Kayıt: Diyetisyen / Spor Koçu seçilince uzmanlık alanı, özgeçmiş, aylık ücret, 1-3 belge | `/kayit` | `POST /auth/register` (`multipart/form-data`, belgeler `documents`) | herkes |
+| Başvuru durumu ("Başvurunuz incelemede", ret gerekçesi, yeniden başvuru tarihi, başvuru hakkı) | `/basvuru-durumu` | `GET /me/application` | PENDING / REJECTED uzman |
+| Yeniden başvuru (önceki değerlerle dolu form, yeni belgeler) | `/yeniden-basvuru` | `GET /me/application`, `POST /expert-applications` (`multipart/form-data`) | uzman (BR-07 sağlanınca) |
+| Bekleyen Başvurular (başvuran, uzman bilgileri, belgeler yeni sekmede, Onayla / Reddet) | `/bekleyen-basvurular` | `GET /admin/applications`, `GET /admin/applications/{id}/documents/{belgeId}`, `POST /admin/applications/{id}/approve`, `POST /admin/applications/{id}/reject` (`{"reason": ...}`) | Admin |
+| Danışanlarım ("Onaylı Uzman" rozeti, aktif danışanlar) | `/danisanlarim` | `GET /experts/me/clients` | onaylı uzman |
+| Profil: uzman bilgileri, rozet, aylık ücret değişikliği | `/profil` | `GET /me/application`, `PUT /me/monthly-fee` | uzman |
+
+Belgeler PDF, JPG veya PNG; her biri en fazla 5 MB (5.242.880 bayt, V-09), başvuru başına
+1-3 adet (BR-09). Tür içerikten belirlenir ve uzantıyla uyuşmalıdır; boyut aşımı 413
+("Dosya en fazla 5 MB olabilir", AC-06.2), diğer hatalar 400. Belgeler `UPLOAD_DIR` altında
+saklanır ve yalnızca admin görüntüler. Uzmanlık alanı kırpılarak 1-100, özgeçmiş 50-1000
+karakter (V-27); aylık ücret 100-10000 TL, en fazla iki ondalık, ayırıcı nokta (V-28); uzman
+ücretini başvuru durumundan bağımsız değiştirebilir (V-26). Ret gerekçesi kırpılarak en az 10
+karakter (V-29). Yeniden başvuru (V-25, BR-07): ret tarihinden 7 takvim günü sonra, toplam en
+fazla 3 başvuru, PENDING başvuru yokken; koşul sağlanmazsa 409 ve neden gösterilir, profil
+değişmez. Son durumdaki başvuruya onay/ret 409 (SRS 6.3). Danışan listesi aboneliklerle (M5)
+dolar; şimdilik "Henüz aktif danışanınız yok" gösterilir.
 
 ## Testler ve kapsam
 

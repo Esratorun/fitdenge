@@ -211,19 +211,24 @@ OVERRIDES = {
 
 # Kısmen otomatikleştirilmiş TC'ler: kalan kısım ve modülü (Yurutme_Kaydi "Not" sütunu)
 PARTIAL = {
-    "TC-I-51": "Kısmi – kalan kısım M4: M1'de yalnızca yönlendirme (Başvuru durumu); uzman sayfalarının 403'ü M4'te.",
-    "TC-I-52": "Kısmi – kalan kısım M4: M1'de yalnızca yönlendirme (Başvuru durumu); ret gerekçesi, "
-               "yeniden başvuru tarihi ve uzman sayfalarının 403'ü M4'te.",
+    # M4: uzman listesi (FR-11) M5'te gelir
+    "TC-I-48": "Kısmi – kalan kısım M5: M4'te kayıt, PENDING ve \"Başvurunuz incelemede\"; uzmanın "
+               "listede görünmemesi uzman listesi (FR-11) ile M5'te eklenir.",
+    "TC-I-49": "Kısmi – kalan kısım M5: M4'te onay, APPROVED ve \"Onaylı Uzman\" bilgisi; uzmanın "
+               "listede görünmesi uzman listesi (FR-11) ile M5'te eklenir.",
     # PR #5 onay notu 3: M2'de kısmen otomatikleştirilenler
-    "TC-I-58": "Kısmi – kalan kısım M4, M7: M2'de yalnızca fotoğraf tanıma (POST /food-recognition); uzman "
-               "belgesi M4'te (POST /auth/register), gönderi görseli M7'de (POST /posts) eklenir.",
+    "TC-I-58": "Kısmi – kalan kısım M7: M2'de fotoğraf tanıma (POST /food-recognition), M4'te uzman "
+               "belgesi (POST /auth/register); gönderi görseli M7'de (POST /posts) eklenir.",
     "TC-N-23": "Kısmi – kalan kısım M5, M7: M2'de fotoğraf tanıma hatası, metinle arama ve öğün kaydı; "
                "M3'te su ve egzersiz eklendi; abonelik M5'te, topluluk M7'de eklenir.",
     # PR #7 onay notu 2: M1–M3'te kısmen otomatikleştirilenler
-    "TC-N-08": "Kısmi – kalan kısım M5, M7: M1–M3'te /me, /meal-items, /foods, /food-recognition, "
-               "/water-goal, /water-logs, /workouts, /energy-balance; /experts M5'te, /posts M7'de eklenir.",
-    "TC-N-18": "Kısmi – kalan kısım M4, M5, M6, M7: M1–M3'ün FR girdileri (kayıt, giriş, profil, besin, "
-               "öğün, fotoğraf, su, egzersiz, enerji dengesi); her modül kendi FR girdilerini ekler.",
+    "TC-N-08": "Kısmi – kalan kısım M5, M7: M1–M4'te /me, /meal-items, /foods, /food-recognition, "
+               "/water-goal, /water-logs, /workouts, /energy-balance, /me/application, "
+               "/expert-applications, /me/monthly-fee, /experts/me/clients, /admin/applications; "
+               "/experts M5'te, /posts M7'de eklenir.",
+    "TC-N-18": "Kısmi – kalan kısım M5, M6, M7: M1–M4'ün FR girdileri (kayıt, giriş, profil, besin, "
+               "öğün, fotoğraf, su, egzersiz, enerji dengesi, uzman kaydı, yeniden başvuru, aylık "
+               "ücret, onay/ret); her modül kendi FR girdilerini ekler.",
 }
 
 MANUAL_S = {"TC-S-15", "TC-S-16", "TC-S-17", "TC-S-18", "TC-S-19"}
