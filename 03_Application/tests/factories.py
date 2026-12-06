@@ -65,7 +65,7 @@ def make_user(
     role: UserRole = UserRole.USER,
     password: str = BASE_PASSWORD,
 ) -> User:
-    """Doğrudan veritabanına kullanıcı (uzman ve admin kaydı API'de henüz yok: M4, AS-05)."""
+    """Doğrudan veritabanına kullanıcı (admin yalnızca seed ile oluşur: AS-05)."""
     profile: dict[str, Any] = {}
     if role != UserRole.ADMIN:
         profile = {
@@ -176,3 +176,104 @@ def water_log_count(db: Session) -> int:
 
     db.expire_all()
     return db.scalar(select(func.count()).select_from(WaterLog)) or 0
+
+
+# ---------------------------------------------------------------------------
+# M4 Uzman doğrulama – FR-09, FR-10, BR-07, BR-09 (Test_Design §1.2, §2.9, §2.14, §3.3, §4.2)
+# ---------------------------------------------------------------------------
+PDF_MAGIC = b"%PDF-1.4\n"
+EXPERT_EMAIL = "uzman@ornek.com"
+ADMIN_EMAIL = "yonetici@ornek.com"
+# AC-06.1: 120 karakterlik özgeçmiş, 750 TL; uzmanlık açıklaması V-15 serbest metin.
+BASE_EXPERT_FIELDS: dict[str, Any] = {
+    "specialtyDescription": "Klinik beslenme",
+    "bio": ("Klinik beslenme alanında on yıllık deneyime sahip diyetisyenim. " * 2)[:119] + ".",
+    "monthlyFee": "750",
+}
+assert len(BASE_EXPERT_FIELDS["bio"]) == 120 == len(BASE_EXPERT_FIELDS["bio"].strip())
+
+
+def pdf_bytes(size: int = 2 * MB) -> bytes:
+    """İçeriği PDF imzasıyla başlayan ``size`` baytlık sahte belge (AC-06.1: 2 MB)."""
+    return PDF_MAGIC + b"\0" * (size - len(PDF_MAGIC))
+
+
+Document = tuple[str, bytes, str]
+
+
+def pdf_document(size: int = 2 * MB, name: str = "diploma.pdf") -> Document:
+    return (name, pdf_bytes(size), "application/pdf")
+
+
+def _form(values: dict[str, Any]) -> dict[str, str]:
+    """Form alanları metin olarak; ``None`` verilen alan gönderilmez (eksik alan)."""
+    out = {}
+    for key, value in values.items():
+        if value is None:
+            continue
+        out[key] = ("true" if value else "false") if isinstance(value, bool) else str(value)
+    return out
+
+
+def expert_registration(role: str = "DIETITIAN", **changes: Any) -> dict[str, str]:
+    """Uzman kaydı form alanları: taban kayıt + AC-06.1 uzman alanları."""
+    values = {**BASE_REGISTRATION, "email": EXPERT_EMAIL, "role": role, **BASE_EXPERT_FIELDS}
+    return _form({**values, **changes})
+
+
+def register_expert(
+    client: TestClient,
+    role: str = "DIETITIAN",
+    documents: list[Document] | None = None,
+    **changes: Any,
+) -> Response:
+    """POST /auth/register (multipart; ``documents`` 1-3 dosya, varsayılan 2 MB PDF)."""
+    files = [("documents", d) for d in (documents if documents is not None else [pdf_document()])]
+    return client.post(
+        "/auth/register", data=expert_registration(role, **changes), files=files or None
+    )
+
+
+def expert_fields(**changes: Any) -> dict[str, str]:
+    return _form({**BASE_EXPERT_FIELDS, **changes})
+
+
+def reapply(
+    client: TestClient, documents: list[Document] | None = None, **changes: Any
+) -> Response:
+    """POST /expert-applications (V-25 yeniden başvuru, multipart)."""
+    files = [("documents", d) for d in (documents if documents is not None else [pdf_document()])]
+    return client.post("/expert-applications", data=expert_fields(**changes), files=files or None)
+
+
+def login_admin(client: TestClient, db: Session) -> User:
+    """AS-05 admin (testte doğrudan veritabanına) ile giriş."""
+    admin = make_user(db, ADMIN_EMAIL, role=UserRole.ADMIN)
+    client.cookies.clear()
+    assert login(client, ADMIN_EMAIL).status_code == 200
+    return admin
+
+
+def latest_application(db: Session, email: str = EXPERT_EMAIL) -> ExpertApplication:
+    db.expire_all()
+    user = db.scalars(select(User).where(User.email == email)).one()
+    return db.scalars(
+        select(ExpertApplication)
+        .where(ExpertApplication.user_id == user.id)
+        .order_by(ExpertApplication.id.desc())
+    ).first()
+
+
+def document_count(db: Session) -> int:
+    from fitdenge.models import ApplicationDocument
+
+    db.expire_all()
+    return db.scalar(select(func.count()).select_from(ApplicationDocument)) or 0
+
+
+def stored_files(root: Any) -> list[Any]:
+    """Belge deposundaki dosyalar (yarım kayıt kalmadığını doğrulamak için)."""
+    from pathlib import Path
+
+    base = Path(root)
+    return sorted(p for p in base.rglob("*") if p.is_file()) if base.exists() else []

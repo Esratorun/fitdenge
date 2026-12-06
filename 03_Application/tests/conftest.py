@@ -47,6 +47,7 @@ def settings(tmp_path: Path) -> Settings:
         _env_file=None,
         database_url=sqlite_url(tmp_path / "test.db"),
         log_dir=tmp_path / "logs",
+        upload_dir=tmp_path / "uploads",
         admin_email=TEST_ADMIN_EMAIL,
         admin_password=TEST_ADMIN_PASSWORD,
         demo_password=TEST_DEMO_PASSWORD,

@@ -6,6 +6,9 @@
  * - Korumalı sayfalar GET /me ile oturumu denetler; 401'de giriş ekranına gidilir.
  * - Profil (/profil): boy ve kilo güncelleme (FR-01).
  * - Menü: hedef sayfa, Profil ve Çıkış (FR-02).
+ * - M4 (FR-09, V-04): Diyetisyen / Spor Koçu kaydı uzman alanları ve belgelerle
+ *   multipart/form-data olarak gönderilir. Rol hedef sayfalarından (UI-02) başka bir role ait
+ *   olanı açan kullanıcı kendi hedef sayfasına yönlendirilir (yetki denetimi yine API'dedir).
  * Metinler her zaman textContent ile yazılır; HTML işlenmez (NFR-06).
  */
 (function (FitDenge) {
@@ -17,6 +20,7 @@
     "/basvuru-durumu": "Başvuru durumu",
     "/bekleyen-basvurular": "Bekleyen Başvurular",
   };
+  var EXPERT_ROLES = ["DIETITIAN", "COACH"];
   var ROLE_LABELS = { USER: "Kullanıcı", DIETITIAN: "Diyetisyen", COACH: "Spor Koçu", ADMIN: "Admin" };
 
   function go(path) {
@@ -26,7 +30,10 @@
   function formValues(form) {
     // Boş alanlar gönderilmez; sunucu "Bu alan zorunludur." der (UI-04).
     var values = {};
-    form.querySelectorAll("input[name], select[name]").forEach(function (field) {
+    form.querySelectorAll("input[name], select[name], textarea[name]").forEach(function (field) {
+      if (field.type === "file" || field.closest("[hidden]")) {
+        return; // Dosyalar FormData ile; gizli (seçilmemiş role ait) alanlar gönderilmez.
+      }
       if (field.type === "checkbox") {
         values[field.name] = field.checked;
       } else if (field.value.trim() !== "") {
@@ -116,9 +123,24 @@
     form.elements.weightKg.value = me.weightKg === null ? "" : me.weightKg;
   }
 
+  // FR-09: uzman kaydı alanlar + 1-3 belge (BR-09) ile multipart olarak gönderilir.
+  function expertBody(form, values) {
+    var body = new FormData();
+    Object.keys(values).forEach(function (name) {
+      body.append(name, String(values[name]));
+    });
+    Array.prototype.forEach.call(form.elements.documents.files, function (file) {
+      body.append("documents", file, file.name);
+    });
+    return body;
+  }
+
   function initRegister() {
-    bindForm(document.getElementById("kayit-formu"), async function (values) {
-      var me = await FitDenge.apiRequest("POST", "/auth/register", values);
+    var form = document.getElementById("kayit-formu");
+    bindForm(form, async function (values) {
+      var expert = EXPERT_ROLES.indexOf(values.role) !== -1;
+      var body = expert ? expertBody(form, values) : values;
+      var me = await FitDenge.apiRequest("POST", "/auth/register", body);
       go(me.homePath);
     });
   }
@@ -144,6 +166,14 @@
     });
   }
 
+  // Rol hedef sayfası (UI-02) yalnızca kendi rolüne; yeniden başvuru (V-25) yalnızca uzmana.
+  function allowedFor(me, path) {
+    if (HOME_LABELS[path]) {
+      return path === me.homePath;
+    }
+    return path !== "/yeniden-basvuru" || EXPERT_ROLES.indexOf(me.role) !== -1;
+  }
+
   async function init() {
     var page = document.body.getAttribute("data-page");
     var me = await loadMe();
@@ -158,6 +188,10 @@
     }
     if (!me && !publicPage) {
       go("/giris"); // Oturumsuz kullanıcı korumalı sayfayı göremez (NFR-05).
+      return;
+    }
+    if (me && !allowedFor(me, window.location.pathname)) {
+      go(me.homePath); // V-04, UI-02: başka role ait sayfa yerine kendi hedef sayfası.
       return;
     }
     renderNav(me);

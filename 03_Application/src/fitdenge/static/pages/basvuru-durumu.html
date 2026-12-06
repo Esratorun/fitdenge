@@ -7,7 +7,7 @@
   <title>Başvuru durumu – FitDenge</title>
   <link rel="stylesheet" href="/static/css/app.css">
 </head>
-<body data-page="korumali">
+<body data-page="korumali" data-uzman="basvuru-durumu">
   <header class="app-header">
     <div class="container app-header__inner">
       <a class="brand" href="/">FitDenge</a>
@@ -16,10 +16,25 @@
   </header>
 
   <main class="container app-main" id="app-main">
-    <section class="card">
+    <section class="card card--narrow">
       <h1>Başvuru durumu</h1>
-      <!-- UI-02 hedef sayfası; içerik ilgili modülde eklenecek. -->
-      <p>Uzman başvurunuzun durumu uzman doğrulama modülüyle burada gösterilecek.</p>
+      <!-- V-04, UC-03: bekleyen veya reddedilmiş uzmanın hedef sayfası. AC-06.1 "Başvurunuz
+           incelemede"; UC-03 4a ret gerekçesi ve yeniden başvuru tarihi; BR-07 / AC-06.3 engel
+           nedeni; V-25 "Yeniden başvur" bağlantısı yalnızca koşullar sağlanınca görünür. -->
+      <p class="form-error" id="durum-hata" role="alert" hidden></p>
+      <p class="status-message" id="durum-mesaji" role="status"></p>
+      <dl class="profile-list" id="durum-bilgileri" hidden>
+        <dt>Durum</dt><dd data-durum="status">–</dd>
+        <dt>Başvuru tarihi</dt><dd data-durum="submittedAt">–</dd>
+        <dt>Karar tarihi</dt><dd data-durum="decidedAt">–</dd>
+        <dt>Ret gerekçesi</dt><dd data-durum="rejectionReason">–</dd>
+        <dt>Yeniden başvuru</dt><dd data-durum="reapplyDate">–</dd>
+        <dt>Başvuru hakkı</dt><dd data-durum="applicationCount">–</dd>
+      </dl>
+      <p class="notice" id="yeniden-engel" hidden></p>
+      <p id="yeniden-baglanti" hidden>
+        <a class="button" href="/yeniden-basvuru">Yeniden başvur</a>
+      </p>
     </section>
   </main>
 
@@ -29,5 +44,6 @@
 
   <script src="/static/js/api.js"></script>
   <script src="/static/js/hesap.js"></script>
+  <script src="/static/js/uzman.js"></script>
 </body>
 </html>

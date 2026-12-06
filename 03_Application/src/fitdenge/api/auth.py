@@ -5,31 +5,47 @@
 * ``POST /auth/login``: FR-02 girişi; hatada alan belirtmeyen genel mesaj (AC-01.4).
 * ``POST /auth/logout``: FR-02 çıkışı; sunucu oturumu silinir, çerez temizlenir.
 
-Uzman kaydı (FR-09: uzmanlık açıklaması, özgeçmiş, ücret, belgeler; BR-07, BR-09) M4
-kapsamındadır ve henüz yoktur. Diyetisyen / Spor Koçu rolüyle gelen istek, ortak FR-01
-kuralları (V-06: 18 yaş, KVKK) geçtikten sonra açık bir mesajla 400 ile reddedilir; M4
-uzman kaydını aynı ortak servisle ekleyecektir.
+Uzman kaydı (M4, FR-09, BR-09, V-06): Diyetisyen / Spor Koçu rolüyle gövde
+``multipart/form-data`` olarak gönderilir; FR-01 alanlarına ek olarak ``specialtyDescription``,
+``bio``, ``monthlyFee`` ve 1-3 ``documents`` dosyası. Kullanıcı rolü JSON (veya form) gönderir.
+Ortak kurallar ``services.registration``, uzman kuralları ``services.experts``. Hesap, uzman
+profili, PENDING başvuru ve belgeler tek transaction'da oluşur; hata olursa hiçbiri kalmaz.
 """
 
+import json
+from datetime import date, datetime
 from typing import Any
 
-from fastapi import APIRouter, Body, Depends, Request, Response, status
+from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+from starlette.datastructures import UploadFile
 
 from fitdenge.api.deps import current_session
 from fitdenge.api.schemas import LoginData, MeResponse, me_response
 from fitdenge.core.clock import Clock, get_clock, today
 from fitdenge.core.errors import ValidationAppError
 from fitdenge.db import get_db
-from fitdenge.models import EXPERT_ROLES, UserSession
+from fitdenge.models import EXPERT_ROLES, User, UserSession
 from fitdenge.services.auth import (
     SESSION_COOKIE,
     authenticate,
     close_session,
     open_session,
 )
+from fitdenge.services.experts import (
+    DocumentStore,
+    DocumentUpload,
+    ExpertRegistrationData,
+    UploadLike,
+    commit_or_discard,
+    create_application,
+    save_profile,
+    validate_application,
+)
 from fitdenge.services.registration import (
+    RegistrationData,
     create_user,
     email_taken_error,
     ensure_email_available,
@@ -38,9 +54,9 @@ from fitdenge.services.registration import (
 
 router = APIRouter(prefix="/auth", tags=["kimlik"])
 
-EXPERT_REGISTRATION_CLOSED = (
-    "Diyetisyen ve Spor Koçu kaydı henüz açılmadı; şimdilik Kullanıcı rolüyle kaydolabilirsiniz"
-)
+INVALID_JSON_MESSAGE = "Geçersiz JSON gövdesi."
+DOCUMENTS_FIELD = "documents"
+FORM_CONTENT_TYPES = ("multipart/form-data", "application/x-www-form-urlencoded")
 
 
 def cookie_secure(request: Request) -> bool:
@@ -57,34 +73,95 @@ def set_session_cookie(response: Response, token: str, *, secure: bool) -> None:
     )
 
 
-@router.post("/register", status_code=status.HTTP_201_CREATED)
-def register(
+async def read_body(request: Request) -> tuple[Any, list[UploadLike]]:
+    """Kayıt gövdesi: form (``multipart/form-data``: alanlar + ``documents`` dosyaları) veya JSON.
+
+    Bozuk JSON, FastAPI'nin gövde hatasıyla aynı biçimde ``body`` alanına bağlanır (NFR-06).
+    """
+    if request.headers.get("content-type", "").startswith(FORM_CONTENT_TYPES):
+        form = await request.form()
+        fields = {k: v for k, v in form.multi_items() if not isinstance(v, UploadFile)}
+        files: list[UploadLike] = [
+            v for k, v in form.multi_items() if isinstance(v, UploadFile) and k == DOCUMENTS_FIELD
+        ]
+        return fields, files
+    try:
+        return await request.json(), []
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        raise ValidationAppError(field_errors={"body": INVALID_JSON_MESSAGE}) from None
+
+
+def is_expert_payload(payload: Any) -> bool:
+    """FR-09: Diyetisyen / Spor Koçu rolü uzman alanlarıyla doğrulanır."""
+    return isinstance(payload, dict) and payload.get("role") in {r.value for r in EXPERT_ROLES}
+
+
+def validate_register_body(
+    payload: Any, files: list[UploadLike], *, on: date
+) -> tuple[RegistrationData, list[DocumentUpload]]:
+    """FR-01 / FR-09 doğrulaması; uzman olmayan kayıtta belge kabul edilmez (NFR-06)."""
+    if is_expert_payload(payload):
+        return validate_application(payload, files, today=on, model=ExpertRegistrationData)
+    data = validate_registration(payload, today=on)
+    if files:
+        raise ValidationAppError(field_errors={DOCUMENTS_FIELD: "Bu alan kabul edilmiyor."})
+    return data, []
+
+
+def create_account(
+    db: Session,
+    data: RegistrationData,
+    documents: list[DocumentUpload],
+    store: DocumentStore,
+    *,
+    now: datetime,
+) -> User:
+    """Hesap; uzmansa profil, PENDING başvuru ve belgeler (tek transaction, FR-09)."""
+    user = create_user(db, data, now=now)
+    if isinstance(data, ExpertRegistrationData):
+        save_profile(db, user, data)
+        create_application(db, user, documents, store, now=now)
+    return user
+
+
+def register_sync(
     request: Request,
     response: Response,
-    payload: Any = Body(...),
-    db: Session = Depends(get_db),
-    clock: Clock = Depends(get_clock),
+    payload: Any,
+    files: list[UploadLike],
+    db: Session,
+    clock: Clock,
 ) -> MeResponse:
-    """FR-01 kaydı. Geçersiz alan 400 (NFR-06), kayıtlı e-posta 409 (AC-01.2, V-11)."""
-    data = validate_registration(payload, today=today(clock))
-    if data.role in EXPERT_ROLES:
-        raise ValidationAppError(
-            EXPERT_REGISTRATION_CLOSED,
-            code="EXPERT_REGISTRATION_CLOSED",
-            field_errors={"role": EXPERT_REGISTRATION_CLOSED},
-        )
+    data, documents = validate_register_body(payload, files, on=today(clock))
     ensure_email_available(db, data.email)
     now = clock.now()
+    store = DocumentStore(request.app.state.settings.upload_dir)
     try:
-        user = create_user(db, data, now=now)
+        user = create_account(db, data, documents, store, now=now)
         token = open_session(db, user, now=now)
-        db.commit()
+        commit_or_discard(db, store)
     except IntegrityError:
         # Aynı e-postayla eşzamanlı iki kayıt: benzersizlik veritabanında korunur (V-16).
         db.rollback()
+        store.discard()
         raise email_taken_error() from None
     set_session_cookie(response, token, secure=cookie_secure(request))
     return me_response(db, user)
+
+
+@router.post("/register", status_code=status.HTTP_201_CREATED)
+async def register(
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+    clock: Clock = Depends(get_clock),
+) -> MeResponse:
+    """FR-01 / FR-09 kaydı. Geçersiz alan 400 (NFR-06), belge boyutu 413 (AC-06.2, V-10),
+    kayıtlı e-posta 409 (AC-01.2, V-11). Uzman kaydında yanıt ``homePath`` Başvuru durumu
+    (V-04) olur ve orada "Başvurunuz incelemede" gösterilir (AC-06.1)."""
+    payload, files = await read_body(request)
+    # Parola özeti (bcrypt) ve veritabanı işi olay döngüsünü bloklamasın.
+    return await run_in_threadpool(register_sync, request, response, payload, files, db, clock)
 
 
 @router.post("/login")

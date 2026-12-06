@@ -227,6 +227,20 @@
     };
   }
 
+  // Tahmin isteği yalnızca bu alanların mesajlarını yönetir (BUG-002).
+  var ESTIMATE_FIELDS = ["workoutType", "durationMin"];
+
+  function showEstimateError(form, hint, error) {
+    var fieldErrors = (error && error.fieldErrors) || {};
+    var shown = ESTIMATE_FIELDS.filter(function (name) {
+      return fieldErrors[name] && FitDenge.showFieldError(form, name, fieldErrors[name]);
+    });
+    if (!shown.length) {
+      // Alan dışı hata (ör. ağ) formun genel mesajına değil öneri satırına yazılır.
+      hint.textContent = error && error.message ? error.message : "Beklenmeyen bir hata oluştu.";
+    }
+  }
+
   function bindEstimate(form, editingId) {
     var hint = byId("oneri");
     var kcal = form.elements.burnedKcal;
@@ -236,7 +250,9 @@
     });
     var update = debounce(async function () {
       var duration = form.elements.durationMin.value.trim();
-      FitDenge.clearFieldErrors(form);
+      // BUG-002 (UI-04): yalnızca tahminin kendi alanları temizlenir; gönderimden gelen kalori
+      // ve tarih hataları alanlarının yanında kalır.
+      FitDenge.clearFieldErrors(form, ESTIMATE_FIELDS);
       hint.textContent = "";
       if (duration === "") {
         return;
@@ -253,7 +269,7 @@
         }
       } catch (error) {
         if (!goLogin(error)) {
-          FitDenge.showApiError(form, error); // AC-05.3: süre hatası alanın yanında.
+          showEstimateError(form, hint, error); // AC-05.3: süre hatası alanın yanında.
         }
       }
     });

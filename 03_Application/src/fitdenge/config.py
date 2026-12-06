@@ -43,6 +43,8 @@ class Settings(BaseSettings):
     # Model "minimal" düşünme düzeyini desteklemelidir (gemini_recognizer.config).
     ai_model: str = "gemini-3.5-flash-lite"
     log_dir: Path = APP_DIR / "logs"
+    # FR-09, BR-09: uzman belgelerinin dosya deposu (SRS 2.1). Klasör depoya eklenmez (.gitignore).
+    upload_dir: Path = APP_DIR / "uploads"
     log_level: str = "INFO"
     # AS-05: seed ile oluşturulan admin hesabı.
     admin_email: str | None = None

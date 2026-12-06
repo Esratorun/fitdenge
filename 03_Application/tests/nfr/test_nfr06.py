@@ -1,10 +1,11 @@
 """NFR-06 API'ye doğrudan istek – TC-N-18 (Test_Design §7).
 
 M1 (kayıt, giriş, profil), M2 (besin arama, hesap önizlemesi, öğün kaydı, fotoğraf tanıma) ve
-M3 (su hedefi, su kaydı, egzersiz, kalori önerisi, enerji dengesi) uç noktaları için tür
-hatası, eksik alan, fazladan alan ve bozuk JSON; her biri R-400 ({code, message, fieldErrors}),
-hiçbiri 500 değil ve kayıt oluşmaz. Diğer modüllerin FR girdileri, uç noktaları eklendikçe
-``CASES`` listesine eklenecektir.
+M3 (su hedefi, su kaydı, egzersiz, kalori önerisi, enerji dengesi) ve M4 (uzman kaydı,
+yeniden başvuru, aylık ücret, onay/ret) uç noktaları için tür hatası, eksik alan, fazladan alan
+ve bozuk JSON; her biri R-400 ({code, message, fieldErrors}), hiçbiri 500 değil ve kayıt
+oluşmaz. TC-N-18 kısmi – kalan kısım M5, M6, M7: diğer modüllerin FR girdileri, uç noktaları
+eklendikçe ``CASES`` / ``M4_CASES`` gibi listelere eklenecektir.
 """
 
 from typing import Any
@@ -155,3 +156,165 @@ def test_tc_n_18_api_ye_dogrudan_istek_tum(
     assert user_count(db_session) == users_before
     assert meal_item_count(db_session) == meals_before
     assert (water_log_count(db_session), workout_count(db_session)) == tracking_before
+
+
+# --- M4 (FR-09, FR-10, V-25, V-26): uzman kaydı multipart, diğerleri JSON ----------------
+def _expert_form(**changes: Any) -> dict[str, str]:
+    from tests.factories import expert_registration
+
+    return expert_registration(**changes)
+
+
+_NO_BIO = {k: v for k, v in _expert_form().items() if k != "bio"}
+
+# (ad, oturum: None/"uzman"/"admin", yöntem, adres, gövde, beklenen alan)
+#   gövde: ("form", alanlar) = multipart + 1 PDF; dict = JSON; bytes = bozuk JSON
+M4_CASES: list[tuple[str, str | None, str, str, Any, str]] = [
+    (
+        "uzman_kayit_ucret_metin",
+        None,
+        "POST",
+        "/auth/register",
+        ("form", _expert_form(monthlyFee="yedi yüz")),
+        "monthlyFee",
+    ),
+    (
+        "uzman_kayit_ucret_virgul",
+        None,
+        "POST",
+        "/auth/register",
+        ("form", _expert_form(monthlyFee="750,50")),
+        "monthlyFee",
+    ),
+    ("uzman_kayit_eksik_alan", None, "POST", "/auth/register", ("form", _NO_BIO), "bio"),
+    (
+        "uzman_kayit_fazladan_alan",
+        None,
+        "POST",
+        "/auth/register",
+        ("form", _expert_form(status="APPROVED")),
+        "status",
+    ),
+    (
+        "uzman_kayit_boy_metin",
+        None,
+        "POST",
+        "/auth/register",
+        ("form", _expert_form(heightCm="abc")),
+        "heightCm",
+    ),
+    (
+        "uzman_kayit_json_belgesiz",
+        None,
+        "POST",
+        "/auth/register",
+        {
+            **registration(role="DIETITIAN"),
+            "specialtyDescription": "a",
+            "bio": "b" * 60,
+            "monthlyFee": "750",
+        },
+        "documents",
+    ),
+    (
+        "yeniden_basvuru_ucret_metin",
+        "uzman",
+        "POST",
+        "/expert-applications",
+        ("form", {"specialtyDescription": "a", "bio": "b" * 60, "monthlyFee": "x"}),
+        "monthlyFee",
+    ),
+    (
+        "yeniden_basvuru_fazladan",
+        "uzman",
+        "POST",
+        "/expert-applications",
+        (
+            "form",
+            {"specialtyDescription": "a", "bio": "b" * 60, "monthlyFee": "750", "userId": "2"},
+        ),
+        "userId",
+    ),
+    ("yeniden_basvuru_bozuk_json", "uzman", "POST", "/expert-applications", _BROKEN, "body"),
+    ("ucret_metin", "uzman", "PUT", "/me/monthly-fee", {"monthlyFee": "abc"}, "monthlyFee"),
+    ("ucret_eksik", "uzman", "PUT", "/me/monthly-fee", {}, "monthlyFee"),
+    (
+        "ucret_fazladan",
+        "uzman",
+        "PUT",
+        "/me/monthly-fee",
+        {"monthlyFee": "500", "userId": 2},
+        "userId",
+    ),
+    ("ucret_bozuk_json", "uzman", "PUT", "/me/monthly-fee", _BROKEN, "body"),
+    (
+        "ret_gerekce_sayi",
+        "admin",
+        "POST",
+        "/admin/applications/1/reject",
+        {"reason": 123},
+        "reason",
+    ),
+    (
+        "ret_fazladan",
+        "admin",
+        "POST",
+        "/admin/applications/1/reject",
+        {"reason": "Belge okunaklı değil.", "status": "APPROVED"},
+        "status",
+    ),
+    ("ret_bozuk_json", "admin", "POST", "/admin/applications/1/reject", _BROKEN, "body"),
+    ("onay_id_metin", "admin", "POST", "/admin/applications/abc/approve", None, "application_id"),
+    ("belge_id_metin", "admin", "GET", "/admin/applications/1/documents/x", None, "document_id"),
+]
+
+
+def _m4_send(client: TestClient, method: str, path: str, body: Any) -> Response:
+    from tests.factories import pdf_document
+
+    if isinstance(body, tuple):
+        return client.request(method, path, data=body[1], files=[("documents", pdf_document())])
+    return _send(client, method, path, body)
+
+
+def _m4_session(client: TestClient, db_session: Session, who: str | None) -> None:
+    from tests.factories import login_admin, register_expert
+
+    if who is None:
+        return
+    assert register_expert(client).status_code == 201  # başvuru id 1 (PENDING)
+    if who == "admin":
+        login_admin(client, db_session)
+
+
+@pytest.mark.parametrize(
+    ("who", "method", "path", "body", "field"),
+    [case[1:] for case in M4_CASES],
+    ids=[case[0] for case in M4_CASES],
+)
+def test_tc_n_18_m4_uzman_girdileri(
+    client: TestClient,
+    db_session: Session,
+    who: str | None,
+    method: str,
+    path: str,
+    body: Any,
+    field: str,
+) -> None:
+    from fitdenge.models import ApplicationStatus
+    from tests.factories import application_count, document_count
+
+    _m4_session(client, db_session, who)
+    before = (user_count(db_session), application_count(db_session), document_count(db_session))
+    response = _m4_send(client, method, path, body)
+    assert response.status_code == 400
+    payload = response.json()
+    assert set(payload) == {"code", "message", "fieldErrors"}
+    assert payload["code"] == "VALIDATION_ERROR"
+    assert field in payload["fieldErrors"]
+    after = (user_count(db_session), application_count(db_session), document_count(db_session))
+    assert after == before
+    if who is not None:
+        from tests.factories import latest_application
+
+        assert latest_application(db_session).status == ApplicationStatus.PENDING

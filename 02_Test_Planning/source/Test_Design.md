@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Sürüm | v1.8 – 05.12.2026 (V-22, V-23, V-24 eklendi; M3'te TC-I-22 ve TC-N-12 tamamlandı, TC-N-23 kalan kısmı M5, M7; §0.5); v1.7 – 05.12.2026 (TC-I-22, TC-I-58, TC-N-12, TC-N-23 kısmi işaretlendi, §0.5; PR #5 onay notu 3); v1.6 – 05.12.2026 (§7.1 AI ölçüm kuralı: servis hatası tekrar denenmez, isabetsiz / hedefi karşılamayan sayılır – TC-N-02, TC-N-04, TC-N-05; PR #5 onay notu 2); v1.5 – 05.12.2026 (V-20, V-21 eklendi; PR #3 onay notları 1–2); v1.4 – 05.12.2026 (V-17..V-19 eklendi; TC-U-113 eklendi; TC-I-01, TC-I-13, TC-I-14, TC-S-01 V-18/V-19'a göre güncellendi; TC-N-17 beklenen sonucu tasarıma göre güncellendi; TC-I-51/52 kısmi işaretlendi; PR #3 kararları); v1.3 – 04.12.2026 (V-16 eklendi; TC-I-05 V-16'ya göre güncellendi; PR #2 incelemesi); v1.2 – 03.12.2026 (V-14, V-15 eklendi; TC-S-08 V-15'e göre güncellendi; §9 dışlama yeri `pyproject.toml`); v1.1 – 03.12.2026 (V-07..V-13 eklendi); v1.0 – 03.12.2026 ilk sürüm |
+| Sürüm | v1.10 – 06.12.2026 (V-25..V-29 eklendi, §8; M4'te TC-I-51, TC-I-52 tamamlandı; TC-I-48, TC-I-49 kısmi – kalan kısım M5; TC-I-58 kalan kısım M7; TC-N-18 kalan kısım M5, M6, M7; §0.5); v1.9 – 06.12.2026 (TC-N-08 ve TC-N-18 kısmi işaretlendi, §0.5; PR #7 onay notu 2); v1.8 – 05.12.2026 (V-22, V-23, V-24 eklendi; M3'te TC-I-22 ve TC-N-12 tamamlandı, TC-N-23 kalan kısmı M5, M7; §0.5); v1.7 – 05.12.2026 (TC-I-22, TC-I-58, TC-N-12, TC-N-23 kısmi işaretlendi, §0.5; PR #5 onay notu 3); v1.6 – 05.12.2026 (§7.1 AI ölçüm kuralı: servis hatası tekrar denenmez, isabetsiz / hedefi karşılamayan sayılır – TC-N-02, TC-N-04, TC-N-05; PR #5 onay notu 2); v1.5 – 05.12.2026 (V-20, V-21 eklendi; PR #3 onay notları 1–2); v1.4 – 05.12.2026 (V-17..V-19 eklendi; TC-U-113 eklendi; TC-I-01, TC-I-13, TC-I-14, TC-S-01 V-18/V-19'a göre güncellendi; TC-N-17 beklenen sonucu tasarıma göre güncellendi; TC-I-51/52 kısmi işaretlendi; PR #3 kararları); v1.3 – 04.12.2026 (V-16 eklendi; TC-I-05 V-16'ya göre güncellendi; PR #2 incelemesi); v1.2 – 03.12.2026 (V-14, V-15 eklendi; TC-S-08 V-15'e göre güncellendi; §9 dışlama yeri `pyproject.toml`); v1.1 – 03.12.2026 (V-07..V-13 eklendi); v1.0 – 03.12.2026 ilk sürüm |
 | Hazırlayanlar | Esra Torun, Hülya Cerit |
 | Dayanak | SRS v1.0, User Stories v1.0, Use Case Specifications v1.0, Project Vision v1.0 |
 | Üst belge | Software_Test_Plan.md (STP) |
@@ -61,7 +61,11 @@ aynı test fonksiyonuna eklenerek tamamlanır. Tamamlanana kadar beklenen sonuç
 hangi kısmın otomatikleştirildiğini ve kalan kısmın hangi modülde ekleneceğini gösterir
 (kaynak: `tc_source.PARTIAL`). Kısmi TC'ler: TC-I-51, TC-I-52, TC-I-58, TC-N-23 (v1.7, PR #5
 onay notu 3). Kalan kısım eklendiğinde işaret kaldırılır: TC-I-22 ve TC-N-12 M3'te tamamlandı;
-TC-N-23'ün M3 kısmı (su, egzersiz) eklendi, kalan kısım M5, M7 (v1.8).
+TC-N-23'ün M3 kısmı (su, egzersiz) eklendi, kalan kısım M5, M7 (v1.8). TC-N-08 (kalan kısım M5,
+M7) ve TC-N-18 (kalan kısım M4, M5, M6, M7) kısmi işaretlendi (v1.9, PR #7 onay notu 2). M4'te
+TC-I-51 ve TC-I-52 tamamlandı; TC-I-58'in belge kısmı ve TC-N-18'in M4 girdileri eklendi (kalan
+kısım sırasıyla M7 ve M5, M6, M7); TC-I-48 ve TC-I-49 uzman listesi (FR-11) M5'te geldiği için
+kısmi işaretlendi (kalan kısım M5) (v1.10).
 
 ---
 
@@ -454,13 +458,13 @@ stateDiagram-v2
 
 | Test ID | Girdi / koşul | Beklenen sonuç | +/− | İzlenen ID |
 |---|---|---|---|---|
-| TC-I-48 | Uzman kaydı (2 MB PDF, 120 karakter özgeçmiş, 750 TL) | PENDING; "Başvurunuz incelemede"; uzman listede yok | + | FR-09, BR-02, AC-06.1 |
-| TC-I-49 | Admin PENDING başvuruyu onaylar | APPROVED; "Onaylı Uzman" rozeti; uzman listede | + | FR-10, BR-02, AC-07.1 |
+| TC-I-48 | Uzman kaydı (2 MB PDF, 120 karakter özgeçmiş, 750 TL) | PENDING; "Başvurunuz incelemede"; uzman listede yok (kısmi – kalan kısım M5) | + | FR-09, BR-02, AC-06.1 |
+| TC-I-49 | Admin PENDING başvuruyu onaylar | APPROVED; "Onaylı Uzman" rozeti; uzman listede (kısmi – kalan kısım M5) | + | FR-10, BR-02, AC-07.1 |
 | TC-I-50 | Admin PENDING başvuruyu 10 karakter gerekçeyle reddeder | REJECTED; uzman gerekçeyi ve ret + 7 gün tarihini görür | + | FR-10, UC-03 4a, V-04 |
 | TC-U-96 | APPROVED başvuruya reddet ve tekrar onayla | Ret, 409; durum APPROVED kalır | − | FR-10, SRS 6.3, V-11 |
 | TC-U-97 | REJECTED başvuruya doğrudan onayla | Ret, 409; durum REJECTED kalır | − | FR-10, SRS 6.3, V-11 |
-| TC-I-51 | PENDING uzman giriş yapar | "Başvuru durumu" ekranı; uzman sayfaları (ör. Danışanlarım) 403 (kısmi – kalan kısım M4) | − | FR-09, UI-02, V-04 |
-| TC-I-52 | REJECTED uzman giriş yapar | "Başvuru durumu" ekranında gerekçe ve yeniden başvuru tarihi; uzman sayfaları 403 (kısmi – kalan kısım M4) | − | FR-09, UI-02, V-04 |
+| TC-I-51 | PENDING uzman giriş yapar | "Başvuru durumu" ekranı; uzman sayfaları (ör. Danışanlarım) 403 | − | FR-09, UI-02, V-04 |
+| TC-I-52 | REJECTED uzman giriş yapar | "Başvuru durumu" ekranında gerekçe ve yeniden başvuru tarihi; uzman sayfaları 403 | − | FR-09, UI-02, V-04 |
 
 TC-I-51 ve TC-I-52 kısmidir – kalan kısım M4. M1'de (PR #3) yalnızca yönlendirme kısmı
 otomatikleştirilmiştir: giriş yanıtındaki ana sayfa "Başvuru durumu" (`/basvuru-durumu`)
@@ -540,7 +544,7 @@ servisi mock'tur.
 | TC-I-57 | Uzmanın 19 aktif danışanı var; iki kullanıcı aynı anda son kontenjana abone olur | Yalnızca biri 2xx, diğeri 409; aktif sayı 20'yi aşmaz | − | BR-04, NFR-08, UC-04 5b |
 | TC-U-105 | 100 g değeri 8.1, miktar 50 g → 4.05 | 4.1 (half-up); float ile 4.0 çıkardı | − | BR-12 |
 | TC-U-106 | 100 g değeri 0.3, miktar 150 g → 0.45 | 0.5 | − | BR-12 |
-| TC-I-58 | `.jpg` uzantılı ama içeriği PDF/EXE olan fotoğraf, belge ve gönderi görseli | Ret (içerik kontrolü); servis çağrılmaz; dosya saklanmaz (kısmi – kalan kısım M4, M7) | − | NFR-06, FR-04, FR-09, FR-17, BR-09 |
+| TC-I-58 | `.jpg` uzantılı ama içeriği PDF/EXE olan fotoğraf, belge ve gönderi görseli | Ret (içerik kontrolü); servis çağrılmaz; dosya saklanmaz (kısmi – kalan kısım M7) | − | NFR-06, FR-04, FR-09, FR-17, BR-09 |
 | TC-U-107 | Saat 23:59:59 → 00:00:00 (Europe/Istanbul) geçişinde "bugün" ve BR-08 | Gün değişimi İstanbul saatine göre; UTC tarihine göre değil (ör. 08.12 00:30 TR = 07.12 21:30 UTC → bugün 08.12) | − | BR-08, FR-08, AS-05 |
 | TC-U-108 | BR-01 yaş hesabı 08.12 00:30 İstanbul (UTC'de hâlâ 07.12) | Doğum 08.12.2008 kabul edilir (İstanbul tarihi esas) | − | BR-01, AS-05 |
 | TC-U-109 | BR-06 hesabı: başlangıç ve iptal farklı saat dilimi gösterimiyle (UTC ve +03:00) gelir | Süre farkı mutlak zamandan hesaplanır; 72:00 sınırı kaymaz | − | BR-06, AS-05, V-01 |
@@ -576,7 +580,7 @@ Gerekçeler:
 | TC-N-05 | 50 fotoğraflık etiketli set (≥ 20 farklı besin, tümü veritabanında) | Doğru besin ilk 3 aday arasında ≥ %70. Ölçüm kuralı (§7.1): servis hatası (503/504) tekrar denenmez, isabetsiz sayılır ve ayrıca raporlanır | + | NFR-03, BG-02 |
 | TC-N-06 | Kayıt sonrası veritabanında users tablosu incelenir | Düz metin şifre yok; bcrypt cost ≥ 10 veya Argon2 hash | + | NFR-04, BG-07 |
 | TC-N-07 | Şifre saklama kodunun incelemesi | Hash fonksiyonu ve parametreleri kodda doğrulanır; şifre log'a yazılmaz | + | NFR-04 |
-| TC-N-08 | Oturumsuz istek: GET /me, /meal-items, /experts, /posts | 401 | − | NFR-05, FR-02 |
+| TC-N-08 | Oturumsuz istek: GET /me, /meal-items, /experts, /posts | 401 (kısmi – kalan kısım M5, M7) | − | NFR-05, FR-02 |
 | TC-N-09 | Çıkış yapılmış oturumun token'ıyla istek | 401 | − | NFR-05, FR-02 |
 | TC-N-10 | Kullanıcı rolüyle POST /admin/applications/{id}/approve | 403; başvuru durumu değişmez | − | NFR-05, FR-10, AC-07.3 |
 | TC-N-11 | Uzman rolüyle GET /admin/applications | 403 | − | NFR-05, FR-10 |
@@ -586,7 +590,7 @@ Gerekçeler:
 | TC-N-15 | Danışan rolüyle PUT /rooms/{id}/program | 403 | − | NFR-05, FR-14, BR-02 |
 | TC-N-16 | Kullanıcı başkasının gönderisini siler | 403 | − | NFR-05, FR-17 |
 | TC-N-17 | Kullanıcı başkasının profilini PUT /me ile değil, ID manipülasyonuyla değiştirmeye çalışır | Profil yalnızca /me üzerinden, oturum sahibine ait olarak güncellenir; gövdeye başka kullanıcının id'si eklenirse istek 400 ile reddedilir (V-07) ve diğer kullanıcının verisi değişmez. | − | NFR-05, FR-01, V-07 |
-| TC-N-18 | API'ye doğrudan istek: tüm FR girdileri için tür hatası (sayı yerine metin, eksik alan, fazladan alan, JSON bozuk) | Her biri R-400; hiçbiri 500 değil | − | NFR-06 |
+| TC-N-18 | API'ye doğrudan istek: tüm FR girdileri için tür hatası (sayı yerine metin, eksik alan, fazladan alan, JSON bozuk) | Her biri R-400; hiçbiri 500 değil (kısmi – kalan kısım M5, M6, M7) | − | NFR-06 |
 | TC-N-19 | 5 katılımcı (UAT grubundan 2, ekip dışından 3); görevler: metinle öğün ekleme, uzmana abone olma, gönderi paylaşma | ≥ 4/5 katılımcı üç görevi yardımsız tamamlar; her görev ≤ 3 dk; tamamlama, süre, hata, geri bildirim kaydedilir | + | NFR-07, BG-01 |
 | TC-N-20 | Veri girilir, sunucu süreci durdurulup yeniden başlatılır | Tüm kayıtlar (kullanıcı, öğün, abonelik, oda, gönderi) korunur | + | NFR-08 |
 | TC-N-21 | Abonelik oluşturma sırasında oda oluşturma adımına hata enjekte edilir | Abonelik de geri alınır; yarım kayıt yok; genel hata mesajı | − | NFR-08, FR-12, FR-13, UC-04 6a |
@@ -675,6 +679,11 @@ retest edilir ve regresyon yürütülür.
 | V-22 | FR-06 | Su hedefi henüz belirlenmemişken tek dokunuşla su kaydı yapılır; ilerleme yüzdesi hesaplanmaz ve gösterilmez, yerine "Su hedefinizi belirleyin" ipucu gösterilir. | FR-06 ilerleme yüzdesini günlük hedefe göre tanımlar; hedef yokken yüzde tanımsızdır. Tek dokunuşla kayıt hedefe bağlanmamıştır (05.12.2026 kullanıcı kararı, M3). | §2.4 (ek testler `test_v22_*`: hedef yokken kayıt 250 ml, yüzde boş; arayüz ipucu) |
 | V-23 | FR-08 | "Son 7 gün" listesi, tarih seçicide seçilen günden bağımsız olarak her zaman bugün−6 … bugün aralığını kapsar. | FR-08 seçilen günü yalnızca o günün alınan/yakılan/net değerleri için kullanır; listeyi ayrıca "son 7 gün" olarak tanımlar; UC-02 6a listeyi seçilen tarihe bağlamaz (05.12.2026 kullanıcı kararı, M3). | §5 TC-S-07 (ek test `test_v23_son_7_gun_tarih_secici_dun_iken_bile_bugunu_kapsar`) |
 | V-24 | FR-07 | Mevcut bir egzersiz kaydı düzenlenirken önerilen kalori kaydın saklanan (kayıt anındaki) kilosuyla hesaplanır; tür değişirse MET yeni türün Ek A değeri olur ve saklanır; profil kilosu geçmiş kaydı etkilemez. | FR-07, Requirements Review RR-07 (05.12.2026 kullanıcı kararı, M3). | §2.5, §5 TC-S-03 (ek test `test_v24_duzenlemede_saklanan_kilo_kullanilir`) |
+| V-25 | BR-07, BR-09, FR-09, UC-03 | Reddedilen uzman, BR-07 koşulları sağlandığında (ret + 7 gün dolmuş, toplam başvuru < 3, PENDING başvuru yok) Başvuru durumu sayfasındaki "Yeniden başvur" bağlantısıyla tam bir başvuru gönderir: uzmanlık alanı, özgeçmiş (50-1000), aylık ücret (100-10000) ve 1-3 yeni belge (BR-09). Form önceki değerlerle doldurulur; belgeler yeniden yüklenir. Hesap bilgileri tekrar istenmez. Her başvuru ayrı kayıt olarak kendi 1-3 belgesiyle saklanır; uzmanlık, özgeçmiş ve ücret profilde tutulur ve yeniden başvuruda güncellenir; eski başvurunun bu alanlardaki değerleri saklanmaz. 3 hakka sayılır (ilk başvuru dahil). Koşul sağlanmıyorsa başvuru oluşmaz ve nedeni (yeniden başvurulabilecek tarih veya hakkın bittiği) gösterilir. Profil güncellemesi ve yeni başvuru tek transaction'dadır; ret olursa profil değişmez. | UC-03 ön koşul, normal akış 1, istisnai 2b, alternatif 4a; BR-07; BR-09; AC-06.3; SRS 6.3 (06.12.2026 kullanıcı kararı, M4). | §3.3, §4.2 (ek testler `test_v25_*`: ret + 6 → 409 ve profil değişmez; ret + 7 → yeni PENDING; 3'ten sonra 4. → 409; PENDING varken → 409; 0 ve 4 belge → 400; transaction hatasında profil değişmez) |
+| V-26 | FR-09, BR-02, FR-12 | Uzman, başvuru durumundan bağımsız olarak (PENDING, REJECTED, APPROVED) aylık ücretini profilinden 100-10000 TL aralığında değiştirebilir. Aktif aboneliklere etkisi M5'te FR-12'ye göre (başlangıç ücreti saklanır). | FR-09 bu hakkı durum kısıtı olmadan tanır; BR-02 APPROVED şartını yalnızca listelenme, abone kabul ve program atama için koyar (06.12.2026 kullanıcı kararı, M4). | §2.14 (ek testler `test_v26_*`: 99/100/10000/10001 BVA; PENDING ve APPROVED uzman değiştirebilir; danışan rolü 403) |
+| V-27 | FR-09 | Uzmanlık alanı açıklaması zorunludur ve baştaki/sondaki boşluklar kırpıldıktan sonra 1-100 karakter olmalıdır; yalnızca boşluktan oluşan metin boş sayılır. Özgeçmiş de aynı şekilde kırpılarak sayılır (50-1000 karakter); kırpılmış değerler saklanır. Hata mesajı alanın yanında, Türkçe (UI-04, V-07). | FR-09 alanı kayıtta zorunlu sayar ama uzunluk vermez; 100 sınırı mevcut veritabanı sütunuyla ve V-17 ile tutarlı; boşluk kuralı BR-10 ile aynı mantıkta (06.12.2026 kullanıcı kararı, M4). | §2.14 (ek testler `test_v27_*`: uzmanlık boş, yalnız boşluk → ret; 1 ve 100 → kabul; 101 → ret; özgeçmiş 49/50/1000/1001 ve 60 boşluk) |
+| V-28 | FR-09, FR-12 | Aylık ücret en fazla 2 ondalık basamak (kuruş) kabul eder; 3 veya daha fazla ondalıklı değer yuvarlanmaz, alan hatasıyla reddedilir. Değer Decimal olarak işlenir ve saklanır. Ondalık ayırıcı yalnızca noktadır; virgüllü değer sayı sayılmaz ve reddedilir. Örnekler (API ve form girdisi, noktalı): 99.99 ret, 100 ve 100.00 kabul, 10000.00 kabul, 10000.01 ret, 750.555 ret, sayı olmayan ret. Kayıtta ve profil ücret değişikliğinde (V-26) aynı doğrulama kullanılır. Not: aynı örnekler Türkçe gösterimle 99,99 TL, 100,00 TL, 10.000,00 TL, 10.000,01 TL ve 750,555 TL olarak da yazılabilir; girdi biçimi noktalıdır. | FR-09 aralık verir, hassasiyet vermez; TL kuruşlu, sütun 2 ondalıklı; sessiz yuvarlama girdiyi değiştirir ve FR-12 başlangıç ücretini etkiler (06.12.2026 kullanıcı kararı, M4). | §2.14 (ek testler `test_v28_*`, TC-U-81..TC-U-83) |
+| V-29 | FR-10 | Ret gerekçesi baştaki/sondaki boşluklar kırpıldıktan sonra en az 10 karakter olmalıdır; yalnızca boşluktan oluşan gerekçe boş sayılır. Kırpılmış değer saklanır ve uzmana gösterilir. Kısa veya boş gerekçe "Gerekçe en az 10 karakter olmalı" ile reddedilir; başvuru PENDING kalır. | FR-10 "en az 10 karakter" der, boşluk kuralını vermez; BR-10 ve V-17, V-27 ile aynı mantık; AC-07.2 (06.12.2026 kullanıcı kararı, M4). | §2.15 (ek testler `*_v29_*`: boş, 10 boşluk, 9 → ret; 10 → kabul; "  9 karakter  " → ret) |
 
 ---
 

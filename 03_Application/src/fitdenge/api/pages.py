@@ -3,12 +3,14 @@
 Sayfalar statik HTML'dir; veriyi ``/auth`` ve ``/me`` uç noktalarından alır. Yetki
 denetimi API'dedir (NFR-05); oturumu olmayan kullanıcıyı sayfa betiği giriş ekranına
 gönderir. UI-02 hedef sayfaları (Bugün, Danışanlarım, Başvuru durumu, Bekleyen
-Başvurular) bu adımda yer tutucudur; içerikleri ilgili modüllerde eklenir.
+Başvurular) M1'de yer tutucuydu; içerikleri ilgili modüllerde eklenir.
 KVKK aydınlatma metni sayfası (V-18) oturumdan bağımsız herkese açıktır ve örnek metindir.
 M2: "Bugün" panelinde öğünler ve günlük toplamlar; "Besin Ekle" (metinle arama, FR-03/FR-05)
 ve "Fotoğrafı Tara" (FR-04) ekranları.
 M3: "Bugün" paneline su kartı, egzersiz listesi ve enerji dengesi; "Su Hedefi" ayarı (FR-06),
 "Egzersiz Ekle/Düzenle" (FR-07) ve "Son 7 gün" (FR-08) ekranları.
+M4: kayıtta uzman alanları ve belgeler (FR-09); "Başvuru durumu" ve "Yeniden başvuru" (V-04,
+V-25, BR-07), "Bekleyen Başvurular" (FR-10), "Danışanlarım" (V-04) ve profilde uzman bölümü (V-26).
 """
 
 from collections.abc import Callable
@@ -34,6 +36,7 @@ PAGES = {
     "/su-hedefi": "su-hedefi.html",
     "/egzersiz": "egzersiz.html",
     "/son-7-gun": "son-7-gun.html",
+    "/yeniden-basvuru": "yeniden-basvuru.html",
 }
 
 router = APIRouter(include_in_schema=False)

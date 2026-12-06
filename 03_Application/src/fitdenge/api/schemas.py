@@ -13,7 +13,7 @@ from pydantic.alias_generators import to_camel
 from sqlalchemy.orm import Session
 
 from fitdenge.models import User, UserRole
-from fitdenge.services.auth import home_path
+from fitdenge.services.auth import home_path, is_approved_expert
 from fitdenge.services.registration import ApiModel, HeightCm, WeightKg
 
 
@@ -32,7 +32,8 @@ class ProfileUpdate(ApiModel):
 
 
 class MeResponse(BaseModel):
-    """Oturumdaki kullanıcının profili ve UI-02 hedef sayfası (``homePath``)."""
+    """Oturumdaki kullanıcının profili, UI-02 hedef sayfası (``homePath``) ve onaylı uzman
+    rozeti (``approvedExpert``, FR-10)."""
 
     model_config = ConfigDict(
         alias_generator=to_camel, validate_by_name=True, serialize_by_alias=True
@@ -46,6 +47,8 @@ class MeResponse(BaseModel):
     height_cm: int | None
     weight_kg: Decimal | None
     home_path: str
+    # FR-10, AC-07.1: "Onaylı Uzman" rozeti (BR-02: rol uzman ve son başvuru APPROVED).
+    approved_expert: bool
 
 
 def me_response(session: Session, user: User) -> MeResponse:
@@ -59,4 +62,5 @@ def me_response(session: Session, user: User) -> MeResponse:
         height_cm=user.height_cm,
         weight_kg=user.weight_kg,
         home_path=home_path(session, user),
+        approved_expert=is_approved_expert(session, user),
     )
