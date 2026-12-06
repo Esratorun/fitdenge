@@ -7,7 +7,7 @@
   <title>Özel oda – FitDenge</title>
   <link rel="stylesheet" href="/static/css/app.css">
 </head>
-<body data-page="korumali" data-abonelik="oda">
+<body data-page="korumali" data-oda-sayfasi>
   <header class="app-header">
     <div class="container app-header__inner">
       <a class="brand" href="/">FitDenge</a>
@@ -16,12 +16,12 @@
   </header>
 
   <main class="container app-main" id="app-main">
+    <!-- FR-13..FR-16, UC-05, US-09: yalnızca aboneliğin danışanı ve uzmanı görür (V-31, NFR-05).
+         ACTIVE değilse salt okunur (BR-05, V-41); kullanıcı metinleri HTML olarak işlenmez (NFR-06). -->
     <section class="card">
       <h1>Özel oda</h1>
-      <!-- V-31 (UC-04 adım 7): M6'ya kadar oda özeti; mesajlaşma ve program FR-13..FR-16 ile M6'da.
-           Yalnızca aboneliğin danışanı ve uzmanı görür (NFR-05). ACTIVE değilse salt okunur (BR-05). -->
       <p class="form-error" id="oda-hata" role="alert" hidden></p>
-      <p class="notice" id="oda-uyari" hidden></p>
+      <p class="notice" id="oda-uyari" role="status" hidden></p>
       <dl class="profile-list" id="oda-bilgileri" hidden>
         <dt>Uzman</dt><dd data-oda="expert"></dd>
         <dt>Danışan</dt><dd data-oda="client"></dd>
@@ -31,7 +31,89 @@
         <dt>Aylık ücret</dt><dd data-oda="monthlyFee"></dd>
         <dt>İade tutarı</dt><dd data-oda="refundAmount"></dd>
       </dl>
-      <p class="hint" id="oda-not"></p>
+      <nav class="room-tabs" id="oda-sekmeler" aria-label="Oda bölümleri" hidden>
+        <a href="#sekme-program">Program</a>
+        <a href="#sekme-mesajlar">Mesajlar</a>
+        <a href="#sekme-kayitlar" id="kayitlar-baglantisi" hidden>Danışan kayıtları</a>
+      </nav>
+    </section>
+
+    <!-- FR-14, FR-16, AC-09.1: program gün gün; danışan işaretler, uzman atar/günceller. -->
+    <section class="card" id="sekme-program" hidden>
+      <h2>Program</h2>
+      <p class="form-error" id="program-hata" role="alert" hidden></p>
+      <p class="hint" id="bos-program" hidden>Henüz program atanmadı.</p>
+      <p id="program-ozet"></p>
+      <ol class="program-days" id="program-gunleri"></ol>
+      <button class="button" type="button" id="program-duzenle" hidden>Program Ata</button>
+      <form id="program-formu" class="program-form" novalidate hidden>
+        <div class="form-field">
+          <label for="startDate">Başlangıç tarihi</label>
+          <input type="date" id="startDate" name="startDate">
+        </div>
+        <div class="form-field">
+          <label for="endDate">Bitiş tarihi</label>
+          <input type="date" id="endDate" name="endDate">
+        </div>
+        <button class="button button--secondary" type="button" id="gunleri-olustur">Günleri oluştur</button>
+        <p class="hint">Her güne 1-10 madde yazın; her satır bir maddedir (en fazla 200 karakter).
+          Bugünden önceki günler değiştirilemez.</p>
+        <div class="form-field">
+          <input type="hidden" name="days">
+          <div id="gun-alanlari"></div>
+        </div>
+        <div class="form-actions">
+          <button class="button" type="submit">Kaydet</button>
+          <button class="button button--secondary" type="button" id="program-vazgec">Vazgeç</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- FR-13, FR-15 (AC-09.3): mesajlar zaman sırasıyla; günlük özet kartları ve yanıtları. -->
+    <section class="card" id="sekme-mesajlar" hidden>
+      <h2>Mesajlar</h2>
+      <p class="form-error" id="mesaj-hata" role="alert" hidden></p>
+      <p class="hint" id="bos-mesaj" hidden>Henüz mesaj yok.</p>
+      <ol class="message-list" id="mesaj-listesi"></ol>
+      <form id="mesaj-formu" novalidate hidden>
+        <div class="form-field">
+          <label for="mesaj">Mesaj</label>
+          <textarea id="mesaj" name="body" rows="3" maxlength="1000"></textarea>
+        </div>
+        <button class="button" type="submit">Gönder</button>
+      </form>
+      <form id="ozet-formu" novalidate hidden>
+        <div class="form-field">
+          <label for="ozet-notu">Not (isteğe bağlı)</label>
+          <textarea id="ozet-notu" name="note" rows="2" maxlength="500"></textarea>
+        </div>
+        <button class="button button--secondary" type="submit">Bugünü uzmanıma gönder</button>
+      </form>
+    </section>
+
+    <!-- FR-15, BR-13, AC-09.2: uzman danışan kayıtlarını salt okunur görür. -->
+    <section class="card" id="sekme-kayitlar" hidden>
+      <h2>Danışan kayıtları</h2>
+      <form id="kayit-formu" novalidate>
+        <div class="form-field">
+          <label for="kayit-tarihi">Tarih</label>
+          <input type="date" id="kayit-tarihi" name="date">
+        </div>
+        <button class="button button--secondary" type="submit">Göster</button>
+      </form>
+      <p class="form-error" id="kayit-hata" role="alert" hidden></p>
+      <p class="hint" id="kayit-pencere" hidden></p>
+      <dl class="profile-list" id="kayit-ozet" hidden>
+        <dt>Alınan</dt><dd data-kayit="intake"></dd>
+        <dt>Yakılan</dt><dd data-kayit="burned"></dd>
+        <dt>Net</dt><dd data-kayit="net"></dd>
+        <dt>Su</dt><dd data-kayit="water"></dd>
+        <dt>Uyum</dt><dd data-kayit="adherence"></dd>
+      </dl>
+      <h3 id="kayit-ogun-baslik" hidden>Öğünler</h3>
+      <ul class="plain-list" id="kayit-ogunler"></ul>
+      <h3 id="kayit-egzersiz-baslik" hidden>Egzersizler</h3>
+      <ul class="plain-list" id="kayit-egzersizler"></ul>
     </section>
   </main>
 
@@ -41,6 +123,6 @@
 
   <script src="/static/js/api.js"></script>
   <script src="/static/js/hesap.js"></script>
-  <script src="/static/js/abonelik.js"></script>
+  <script src="/static/js/oda.js"></script>
 </body>
 </html>

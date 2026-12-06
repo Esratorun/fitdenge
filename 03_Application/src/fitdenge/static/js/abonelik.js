@@ -9,7 +9,6 @@
  *   "Kontenjan dolu" görünür (AC-08.2). Başarıda odaya gidilir (UC-04 adım 7).
  * - Aboneliklerim (/aboneliklerim): durum, başlangıç/bitiş, ödenen ücret, iade; ACTIVE abonelikte
  *   onay sorusuyla "İptal et" (BR-06).
- * - Oda (/oda/{id}): oda özeti (V-31); ACTIVE değilse salt okunur uyarısı (BR-05).
  * Kurallar ve mesajlar sunucudadır; tarayıcı yalnızca gösterir. Metinler textContent ile (NFR-06).
  */
 (function (FitDenge) {
@@ -222,27 +221,10 @@
     }
   }
 
-  // ---------------------------------------------------------------- Oda özeti (V-31)
-  async function initRoom() {
-    try {
-      var room = await FitDenge.apiRequest("GET", "/rooms/" + encodeURIComponent(lastSegment()));
-      var s = room.subscription;
-      fill(byId("oda-bilgileri"), "data-oda", subscriptionValues(s));
-      byId("oda-bilgileri").hidden = false;
-      var warning = byId("oda-uyari");
-      warning.textContent = s.readOnly ? room.notice : "";
-      warning.hidden = !s.readOnly; // BR-05: ACTIVE değilse durum açıkça gösterilir.
-      byId("oda-not").textContent = s.readOnly ? "" : room.notice;
-    } catch (error) {
-      showError(byId("oda-hata"), error);
-    }
-  }
-
   var PAGES = {
     uzmanlar: initExperts,
     "uzman-profili": initExpertProfile,
     aboneliklerim: loadSubscriptions,
-    oda: initRoom,
   };
   var init = PAGES[document.body.getAttribute("data-abonelik")];
   if (init) {
