@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <!-- UI-01: mobil uyumlu; 360 px ve 1280 px'te yatay kaydırma yok -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Özel oda – FitDenge</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body data-page="korumali" data-abonelik="oda">
+  <header class="app-header">
+    <div class="container app-header__inner">
+      <a class="brand" href="/">FitDenge</a>
+      <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
+    </div>
+  </header>
+
+  <main class="container app-main" id="app-main">
+    <section class="card">
+      <h1>Özel oda</h1>
+      <!-- V-31 (UC-04 adım 7): M6'ya kadar oda özeti; mesajlaşma ve program FR-13..FR-16 ile M6'da.
+           Yalnızca aboneliğin danışanı ve uzmanı görür (NFR-05). ACTIVE değilse salt okunur (BR-05). -->
+      <p class="form-error" id="oda-hata" role="alert" hidden></p>
+      <p class="notice" id="oda-uyari" hidden></p>
+      <dl class="profile-list" id="oda-bilgileri" hidden>
+        <dt>Uzman</dt><dd data-oda="expert"></dd>
+        <dt>Danışan</dt><dd data-oda="client"></dd>
+        <dt>Durum</dt><dd data-oda="status"></dd>
+        <dt>Başlangıç</dt><dd data-oda="startedAt"></dd>
+        <dt>Bitiş</dt><dd data-oda="endsAt"></dd>
+        <dt>Aylık ücret</dt><dd data-oda="monthlyFee"></dd>
+        <dt>İade tutarı</dt><dd data-oda="refundAmount"></dd>
+      </dl>
+      <p class="hint" id="oda-not"></p>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">FitDenge</div>
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/hesap.js"></script>
+  <script src="/static/js/abonelik.js"></script>
+</body>
+</html>

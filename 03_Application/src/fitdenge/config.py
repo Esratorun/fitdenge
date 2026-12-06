@@ -46,6 +46,10 @@ class Settings(BaseSettings):
     # FR-09, BR-09: uzman belgelerinin dosya deposu (SRS 2.1). Klasör depoya eklenmez (.gitignore).
     upload_dir: Path = APP_DIR / "uploads"
     log_level: str = "INFO"
+    # V-30 (SRS 6.3 "zamanlayıcı", BR-05, V-02): süresi dolan ACTIVE abonelikleri EXPIRED yapan
+    # periyodik görevin aralığı (saniye). 0 zamanlayıcıyı kapatır (testler); süre dolumu her
+    # durumda abonelikle ilgili okuma/yazmadan önce de uygulanır.
+    expiry_interval_seconds: float = Field(default=60, ge=0)
     # AS-05: seed ile oluşturulan admin hesabı.
     admin_email: str | None = None
     admin_password: SecretStr | None = None

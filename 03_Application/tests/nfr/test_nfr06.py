@@ -8,6 +8,7 @@ oluşmaz. TC-N-18 kısmi – kalan kısım M5, M6, M7: diğer modüllerin FR gir
 eklendikçe ``CASES`` / ``M4_CASES`` gibi listelere eklenecektir.
 """
 
+from datetime import timedelta
 from typing import Any
 
 import pytest
@@ -15,6 +16,7 @@ from fastapi.testclient import TestClient
 from httpx import Response
 from sqlalchemy.orm import Session
 
+from fitdenge.core.clock import FixedClock
 from tests.factories import (
     meal_item_count,
     registration,
@@ -167,7 +169,9 @@ def _expert_form(**changes: Any) -> dict[str, str]:
 
 _NO_BIO = {k: v for k, v in _expert_form().items() if k != "bio"}
 
-# (ad, oturum: None/"uzman"/"admin", yöntem, adres, gövde, beklenen alan)
+# (ad, oturum: None/"uzman"/"reddedilen"/"admin", yöntem, adres, gövde, beklenen alan).
+# Yeniden başvuru satırlarında aktör, BR-07'yi sağlayan reddedilmiş uzmandır (ret + 7 gün): PR #9
+# notu 4'ten sonra bekleyen uzmanın isteği alan denetiminden önce 409 alır (BR-07).
 #   gövde: ("form", alanlar) = multipart + 1 PDF; dict = JSON; bytes = bozuk JSON
 M4_CASES: list[tuple[str, str | None, str, str, Any, str]] = [
     (
@@ -218,7 +222,7 @@ M4_CASES: list[tuple[str, str | None, str, str, Any, str]] = [
     ),
     (
         "yeniden_basvuru_ucret_metin",
-        "uzman",
+        "reddedilen",
         "POST",
         "/expert-applications",
         ("form", {"specialtyDescription": "a", "bio": "b" * 60, "monthlyFee": "x"}),
@@ -226,7 +230,7 @@ M4_CASES: list[tuple[str, str | None, str, str, Any, str]] = [
     ),
     (
         "yeniden_basvuru_fazladan",
-        "uzman",
+        "reddedilen",
         "POST",
         "/expert-applications",
         (
@@ -235,7 +239,7 @@ M4_CASES: list[tuple[str, str | None, str, str, Any, str]] = [
         ),
         "userId",
     ),
-    ("yeniden_basvuru_bozuk_json", "uzman", "POST", "/expert-applications", _BROKEN, "body"),
+    ("yeniden_basvuru_bozuk_json", "reddedilen", "POST", "/expert-applications", _BROKEN, "body"),
     ("ucret_metin", "uzman", "PUT", "/me/monthly-fee", {"monthlyFee": "abc"}, "monthlyFee"),
     ("ucret_eksik", "uzman", "PUT", "/me/monthly-fee", {}, "monthlyFee"),
     (
@@ -277,14 +281,23 @@ def _m4_send(client: TestClient, method: str, path: str, body: Any) -> Response:
     return _send(client, method, path, body)
 
 
-def _m4_session(client: TestClient, db_session: Session, who: str | None) -> None:
-    from tests.factories import login_admin, register_expert
+def _m4_session(
+    client: TestClient, db_session: Session, who: str | None, clock: FixedClock
+) -> None:
+    from tests.factories import EXPERT_EMAIL, login, login_admin, register_expert
 
     if who is None:
         return
     assert register_expert(client).status_code == 201  # başvuru id 1 (PENDING)
     if who == "admin":
         login_admin(client, db_session)
+    if who == "reddedilen":
+        login_admin(client, db_session)
+        reason = {"reason": "Belge okunaklı değil."}
+        assert client.post("/admin/applications/1/reject", json=reason).status_code == 200
+        clock.advance(timedelta(days=7))  # BR-07: ret + 7 gün
+        client.cookies.clear()
+        assert login(client, EXPERT_EMAIL).status_code == 200
 
 
 @pytest.mark.parametrize(
@@ -295,6 +308,7 @@ def _m4_session(client: TestClient, db_session: Session, who: str | None) -> Non
 def test_tc_n_18_m4_uzman_girdileri(
     client: TestClient,
     db_session: Session,
+    fixed_clock: FixedClock,
     who: str | None,
     method: str,
     path: str,
@@ -304,7 +318,7 @@ def test_tc_n_18_m4_uzman_girdileri(
     from fitdenge.models import ApplicationStatus
     from tests.factories import application_count, document_count
 
-    _m4_session(client, db_session, who)
+    _m4_session(client, db_session, who, fixed_clock)
     before = (user_count(db_session), application_count(db_session), document_count(db_session))
     response = _m4_send(client, method, path, body)
     assert response.status_code == 400
@@ -317,4 +331,47 @@ def test_tc_n_18_m4_uzman_girdileri(
     if who is not None:
         from tests.factories import latest_application
 
-        assert latest_application(db_session).status == ApplicationStatus.PENDING
+        expected = ApplicationStatus.REJECTED if who == "reddedilen" else ApplicationStatus.PENDING
+        assert latest_application(db_session).status == expected
+
+
+# M5 (FR-11, FR-12, V-15, V-31): uzman türü filtresi, abone olma ve iptal girdileri.
+M5_CASES: list[tuple[str, str, str, Any, str]] = [
+    ("uzman_turu_tanimsiz", "GET", "/experts?type=ADMIN", None, "type"),
+    ("uzman_turu_kucuk_harf", "GET", "/experts?type=dietitian", None, "type"),
+    ("uzman_kimligi_metin", "GET", "/experts/bir", None, "expert_id"),
+    ("abonelik_uzman_metin", "POST", "/subscriptions", {"expertId": "bir"}, "expertId"),
+    ("abonelik_uzman_ondalik", "POST", "/subscriptions", {"expertId": 1.5}, "expertId"),
+    ("abonelik_uzman_eksik", "POST", "/subscriptions", {}, "expertId"),
+    ("abonelik_fazladan_alan", "POST", "/subscriptions", {"expertId": 1, "fee": 1}, "fee"),
+    ("abonelik_govde_dizi", "POST", "/subscriptions", [1], "body"),
+    ("iptal_kimligi_metin", "POST", "/subscriptions/bir/cancel", None, "subscription_id"),
+    ("oda_kimligi_metin", "GET", "/rooms/bir", None, "room_id"),
+]
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "body", "field"),
+    [case[1:] for case in M5_CASES],
+    ids=[case[0] for case in M5_CASES],
+)
+def test_tc_n_18_m5_abonelik_girdileri(
+    client: TestClient,
+    db_session: Session,
+    method: str,
+    path: str,
+    body: Any,
+    field: str,
+) -> None:
+    """TC-N-18 (M5): tür hatası 400 + alan hatası; abonelik ve oda oluşmaz (NFR-06)."""
+    from tests.factories import approved_expert, login_client, room_count, subscription_rows
+
+    approved_expert(db_session)
+    login_client(client, db_session)
+    response = _send(client, method, path, body)
+    assert response.status_code == 400
+    payload = response.json()
+    assert set(payload) == {"code", "message", "fieldErrors"}
+    assert payload["code"] == "VALIDATION_ERROR"
+    assert field in payload["fieldErrors"]
+    assert (subscription_rows(db_session), room_count(db_session)) == ([], 0)

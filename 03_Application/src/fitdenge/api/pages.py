@@ -11,6 +11,8 @@ M3: "Bugün" paneline su kartı, egzersiz listesi ve enerji dengesi; "Su Hedefi"
 "Egzersiz Ekle/Düzenle" (FR-07) ve "Son 7 gün" (FR-08) ekranları.
 M4: kayıtta uzman alanları ve belgeler (FR-09); "Başvuru durumu" ve "Yeniden başvuru" (V-04,
 V-25, BR-07), "Bekleyen Başvurular" (FR-10), "Danışanlarım" (V-04) ve profilde uzman bölümü (V-26).
+M5: "Uzmanlar" (FR-11), uzman profili ve simüle ödeme (FR-12, UC-04), "Aboneliklerim" (BR-06) ve
+oda özeti (V-31). Profil ve oda adresleri kimlik içerir; sayfa betiği kimliği adresten okur.
 """
 
 from collections.abc import Callable
@@ -37,6 +39,13 @@ PAGES = {
     "/egzersiz": "egzersiz.html",
     "/son-7-gun": "son-7-gun.html",
     "/yeniden-basvuru": "yeniden-basvuru.html",
+    "/uzmanlar": "uzmanlar.html",
+    "/aboneliklerim": "aboneliklerim.html",
+}
+# Kimlikli adresler (M5): /uzmanlar/{id}, /oda/{id}.
+ID_PAGES = {
+    "/uzmanlar/{item_id}": "uzman-profili.html",
+    "/oda/{item_id}": "oda.html",
 }
 
 router = APIRouter(include_in_schema=False)
@@ -49,5 +58,14 @@ def _page_endpoint(file_name: str) -> Callable[[], FileResponse]:
     return endpoint
 
 
+def _id_page_endpoint(file_name: str) -> Callable[[int], FileResponse]:
+    def endpoint(item_id: int) -> FileResponse:
+        return FileResponse(PAGES_DIR / file_name)
+
+    return endpoint
+
+
 for _path, _file in PAGES.items():
     router.add_api_route(_path, _page_endpoint(_file), methods=["GET"], name=_file)
+for _path, _file in ID_PAGES.items():
+    router.add_api_route(_path, _id_page_endpoint(_file), methods=["GET"], name=_file)

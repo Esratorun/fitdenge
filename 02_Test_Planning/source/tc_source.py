@@ -211,27 +211,99 @@ OVERRIDES = {
 
 # Kısmen otomatikleştirilmiş TC'ler: kalan kısım ve modülü (Yurutme_Kaydi "Not" sütunu)
 PARTIAL = {
-    # M4: uzman listesi (FR-11) M5'te gelir
-    "TC-I-48": "Kısmi – kalan kısım M5: M4'te kayıt, PENDING ve \"Başvurunuz incelemede\"; uzmanın "
-               "listede görünmemesi uzman listesi (FR-11) ile M5'te eklenir.",
-    "TC-I-49": "Kısmi – kalan kısım M5: M4'te onay, APPROVED ve \"Onaylı Uzman\" bilgisi; uzmanın "
-               "listede görünmesi uzman listesi (FR-11) ile M5'te eklenir.",
+    # M5: odada mesajlaşma ve yazma işlemleri (FR-13..FR-16) M6'da gelir (V-31)
+    "TC-I-42": "Kısmi – kalan kısım M6: M5'te CANCELLED, %100 iade kaydı ve oda özetinde salt "
+               "okunur durum (readOnly, V-31); odada yazma denemesinin reddi mesajlaşma (FR-13) "
+               "ile M6'da eklenir.",
+    "TC-S-09": "Kısmi – kalan kısım M6: M5'te abone olma, ACTIVE, bitiş + 30 gün, odaya "
+               "yönlendirme ve Danışanlarım; iki tarafın mesajlaşması FR-13 ile M6'da eklenir.",
+    "TC-S-11": "Kısmi – kalan kısım M6: M5'te 5 gün sonra iptal, iade 0 ve salt okunur oda "
+               "özeti; odaya mesajın reddi FR-13 ile M6'da eklenir.",
     # PR #5 onay notu 3: M2'de kısmen otomatikleştirilenler
     "TC-I-58": "Kısmi – kalan kısım M7: M2'de fotoğraf tanıma (POST /food-recognition), M4'te uzman "
                "belgesi (POST /auth/register); gönderi görseli M7'de (POST /posts) eklenir.",
-    "TC-N-23": "Kısmi – kalan kısım M5, M7: M2'de fotoğraf tanıma hatası, metinle arama ve öğün kaydı; "
-               "M3'te su ve egzersiz eklendi; abonelik M5'te, topluluk M7'de eklenir.",
+    "TC-N-23": "Kısmi – kalan kısım M7: M2'de fotoğraf tanıma hatası, metinle arama ve öğün kaydı; "
+               "M3'te su ve egzersiz, M5'te uzman listesi, abone olma ve iptal eklendi; topluluk "
+               "M7'de eklenir.",
     # PR #7 onay notu 2: M1–M3'te kısmen otomatikleştirilenler
-    "TC-N-08": "Kısmi – kalan kısım M5, M7: M1–M4'te /me, /meal-items, /foods, /food-recognition, "
+    "TC-N-08": "Kısmi – kalan kısım M7: M1–M5'te /me, /meal-items, /foods, /food-recognition, "
                "/water-goal, /water-logs, /workouts, /energy-balance, /me/application, "
-               "/expert-applications, /me/monthly-fee, /experts/me/clients, /admin/applications; "
-               "/experts M5'te, /posts M7'de eklenir.",
-    "TC-N-18": "Kısmi – kalan kısım M5, M6, M7: M1–M4'ün FR girdileri (kayıt, giriş, profil, besin, "
+               "/expert-applications, /me/monthly-fee, /experts/me/clients, /admin/applications, "
+               "/experts, /subscriptions, /me/subscriptions, /rooms; /posts M7'de eklenir.",
+    "TC-N-18": "Kısmi – kalan kısım M6, M7: M1–M5'in FR girdileri (kayıt, giriş, profil, besin, "
                "öğün, fotoğraf, su, egzersiz, enerji dengesi, uzman kaydı, yeniden başvuru, aylık "
-               "ücret, onay/ret); her modül kendi FR girdilerini ekler.",
+               "ücret, onay/ret, uzman türü filtresi, abone olma, iptal, oda); her modül kendi FR "
+               "girdilerini ekler.",
 }
 
 MANUAL_S = {"TC-S-15", "TC-S-16", "TC-S-17", "TC-S-18", "TC-S-19"}
+
+# PR #9 onay notu 3: test, planlanan adla (``automation_for``) değil başka bir dosya/fonksiyon
+# adıyla yazıldıysa "Planlanan test" sütunu gerçek konumu gösterir. Birden çok TC'yi kapsayan
+# test (ör. TC-U-52/53) her TC'de; bir TC birden çok testle doğrulanıyorsa hepsi yazılır.
+# Yollar 03_Application/ köküne görelidir; validate() her yolun var olduğunu denetler.
+_U = "tests/unit/"
+_I = "tests/integration/"
+_BELGE = _U + "test_br09_belge.py::"
+_ALAN = _U + "test_fr09_uzman_alanlari.py::"
+_BR07 = _U + "test_br07_yeniden_basvuru.py::"
+_UZMAN = _I + "test_fr09_fr10_uzman_basvurusu.py::"
+_ABONE = _I + "test_fr11_fr12_abonelik.py::"
+ACTUAL_TESTS: dict[str, list[str]] = {
+    # Planlanan teste ek olarak yazılan testler (M2, M4)
+    "TC-U-74": [_U + "test_fr04_fotograf_boyut.py::test_tc_u_74_jpg_10_485_761_bayt",
+                _U + "test_fr04_fotograf_boyut.py::"
+                "test_tc_u_74_kontrol_gecerli_fotografta_kaydeden_sahte_cagriyi_gorur"],
+    "TC-I-58": [_I + "test_hata_tahmini_nfr06.py::test_tc_i_58_jpg_uzantili_ama_icerigi_pdf",
+                _UZMAN + "test_tc_i_58_jpg_uzantili_pdf_exe_icerikli_belge_ret_ve_saklanmaz",
+                _BELGE + "test_tc_i_58_uzanti_icerikle_uyusmazsa_ret"],
+    "TC-N-18": ["tests/nfr/test_nfr06.py::test_tc_n_18_api_ye_dogrudan_istek_tum",
+                "tests/nfr/test_nfr06.py::test_tc_n_18_m4_uzman_girdileri",
+                "tests/nfr/test_nfr06.py::test_tc_n_18_m5_abonelik_girdileri"],
+    # M4
+    "TC-I-02": [_I + "test_fr01_kayit.py::test_tc_i_02_uzman_roluyle_kayit_pending_basvuru"],
+    "TC-U-01": [_BELGE + "test_tc_u_01_pdf_jpg_png_belge_kabul"],
+    "TC-U-02": [_BELGE + "test_tc_u_02_docx_belge_reddedilir"],
+    "TC-U-03": [_BELGE + "test_tc_u_03_gif_belge_reddedilir"],
+    "TC-U-52": [_BELGE + "test_tc_u_52_53_belge_5_mb_eksi_1_ve_tam_5_mb_kabul"],
+    "TC-U-53": [_BELGE + "test_tc_u_52_53_belge_5_mb_eksi_1_ve_tam_5_mb_kabul"],
+    "TC-U-54": [_BELGE + "test_tc_u_54_belge_5_mb_arti_1_bayt_413"],
+    "TC-U-55": [_BELGE + "test_tc_u_55_58_belge_sayisi_0_ve_4_ret"],
+    "TC-U-56": [_BELGE + "test_tc_u_56_57_belge_sayisi_1_ve_3_kabul"],
+    "TC-U-57": [_BELGE + "test_tc_u_56_57_belge_sayisi_1_ve_3_kabul"],
+    "TC-U-58": [_BELGE + "test_tc_u_55_58_belge_sayisi_0_ve_4_ret"],
+    "TC-U-78": [_ALAN + "test_tc_u_78_ozgecmis_49_karakter_ret"],
+    "TC-U-79": [_ALAN + "test_tc_u_79_ozgecmis_50_ve_1000_karakter_kabul"],
+    "TC-U-80": [_ALAN + "test_tc_u_80_ozgecmis_1001_karakter_ret"],
+    "TC-U-81": [_ALAN + "test_tc_u_81_ucret_99_tl_ret"],
+    "TC-U-82": [_ALAN + "test_tc_u_82_v28_ucret_100_ve_10000_tl_kabul"],
+    "TC-U-83": [_ALAN + "test_tc_u_83_ucret_10001_tl_ret"],
+    "TC-U-84": [_BR07 + "test_tc_u_84_85_v29_gerekce_kisa_ret_islenmez",
+                _UZMAN + "test_tc_u_84_85_v29_kisa_gerekceyle_ret_islenmez"],
+    "TC-U-85": [_BR07 + "test_tc_u_84_85_v29_gerekce_kisa_ret_islenmez",
+                _UZMAN + "test_tc_u_84_85_v29_kisa_gerekceyle_ret_islenmez"],
+    "TC-U-86": [_BR07 + "test_tc_u_86_gerekce_10_karakter_kabul_ve_kirpilmis_saklanir",
+                _UZMAN + "test_tc_u_86_v29_gerekce_kirpilmis_saklanir"],
+    "TC-U-87": [_BR07 + "test_tc_u_87_r1_pending_varken_yeni_basvuru_409"],
+    "TC-U-88": [_BR07 + "test_tc_u_88_r2_approved_hesap_yeniden_basvuramaz_409"],
+    "TC-U-89": [_BR07 + "test_tc_u_89_r3_uc_basvuru_sonrasi_hak_bitti_409"],
+    "TC-U-90": [_BR07 + "test_tc_u_90_r4_ret_sonrasi_3_gun_tarih_gosterilir"],
+    "TC-U-91": [_BR07 + "test_tc_u_91_r4_siniri_6_takvim_gunu_409"],
+    "TC-U-92": [_BR07 + "test_tc_u_92_r5_siniri_7_takvim_gunu_yeni_basvuru"],
+    "TC-U-93": [_BR07 + "test_tc_u_93_r5_iki_ret_son_ret_arti_10_gun_ucuncu_basvuru"],
+    "TC-I-48": [_UZMAN + "test_tc_i_48_uzman_kaydi_pending_ve_basvurunuz_incelemede",
+                _ABONE + "test_fr11_bekleyen_uzman_onaylaninca_listede_gorunur"],
+    "TC-I-49": [_UZMAN + "test_tc_i_49_admin_onaylar_approved_ve_onayli_uzman",
+                _ABONE + "test_fr11_bekleyen_uzman_onaylaninca_listede_gorunur"],
+    "TC-I-50": [_UZMAN + "test_tc_i_50_admin_reddeder_uzman_gerekce_ve_tarih_gorur"],
+    "TC-U-96": [_UZMAN + "test_tc_u_96_approved_basvuru_reddedilemez_ve_tekrar_onaylanamaz"],
+    "TC-U-97": [_UZMAN + "test_tc_u_97_rejected_basvuru_dogrudan_onaylanamaz"],
+    "TC-N-10": ["tests/nfr/test_nfr05.py::test_tc_n_10_kullanici_rolu_ile_post_admin_applications_id_approve"],
+    "TC-N-11": ["tests/nfr/test_nfr05.py::test_tc_n_11_uzman_rolu_ile_get_admin_applications"],
+    # M5: planlanan teste ek olarak yazılan testler
+    "TC-U-47": [_U + "test_br06_iade.py::test_tc_u_47_uzman_ucreti_sonradan_900_tl",
+                _ABONE + "test_v26_ucret_degisikligi_aktif_aboneligi_etkilemez"],
+}
 
 # Elle yazılmış adımlar ve yürütme yöntemi: NFR ve UAT testleri
 NFR_PLAN = {
@@ -391,9 +463,16 @@ def automation_for(row: dict, key: str) -> tuple[str, str]:
         return "Manuel", "UAT oturumu; sonuç ve gözlem 06_Validation/ UAT kayıt formuna"
     if tc in MANUAL_S:
         return "Manuel", "Chrome (masaüstü 1280 px ve DevTools 360 px); ekran görüntüsü kanıt"
+    if tc in ACTUAL_TESTS:
+        return "Otomatik", "\n".join(ACTUAL_TESTS[tc])
+    return "Otomatik", planned_test(row, key)
+
+
+def planned_test(row: dict, key: str) -> str:
+    """Planlanan ad: ``tests/<seviye>/test_<bölüm>.py::test_<tc>_<girdi özeti>``."""
     stem = primary_file_stem(row, key)
-    func = f"test_{tc.lower().replace('-', '_')}_{slug(row['input'])}"
-    return "Otomatik", f"tests/{LEVEL_DIRS[row['level']]}/test_{stem}.py::{func}"
+    func = f"test_{row['id'].lower().replace('-', '_')}_{slug(row['input'])}"
+    return f"tests/{LEVEL_DIRS[row['level']]}/test_{stem}.py::{func}"
 
 
 def purpose_for(row: dict, key: str) -> str:
@@ -494,7 +573,70 @@ def validate() -> list[str]:
     for tc in PARTIAL:
         if tc not in ids:
             errors.append(f"Kısmi işaretli {tc} yok")
+    errors += check_partial_marks(cases)
     for tc, _why in REGRESSION:
         if tc not in ids:
             errors.append(f"Regresyon setindeki {tc} yok")
+    errors += check_test_locations(cases)
+    return errors
+
+
+_PARTIAL_MARK = re.compile(r"\(kısmi – (kalan kısım [^)]+)\)", re.IGNORECASE)
+
+
+def check_partial_marks(cases: list[dict]) -> list[str]:
+    """Test_Design tablosundaki "(kısmi – kalan kısım …)" işareti ``PARTIAL`` ile aynı olmalı.
+
+    PR #12 incelemesi: v1.13'te §0.5 ve ``PARTIAL`` güncellenmiş, tablo satırları eski kalmıştı
+    (TC-I-48/49 hâlâ kısmi, TC-I-42/TC-S-09/TC-S-11 işaretsiz). Tablo satırı Test_Cases'teki
+    "Beklenen sonuç" sütununa aynen geçtiği için iki kaynak birbirini tutmalı.
+    """
+    errors = []
+    for c in cases:
+        marks = _PARTIAL_MARK.findall(c["expected"])
+        note = PARTIAL.get(c["id"])
+        if note is None:
+            if marks:
+                errors.append(f"{c['id']}: tabloda kısmi işaretli ama PARTIAL'da yok")
+            continue
+        expected = note.split(":", 1)[0].removeprefix("Kısmi – ")
+        if marks != [expected]:
+            errors.append(f"{c['id']}: tablodaki işaret {marks}, PARTIAL '{expected}' diyor")
+    return errors
+
+
+APP_DIR = SOURCE.resolve().parents[2] / "03_Application"
+_TC_TEST = re.compile(r"test_tc_([uisn])_(\d+)_")
+
+
+def written_tests() -> set[str]:
+    """03_Application/tests altındaki test fonksiyonları (``yol::ad``)."""
+    import ast
+
+    found = set()
+    for path in (APP_DIR / "tests").rglob("test_*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test_"):
+                found.add(f"{path.relative_to(APP_DIR).as_posix()}::{node.name}")
+    return found
+
+
+def check_test_locations(cases: list[dict]) -> list[str]:
+    """PR #9 onay notu 3: "Planlanan test" sütunu gerçek testleri gösterir.
+
+    * ``ACTUAL_TESTS``'teki her yol vardır.
+    * ``test_tc_<seviye>_<no>_`` ile başlayan her test, o TC'nin sütununda yazılıdır (testin adı
+      veya yeri plandan ayrıldıysa ``ACTUAL_TESTS``'e eklenmelidir).
+    """
+    written = written_tests()
+    errors = [f"{tc}: '{path}' yok" for tc, paths in ACTUAL_TESTS.items()
+              for path in paths if path not in written]
+    column = {c["id"]: set(c["planned"].split("\n")) for c in cases}
+    for test in sorted(written):
+        match = _TC_TEST.search(test.split("::")[1])
+        if not match:
+            continue
+        tc = f"TC-{match.group(1).upper()}-{int(match.group(2)):02d}"
+        if tc in column and test not in column[tc]:
+            errors.append(f"{tc}: '{test}' Planlanan test sütununda yok")
     return errors

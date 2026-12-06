@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <!-- UI-01: mobil uyumlu; 360 px ve 1280 px'te yatay kaydırma yok -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uzmanlar – FitDenge</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body data-page="korumali" data-abonelik="uzmanlar">
+  <header class="app-header">
+    <div class="container app-header__inner">
+      <a class="brand" href="/">FitDenge</a>
+      <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
+    </div>
+  </header>
+
+  <main class="container app-main" id="app-main">
+    <section class="card">
+      <h1>Uzmanlar</h1>
+      <!-- FR-11, BR-02: yalnızca onaylı uzmanlar; V-15: filtre uzman türüdür (Diyetisyen / Spor Koçu).
+           V-33: kontenjan "12/20 aktif danışan", 20'de "Kontenjan dolu" (BR-04). -->
+      <form id="filtre-formu" novalidate>
+        <div class="form-field">
+          <label for="type">Uzmanlık alanı</label>
+          <select id="type" name="type">
+            <option value="">Tümü</option>
+            <option value="DIETITIAN">Diyetisyen</option>
+            <option value="COACH">Spor Koçu</option>
+          </select>
+        </div>
+      </form>
+      <p class="form-error" id="liste-hata" role="alert" hidden></p>
+      <p id="bos-liste" hidden>Bu alanda onaylı uzman yok</p>
+      <ul class="expert-list" id="uzman-listesi"></ul>
+      <template id="uzman-sablonu">
+        <li class="expert-card">
+          <div class="page-title">
+            <h2 data-kart="fullName"></h2>
+            <span class="badge">Onaylı Uzman</span>
+          </div>
+          <dl class="profile-list">
+            <dt>Uzmanlık alanı</dt><dd data-kart="role"></dd>
+            <dt>Uzmanlık</dt><dd data-kart="specialtyDescription"></dd>
+            <dt>Özgeçmiş</dt><dd data-kart="bio"></dd>
+            <dt>Aylık ücret</dt><dd data-kart="monthlyFee"></dd>
+            <dt>Kontenjan</dt><dd data-kart="capacity"></dd>
+          </dl>
+          <a class="button button--secondary" data-kart="link" href="#">Profili gör</a>
+        </li>
+      </template>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">FitDenge</div>
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/hesap.js"></script>
+  <script src="/static/js/abonelik.js"></script>
+</body>
+</html>

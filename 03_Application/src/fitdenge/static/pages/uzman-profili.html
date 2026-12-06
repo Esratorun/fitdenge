@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <!-- UI-01: mobil uyumlu; 360 px ve 1280 px'te yatay kaydırma yok -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uzman profili – FitDenge</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body data-page="korumali" data-abonelik="uzman-profili">
+  <header class="app-header">
+    <div class="container app-header__inner">
+      <a class="brand" href="/">FitDenge</a>
+      <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
+    </div>
+  </header>
+
+  <main class="container app-main" id="app-main">
+    <section class="card">
+      <!-- UC-04 adım 3: profil, ücret ve kontenjan durumu (FR-11, BR-04, V-33). -->
+      <div class="page-title">
+        <h1 id="uzman-adi">Uzman profili</h1>
+        <span class="badge" id="onay-rozeti" hidden>Onaylı Uzman</span>
+      </div>
+      <p class="form-error" id="profil-hata" role="alert" hidden></p>
+      <dl class="profile-list" id="profil-bilgileri" hidden>
+        <dt>Uzmanlık alanı</dt><dd data-profil="role"></dd>
+        <dt>Uzmanlık</dt><dd data-profil="specialtyDescription"></dd>
+        <dt>Özgeçmiş</dt><dd data-profil="bio"></dd>
+        <dt>Aylık ücret</dt><dd data-profil="monthlyFee"></dd>
+        <dt>Kontenjan</dt><dd data-profil="capacity"></dd>
+      </dl>
+      <!-- AC-08.2, BR-04, UC-04 3a: kontenjan doluysa "Abone Ol" pasif ve "Kontenjan dolu". -->
+      <p class="form-error" id="kontenjan-dolu" hidden>Kontenjan dolu</p>
+      <button class="button" type="button" id="abone-ol" hidden>Abone Ol</button>
+      <p class="form-footer"><a href="/uzmanlar">Uzmanlara dön</a></p>
+    </section>
+
+    <section class="card card--narrow" id="odeme-paneli" hidden>
+      <!-- UC-04 adım 4: simüle ödeme ekranında tutar onayı; 4a: Vazgeç → abonelik oluşmaz. -->
+      <h2>Ödeme (simülasyon)</h2>
+      <dl class="profile-list">
+        <dt>Uzman</dt><dd id="odeme-uzman"></dd>
+        <dt>Süre</dt><dd>30 gün</dd>
+        <dt>Tutar</dt><dd id="odeme-tutari"></dd>
+      </dl>
+      <p class="hint">Bu ödeme simülasyondur; kart bilgisi istenmez ve gerçek ödeme alınmaz.
+        İlk 72 saat içinde iptalde %100, sonrasında %0 iade yapılır.</p>
+      <form id="odeme-formu" novalidate>
+        <div class="link-row">
+          <button class="button" type="submit">Ödemeyi onayla</button>
+          <button class="button button--secondary" type="button" id="vazgec">Vazgeç</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">FitDenge</div>
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/hesap.js"></script>
+  <script src="/static/js/abonelik.js"></script>
+</body>
+</html>

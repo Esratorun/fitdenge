@@ -93,6 +93,7 @@ Depo kökündeki `.env.example` dosyasını `.env` olarak kopyalayın ve değerl
 | `DEMO_PASSWORD` | `--demo` ile oluşturulan uydurma hesapların parolası |
 | `AI_SERVICE_API_KEY`, `AI_TIMEOUT_SECONDS`, `AI_MODEL` | Gemini görüntü tanıma (FR-04): anahtar, zaman aşımı (10 sn), model (`gemini-3.5-flash-lite`; yedek `gemini-3.1-flash-lite`) |
 | `SESSION_COOKIE_SECURE` | Oturum çerezinin Secure bayrağı; HTTPS ile yayınlanan ortamda `true` (V-21) |
+| `EXPIRY_INTERVAL_SECONDS` | Süresi dolan abonelikleri EXPIRED yapan zamanlayıcının aralığı (V-30, BR-05); varsayılan 60 sn, `0` zamanlayıcıyı kapatır (testlerde 0). Okuma anında da kontrol edilir |
 
 #### AI servisi kurulumu (FR-04)
 
@@ -145,6 +146,10 @@ veritabanı dosyası commit edilmez.
 - `--demo`: 3 onaylı, 1 bekleyen, 1 reddedilmiş uzman ve 2 kullanıcı; tümü uydurma,
   `@ornek.com` adresli. Her demo başvurusunda küçük bir örnek PDF belge (`demo-belge.pdf`)
   `UPLOAD_DIR` altına yazılır (FR-10'da admin görüntüleyebilsin diye).
+  M5 abonelikleri: `demo.kullanici1` onaylı diyetisyene (1 gün önce, iptalde %100 iade) ve
+  onaylı spor koçuna (5 gün önce, iptalde %0 iade) aboneli; `demo.kullanici2` diyetisyene
+  aboneli; `demo.diyetisyen2` 20 uydurma danışanla (`demo.kontenjan01..20`) kontenjanı dolu
+  (AC-08.2). Abonelikler seed çalıştığı andan geriye doğru tarihlenir.
 
 > **Yaklaşık değerler notu:** Besin değerleri yaklaşıktır. `seed/foods.py` içinde
 > `USDA` ile işaretli kayıtlar USDA FoodData Central genel kayıtlarındaki yaklaşık
@@ -238,8 +243,30 @@ karakter (V-27); aylık ücret 100-10000 TL, en fazla iki ondalık, ayırıcı n
 ücretini başvuru durumundan bağımsız değiştirebilir (V-26). Ret gerekçesi kırpılarak en az 10
 karakter (V-29). Yeniden başvuru (V-25, BR-07): ret tarihinden 7 takvim günü sonra, toplam en
 fazla 3 başvuru, PENDING başvuru yokken; koşul sağlanmazsa 409 ve neden gösterilir, profil
-değişmez. Son durumdaki başvuruya onay/ret 409 (SRS 6.3). Danışan listesi aboneliklerle (M5)
-dolar; şimdilik "Henüz aktif danışanınız yok" gösterilir.
+değişmez. Son durumdaki başvuruya onay/ret 409 (SRS 6.3). Danışanlarım ACTIVE abonelerle
+dolar (M5).
+
+### M5 Uzman listesi ve abonelik (FR-11, FR-12, BR-02..BR-06, NFR-08)
+
+| Ekran | Adres | API | Rol |
+|---|---|---|---|
+| Uzmanlar: onaylı uzmanlar, uzman türü filtresi (Diyetisyen / Spor Koçu), ad, "Onaylı Uzman" rozeti, uzmanlık, özgeçmiş, ücret, kontenjan ("12/20 aktif danışan" / "Kontenjan dolu") | `/uzmanlar` | `GET /experts?type=DIETITIAN\|COACH` | Kullanıcı |
+| Uzman profili: "Abone Ol" → simüle ödeme ekranı (tutar onayı, Vazgeç); kontenjan doluysa "Abone Ol" pasif | `/uzmanlar/{id}` | `GET /experts/{id}`, `POST /subscriptions` (`{"expertId": ...}`) | Kullanıcı |
+| Aboneliklerim: durum, başlangıç/bitiş, ödenen ücret, iade; ACTIVE abonelikte onaylı "İptal et" | `/aboneliklerim` | `GET /me/subscriptions`, `POST /subscriptions/{id}/cancel` | Kullanıcı |
+| Özel oda (özet): abonelik bilgileri; ACTIVE değilse salt okunur uyarısı; mesajlaşma ve program M6'da | `/oda/{id}` | `GET /rooms/{id}` | aboneliğin danışanı ve uzmanı |
+| Danışanlarım: ACTIVE aboneler ve odalarına bağlantı | `/danisanlarim` | `GET /experts/me/clients` | onaylı uzman |
+
+Abone olma SRS 6.1 karar tablosunu uygular: onaylı olmayan uzman 404 (K1), kontenjan dolu 409
+"Kontenjan dolu" (K2, BR-04), aynı uzmana aktif abonelik 409 (K3), aynı türde başka aktif
+abonelik 409 "Aynı anda tek diyetisyen aboneliğiniz olabilir" (K4, AC-08.3); diyetisyen ve
+spor koçu aboneliği birlikte olabilir (AC-08.4). Abonelik ve oda tek transaction'da oluşur;
+oda oluşmazsa abonelik de geri alınır (NFR-08). Eşzamanlı son kontenjan isteklerinde yazma
+kilidi (SQLite `BEGIN IMMEDIATE`) 20'nin aşılmasını önler. Ücret başlangıçtaki ücrettir;
+uzmanın sonraki ücret değişikliği mevcut aboneliği etkilemez (V-26). Bitiş başlangıç + 30
+gündür (V-02); süresi dolanlar zamanlayıcıyla ve okuma anında EXPIRED olur (V-30). İptalde ilk
+72 saat (72:00 dahil) %100, sonrasında %0 iade (BR-06, V-01); CANCELLED/EXPIRED abonelik 409.
+Uzman listesi ve abonelik yalnızca Kullanıcı rolüne açıktır (V-32); oda yalnızca iki tarafa
+(V-31), diğerleri 403. Zamanlar UTC saklanır, Europe/Istanbul gösterilir.
 
 ## Testler ve kapsam
 

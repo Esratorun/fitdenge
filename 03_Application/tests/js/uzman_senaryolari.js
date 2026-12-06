@@ -174,8 +174,70 @@ async function statusScenario() {
   };
 }
 
+// --- Yeniden başvuru: BR-07 engeli varken form gösterilmez (PR #9 notu 4) -----------------
+async function reapplyPage(data) {
+  var document = new dom.Document();
+  var el = function (tag, attrs, children) { return dom.el(document, tag, attrs, children); };
+  var form = el("form", { id: "yeniden-basvuru-formu", hidden: "" }, [
+    field(document, "input", "specialtyDescription"),
+    field(document, "textarea", "bio"),
+    field(document, "input", "monthlyFee"),
+    field(document, "input", "documents", { type: "file" }),
+    el("button", { type: "submit" }),
+  ]);
+  page(document, { "data-page": "korumali", "data-uzman": "yeniden-basvuru" }, [form]);
+  function fetch(url) {
+    if (url === "/me") return Promise.resolve(dom.jsonResponse(200, { role: "DIETITIAN", homePath: "/basvuru-durumu" }));
+    return Promise.resolve(dom.jsonResponse(200, data));
+  }
+  var context = dom.runScripts(document, fetch, jsDir, SCRIPTS, { pathname: "/yeniden-basvuru" });
+  await dom.wait(20);
+  return { formGizli: form.hidden, gidilen: context.assigned || null, ucret: form.elements.monthlyFee.value };
+}
+
+async function reapplyScenario() {
+  var profile = { specialtyDescription: "Klinik beslenme", bio: "x".repeat(60), monthlyFee: "750.00" };
+  return {
+    bekleyen: await reapplyPage(Object.assign({}, BASE, {
+      status: "PENDING", reapplyBlock: "İncelemede bir başvurunuz var; yeni başvuru yapılamaz", profile: profile,
+    })),
+    onayli: await reapplyPage(Object.assign({}, BASE, {
+      status: "APPROVED", reapplyBlock: "Başvurunuz onaylandı; yeniden başvuru yapılamaz", profile: profile,
+    })),
+    reddedilenUygun: await reapplyPage(Object.assign({}, BASE, {
+      status: "REJECTED", reapplyDate: "2026-12-08", applicationCount: 2, profile: profile,
+    })),
+  };
+}
+
+// --- Danışanlarım: ACTIVE abonelikler ve odaya bağlantı (V-04, V-31, M5) -------------------
+async function clientsPage() {
+  var document = new dom.Document();
+  var el = function (tag, attrs, children) { return dom.el(document, tag, attrs, children); };
+  var list = el("ul", { id: "danisan-listesi" });
+  page(document, { "data-page": "korumali", "data-uzman": "danisanlarim" }, [
+    el("span", { id: "onay-rozeti", hidden: "" }), el("p", { id: "danisan-hata", hidden: "" }),
+    el("p", { id: "bos-danisan", hidden: "" }), list,
+  ]);
+  function fetch(url) {
+    if (url === "/me") return Promise.resolve(dom.jsonResponse(200, { role: "DIETITIAN", homePath: "/danisanlarim" }));
+    return Promise.resolve(dom.jsonResponse(200, { clients: [{
+      clientId: 3, fullName: "Ayşe Deneme", startedAt: "2026-12-08T10:00:00+03:00",
+      endsAt: "2027-01-07T10:00:00+03:00", roomId: 9,
+    }] }));
+  }
+  dom.runScripts(document, fetch, jsDir, SCRIPTS, { pathname: "/danisanlarim" });
+  await dom.wait(20);
+  return list.children.map(function (li) {
+    var link = li.querySelector("a");
+    return { metin: li.textContent, oda: link ? link.href : null };
+  });
+}
+
 (async function main() {
   var out = {
+    danisanlarim: await clientsPage(),
+    yenidenBasvuru: await reapplyScenario(),
     yonlendirme: await redirectScenario(),
     kayitUzman: await register("DIETITIAN"),
     kayitKullanici: await register("USER"),

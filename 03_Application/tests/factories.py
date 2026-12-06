@@ -277,3 +277,135 @@ def stored_files(root: Any) -> list[Any]:
 
     base = Path(root)
     return sorted(p for p in base.rglob("*") if p.is_file()) if base.exists() else []
+
+
+# ---------------------------------------------------------------------------
+# M5 Abonelik – FR-11, FR-12, BR-02..BR-06 (Test_Design §2.6, §2.7, §3.1, §4.1)
+# ---------------------------------------------------------------------------
+CLIENT_EMAIL = "danisan@ornek.com"
+
+
+def approved_expert(
+    db: Session,
+    email: str = EXPERT_EMAIL,
+    role: UserRole = UserRole.DIETITIAN,
+    fee: str = "750.00",
+    full_name: str = "Deniz Uzman",
+) -> User:
+    """Onaylı uzman (BR-02): profil + APPROVED başvuru, doğrudan veritabanına."""
+    from fitdenge.models import ExpertProfile
+
+    expert = make_user(db, email, role=role)
+    expert.full_name = full_name
+    db.add(
+        ExpertProfile(
+            user_id=expert.id,
+            specialty_description="Klinik beslenme",
+            bio=BASE_EXPERT_FIELDS["bio"],
+            monthly_fee=Decimal(fee),
+        )
+    )
+    db.commit()
+    add_application(db, expert, ApplicationStatus.APPROVED, T0 - timedelta(days=10))
+    return expert
+
+
+def add_subscription(
+    db: Session,
+    client: User,
+    expert: User,
+    status: str = "ACTIVE",
+    started_at: datetime = T0,
+    fee: str = "750.00",
+) -> Any:
+    """Abonelik ve odası doğrudan veritabanına (kontenjan ve durum ön koşulları için)."""
+    from fitdenge.models import Room, Subscription, SubscriptionStatus
+
+    state = SubscriptionStatus(status)
+    subscription = Subscription(
+        client_id=client.id,
+        expert_id=expert.id,
+        expert_role=expert.role,
+        status=state,
+        monthly_fee=Decimal(fee),
+        started_at=started_at,
+        ends_at=started_at + timedelta(days=30),
+        cancelled_at=started_at + timedelta(hours=1)
+        if state == SubscriptionStatus.CANCELLED
+        else None,
+        refund_amount=Decimal(fee) if state == SubscriptionStatus.CANCELLED else None,
+    )
+    db.add(subscription)
+    db.flush()
+    db.add(Room(subscription_id=subscription.id, created_at=started_at))
+    db.commit()
+    return subscription
+
+
+def fill_clients(db: Session, expert: User, count: int) -> list[User]:
+    """Uzmana ``count`` ACTIVE danışan (BR-04 kontenjan ön koşulu); parola özeti tek kez."""
+    password_hash = hash_password(BASE_PASSWORD)
+    clients = []
+    for index in range(count):
+        client = User(
+            full_name=f"Danışan {index + 1}",
+            email=f"kontenjan{expert.id}_{index}@ornek.com",
+            password_hash=password_hash,
+            role=UserRole.USER,
+            created_at=T0,
+            birth_date=date(1990, 1, 1),
+            height_cm=170,
+            weight_kg=Decimal("65.0"),
+            kvkk_consent_at=T0,
+        )
+        db.add(client)
+        db.flush()
+        clients.append(client)
+    db.commit()
+    for client in clients:
+        add_subscription(db, client, expert)
+    return clients
+
+
+def login_client(client: TestClient, db: Session, email: str = CLIENT_EMAIL) -> User:
+    """Danışan (Kullanıcı rolü) hesabı ve oturumu."""
+    user = make_user(db, email)
+    client.cookies.clear()
+    assert login(client, email).status_code == 200
+    return user
+
+
+def subscribe(client: TestClient, expert_id: int) -> Response:
+    """POST /subscriptions (simüle ödeme onayı, UC-04 adım 4)."""
+    return client.post("/subscriptions", json={"expertId": expert_id})
+
+
+def subscription_rows(db: Session) -> list[Any]:
+    from fitdenge.models import Subscription
+
+    db.expire_all()
+    return list(db.scalars(select(Subscription).order_by(Subscription.id)))
+
+
+def room_count(db: Session) -> int:
+    from fitdenge.models import Room
+
+    db.expire_all()
+    return db.scalar(select(func.count()).select_from(Room)) or 0
+
+
+def active_total(db: Session, expert: User) -> int:
+    from fitdenge.models import Subscription, SubscriptionStatus
+
+    db.expire_all()
+    return (
+        db.scalar(
+            select(func.count())
+            .select_from(Subscription)
+            .where(
+                Subscription.expert_id == expert.id,
+                Subscription.status == SubscriptionStatus.ACTIVE,
+            )
+        )
+        or 0
+    )

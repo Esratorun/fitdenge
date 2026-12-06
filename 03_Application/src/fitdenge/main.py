@@ -7,9 +7,14 @@ alabilir; testlerde FixedClock ve MockFoodRecognizer verilir (AS-05, CO-04, STP 
 ``uvicorn fitdenge.main:create_app --factory --app-dir src``
 """
 
+import asyncio
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -25,6 +30,7 @@ from fitdenge.api import (
     pages,
     profile,
     recognition,
+    subscriptions,
     water,
     workouts,
 )
@@ -34,8 +40,38 @@ from fitdenge.core.errors import register_error_handlers
 from fitdenge.core.logging import configure_logging
 from fitdenge.db import create_db_engine, create_session_factory
 from fitdenge.services.food_recognizer import FoodRecognizer, build_food_recognizer
+from fitdenge.services.subscriptions import run_expiry
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
+logger = logging.getLogger("fitdenge.scheduler")
+
+
+async def expiry_loop(app: FastAPI, interval: float) -> None:
+    """V-30 zamanlayıcı: her ``interval`` saniyede süresi dolan abonelikleri EXPIRED yapar.
+
+    Bir çalışmanın hatası döngüyü durdurmaz (log'a yazılır, NFR-09); iptal edilince durur.
+    """
+    while True:
+        await asyncio.sleep(interval)
+        try:
+            await run_in_threadpool(run_expiry, app.state.session_factory, app.state.clock)
+        except Exception:
+            logger.exception("Abonelik süre dolumu zamanlayıcısı başarısız (V-30)")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """V-30: zamanlayıcı uygulamayla başlar, kapanırken iptal edilip beklenir."""
+    interval = app.state.settings.expiry_interval_seconds
+    task = asyncio.create_task(expiry_loop(app, interval)) if interval > 0 else None
+    app.state.expiry_task = task
+    try:
+        yield
+    finally:
+        if task is not None:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
 
 
 def create_app(
@@ -53,7 +89,7 @@ def create_app(
     settings = settings or get_settings()
     configure_logging(settings.log_dir, settings.log_level)
 
-    app = FastAPI(title="FitDenge", version=__version__)
+    app = FastAPI(title="FitDenge", version=__version__, lifespan=lifespan)
     engine = create_db_engine(settings.database_url)
     app.state.settings = settings
     app.state.engine = engine
@@ -80,6 +116,8 @@ def create_app(
     # M4 Uzman doğrulama: FR-09, FR-10, BR-02, BR-07, BR-09.
     app.include_router(experts.router)
     app.include_router(admin.router)
+    # M5 Abonelik: FR-11, FR-12, BR-02..BR-06, NFR-08; zamanlayıcı V-30 (lifespan).
+    app.include_router(subscriptions.router)
 
     # UI-01..UI-04: mobil uyumlu statik arayüz iskeleti.
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

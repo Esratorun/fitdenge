@@ -628,3 +628,33 @@ textarea {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+/* M5 Abonelik (FR-11, FR-12; UI-01): uzman ve abonelik kartları. */
+.expert-list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.expert-card {
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.expert-card h2 {
+  font-size: 1.125rem;
+}
+
+.button[hidden] {
+  display: none;
+}
+
+#odeme-formu .form-error {
+  margin-top: 0.5rem;
+}

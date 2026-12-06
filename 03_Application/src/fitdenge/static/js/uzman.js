@@ -6,9 +6,11 @@
  *   (FR-09); gönderimi hesap.js yapar.
  * - Başvuru durumu (/basvuru-durumu): "Başvurunuz incelemede" (AC-06.1), ret gerekçesi ve yeniden
  *   başvuru tarihi (UC-03 4a), BR-07 engeli (AC-06.3) veya "Yeniden başvur" bağlantısı (V-25).
- * - Yeniden başvuru (/yeniden-basvuru): önceki değerlerle dolu form, 1-3 yeni belge (V-25, BR-09).
+ * - Yeniden başvuru (/yeniden-basvuru): önceki değerlerle dolu form, 1-3 yeni belge (V-25, BR-09);
+ *   BR-07 engeli varsa form gösterilmez, Başvuru durumu ekranına gidilir (PR #9 notu 4).
  * - Bekleyen Başvurular (/bekleyen-basvurular): belgeler yeni sekmede; Onayla / Reddet (FR-10).
- * - Danışanlarım (/danisanlarim): "Onaylı Uzman" rozeti ve ACTIVE abonelikler (V-04; M5'te dolar).
+ * - Danışanlarım (/danisanlarim): "Onaylı Uzman" rozeti ve ACTIVE abonelikler, odaya bağlantı
+ *   (V-04, V-31; M5).
  * - Profil (/profil): uzman bilgileri, rozet ve aylık ücret değişikliği (V-26, V-28).
  * Kurallar ve mesajlar sunucudadır; tarayıcı yalnızca gösterir. Metinler textContent ile (NFR-06).
  */
@@ -133,16 +135,17 @@
   async function initReapply() {
     var form = byId("yeniden-basvuru-formu");
     var data = await FitDenge.apiRequest("GET", "/me/application");
+    if (data.reapplyBlock) {
+      // PR #9 notu 4, BR-07, SRS 6.3: PENDING varken, APPROVED sonrası veya BR-07 koşulu
+      // sağlanmıyorsa form gösterilmez; neden Başvuru durumu ekranında görünür (API de 409).
+      window.location.assign("/basvuru-durumu");
+      return;
+    }
+    form.hidden = false;
     if (data.profile) {
       form.elements.specialtyDescription.value = data.profile.specialtyDescription;
       form.elements.bio.value = data.profile.bio;
       form.elements.monthlyFee.value = data.profile.monthlyFee;
-    }
-    if (data.reapplyBlock) {
-      // AC-06.3, BR-07: engel nedeni gösterilir; sunucu yine de başvuruyu reddeder (409).
-      var block = byId("yeniden-engel");
-      block.textContent = data.reapplyBlock;
-      block.hidden = false;
     }
     bindSubmit(form, async function () {
       await FitDenge.apiRequest("POST", "/expert-applications", applicationBody(form));
@@ -226,12 +229,19 @@
     }
   }
 
-  // ---------------------------------------------------------------- Danışanlarım (V-04)
+  // ---------------------------------------------------------------- Danışanlarım (V-04, M5)
+  // ACTIVE abonelikler: ad, başlangıç/bitiş ve odaya bağlantı (UC-04 adım 7, V-31).
   function clientItem(client) {
     var item = document.createElement("li");
     item.className = "result-list__item";
     item.textContent =
-      client.fullName + " – " + trDate(client.startedAt) + " / " + trDate(client.endsAt);
+      client.fullName + " – " + trDate(client.startedAt) + " / " + trDate(client.endsAt) + " ";
+    if (client.roomId !== null && client.roomId !== undefined) {
+      var link = document.createElement("a");
+      link.href = "/oda/" + client.roomId;
+      link.textContent = "Odaya git";
+      item.appendChild(link);
+    }
     return item;
   }
 

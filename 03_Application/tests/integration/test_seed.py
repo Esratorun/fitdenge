@@ -1,5 +1,6 @@
 """Seed verisi – AS-02, AS-05, AC-02.1, SRS Ek A, NFR-04, STP §7."""
 
+from datetime import timedelta
 from decimal import Decimal
 
 import pytest
@@ -149,6 +150,31 @@ def test_stp7_demo_veri_onayli_bekleyen_reddedilmis_uzman_icerir(
     assert all(email.endswith("@ornek.com") for email in emails)  # gerçek kişi verisi yok
     fees = list(db_session.scalars(select(ExpertProfile.monthly_fee)))
     assert all(isinstance(fee, Decimal) for fee in fees)
+
+
+def test_fr11_fr12_demo_abonelikler_ve_dolu_kontenjan(
+    db_session: Session, settings: Settings, fixed_clock: FixedClock
+) -> None:
+    """M5 demo: demo.diyetisyen2 20/20 (AC-08.2), demo.kullanici1'in diyetisyen ve koç
+    aboneliği (AC-08.4), demo.diyetisyen1'in iki danışanı; ücret başlangıç ücretidir (V-26)."""
+    from fitdenge.models import Room, Subscription, SubscriptionStatus
+    from fitdenge.services.subscriptions import approved_experts
+
+    result = run_seed(db_session, settings, fixed_clock, demo=True)
+    assert result.created["abonelik"] == 23
+    cards = {c.user.email: c for c in approved_experts(db_session, None)}
+    assert (
+        cards["demo.diyetisyen2@ornek.com"].active_clients,
+        cards["demo.diyetisyen2@ornek.com"].is_full,
+    ) == (20, True)
+    assert cards["demo.diyetisyen1@ornek.com"].active_clients == 2
+    assert cards["demo.koc1@ornek.com"].active_clients == 1
+    subscriptions = list(db_session.scalars(select(Subscription)))
+    assert all(s.status == SubscriptionStatus.ACTIVE for s in subscriptions)
+    assert all(s.ends_at - s.started_at == timedelta(days=30) for s in subscriptions)
+    assert db_session.scalar(select(func.count()).select_from(Room)) == 23
+    fees = {s.monthly_fee for s in subscriptions if s.expert_role == UserRole.COACH}
+    assert fees == {Decimal("600.00")}
 
 
 def test_fr10_demo_basvurularinin_her_birinde_acilabilir_belge_var(
