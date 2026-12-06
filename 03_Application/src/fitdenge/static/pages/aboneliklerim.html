@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <!-- UI-01: mobil uyumlu; 360 px ve 1280 px'te yatay kaydırma yok -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aboneliklerim – FitDenge</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body data-page="korumali" data-abonelik="aboneliklerim">
+  <header class="app-header">
+    <div class="container app-header__inner">
+      <a class="brand" href="/">FitDenge</a>
+      <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
+    </div>
+  </header>
+
+  <main class="container app-main" id="app-main">
+    <section class="card">
+      <h1>Aboneliklerim</h1>
+      <!-- FR-12, BR-06: durum, başlangıç/bitiş, ödenen ücret, iade; ACTIVE abonelikte İptal et
+           (onay sorusuyla). İade: ilk 72 saat (72:00 dahil, V-01) %100, sonrasında %0. -->
+      <p class="hint">İlk 72 saat içinde iptalde %100, sonrasında %0 iade yapılır.</p>
+      <p class="form-success" id="iptal-sonuc" role="status"></p>
+      <p class="form-error" id="abonelik-hata" role="alert" hidden></p>
+      <p id="bos-abonelik" hidden>Henüz aboneliğiniz yok. <a href="/uzmanlar">Uzmanlar</a></p>
+      <ul class="expert-list" id="abonelik-listesi"></ul>
+      <template id="abonelik-sablonu">
+        <li class="expert-card">
+          <h2 data-abonelik-alan="expert"></h2>
+          <dl class="profile-list">
+            <dt>Durum</dt><dd data-abonelik-alan="status"></dd>
+            <dt>Başlangıç</dt><dd data-abonelik-alan="startedAt"></dd>
+            <dt>Bitiş</dt><dd data-abonelik-alan="endsAt"></dd>
+            <dt>Ödenen ücret</dt><dd data-abonelik-alan="monthlyFee"></dd>
+            <dt>İade tutarı</dt><dd data-abonelik-alan="refundAmount"></dd>
+          </dl>
+          <div class="link-row">
+            <a class="button button--secondary" data-abonelik-alan="room" href="#">Odaya git</a>
+            <button class="button button--danger" type="button" data-abonelik-alan="cancel" hidden>İptal et</button>
+          </div>
+        </li>
+      </template>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">FitDenge</div>
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/hesap.js"></script>
+  <script src="/static/js/abonelik.js"></script>
+</body>
+</html>

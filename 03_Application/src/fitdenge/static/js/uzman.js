@@ -9,7 +9,8 @@
  * - Yeniden başvuru (/yeniden-basvuru): önceki değerlerle dolu form, 1-3 yeni belge (V-25, BR-09);
  *   BR-07 engeli varsa form gösterilmez, Başvuru durumu ekranına gidilir (PR #9 notu 4).
  * - Bekleyen Başvurular (/bekleyen-basvurular): belgeler yeni sekmede; Onayla / Reddet (FR-10).
- * - Danışanlarım (/danisanlarim): "Onaylı Uzman" rozeti ve ACTIVE abonelikler (V-04; M5'te dolar).
+ * - Danışanlarım (/danisanlarim): "Onaylı Uzman" rozeti ve ACTIVE abonelikler, odaya bağlantı
+ *   (V-04, V-31; M5).
  * - Profil (/profil): uzman bilgileri, rozet ve aylık ücret değişikliği (V-26, V-28).
  * Kurallar ve mesajlar sunucudadır; tarayıcı yalnızca gösterir. Metinler textContent ile (NFR-06).
  */
@@ -228,12 +229,19 @@
     }
   }
 
-  // ---------------------------------------------------------------- Danışanlarım (V-04)
+  // ---------------------------------------------------------------- Danışanlarım (V-04, M5)
+  // ACTIVE abonelikler: ad, başlangıç/bitiş ve odaya bağlantı (UC-04 adım 7, V-31).
   function clientItem(client) {
     var item = document.createElement("li");
     item.className = "result-list__item";
     item.textContent =
-      client.fullName + " – " + trDate(client.startedAt) + " / " + trDate(client.endsAt);
+      client.fullName + " – " + trDate(client.startedAt) + " / " + trDate(client.endsAt) + " ";
+    if (client.roomId !== null && client.roomId !== undefined) {
+      var link = document.createElement("a");
+      link.href = "/oda/" + client.roomId;
+      link.textContent = "Odaya git";
+      item.appendChild(link);
+    }
     return item;
   }
 

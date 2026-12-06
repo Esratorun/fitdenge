@@ -102,6 +102,10 @@
       }
     });
     nav.append(navLink(me.homePath, HOME_LABELS[me.homePath] || "Ana sayfa"));
+    if (me.role === "USER") {
+      // M5 (FR-11, FR-12; V-32): uzman listesi ve abonelikler yalnızca danışana.
+      nav.append(navLink("/uzmanlar", "Uzmanlar"), navLink("/aboneliklerim", "Aboneliklerim"));
+    }
     if (me.role !== "ADMIN") {
       nav.append(navLink("/profil", "Profil"));
     }
@@ -166,10 +170,17 @@
     });
   }
 
-  // Rol hedef sayfası (UI-02) yalnızca kendi rolüne; yeniden başvuru (V-25) yalnızca uzmana.
+  // Rol hedef sayfası (UI-02) yalnızca kendi rolüne; yeniden başvuru (V-25) yalnızca uzmana;
+  // uzman listesi, profil ve Aboneliklerim yalnızca danışana (V-32); oda danışan ve uzmana (V-31).
   function allowedFor(me, path) {
     if (HOME_LABELS[path]) {
       return path === me.homePath;
+    }
+    if (path === "/uzmanlar" || path.indexOf("/uzmanlar/") === 0 || path === "/aboneliklerim") {
+      return me.role === "USER";
+    }
+    if (path.indexOf("/oda/") === 0) {
+      return me.role !== "ADMIN";
     }
     return path !== "/yeniden-basvuru" || EXPERT_ROLES.indexOf(me.role) !== -1;
   }
