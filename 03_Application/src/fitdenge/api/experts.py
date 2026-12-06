@@ -128,9 +128,10 @@ def reapply_sync(
     clock: Clock,
 ) -> ApplicationStatusOut:
     on = today(clock)
-    # V-25: önce tüm kurallar; ret olursa hiçbir şey yazılmaz (profil değişmez).
-    fields, documents = validate_application(payload, files, today=on, model=ExpertFields)
+    # PR #9 notu 4, BR-07, SRS 6.3: PENDING/APPROVED veya BR-07 engeli alan hatalarından önce
+    # 409 ile reddedilir. V-25: ret olursa hiçbir şey yazılmaz (profil değişmez).
     ensure_can_apply(db, user, on)
+    fields, documents = validate_application(payload, files, today=on, model=ExpertFields)
     store = DocumentStore(request.app.state.settings.upload_dir)
     try:
         save_profile(db, user, fields)

@@ -201,3 +201,26 @@ def test_br07_hak_bitince_neden_gosterilir_baglanti_yok() -> None:
     assert result["engel"] == "En fazla 3 başvuru yapılabilir; başvuru hakkınız bitti"
     assert result["yenidenBasvurBaglantisi"] is False
     assert result["alanlar"]["applicationCount"] == "3 / 3"
+
+
+@pytest.mark.parametrize(
+    ("case", "hidden", "target"),
+    [("bekleyen", True, "/basvuru-durumu"), ("onayli", True, "/basvuru-durumu"),
+     ("reddedilenUygun", False, None)],
+)
+def test_br07_yeniden_basvuru_formu_engel_varken_gosterilmez(
+    case: str, hidden: bool, target: str | None
+) -> None:
+    """PR #9 notu 4, BR-07, SRS 6.3: bekleyen/onaylı uzmanda form gizli kalır ve Başvuru durumu
+    ekranına gidilir; koşul sağlanan reddedilmiş uzmanda form önceki değerlerle görünür."""
+    result = _run("yenidenBasvuru")[case]
+    assert (result["formGizli"], result["gidilen"]) == (hidden, target)
+    if not hidden:
+        assert result["ucret"] == "750.00"
+
+
+def test_br07_yeniden_basvuru_sayfasinda_form_baslangicta_gizli(client: TestClient) -> None:
+    """PR #9 notu 4: form betik engel olmadığını görene kadar gizlidir."""
+    assert '<form id="yeniden-basvuru-formu" novalidate hidden>' in client.get(
+        "/yeniden-basvuru"
+    ).text

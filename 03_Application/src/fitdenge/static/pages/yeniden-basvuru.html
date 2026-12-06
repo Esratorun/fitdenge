@@ -19,9 +19,9 @@
     <section class="card card--narrow">
       <h1>Yeniden başvuru</h1>
       <!-- V-25, UC-03 normal akış 1, BR-07, BR-09: form önceki değerlerle doldurulur; belgeler
-           yeniden yüklenir; hesap bilgileri istenmez. UI-04: hata alanın yanında. -->
-      <p class="notice" id="yeniden-engel" hidden></p>
-      <form id="yeniden-basvuru-formu" novalidate>
+           yeniden yüklenir; hesap bilgileri istenmez. UI-04: hata alanın yanında.
+           PR #9 notu 4: form BR-07 engeli yoksa gösterilir; engel varsa Başvuru durumuna gidilir. -->
+      <form id="yeniden-basvuru-formu" novalidate hidden>
           <div class="form-field">
             <label for="specialtyDescription">Uzmanlık alanı</label>
             <input id="specialtyDescription" name="specialtyDescription" type="text">

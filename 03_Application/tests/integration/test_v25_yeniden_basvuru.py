@@ -243,3 +243,27 @@ def test_nfr05_danisan_yeniden_basvuru_yapamaz_403(client: TestClient, db_sessio
     assert _reapply(client).status_code == 403
     assert client.get("/me/application").status_code == 403
     assert application_count(db_session) == 0
+
+
+# --------------------------------------------------------------------------- PR #9 notu 4
+@pytest.mark.parametrize(
+    ("approve", "code"), [(False, "APPLICATION_PENDING"), (True, "ALREADY_APPROVED")]
+)
+def test_br07_bekleyen_veya_onayli_uzmanda_alan_hatasindan_once_409(
+    client: TestClient, db_session: Session, approve: bool, code: str
+) -> None:
+    """PR #9 notu 4, BR-07, SRS 6.3 (APPROVED son durum), V-11: bekleyen veya onaylı uzmanın
+    geçersiz alanlı ve belgesiz yeniden başvurusu 400 değil 409 alır; hiçbir şey yazılmaz."""
+    assert register_expert(client).status_code == 201
+    if approve:
+        application_id = latest_application(db_session).id
+        login_admin(client, db_session)
+        client.post(f"/admin/applications/{application_id}/approve")
+        client.cookies.clear()
+        login(client, EXPERT_EMAIL)
+    response = _reapply(client, documents=[], bio="kısa", monthlyFee="5")
+    assert response.status_code == 409
+    assert response.json()["code"] == code
+    assert response.json()["fieldErrors"] == {}
+    assert application_count(db_session) == 1
+    assert _profile(db_session) == OLD_PROFILE
