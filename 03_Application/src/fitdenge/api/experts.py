@@ -28,7 +28,7 @@ from fitdenge.api.expert_schemas import (
 )
 from fitdenge.core.clock import Clock, get_clock, today
 from fitdenge.core.errors import NotFoundError
-from fitdenge.db import get_db
+from fitdenge.db import begin_write, get_db
 from fitdenge.models import (
     EXPERT_ROLES,
     ApplicationStatus,
@@ -133,7 +133,12 @@ def reapply_sync(
     ensure_can_apply(db, user, on)
     fields, documents = validate_application(payload, files, today=on, model=ExpertFields)
     store = DocumentStore(request.app.state.settings.upload_dir)
+    # BUG-003: yazma kilidi alınıp BR-07 yeniden denetlenir; eşzamanlı ikinci istek ilkinin
+    # PENDING kaydını görür ve 409 alır (V-11), tekil indeks hatasına (500) düşmez.
+    db.rollback()
+    begin_write(db)
     try:
+        ensure_can_apply(db, user, on)
         save_profile(db, user, fields)
         create_application(db, user, documents, store, now=clock.now())
         commit_or_discard(db, store)

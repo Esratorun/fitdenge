@@ -4,6 +4,11 @@ SQLite'ta yabancı anahtar denetimi bağlantı başına kapalı gelir; her bağl
 ``PRAGMA foreign_keys=ON`` çalıştırılır. Migration'lar ise ``migration_connection``
 ile denetim kapalıyken çalışır (batch kipinde veri kaybını önlemek için).
 Oturumlar FastAPI bağımlılığı olarak verilir (``get_db``).
+
+``begin_write``: "denetle, sonra yaz" yarışlarına karşı (BR-07 yeniden başvuru – BUG-003; BR-04
+kontenjan – UC-04 5b, NFR-08) işlem SQLite'ta ``BEGIN IMMEDIATE`` ile açılır: yazma kilidi
+denetimden ÖNCE alınır, aynı anda gelen ikinci istek ilk işlem bitene kadar bekler
+(``sqlite3`` varsayılan bekleme süresi 5 sn) ve denetimi güncel veriyle yapar.
 """
 
 from collections.abc import Iterator
@@ -74,6 +79,16 @@ def check_database(engine: Engine) -> None:
     """Veritabanına basit bir sorgu gönderir; erişilemezse istisna fırlatır."""
     with engine.connect() as connection:
         connection.execute(text("SELECT 1"))
+
+
+def begin_write(session: Session) -> None:
+    """Yazma işlemini kilitle başlatır (BUG-003, UC-04 5b, NFR-08).
+
+    Oturumda açık bir veritabanı işlemi olmamalıdır (yalnızca okuma yapılmış olabilir:
+    ``sqlite3`` okumada işlem açmaz). Kilit ``commit`` veya ``rollback`` ile bırakılır.
+    """
+    if session.get_bind().dialect.name == "sqlite":
+        session.execute(text("BEGIN IMMEDIATE"))
 
 
 def get_db(request: Request) -> Iterator[Session]:
