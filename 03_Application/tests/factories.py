@@ -409,3 +409,103 @@ def active_total(db: Session, expert: User) -> int:
         )
         or 0
     )
+
+
+# ---------------------------------------------------------------------------
+# M6 Özel oda – FR-13..FR-16, BR-05, BR-08, BR-13 (Test_Design §2.10, §3.4, §4.3, §5, §7)
+# ---------------------------------------------------------------------------
+ROOM_START = T0 - timedelta(days=7)  # S = 01.12.2026 10:00 (Test_Design BR-13 ön koşulu)
+
+
+class RoomSetup:
+    """Danışan, uzman, abonelik ve oda kimliği (oda testlerinin ön koşulu)."""
+
+    def __init__(self, client: User, expert: User, subscription: Any, room_id: int) -> None:
+        self.client, self.expert, self.subscription, self.room_id = (
+            client,
+            expert,
+            subscription,
+            room_id,
+        )
+
+
+def room_setup(
+    db: Session,
+    status: str = "ACTIVE",
+    started_at: datetime = ROOM_START,
+    role: UserRole = UserRole.DIETITIAN,
+    client_email: str = CLIENT_EMAIL,
+    expert_email: str = EXPERT_EMAIL,
+) -> RoomSetup:
+    """Onaylı uzman + danışan + abonelik (``status``) + oda, doğrudan veritabanına."""
+    from fitdenge.models import Room
+
+    expert = approved_expert(db, email=expert_email, role=role)
+    user = make_user(db, client_email)
+    user.full_name = "Ali Danışan"
+    db.commit()
+    subscription = add_subscription(db, user, expert, status=status, started_at=started_at)
+    room_id = db.scalars(select(Room.id).where(Room.subscription_id == subscription.id)).one()
+    return RoomSetup(user, expert, subscription, room_id)
+
+
+def login_as(client: TestClient, email: str) -> None:
+    """Oturumu verilen kullanıcıya geçirir (danışan / uzman)."""
+    client.cookies.clear()
+    assert login(client, email).status_code == 200
+
+
+def program_days(start: date, end: date, per_day: int = 3) -> list[dict[str, Any]]:
+    """Aralıktaki her gün için ``per_day`` madde (V-37)."""
+    days = []
+    day = start
+    while day <= end:
+        items = [f"{day:%d.%m} madde {n + 1}" for n in range(per_day)]
+        days.append({"date": day.isoformat(), "items": items})
+        day += timedelta(days=1)
+    return days
+
+
+def program_body(start: date, end: date, per_day: int = 3) -> dict[str, Any]:
+    return {
+        "startDate": start.isoformat(),
+        "endDate": end.isoformat(),
+        "days": program_days(start, end, per_day),
+    }
+
+
+def put_program(client: TestClient, room_id: int, body: dict[str, Any]) -> Response:
+    return client.put(f"/rooms/{room_id}/program", json=body)
+
+
+def item_ids(client: TestClient, room_id: int, day: date) -> list[int]:
+    """GET program'dan bir günün madde kimlikleri."""
+    program = client.get(f"/rooms/{room_id}/program").json()["program"]
+    [found] = [d for d in program["days"] if d["date"] == day.isoformat()]
+    return [item["id"] for item in found["items"]]
+
+
+def room_rows(db: Session) -> dict[str, int]:
+    """Odaya yazılan kayıt sayıları (V-41: salt okunur odada değişmez)."""
+    from fitdenge.models import DailySummaryCard, Message, Program, ProgramItem
+
+    db.expire_all()
+    models = {
+        "messages": Message,
+        "cards": DailySummaryCard,
+        "programs": Program,
+        "items": ProgramItem,
+    }
+    return {
+        name: db.scalar(select(func.count()).select_from(model)) or 0
+        for name, model in models.items()
+    }
+
+
+def item_statuses(db: Session) -> list[tuple[int, str, Any]]:
+    """Program maddelerinin (kimlik, durum, işaret zamanı) listesi."""
+    from fitdenge.models import ProgramItem
+
+    db.expire_all()
+    rows = db.scalars(select(ProgramItem).order_by(ProgramItem.id))
+    return [(i.id, i.status.value, i.status_updated_at) for i in rows]

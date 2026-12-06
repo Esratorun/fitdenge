@@ -172,3 +172,44 @@ def test_v16_migration_0003_eposta_nocase_veriyi_ve_bagli_satirlari_korur(
             assert connection.execute(text("SELECT COUNT(*) FROM user_sessions")).scalar_one() == 1
     finally:
         engine.dispose()
+
+
+def test_v40_migration_0004_gunluk_ozet_tekil_indeksi(alembic_config: Config) -> None:
+    """V-40: 0004 aynı odaya aynı gün ikinci kartı veritabanında da engeller; downgrade indeksi
+    kaldırır (CO-02)."""
+    url = alembic_config.get_main_option("sqlalchemy.url")
+    assert url is not None
+    command.upgrade(alembic_config, "head")
+    engine = create_db_engine(url)
+    card = (
+        "INSERT INTO daily_summary_cards (room_id, sender_id, summary_date, kcal_in, "
+        "kcal_burned, water_ml, created_at) VALUES (1, 1, '2026-12-08', '0.0', 0, 0, "
+        "'2026-12-08 07:00:00')"
+    )
+    try:
+        with engine.begin() as connection:
+            _insert_user(connection, 1, "ali@ornek.com")
+            _insert_user(connection, 2, "uzman@ornek.com")
+            connection.execute(
+                text(
+                    "INSERT INTO subscriptions (id, client_id, expert_id, expert_role, status, "
+                    "monthly_fee, started_at, ends_at) VALUES (1, 1, 2, 'DIETITIAN', 'ACTIVE', "
+                    "'750.00', '2026-12-08 07:00:00', '2027-01-07 07:00:00')"
+                )
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO rooms (id, subscription_id, created_at) "
+                    "VALUES (1, 1, '2026-12-08 07:00:00')"
+                )
+            )
+            connection.execute(text(card))
+        with pytest.raises(IntegrityError), engine.begin() as connection:
+            connection.execute(text(card))
+        command.downgrade(alembic_config, "0003")
+        with engine.begin() as connection:
+            connection.execute(text(card))
+            count = connection.execute(text("SELECT COUNT(*) FROM daily_summary_cards")).scalar()
+        assert count == 2
+    finally:
+        engine.dispose()
