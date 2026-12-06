@@ -2,10 +2,11 @@
 
 M1 (kayıt, giriş, profil), M2 (besin arama, hesap önizlemesi, öğün kaydı, fotoğraf tanıma) ve
 M3 (su hedefi, su kaydı, egzersiz, kalori önerisi, enerji dengesi) ve M4 (uzman kaydı,
-yeniden başvuru, aylık ücret, onay/ret) uç noktaları için tür hatası, eksik alan, fazladan alan
-ve bozuk JSON; her biri R-400 ({code, message, fieldErrors}), hiçbiri 500 değil ve kayıt
-oluşmaz. TC-N-18 kısmi – kalan kısım M5, M6, M7: diğer modüllerin FR girdileri, uç noktaları
-eklendikçe ``CASES`` / ``M4_CASES`` gibi listelere eklenecektir.
+yeniden başvuru, aylık ücret, onay/ret), M5 (uzman listesi, abone olma, iptal, oda) ve M6
+(mesaj, program, madde işareti, danışan kayıtları, günlük özet) uç noktaları için tür hatası,
+eksik alan, fazladan alan ve bozuk JSON; her biri R-400 ({code, message, fieldErrors}), hiçbiri
+500 değil ve kayıt oluşmaz. TC-N-18 kısmi – kalan kısım M7: topluluk uç noktaları kendi
+modülüyle ``M7_CASES`` listesine eklenecektir.
 """
 
 from datetime import timedelta
@@ -375,3 +376,94 @@ def test_tc_n_18_m5_abonelik_girdileri(
     assert payload["code"] == "VALIDATION_ERROR"
     assert field in payload["fieldErrors"]
     assert (subscription_rows(db_session), room_count(db_session)) == ([], 0)
+
+
+# --- M6 Özel oda (FR-13..FR-16, V-35..V-41) ------------------------------------------------
+_PROGRAM = {"startDate": "2026-12-08", "endDate": "2026-12-08", "days": []}
+M6_CASES = [
+    ("oda_kimligi_metin_mesaj", "GET", "/rooms/bir/messages", None, "room_id"),
+    ("after_metin", "GET", "/rooms/{room}/messages?after=son", None, "after"),
+    ("after_negatif", "GET", "/rooms/{room}/messages?after=-1", None, "after"),
+    ("mesaj_eksik", "POST", "/rooms/{room}/messages", {}, "body"),
+    ("mesaj_sayi", "POST", "/rooms/{room}/messages", {"body": 5}, "body"),
+    ("mesaj_null", "POST", "/rooms/{room}/messages", {"body": None}, "body"),
+    (
+        "mesaj_kart_metin",
+        "POST",
+        "/rooms/{room}/messages",
+        {"body": "a", "replyToCardId": "bir"},
+        "replyToCardId",
+    ),
+    (
+        "mesaj_fazladan_alan",
+        "POST",
+        "/rooms/{room}/messages",
+        {"body": "a", "senderId": 2},
+        "senderId",
+    ),
+    ("mesaj_bozuk_json", "POST", "/rooms/{room}/messages", b'{"body": "a"', "body"),
+    (
+        "program_tarih_metin",
+        "PUT",
+        "/rooms/{room}/program",
+        {**_PROGRAM, "startDate": "dün"},
+        "startDate",
+    ),
+    (
+        "program_bitis_eksik",
+        "PUT",
+        "/rooms/{room}/program",
+        {k: v for k, v in _PROGRAM.items() if k != "endDate"},
+        "endDate",
+    ),
+    ("program_gunler_nesne", "PUT", "/rooms/{room}/program", {**_PROGRAM, "days": {}}, "days"),
+    (
+        "program_madde_sayi",
+        "PUT",
+        "/rooms/{room}/program",
+        {**_PROGRAM, "days": [{"date": "2026-12-08", "items": [5]}]},
+        "days.0.items.0",
+    ),
+    (
+        "program_turu_gonderilir",
+        "PUT",
+        "/rooms/{room}/program",
+        {**_PROGRAM, "programType": "DIET"},
+        "programType",
+    ),
+    ("madde_kimligi_metin", "PUT", "/program-items/bir/status", {"status": "COMPLETED"}, "item_id"),
+    ("madde_durum_tanimsiz", "PUT", "/program-items/1/status", {"status": "DONE"}, "status"),
+    ("madde_durum_kucuk_harf", "PUT", "/program-items/1/status", {"status": "completed"}, "status"),
+    ("kayit_tarihi_metin", "GET", "/rooms/{room}/client-logs?date=bugun", None, "date"),
+    ("ozet_not_sayi", "POST", "/rooms/{room}/daily-summary", {"note": 5}, "note"),
+    ("ozet_fazladan_alan", "POST", "/rooms/{room}/daily-summary", {"kcalIn": "0"}, "kcalIn"),
+    ("ozet_govde_dizi", "POST", "/rooms/{room}/daily-summary", [], "body"),
+]
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "body", "field"),
+    [case[1:] for case in M6_CASES],
+    ids=[case[0] for case in M6_CASES],
+)
+def test_tc_n_18_m6_oda_girdileri(
+    client: TestClient,
+    db_session: Session,
+    method: str,
+    path: str,
+    body: Any,
+    field: str,
+) -> None:
+    """TC-N-18 (M6): tür hatası, eksik / fazladan alan, bozuk JSON → 400 + alan hatası; hiçbiri
+    500 değil; mesaj, kart, program ve madde oluşmaz (NFR-06, V-39)."""
+    from tests.factories import CLIENT_EMAIL, login_as, room_rows, room_setup
+
+    room = room_setup(db_session)
+    login_as(client, CLIENT_EMAIL)
+    response = _send(client, method, path.format(room=room.room_id), body)
+    assert response.status_code == 400
+    payload = response.json()
+    assert set(payload) == {"code", "message", "fieldErrors"}
+    assert payload["code"] == "VALIDATION_ERROR"
+    assert field in payload["fieldErrors"]
+    assert room_rows(db_session) == {"messages": 0, "cards": 0, "programs": 0, "items": 0}

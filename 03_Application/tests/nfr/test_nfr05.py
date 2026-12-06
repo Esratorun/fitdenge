@@ -1,15 +1,18 @@
-"""NFR-05 yetkisiz erişim – TC-N-08, TC-N-09, TC-N-10, TC-N-11, TC-N-12, TC-N-17 (Test_Design §7);
-FR-01, FR-02, FR-03, FR-04, FR-05, FR-09, FR-10, FR-11, FR-12, V-04, V-07, V-32.
+"""NFR-05 yetkisiz erişim – TC-N-08..TC-N-15, TC-N-17 (Test_Design §7); FR-01..FR-05, FR-09..FR-16,
+BR-02, V-04, V-07, V-32, V-41.
 
 TC-N-08/09: oturumsuz (veya çıkış yapılmış oturumla) istek; M1 (``/me``), M2 (``/meal-items``,
 ``/foods``, ``/food-recognition``), M3 (``/water-goal``, ``/water-logs``, ``/workouts``,
 ``/energy-balance``) ve M4 (``/me/application``, ``/expert-applications``, ``/me/monthly-fee``,
 ``/experts/me/clients``, ``/admin/applications``) ve M5 (``/experts``, ``/subscriptions``,
-``/me/subscriptions``, ``/rooms``) uç noktaları. TC-N-08 kısmi – kalan kısım M7: ``/posts``
+``/me/subscriptions``, ``/rooms``) ve M6 (``/rooms/{id}/messages``, ``/rooms/{id}/program``,
+``/program-items/{id}/status``, ``/rooms/{id}/client-logs``, ``/rooms/{id}/daily-summary``)
+uç noktaları. TC-N-08 kısmi – kalan kısım M7: ``/posts``
 kendi modülüyle ``PROTECTED`` listesine eklenecektir.
 TC-N-12: öğün (meal-item), egzersiz (workout) ve su (water-log) kayıtları.
 TC-N-10, TC-N-11 (M4): kullanıcı rolüyle başvuru onayı ve uzman rolüyle başvuru listesi 403.
-TC-N-13..TC-N-16 diğer modüllerin uç noktalarına aittir.
+TC-N-13, TC-N-14, TC-N-15 (M6): odanın tarafı olmayan kullanıcı odayı okuyamaz / yazamaz;
+danışan başka odanın programını okuyamaz; danışan program atayamaz. TC-N-16 M7'ye aittir.
 TC-N-17: profil uç noktası yalnızca ``/me``'dir (SRS 5.2); ID manipülasyonu gövdeye başka
 kullanıcının ``id``'si eklenerek denenir.
 """
@@ -99,7 +102,17 @@ M5_PROTECTED = [
     ("POST", "/subscriptions/1/cancel", None),
     ("GET", "/rooms/1", None),
 ]
-PROTECTED = M1_PROTECTED + M2_PROTECTED + M3_PROTECTED + M4_PROTECTED + M5_PROTECTED
+# M6 Özel oda (FR-13..FR-16, V-35..V-41).
+M6_PROTECTED = [
+    ("GET", "/rooms/1/messages?after=0", None),
+    ("POST", "/rooms/1/messages", {"body": "Merhaba"}),
+    ("GET", "/rooms/1/program", None),
+    ("PUT", "/rooms/1/program", {"startDate": "2026-12-08", "endDate": "2026-12-08", "days": []}),
+    ("PUT", "/program-items/1/status", {"status": "COMPLETED"}),
+    ("GET", "/rooms/1/client-logs?date=2026-12-08", None),
+    ("POST", "/rooms/1/daily-summary", {}),
+]
+PROTECTED = M1_PROTECTED + M2_PROTECTED + M3_PROTECTED + M4_PROTECTED + M5_PROTECTED + M6_PROTECTED
 
 
 @pytest.mark.parametrize(("method", "path", "body"), PROTECTED)
@@ -239,3 +252,76 @@ def test_tc_n_11_uzman_rolu_ile_get_admin_applications(
     assert login(client, "uzman@ornek.com").status_code == 200
     assert client.get("/admin/applications").status_code == 403
     assert client.get(f"/admin/applications/{application.id}/documents/1").status_code == 403
+
+
+# --- M6 (FR-13, FR-14): oda erişimi -----------------------------------------------------
+def test_tc_n_13_aboneligin_tarafi_olmayan_kullanici_odan(
+    client: TestClient, db_session: Session
+) -> None:
+    """Aboneliğin tarafı olmayan kullanıcı odanın mesajlarını okuyamaz / yazamaz → 403;
+    mesaj oluşmaz ve gövdede oda içeriği yok."""
+    from tests.factories import CLIENT_EMAIL, login_as, room_rows, room_setup
+
+    room = room_setup(db_session)
+    login_as(client, CLIENT_EMAIL)
+    assert client.post(f"/rooms/{room.room_id}/messages", json={"body": "Gizli"}).is_success
+    make_user(db_session, "yabanci@ornek.com")
+    login_as(client, "yabanci@ornek.com")
+    before = room_rows(db_session)
+    for response in (
+        client.get(f"/rooms/{room.room_id}"),
+        client.get(f"/rooms/{room.room_id}/messages"),
+        client.post(f"/rooms/{room.room_id}/messages", json={"body": "Merhaba"}),
+        client.post(f"/rooms/{room.room_id}/daily-summary", json={}),
+    ):
+        assert (response.status_code, response.json()) == (403, FORBIDDEN)
+        assert "Gizli" not in response.text
+    assert room_rows(db_session) == before
+
+
+def test_tc_n_14_danisan_baska_bir_danisanin_odasinin(
+    client: TestClient, db_session: Session
+) -> None:
+    """Danışan, başka bir danışanın odasının programını okuyamaz / işaretleyemez → 403."""
+    from tests.conftest import T0
+    from tests.factories import (
+        EXPERT_EMAIL,
+        item_ids,
+        item_statuses,
+        login_as,
+        program_body,
+        put_program,
+        room_setup,
+    )
+
+    room = room_setup(db_session)
+    login_as(client, EXPERT_EMAIL)
+    put_program(client, room.room_id, program_body(T0.date(), T0.date()))
+    [item_id, *_] = item_ids(client, room.room_id, T0.date())
+    make_user(db_session, "diger.danisan@ornek.com")
+    login_as(client, "diger.danisan@ornek.com")
+    before = item_statuses(db_session)
+    program = client.get(f"/rooms/{room.room_id}/program")
+    assert (program.status_code, program.json()) == (403, FORBIDDEN)
+    marked = client.put(f"/program-items/{item_id}/status", json={"status": "COMPLETED"})
+    assert (marked.status_code, marked.json()) == (403, FORBIDDEN)
+    assert item_statuses(db_session) == before
+
+
+def test_tc_n_15_danisan_roluyle_put_rooms_id(client: TestClient, db_session: Session) -> None:
+    """BR-02, FR-14: odanın danışanı ``PUT /rooms/{id}/program`` → 403; program oluşmaz."""
+    from tests.conftest import T0
+    from tests.factories import (
+        CLIENT_EMAIL,
+        login_as,
+        program_body,
+        put_program,
+        room_rows,
+        room_setup,
+    )
+
+    room = room_setup(db_session)
+    login_as(client, CLIENT_EMAIL)
+    response = put_program(client, room.room_id, program_body(T0.date(), T0.date()))
+    assert (response.status_code, response.json()) == (403, FORBIDDEN)
+    assert room_rows(db_session)["programs"] == 0
