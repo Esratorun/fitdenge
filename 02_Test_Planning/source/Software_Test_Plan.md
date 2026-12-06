@@ -34,6 +34,7 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | v1.14 | 06.12.2026 | M4: V-25 (yeniden başvuru), V-26 (ücret her durumda değiştirilebilir), V-27 (uzmanlık ve özgeçmiş kırpılarak sayılır), V-28 (ücret en fazla iki ondalık, ayırıcı nokta) ve V-29 (ret gerekçesi kırpılarak en az 10 karakter) eklendi (§15) | Esra Torun |
 | v1.15 | 06.12.2026 | PR #9 onay notu 2: V-25 gerekçesine SRS 6.3 "REJECTED → PENDING" geçişinin hesap düzeyinde yeni PENDING kaydıyla karşılandığı eklendi (§15) | Esra Torun |
 | v1.16 | 06.12.2026 | M5: V-30 (zamanlayıcı ve okuma anında EXPIRED, idempotent, aralık ayarlanabilir), V-31 (M6'ya kadar oda özeti; yalnızca iki taraf, diğerleri 403), V-32 (uzman listesi ve abonelik yalnızca Kullanıcı rolüne) ve V-33 (kontenjan "12/20 aktif danışan" / "Kontenjan dolu") eklendi (§15) | Esra Torun |
+| v1.17 | 07.12.2026 | V-34 (NFR-07 karar kuralı, katı: her görev yardımsız ve ≤ 3:00; ≥ 4/5 başarılı katılımcı; medyan ve en uzun süre ek bilgi) eklendi (§15); TC-N-19 (PR #11 inceleme notu 6) | Esra Torun |
 
 ## 2. Amaçlar
 
@@ -526,6 +527,7 @@ V-xx olarak belirtilir.
 | V-31 | FR-12, FR-13, UC-04, NFR-05 | Abone olunca kullanıcı özel odaya yönlenir (UC-04 adım 7). M6'ya kadar oda sayfası (`/oda/{id}`, `GET /rooms/{id}`) bir özettir: uzman, danışan, durum, başlangıç/bitiş, ücret, iade ve "Mesajlaşma ve program bir sonraki sürümde eklenecek." notu. Abonelik ACTIVE değilse durum açıkça gösterilir ("Abonelik iptal edildi; oda salt okunur." / "Abonelik sona erdi; oda salt okunur."). Odayı yalnızca aboneliğin danışanı ve uzmanı görür; diğer kullanıcılar, uzmanlar ve admin 403, olmayan oda 404, oturumsuz 401. | UC-04 adım 7; içerik FR-13..FR-16 ile M6'da; 403 kuralı AC-09.5 ile tutarlı (06.12.2026 kullanıcı kararı, M5). |
 | V-32 | FR-11, FR-12, NFR-05 | Uzman listesi, uzman profili, abone olma, Aboneliklerim ve iptal yalnızca Kullanıcı (danışan) rolüne açıktır; uzman ve admin 403, oturumsuz 401 alır ve abonelik oluşmaz. Arayüzde bu sayfalar yalnızca Kullanıcı menüsünde görünür; başka rol açarsa kendi hedef sayfasına yönlenir (UI-02). | SRS 2.2 kullanıcı sınıfları ve UC-04 aktörü Kullanıcı'dır (06.12.2026 kullanıcı kararı, M5). |
 | V-33 | FR-11, BR-04, AC-08.2 | Uzman listesinde ve profilinde kontenjan, aktif danışan sayısı ve durumla gösterilir: "12/20 aktif danışan"; 20'de "Kontenjan dolu" ve profilde "Abone Ol" pasif. API alanları `activeClients`, `capacity` (= 20) ve `isFull`; yalnızca ACTIVE abonelikler sayılır. | FR-11 "kontenjan" bilgisinin biçimini vermez; BR-04, AC-08.2 (06.12.2026 kullanıcı kararı, M5). |
+| V-34 | NFR-07, BG-01 | NFR-07 karar kuralı (katı): Bir katılımcı, üç görevin her birini yardımsız ve her biri ≤ 3:00'te tamamlarsa başarılı sayılır; NFR-07, başarılı katılımcı ≥ 4/5 ise geçer. Görev başına medyan ve en uzun süre ek bilgi olarak raporlanır. | SRS NFR-07 ('her görev en fazla 3 dakika'; ortalama/medyan geçmez), RR-04 (06.12.2026 ekip kararı, PR #11 inceleme notu 6; 06_Validation/NFR-07_Gorev_Testi.md). |
 
 İşveren ileride farklı bir yanıt verirse ilgili varsayım **Change Request** ile
 güncellenir; etkilenen testler retest edilir ve regresyon yürütülür.

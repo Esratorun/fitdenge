@@ -335,7 +335,7 @@ NFR_PLAN = {
     "TC-N-19": ("Manuel", "Görev tabanlı kullanılabilirlik oturumu; kayıt formu 06_Validation/", "5 katılımcı (UAT grubundan 2, ekip dışından 3); v1.0; seed",
                 ["Katılımcıya kısa bilgilendirme yap, yardım etmeden izle.", "Görev 1: metinle öğün ekle; süreyi ve hataları kaydet.",
                  "Görev 2: uzmana abone ol; süre ve hatalar.", "Görev 3: gönderi paylaş; süre ve hatalar.",
-                 "Geri bildirimi al; 4/5 ve ≤ 3 dk ölçütüyle karşılaştır."]),
+                 "Geri bildirimi al; V-34 katı kuralıyla karşılaştır (her görev yardımsız ve ≤ 3:00 → katılımcı başarılı; ≥ 4/5 → Pass); görev başına medyan ve en uzun süreyi ek bilgi olarak yaz."]),
     "TC-N-20": ("Manuel", "Yeniden başlatma prosedürü (uvicorn sürecini durdur/başlat)", "Uygulama dosya tabanlı SQLite ile çalışıyor",
                 ["Kullanıcı, öğün, abonelik, oda ve gönderi kaydı oluştur.", "Sunucu sürecini durdur.", "Sunucuyu yeniden başlat.",
                  "Kayıtların API'den aynen okunduğunu doğrula."]),
