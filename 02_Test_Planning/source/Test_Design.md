@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Sürüm | v1.8 – 05.12.2026 (V-22, V-23, V-24 eklendi; M3'te TC-I-22 ve TC-N-12 tamamlandı, TC-N-23 kalan kısmı M5, M7; §0.5); v1.7 – 05.12.2026 (TC-I-22, TC-I-58, TC-N-12, TC-N-23 kısmi işaretlendi, §0.5; PR #5 onay notu 3); v1.6 – 05.12.2026 (§7.1 AI ölçüm kuralı: servis hatası tekrar denenmez, isabetsiz / hedefi karşılamayan sayılır – TC-N-02, TC-N-04, TC-N-05; PR #5 onay notu 2); v1.5 – 05.12.2026 (V-20, V-21 eklendi; PR #3 onay notları 1–2); v1.4 – 05.12.2026 (V-17..V-19 eklendi; TC-U-113 eklendi; TC-I-01, TC-I-13, TC-I-14, TC-S-01 V-18/V-19'a göre güncellendi; TC-N-17 beklenen sonucu tasarıma göre güncellendi; TC-I-51/52 kısmi işaretlendi; PR #3 kararları); v1.3 – 04.12.2026 (V-16 eklendi; TC-I-05 V-16'ya göre güncellendi; PR #2 incelemesi); v1.2 – 03.12.2026 (V-14, V-15 eklendi; TC-S-08 V-15'e göre güncellendi; §9 dışlama yeri `pyproject.toml`); v1.1 – 03.12.2026 (V-07..V-13 eklendi); v1.0 – 03.12.2026 ilk sürüm |
+| Sürüm | v1.9 – 06.12.2026 (TC-N-08 ve TC-N-18 kısmi işaretlendi, §0.5; PR #7 onay notu 2); v1.8 – 05.12.2026 (V-22, V-23, V-24 eklendi; M3'te TC-I-22 ve TC-N-12 tamamlandı, TC-N-23 kalan kısmı M5, M7; §0.5); v1.7 – 05.12.2026 (TC-I-22, TC-I-58, TC-N-12, TC-N-23 kısmi işaretlendi, §0.5; PR #5 onay notu 3); v1.6 – 05.12.2026 (§7.1 AI ölçüm kuralı: servis hatası tekrar denenmez, isabetsiz / hedefi karşılamayan sayılır – TC-N-02, TC-N-04, TC-N-05; PR #5 onay notu 2); v1.5 – 05.12.2026 (V-20, V-21 eklendi; PR #3 onay notları 1–2); v1.4 – 05.12.2026 (V-17..V-19 eklendi; TC-U-113 eklendi; TC-I-01, TC-I-13, TC-I-14, TC-S-01 V-18/V-19'a göre güncellendi; TC-N-17 beklenen sonucu tasarıma göre güncellendi; TC-I-51/52 kısmi işaretlendi; PR #3 kararları); v1.3 – 04.12.2026 (V-16 eklendi; TC-I-05 V-16'ya göre güncellendi; PR #2 incelemesi); v1.2 – 03.12.2026 (V-14, V-15 eklendi; TC-S-08 V-15'e göre güncellendi; §9 dışlama yeri `pyproject.toml`); v1.1 – 03.12.2026 (V-07..V-13 eklendi); v1.0 – 03.12.2026 ilk sürüm |
 | Hazırlayanlar | Esra Torun, Hülya Cerit |
 | Dayanak | SRS v1.0, User Stories v1.0, Use Case Specifications v1.0, Project Vision v1.0 |
 | Üst belge | Software_Test_Plan.md (STP) |
@@ -61,7 +61,8 @@ aynı test fonksiyonuna eklenerek tamamlanır. Tamamlanana kadar beklenen sonuç
 hangi kısmın otomatikleştirildiğini ve kalan kısmın hangi modülde ekleneceğini gösterir
 (kaynak: `tc_source.PARTIAL`). Kısmi TC'ler: TC-I-51, TC-I-52, TC-I-58, TC-N-23 (v1.7, PR #5
 onay notu 3). Kalan kısım eklendiğinde işaret kaldırılır: TC-I-22 ve TC-N-12 M3'te tamamlandı;
-TC-N-23'ün M3 kısmı (su, egzersiz) eklendi, kalan kısım M5, M7 (v1.8).
+TC-N-23'ün M3 kısmı (su, egzersiz) eklendi, kalan kısım M5, M7 (v1.8). TC-N-08 (kalan kısım M5,
+M7) ve TC-N-18 (kalan kısım M4, M5, M6, M7) kısmi işaretlendi (v1.9, PR #7 onay notu 2).
 
 ---
 
@@ -576,7 +577,7 @@ Gerekçeler:
 | TC-N-05 | 50 fotoğraflık etiketli set (≥ 20 farklı besin, tümü veritabanında) | Doğru besin ilk 3 aday arasında ≥ %70. Ölçüm kuralı (§7.1): servis hatası (503/504) tekrar denenmez, isabetsiz sayılır ve ayrıca raporlanır | + | NFR-03, BG-02 |
 | TC-N-06 | Kayıt sonrası veritabanında users tablosu incelenir | Düz metin şifre yok; bcrypt cost ≥ 10 veya Argon2 hash | + | NFR-04, BG-07 |
 | TC-N-07 | Şifre saklama kodunun incelemesi | Hash fonksiyonu ve parametreleri kodda doğrulanır; şifre log'a yazılmaz | + | NFR-04 |
-| TC-N-08 | Oturumsuz istek: GET /me, /meal-items, /experts, /posts | 401 | − | NFR-05, FR-02 |
+| TC-N-08 | Oturumsuz istek: GET /me, /meal-items, /experts, /posts | 401 (kısmi – kalan kısım M5, M7) | − | NFR-05, FR-02 |
 | TC-N-09 | Çıkış yapılmış oturumun token'ıyla istek | 401 | − | NFR-05, FR-02 |
 | TC-N-10 | Kullanıcı rolüyle POST /admin/applications/{id}/approve | 403; başvuru durumu değişmez | − | NFR-05, FR-10, AC-07.3 |
 | TC-N-11 | Uzman rolüyle GET /admin/applications | 403 | − | NFR-05, FR-10 |
@@ -586,7 +587,7 @@ Gerekçeler:
 | TC-N-15 | Danışan rolüyle PUT /rooms/{id}/program | 403 | − | NFR-05, FR-14, BR-02 |
 | TC-N-16 | Kullanıcı başkasının gönderisini siler | 403 | − | NFR-05, FR-17 |
 | TC-N-17 | Kullanıcı başkasının profilini PUT /me ile değil, ID manipülasyonuyla değiştirmeye çalışır | Profil yalnızca /me üzerinden, oturum sahibine ait olarak güncellenir; gövdeye başka kullanıcının id'si eklenirse istek 400 ile reddedilir (V-07) ve diğer kullanıcının verisi değişmez. | − | NFR-05, FR-01, V-07 |
-| TC-N-18 | API'ye doğrudan istek: tüm FR girdileri için tür hatası (sayı yerine metin, eksik alan, fazladan alan, JSON bozuk) | Her biri R-400; hiçbiri 500 değil | − | NFR-06 |
+| TC-N-18 | API'ye doğrudan istek: tüm FR girdileri için tür hatası (sayı yerine metin, eksik alan, fazladan alan, JSON bozuk) | Her biri R-400; hiçbiri 500 değil (kısmi – kalan kısım M4, M5, M6, M7) | − | NFR-06 |
 | TC-N-19 | 5 katılımcı (UAT grubundan 2, ekip dışından 3); görevler: metinle öğün ekleme, uzmana abone olma, gönderi paylaşma | ≥ 4/5 katılımcı üç görevi yardımsız tamamlar; her görev ≤ 3 dk; tamamlama, süre, hata, geri bildirim kaydedilir | + | NFR-07, BG-01 |
 | TC-N-20 | Veri girilir, sunucu süreci durdurulup yeniden başlatılır | Tüm kayıtlar (kullanıcı, öğün, abonelik, oda, gönderi) korunur | + | NFR-08 |
 | TC-N-21 | Abonelik oluşturma sırasında oda oluşturma adımına hata enjekte edilir | Abonelik de geri alınır; yarım kayıt yok; genel hata mesajı | − | NFR-08, FR-12, FR-13, UC-04 6a |

@@ -219,6 +219,11 @@ PARTIAL = {
                "belgesi M4'te (POST /auth/register), gönderi görseli M7'de (POST /posts) eklenir.",
     "TC-N-23": "Kısmi – kalan kısım M5, M7: M2'de fotoğraf tanıma hatası, metinle arama ve öğün kaydı; "
                "M3'te su ve egzersiz eklendi; abonelik M5'te, topluluk M7'de eklenir.",
+    # PR #7 onay notu 2: M1–M3'te kısmen otomatikleştirilenler
+    "TC-N-08": "Kısmi – kalan kısım M5, M7: M1–M3'te /me, /meal-items, /foods, /food-recognition, "
+               "/water-goal, /water-logs, /workouts, /energy-balance; /experts M5'te, /posts M7'de eklenir.",
+    "TC-N-18": "Kısmi – kalan kısım M4, M5, M6, M7: M1–M3'ün FR girdileri (kayıt, giriş, profil, besin, "
+               "öğün, fotoğraf, su, egzersiz, enerji dengesi); her modül kendi FR girdilerini ekler.",
 }
 
 MANUAL_S = {"TC-S-15", "TC-S-16", "TC-S-17", "TC-S-18", "TC-S-19"}

@@ -3,8 +3,8 @@
 M1 (kayıt, giriş, profil), M2 (besin arama, hesap önizlemesi, öğün kaydı, fotoğraf tanıma) ve
 M3 (su hedefi, su kaydı, egzersiz, kalori önerisi, enerji dengesi) uç noktaları için tür
 hatası, eksik alan, fazladan alan ve bozuk JSON; her biri R-400 ({code, message, fieldErrors}),
-hiçbiri 500 değil ve kayıt oluşmaz. Diğer modüllerin FR girdileri, uç noktaları eklendikçe
-``CASES`` listesine eklenecektir.
+hiçbiri 500 değil ve kayıt oluşmaz. TC-N-18 kısmi – kalan kısım M4, M5, M6, M7: diğer
+modüllerin FR girdileri, uç noktaları eklendikçe ``CASES`` listesine eklenecektir.
 """
 
 from typing import Any

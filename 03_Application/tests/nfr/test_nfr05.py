@@ -3,8 +3,8 @@ FR-03, FR-04, FR-05, V-07.
 
 TC-N-08/09: oturumsuz (veya çıkış yapılmış oturumla) istek; M1 (``/me``), M2 (``/meal-items``,
 ``/foods``, ``/food-recognition``) ve M3 (``/water-goal``, ``/water-logs``, ``/workouts``,
-``/energy-balance``) uç noktaları. ``/experts`` (M5) ve ``/posts`` (M7) kendi
-modülleriyle ``PROTECTED`` listesine eklenecektir.
+``/energy-balance``) uç noktaları. TC-N-08 kısmi – kalan kısım M5, M7: ``/experts`` (M5) ve
+``/posts`` (M7) kendi modülleriyle ``PROTECTED`` listesine eklenecektir.
 TC-N-12: öğün (meal-item), egzersiz (workout) ve su (water-log) kayıtları.
 TC-N-10, TC-N-11, TC-N-13..TC-N-16 diğer modüllerin uç noktalarına aittir.
 TC-N-17: profil uç noktası yalnızca ``/me``'dir (SRS 5.2); ID manipülasyonu gövdeye başka
