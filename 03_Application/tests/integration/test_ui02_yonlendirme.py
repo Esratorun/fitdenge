@@ -1,7 +1,8 @@
 """UI-02 giriş sonrası role göre yönlendirme – V-04, BR-02, SRS 6.3.
 
 PENDING / REJECTED uzmanın "Başvuru durumu"na yönlenmesi TC-I-51 / TC-I-52'dedir
-(``test_durum_basvuru.py``; kısmi – kalan kısım M4).
+(``test_durum_basvuru.py``; M4'te tamamlandı). Tarayıcıdaki rol sayfası yönlendirmesi
+``test_ui_uzman_sayfalari.py``'dedir.
 """
 
 from datetime import timedelta

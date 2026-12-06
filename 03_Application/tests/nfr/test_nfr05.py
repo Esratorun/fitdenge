@@ -1,12 +1,15 @@
-"""NFR-05 yetkisiz erişim – TC-N-08, TC-N-09, TC-N-12, TC-N-17 (Test_Design §7); FR-01, FR-02,
-FR-03, FR-04, FR-05, V-07.
+"""NFR-05 yetkisiz erişim – TC-N-08, TC-N-09, TC-N-10, TC-N-11, TC-N-12, TC-N-17 (Test_Design §7);
+FR-01, FR-02, FR-03, FR-04, FR-05, FR-09, FR-10, V-04, V-07.
 
 TC-N-08/09: oturumsuz (veya çıkış yapılmış oturumla) istek; M1 (``/me``), M2 (``/meal-items``,
-``/foods``, ``/food-recognition``) ve M3 (``/water-goal``, ``/water-logs``, ``/workouts``,
-``/energy-balance``) uç noktaları. TC-N-08 kısmi – kalan kısım M5, M7: ``/experts`` (M5) ve
-``/posts`` (M7) kendi modülleriyle ``PROTECTED`` listesine eklenecektir.
+``/foods``, ``/food-recognition``), M3 (``/water-goal``, ``/water-logs``, ``/workouts``,
+``/energy-balance``) ve M4 (``/me/application``, ``/expert-applications``, ``/me/monthly-fee``,
+``/experts/me/clients``, ``/admin/applications``) uç noktaları. TC-N-08 kısmi – kalan kısım
+M5, M7: ``/experts`` (M5) ve ``/posts`` (M7) kendi modülleriyle ``PROTECTED`` listesine
+eklenecektir.
 TC-N-12: öğün (meal-item), egzersiz (workout) ve su (water-log) kayıtları.
-TC-N-10, TC-N-11, TC-N-13..TC-N-16 diğer modüllerin uç noktalarına aittir.
+TC-N-10, TC-N-11 (M4): kullanıcı rolüyle başvuru onayı ve uzman rolüyle başvuru listesi 403.
+TC-N-13..TC-N-16 diğer modüllerin uç noktalarına aittir.
 TC-N-17: profil uç noktası yalnızca ``/me``'dir (SRS 5.2); ID manipülasyonu gövdeye başka
 kullanıcının ``id``'si eklenerek denenir.
 """
@@ -33,6 +36,12 @@ pytestmark = pytest.mark.nfr
 UNAUTHORIZED = {
     "code": "UNAUTHORIZED",
     "message": "Bu işlem için giriş yapmalısınız.",
+    "fieldErrors": {},
+}
+
+FORBIDDEN = {
+    "code": "FORBIDDEN",
+    "message": "Bu işlem için yetkiniz yok.",
     "fieldErrors": {},
 }
 
@@ -69,7 +78,18 @@ M3_PROTECTED = [
     ("DELETE", "/workouts/1", None),
     ("GET", "/energy-balance", None),
 ]
-PROTECTED = M1_PROTECTED + M2_PROTECTED + M3_PROTECTED
+# M4 Uzman doğrulama (FR-09, FR-10, V-25, V-26).
+M4_PROTECTED = [
+    ("GET", "/me/application", None),
+    ("POST", "/expert-applications", None),
+    ("PUT", "/me/monthly-fee", {"monthlyFee": "500"}),
+    ("GET", "/experts/me/clients", None),
+    ("GET", "/admin/applications", None),
+    ("GET", "/admin/applications/1/documents/1", None),
+    ("POST", "/admin/applications/1/approve", None),
+    ("POST", "/admin/applications/1/reject", {"reason": "Belge okunaklı değil."}),
+]
+PROTECTED = M1_PROTECTED + M2_PROTECTED + M3_PROTECTED + M4_PROTECTED
 
 
 @pytest.mark.parametrize(("method", "path", "body"), PROTECTED)
@@ -174,3 +194,38 @@ def test_tc_n_12_kullanici_a_kullanici_b_nin(
     assert db_session.get_one(WaterLog, b_water).amount_ml == 250
     assert client.get("/workouts").json()["burnedKcal"] == 0
     assert client.get("/water-logs").json()["consumedMl"] == 0
+
+
+# --- M4 (FR-10): rol yetkisi --------------------------------------------------------------
+def test_tc_n_10_kullanici_rolu_ile_post_admin_applications_id_approve(
+    client: TestClient, db_session: Session
+) -> None:
+    """AC-07.3: kullanıcı rolüyle onay API'si 403; başvuru durumu değişmez."""
+    from fitdenge.models import ApplicationStatus, UserRole
+    from tests.factories import add_application, latest_application
+
+    expert = make_user(db_session, "uzman@ornek.com", role=UserRole.DIETITIAN)
+    application = add_application(db_session, expert, ApplicationStatus.PENDING)
+    register(client)
+    for action, body in (("approve", None), ("reject", {"reason": "Belge okunaklı değil."})):
+        response = client.post(f"/admin/applications/{application.id}/{action}", json=body)
+        assert response.status_code == 403
+        assert response.json() == FORBIDDEN
+    assert latest_application(db_session).status == ApplicationStatus.PENDING
+
+
+@pytest.mark.parametrize("role", ["DIETITIAN", "COACH"])
+@pytest.mark.parametrize("approved", [False, True])
+def test_tc_n_11_uzman_rolu_ile_get_admin_applications(
+    client: TestClient, db_session: Session, role: str, approved: bool
+) -> None:
+    """Uzman (onaylı olsa da) başvuru listesini ve belgeleri göremez: 403."""
+    from fitdenge.models import ApplicationStatus, UserRole
+    from tests.factories import add_application
+
+    expert = make_user(db_session, "uzman@ornek.com", role=UserRole(role))
+    status = ApplicationStatus.APPROVED if approved else ApplicationStatus.PENDING
+    application = add_application(db_session, expert, status)
+    assert login(client, "uzman@ornek.com").status_code == 200
+    assert client.get("/admin/applications").status_code == 403
+    assert client.get(f"/admin/applications/{application.id}/documents/1").status_code == 403

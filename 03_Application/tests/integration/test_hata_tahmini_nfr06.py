@@ -4,8 +4,9 @@ Yalnızca kendi test ortamımızda (CO-05).
 
 * TC-I-55 SQL enjeksiyon denemesi: kayıt/giriş e-posta alanı (FR-01, M1) ve besin araması
   (``GET /foods?q=``, FR-03, M2). TC-I-55 bu adımla tamamlandı.
-* TC-I-58 ``.jpg`` uzantılı ama içeriği PDF/EXE olan dosya: bu adımda fotoğraf tanıma (FR-04);
-  uzman belgesi (FR-09, M4) ve gönderi görseli (FR-17, M7) kendi modüllerinde eklenecek.
+* TC-I-58 ``.jpg`` uzantılı ama içeriği PDF/EXE olan dosya: fotoğraf tanıma (FR-04, M2) burada;
+  uzman belgesi (FR-09, M4) ``test_fr09_fr10_uzman_basvurusu.py`` ve ``unit/test_br09_belge.py``
+  içinde; gönderi görseli (FR-17, M7) kendi modülünde eklenecek.
 """
 
 import pytest
@@ -60,7 +61,7 @@ def test_tc_i_58_jpg_uzantili_ama_icerigi_pdf(
 ) -> None:
     """Fotoğraf tanıma: uzantı ve bildirilen tür JPG olsa da içerik PDF/EXE → 400 (içerik
     kontrolü, NFR-06); servis çağrılmaz; dosya saklanmaz, kayıt oluşmaz.
-    Kısmi – kalan kısım M4 (uzman belgesi), M7 (gönderi görseli); Test_Design §0.5."""
+    Kısmi – kalan kısım M7 (gönderi görseli); Test_Design §0.5."""
     assert register(client).status_code == 201
     for content in (PDF_AS_JPG, EXE_AS_JPG):
         response = upload(client, content, "yemek.jpg", "image/jpeg")

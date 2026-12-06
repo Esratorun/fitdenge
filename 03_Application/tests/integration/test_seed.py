@@ -151,6 +151,27 @@ def test_stp7_demo_veri_onayli_bekleyen_reddedilmis_uzman_icerir(
     assert all(isinstance(fee, Decimal) for fee in fees)
 
 
+def test_fr10_demo_basvurularinin_her_birinde_acilabilir_belge_var(
+    db_session: Session, settings: Settings, fixed_clock: FixedClock
+) -> None:
+    """BR-09, FR-10: demo başvurusu 1 belgeyle (geçerli küçük PDF) seed edilir; tekrar çalışınca
+    belge çoğalmaz."""
+    from fitdenge.models import ApplicationDocument
+    from fitdenge.services.experts import DocumentStore
+
+    run_seed(db_session, settings, fixed_clock, demo=True)
+    run_seed(db_session, settings, fixed_clock, demo=True)
+    applications = list(db_session.scalars(select(ExpertApplication)))
+    documents = list(db_session.scalars(select(ApplicationDocument)))
+    assert len(documents) == len(applications) == 5
+    assert {d.application_id for d in documents} == {a.id for a in applications}
+    store = DocumentStore(settings.upload_dir)
+    for document in documents:
+        assert document.content_type == "application/pdf"
+        data = store.resolve(document.stored_path).read_bytes()
+        assert data.startswith(b"%PDF-") and len(data) == document.size_bytes
+
+
 @pytest.mark.parametrize(
     ("update", "demo"),
     [
