@@ -150,6 +150,10 @@ veritabanı dosyası commit edilmez.
   onaylı spor koçuna (5 gün önce, iptalde %0 iade) aboneli; `demo.kullanici2` diyetisyene
   aboneli; `demo.diyetisyen2` 20 uydurma danışanla (`demo.kontenjan01..20`) kontenjanı dolu
   (AC-08.2). Abonelikler seed çalıştığı andan geriye doğru tarihlenir.
+  M6 odaları: `demo.kullanici1` ↔ `demo.diyetisyen1` odasında dünden başlayan 7 günlük, günde 3
+  maddelik program (dün 2 Tamamlandı + 1 Atlandı → %67, bugünün ilk maddesi Tamamlandı), dört
+  mesaj, dünün "Günlük özet" kartı ve uzmanın yanıtı; `demo.kullanici2` ↔ `demo.koc1` aboneliği
+  40 gün önce başladığı için EXPIRED, odası iki mesajla salt okunur (AC-09.4).
 
 > **Yaklaşık değerler notu:** Besin değerleri yaklaşıktır. `seed/foods.py` içinde
 > `USDA` ile işaretli kayıtlar USDA FoodData Central genel kayıtlarındaki yaklaşık
@@ -253,7 +257,7 @@ dolar (M5).
 | Uzmanlar: onaylı uzmanlar, uzman türü filtresi (Diyetisyen / Spor Koçu), ad, "Onaylı Uzman" rozeti, uzmanlık, özgeçmiş, ücret, kontenjan ("12/20 aktif danışan" / "Kontenjan dolu") | `/uzmanlar` | `GET /experts?type=DIETITIAN\|COACH` | Kullanıcı |
 | Uzman profili: "Abone Ol" → simüle ödeme ekranı (tutar onayı, Vazgeç); kontenjan doluysa "Abone Ol" pasif | `/uzmanlar/{id}` | `GET /experts/{id}`, `POST /subscriptions` (`{"expertId": ...}`) | Kullanıcı |
 | Aboneliklerim: durum, başlangıç/bitiş, ödenen ücret, iade; ACTIVE abonelikte onaylı "İptal et" | `/aboneliklerim` | `GET /me/subscriptions`, `POST /subscriptions/{id}/cancel` | Kullanıcı |
-| Özel oda (özet): abonelik bilgileri; ACTIVE değilse salt okunur uyarısı; mesajlaşma ve program M6'da | `/oda/{id}` | `GET /rooms/{id}` | aboneliğin danışanı ve uzmanı |
+| Özel oda (özet): abonelik bilgileri; ACTIVE değilse salt okunur uyarısı; mesajlaşma ve program M6 tablosunda | `/oda/{id}` | `GET /rooms/{id}` | aboneliğin danışanı ve uzmanı |
 | Danışanlarım: ACTIVE aboneler ve odalarına bağlantı | `/danisanlarim` | `GET /experts/me/clients` | onaylı uzman |
 
 Abone olma SRS 6.1 karar tablosunu uygular: onaylı olmayan uzman 404 (K1), kontenjan dolu 409
@@ -267,6 +271,30 @@ gündür (V-02); süresi dolanlar zamanlayıcıyla ve okuma anında EXPIRED olur
 72 saat (72:00 dahil) %100, sonrasında %0 iade (BR-06, V-01); CANCELLED/EXPIRED abonelik 409.
 Uzman listesi ve abonelik yalnızca Kullanıcı rolüne açıktır (V-32); oda yalnızca iki tarafa
 (V-31), diğerleri 403. Zamanlar UTC saklanır, Europe/Istanbul gösterilir.
+
+### M6 Özel oda: mesaj, program ve günlük özet (FR-13..FR-16, BR-05, BR-08, BR-13)
+
+Tümü `/oda/{id}` sayfasındadır; oda yalnızca aboneliğin danışanına ve uzmanına açıktır (diğerleri
+403, olmayan oda 404).
+
+| Bölüm | API | Rol |
+|---|---|---|
+| Mesajlar: zaman sırasıyla; 1-1000 karakter (kırpılarak); oda açıkken 10 sn'de bir yalnızca yeni mesajlar alınır, sekme gizliyken yoklama durur (V-35) | `GET /rooms/{id}/messages?after=<son id>`, `POST /rooms/{id}/messages` | iki taraf |
+| Program: gün gün maddeler ve günlük uyum yüzdesi (tamamlanan / toplam, half-up); "Program Ata" / "Programı güncelle" formu, her satır bir madde | `GET /rooms/{id}/program`, `PUT /rooms/{id}/program` | okuma iki taraf; atama/güncelleme uzman |
+| Madde işareti: Tamamlandı / Atlandı (ikisi arasında değişebilir, Bekliyor'a dönülemez); yalnızca bugün..bugün−7 günlerinin maddeleri | `PUT /program-items/{id}/status` | danışan |
+| "Bugünü uzmanıma gönder": günün alınan / yakılan kalori ve su değerleriyle "Günlük özet" kartı, isteğe bağlı not (0-500); uzman kartın altına yanıt yazar | `POST /rooms/{id}/daily-summary`, `POST /rooms/{id}/messages` (`replyToCardId`) | kart danışan; yanıt iki taraf |
+| Danışan kayıtları: seçilen günün öğün, su, egzersiz, enerji dengesi ve uyum yüzdesi (salt okunur) | `GET /rooms/{id}/client-logs?date=` | odanın uzmanı |
+
+Program kuralları: başlangıç atama gününden önce, bitiş abonelik bitiş gününden sonra olamaz;
+her günde 1-10 madde, madde 1-200 karakter (V-36, V-37). Tür uzman türünden gelir (diyetisyen →
+diyet, spor koçu → egzersiz; V-39). Güncellemede bugünden önceki günler değiştirilemez ve
+işaretleri korunur; bugün ve sonrasında aynı gün + aynı metinli madde işaretini korur, yeni ya da
+değişen madde Bekliyor başlar, kaldırılan silinir (V-38). Aynı gün ikinci özet kartı 409
+"Bugünün özeti zaten gönderildi"; kart gönderim anındaki değerleri saklar (V-40). Uzman danışan
+kayıtlarını yalnızca ACTIVE abonelikte ve abonelik başlangıcından en fazla 7 gün öncesinden
+itibaren görür (BR-13; aksi 403 / kayıt dönmez). Abonelik ACTIVE değilse oda salt okunurdur:
+mesaj, program, özet ve işaret 409 "Abonelik sona erdi; oda salt okunur." / "Abonelik iptal
+edildi; oda salt okunur.", okuma açık (BR-05, V-41).
 
 ## Testler ve kapsam
 
