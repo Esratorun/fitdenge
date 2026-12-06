@@ -81,12 +81,16 @@
   }
 
   // --- Önizleme (FR-03, BR-12): sunucuda hesaplanır, kaydetmeden önce gösterilir. ----------
+  // Önizleme isteği yalnızca miktar alanının ve kendi genel mesajının ("onizleme") hatalarını
+  // yönetir; gönderimden gelen tarih/öğün hataları alanlarının yanında kalır (BUG-002, UI-04).
+  var PREVIEW_FIELDS = ["quantityG", "onizleme"];
+
   function bindPreview(form) {
     var preview = form.querySelector("#onizleme");
     var update = debounce(async function () {
       var foodId = form.elements.foodId.value;
       var quantity = form.elements.quantityG.value.trim();
-      FitDenge.clearFieldErrors(form);
+      FitDenge.clearFieldErrors(form, PREVIEW_FIELDS);
       preview.hidden = true;
       if (!foodId || quantity === "") {
         return;
@@ -101,11 +105,11 @@
           return;
         }
         var fields = error instanceof FitDenge.ApiError ? error.fieldErrors : {};
-        if (Object.keys(fields).length) {
-          // UC-01 4a: hesap yapılmaz; yalnızca alanın yanında mesaj (AC-02.3, UI-04).
-          FitDenge.showFieldErrors(form, fields, null);
-        } else {
-          FitDenge.showApiError(form, error);
+        // UC-01 4a: hesap yapılmaz; yalnızca miktar alanının yanında mesaj (AC-02.3, UI-04).
+        var shown = fields.quantityG && FitDenge.showFieldError(form, "quantityG", fields.quantityG);
+        if (!shown) {
+          var message = error instanceof FitDenge.ApiError ? error.message : null;
+          FitDenge.showFormError(form, message || "Beklenmeyen bir hata oluştu.", "onizleme");
         }
       }
     });

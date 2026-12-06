@@ -56,15 +56,34 @@
     return data;
   }
 
-  function clearFieldErrors(form) {
+  function unmarkField(field) {
+    field.classList.remove("is-invalid");
+    field.removeAttribute("aria-invalid");
+    field.removeAttribute("aria-describedby");
+  }
+
+  // names verilirse yalnızca bu adlarla (data-alan) eklenmiş mesajlar silinir; diğer alan
+  // hataları ve genel mesaj yerinde kalır (UI-04, BUG-002: egzersiz tahmini ve besin
+  // önizlemesi gönderim hatalarını silmez).
+  function clearFieldErrors(form, names) {
+    if (names) {
+      form.querySelectorAll(".field-error, .form-error").forEach(function (node) {
+        if (names.indexOf(node.getAttribute("data-alan")) !== -1) {
+          node.remove();
+        }
+      });
+      names.forEach(function (name) {
+        var field = findField(form, name);
+        if (field) {
+          unmarkField(field);
+        }
+      });
+      return;
+    }
     form.querySelectorAll(".field-error, .form-error").forEach(function (node) {
       node.remove();
     });
-    form.querySelectorAll(".is-invalid").forEach(function (node) {
-      node.classList.remove("is-invalid");
-      node.removeAttribute("aria-invalid");
-      node.removeAttribute("aria-describedby");
-    });
+    form.querySelectorAll(".is-invalid").forEach(unmarkField);
   }
 
   function findField(form, name) {
@@ -77,36 +96,48 @@
     return null;
   }
 
-  function showFormError(form, message) {
+  // source verilirse mesaj yalnızca clearFieldErrors(form, [source]) ile silinir (BUG-002).
+  function showFormError(form, message, source) {
     var node = document.createElement("p");
     node.className = "form-error";
     node.setAttribute("role", "alert");
+    if (source) {
+      node.setAttribute("data-alan", source);
+    }
     node.textContent = message;
     form.insertBefore(node, form.firstChild);
+  }
+
+  // Tek alanın mesajını alanın yanında gösterir; alan formda yoksa false (UI-04).
+  function showFieldError(form, name, message) {
+    var field = findField(form, name);
+    if (!field) {
+      return false;
+    }
+    var node = document.createElement("span");
+    node.className = "field-error";
+    node.id = "hata-" + name.replace(/[^A-Za-z0-9_-]/g, "_");
+    node.setAttribute("data-alan", name);
+    node.textContent = message;
+    field.classList.add("is-invalid");
+    field.setAttribute("aria-invalid", "true");
+    field.setAttribute("aria-describedby", node.id);
+    // Hata, alanın kapsayıcısının (.form-field) sonuna; yoksa alanın hemen ardına (UI-04).
+    var container = field.closest(".form-field");
+    if (container) {
+      container.appendChild(node);
+    } else {
+      field.insertAdjacentElement("afterend", node);
+    }
+    return true;
   }
 
   function showFieldErrors(form, fieldErrors, message) {
     clearFieldErrors(form);
     var unmatched = [];
-    Object.keys(fieldErrors || {}).forEach(function (name, index) {
-      var field = findField(form, name);
-      if (!field) {
+    Object.keys(fieldErrors || {}).forEach(function (name) {
+      if (!showFieldError(form, name, fieldErrors[name])) {
         unmatched.push(fieldErrors[name]);
-        return;
-      }
-      var node = document.createElement("span");
-      node.className = "field-error";
-      node.id = "hata-" + index + "-" + name.replace(/[^A-Za-z0-9_-]/g, "_");
-      node.textContent = fieldErrors[name];
-      field.classList.add("is-invalid");
-      field.setAttribute("aria-invalid", "true");
-      field.setAttribute("aria-describedby", node.id);
-      // Hata, alanın kapsayıcısının (.form-field) sonuna; yoksa alanın hemen ardına (UI-04).
-      var container = field.closest(".form-field");
-      if (container) {
-        container.appendChild(node);
-      } else {
-        field.insertAdjacentElement("afterend", node);
       }
     });
     // Genel mesaj bir alan mesajıyla aynıysa (ör. AC-01.2, AC-01.3) iki kez gösterilmez.
@@ -131,6 +162,8 @@
     ApiError: ApiError,
     apiRequest: apiRequest,
     clearFieldErrors: clearFieldErrors,
+    showFieldError: showFieldError,
+    showFormError: showFormError,
     showFieldErrors: showFieldErrors,
     showApiError: showApiError,
   };
