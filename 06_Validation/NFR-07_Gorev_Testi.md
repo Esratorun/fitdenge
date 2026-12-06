@@ -3,7 +3,7 @@
 | Alan | Değer |
 |---|---|
 | Belge | NFR-07 kullanılabilirlik görev testi: görev kağıdı, gözlemci formu, hesaplama yöntemi |
-| Sürüm | Taslak v0.1 – 06.12.2026 |
+| Sürüm | Taslak v0.2 – 07.12.2026 (süre koşulu ekip kararıyla kesinleşti: V-34; medyan süre ek bilgi); Taslak v0.1 – 06.12.2026 |
 | Hazırlayan | Hülya Cerit (UAT ve NFR testleri) |
 | Test ID | TC-N-19 (NFR-07, BG-01) |
 | Klasör | `06_Validation/` (STP §14: "NFR-07 görev testi") |
@@ -26,8 +26,14 @@ tamamlama, süre, hata, geri bildirim kaydedilir.
 2. Bir **katılımcı başarılıdır**: üç görevin üçü de başarılıysa.
 3. **NFR-07 Pass**: başarılı katılımcı sayısı **≥ 4** (5 katılımcıdan; %80). Aksi hâlde **Fail**.
 
-> Not (ekip onayı gerekli): SRS'teki "her görev en fazla 3 dakika" ifadesi, katılımcının başarılı
-> sayılması için her görevde aranan bir koşul olarak yorumlandı (en katı yorum).
+> **Ekip kararı – V-34 (06.12.2026, [PR #11 yorumu](https://github.com/Esratorun/fitdenge/pull/11#discussion_r4817843826)):**
+> SRS'teki "her görev en fazla 3 dakika" ifadesi her katılımcının her görevi için ayrı ayrı aranan bir
+> koşuldur (katı yorum). Bir görev 3:00'ı aşarsa o görev başarısız sayılır; dolayısıyla o katılımcı da
+> başarısız sayılır. Karar için ortalama veya medyan süre kullanılmaz; SRS bunlardan söz etmez.
+> Gerekçe: belirsiz bir kabul ölçütünde katı yorum doğrulama açısından daha savunulabilirdir; test
+> başarısız çıkarsa sonuç olduğu gibi raporlanır. Görev başına medyan ve en uzun süre yalnızca ek bilgi
+> olarak raporlanır (Bölüm 8). İşverene sorulmadı; proje başında belgelere dayanarak varsayım kaydetme
+> kararı alınmıştı. V-34, M6 PR'ında STP §15'e ve Test_Design'daki TC-N-19 satırına eklenecek.
 
 ## 2. Tanımlar
 
@@ -120,8 +126,9 @@ Her katılımcı için bir form doldurulur. Süre kronometreyle ölçülür (dk:
 1. Her satır için **görev başarılı mı?** = Tamamlandı = E **ve** Yardımsız = E **ve** Süre ≤ 3:00.
 2. Her katılımcı için **katılımcı başarılı mı?** = G1, G2 ve G3'ün üçü de başarılı.
 3. **Başarılı katılımcı sayısı** (0–5) sayılır. **≥ 4 ise NFR-07 Pass, < 4 ise Fail.**
-4. Ek olarak her görev için raporlanır: kaç katılımcının başardığı (x/5), ortalama ve en uzun süre,
-   toplam hata sayısı, Soru 3'ün ortalaması ve geri bildirimlerdeki ortak sorunlar.
+4. Ek olarak her görev için raporlanır: kaç katılımcının başardığı (x/5), medyan, ortalama ve en uzun
+   süre, toplam hata sayısı, Soru 3'ün ortalaması ve geri bildirimlerdeki ortak sorunlar. Bu değerler
+   ek bilgidir; Pass/Fail kararını değiştirmez (V-34).
 
 **Sonuç tablosu (test sonrası doldurulur)**
 
