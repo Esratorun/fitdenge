@@ -77,3 +77,19 @@ def test_v30_k4_ayni_turde_suresi_dolan_abonelik_baska_diyetisyeni_engellemez(
     assert response.status_code == 201, response.json()
     assert _status_of(db_session, stale.id) == SubscriptionStatus.EXPIRED
 
+
+def test_srs61_k2_kontenjan_dolu_ve_zaten_abone_ise_once_kontenjan_dolu(
+    client: TestClient, db_session: Session
+) -> None:
+    """PR #12 onay notu 2: K2 sütununda K3/K4 önemsiz; danışan 20 aktif danışandan biri olsa da
+    sonuç 409 CAPACITY_FULL "Kontenjan dolu" (AC-08.2). Kontrol sırası değişirse kırmızı olur."""
+    expert = approved_expert(db_session)
+    user = login_client(client, db_session)
+    add_subscription(db_session, user, expert)
+    fill_clients(db_session, expert, 19)
+    response = subscribe(client, expert.id)
+    assert response.status_code == 409
+    assert (response.json()["code"], response.json()["message"]) == (
+        "CAPACITY_FULL",
+        "Kontenjan dolu",
+    )
