@@ -542,3 +542,89 @@ textarea {
   width: 6.5rem;
   white-space: nowrap;
 }
+
+/* M4 Uzman doğrulama (FR-09, FR-10, BR-02, V-04; UI-01, UI-04). */
+.expert-fields {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  min-width: 0;
+}
+
+.expert-fields legend {
+  font-weight: 600;
+}
+
+.page-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.page-title h1,
+.page-title h2 {
+  margin: 0;
+}
+
+/* display kuralı olan öğelerde de hidden niteliği geçerli kalır (ör. rozet yalnızca onaylıda). */
+.badge[hidden] {
+  display: none;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.status-message {
+  font-weight: 600;
+  margin: 0 0 0.75rem;
+}
+
+.status-message:empty {
+  display: none;
+}
+
+.application-list,
+.document-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.application__name {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.application__subtitle {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.application__bio {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.document-list {
+  margin-bottom: 0.75rem;
+}
+
+.document-list a {
+  overflow-wrap: anywhere;
+}
+
+.application__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

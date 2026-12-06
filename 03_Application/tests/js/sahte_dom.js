@@ -1,7 +1,8 @@
 /*
  * Arayüz betikleri için en küçük sahte DOM – UI-04, NFR-10 (BUG-002 regresyon testi).
  *
- * Yalnızca api.js ve takip.js'in egzersiz formunda kullandığı DOM özelliklerini taklit eder:
+ * Yalnızca api.js, takip.js, kalori.js, hesap.js ve uzman.js'in senaryolarda kullandığı DOM
+ * özelliklerini taklit eder:
  * öğe ağacı, sınıflar, nitelikler, basit seçiciler (".a", "#a", "[a]", "e[a=b]", virgüllü
  * liste), closest, form.elements, olaylar. Gerçek tarayıcı denemesinin yerine geçmez; davranışı
  * CI'da tekrarlanabilir kılar. Bağımlılık yoktur (yalnızca Node).
@@ -77,6 +78,15 @@ Object.defineProperty(Element.prototype, "id", {
 Object.defineProperty(Element.prototype, "className", {
   get: function () { return this.getAttribute("class") || ""; },
   set: function (v) { this.setAttribute("class", v); },
+});
+// Gerçek DOM'daki gibi hidden özelliği niteliğe yansır (closest("[hidden]") için, M4).
+Object.defineProperty(Element.prototype, "hidden", {
+  get: function () { return this.getAttribute("hidden") !== null; },
+  set: function (v) { if (v) this.setAttribute("hidden", ""); else this.removeAttribute("hidden"); },
+});
+Object.defineProperty(Element.prototype, "name", {
+  get: function () { return this.getAttribute("name") || ""; },
+  set: function (v) { this.setAttribute("name", v); },
 });
 Object.defineProperty(Element.prototype, "type", {
   get: function () { return this.getAttribute("type") || ""; },
@@ -169,6 +179,12 @@ Document.prototype.createElement = function (tag) {
 Document.prototype.getElementById = function (id) {
   return this.body.querySelector("#" + id);
 };
+Document.prototype.querySelectorAll = function (selector) {
+  return this.body.querySelectorAll(selector);
+};
+Document.prototype.querySelector = function (selector) {
+  return this.body.querySelector(selector);
+};
 
 /** Öğe kur: el(doc, "input", {id: "x", name: "x"}, [çocuklar]). */
 function el(document, tag, attrs, children) {
@@ -189,8 +205,12 @@ function jsonResponse(status, body) {
   };
 }
 
-/** Betikleri (ör. api.js, takip.js) sahte pencere bağlamında sırayla çalıştırır. */
-function runScripts(document, fetch, jsDir, names) {
+/**
+ * Betikleri (ör. api.js, takip.js) sahte pencere bağlamında sırayla çalıştırır.
+ * options.pathname: sayfa adresi (varsayılan "/"); options.globals: ek/değiştirilen globaller.
+ */
+function runScripts(document, fetch, jsDir, names, options) {
+  options = options || {};
   var fs = require("fs");
   var path = require("path");
   var vm = require("vm");
@@ -202,8 +222,13 @@ function runScripts(document, fetch, jsDir, names) {
     setTimeout: setTimeout,
     clearTimeout: clearTimeout,
     console: console,
-    location: { search: "", pathname: "/", assign: function (to) { context.assigned = to; } },
+    location: {
+      search: "",
+      pathname: options.pathname || "/",
+      assign: function (to) { context.assigned = to; },
+    },
   };
+  Object.assign(context, options.globals || {});
   context.window = context;
   vm.createContext(context);
   names.forEach(function (name) {

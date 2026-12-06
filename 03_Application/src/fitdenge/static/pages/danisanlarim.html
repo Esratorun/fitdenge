@@ -7,7 +7,7 @@
   <title>Danışanlarım – FitDenge</title>
   <link rel="stylesheet" href="/static/css/app.css">
 </head>
-<body data-page="korumali">
+<body data-page="korumali" data-uzman="danisanlarim">
   <header class="app-header">
     <div class="container app-header__inner">
       <a class="brand" href="/">FitDenge</a>
@@ -17,9 +17,15 @@
 
   <main class="container app-main" id="app-main">
     <section class="card">
-      <h1>Danışanlarım</h1>
-      <!-- UI-02 hedef sayfası; içerik ilgili modülde eklenecek. -->
-      <p>Danışan listesi abonelik modülüyle eklenecek.</p>
+      <div class="page-title">
+        <h1>Danışanlarım</h1>
+        <!-- FR-10, BR-02: onaylı uzman rozeti -->
+        <span class="badge" id="onay-rozeti" hidden>Onaylı Uzman</span>
+      </div>
+      <!-- UI-02, V-04: yalnızca onaylı uzman; ACTIVE abonelikler (abonelik M5'te). -->
+      <p class="form-error" id="danisan-hata" role="alert" hidden></p>
+      <p id="bos-danisan" hidden>Henüz aktif danışanınız yok</p>
+      <ul class="result-list" id="danisan-listesi"></ul>
     </section>
   </main>
 
@@ -29,5 +35,6 @@
 
   <script src="/static/js/api.js"></script>
   <script src="/static/js/hesap.js"></script>
+  <script src="/static/js/uzman.js"></script>
 </body>
 </html>

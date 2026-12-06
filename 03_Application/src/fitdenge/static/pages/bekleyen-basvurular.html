@@ -7,7 +7,7 @@
   <title>Bekleyen Başvurular – FitDenge</title>
   <link rel="stylesheet" href="/static/css/app.css">
 </head>
-<body data-page="korumali">
+<body data-page="korumali" data-uzman="bekleyen-basvurular">
   <header class="app-header">
     <div class="container app-header__inner">
       <a class="brand" href="/">FitDenge</a>
@@ -18,9 +18,39 @@
   <main class="container app-main" id="app-main">
     <section class="card">
       <h1>Bekleyen Başvurular</h1>
-      <!-- UI-02 hedef sayfası; içerik ilgili modülde eklenecek. -->
-      <p>Bekleyen uzman başvuruları uzman doğrulama modülüyle burada listelenecek.</p>
+      <!-- FR-10, UI-02: yalnızca admin. Belgeler yeni sekmede açılır; Onayla (AC-07.1) veya
+           en az 10 karakter gerekçeyle Reddet (AC-07.2, V-29). -->
+      <p class="form-error" id="liste-hata" role="alert" hidden></p>
+      <p class="form-success" id="karar-sonuc" role="status" aria-live="polite"></p>
+      <p id="bos-liste" hidden>Bekleyen başvuru yok</p>
+      <ul class="application-list" id="basvuru-listesi"></ul>
     </section>
+    <template id="basvuru-sablonu">
+      <li class="card application">
+        <h2 class="application__name" data-basvuru="fullName"></h2>
+        <dl class="profile-list">
+          <dt>Rol</dt><dd data-basvuru="role"></dd>
+          <dt>E-posta</dt><dd data-basvuru="email"></dd>
+          <dt>Başvuru tarihi</dt><dd data-basvuru="submittedAt"></dd>
+          <dt>Uzmanlık alanı</dt><dd data-basvuru="specialtyDescription"></dd>
+          <dt>Aylık ücret</dt><dd data-basvuru="monthlyFee"></dd>
+        </dl>
+        <p class="application__bio" data-basvuru="bio"></p>
+        <h3 class="application__subtitle">Belgeler</h3>
+        <ul class="document-list" data-basvuru="documents"></ul>
+        <form class="application__form" novalidate>
+          <div class="form-field">
+            <label>Ret gerekçesi</label>
+            <textarea name="reason" rows="3"></textarea>
+            <small class="hint">Reddetmek için en az 10 karakter.</small>
+          </div>
+          <div class="application__actions">
+            <button class="button" type="button" data-karar="approve">Onayla</button>
+            <button class="button button--danger" type="button" data-karar="reject">Reddet</button>
+          </div>
+        </form>
+      </li>
+    </template>
   </main>
 
   <footer class="app-footer">
@@ -29,5 +59,6 @@
 
   <script src="/static/js/api.js"></script>
   <script src="/static/js/hesap.js"></script>
+  <script src="/static/js/uzman.js"></script>
 </body>
 </html>

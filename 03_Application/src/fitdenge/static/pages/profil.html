@@ -7,7 +7,7 @@
   <title>Profil – FitDenge</title>
   <link rel="stylesheet" href="/static/css/app.css">
 </head>
-<body data-page="profil">
+<body data-page="profil" data-uzman="profil">
   <header class="app-header">
     <div class="container app-header__inner">
       <a class="brand" href="/">FitDenge</a>
@@ -42,6 +42,29 @@
         <p class="form-success" id="profil-sonuc" role="status" aria-live="polite"></p>
       </form>
     </section>
+    <!-- FR-09, FR-10, BR-02, V-26, V-28: uzman bilgileri, "Onaylı Uzman" rozeti ve aylık ücret
+         değişikliği (başvuru durumundan bağımsız). Yalnızca Diyetisyen / Spor Koçu görür. -->
+    <section class="card card--narrow" id="uzman-bolumu" hidden>
+      <div class="page-title">
+        <h2>Uzman bilgileri</h2>
+        <span class="badge" id="onay-rozeti" hidden>Onaylı Uzman</span>
+      </div>
+      <dl class="profile-list">
+        <dt>Uzmanlık alanı</dt><dd data-uzman-alan="specialtyDescription">–</dd>
+        <dt>Özgeçmiş</dt><dd data-uzman-alan="bio">–</dd>
+        <dt>Aylık ücret</dt><dd data-uzman-alan="monthlyFee">–</dd>
+      </dl>
+      <form id="ucret-formu" novalidate>
+        <div class="form-field">
+          <label for="monthlyFee">Aylık ücret (TL)</label>
+          <input id="monthlyFee" name="monthlyFee" type="number" inputmode="decimal" step="0.01"
+                 min="100" max="10000" required aria-describedby="ucret-ipucu">
+          <small id="ucret-ipucu" class="hint">100-10000 TL.</small>
+        </div>
+        <button class="button button--block" type="submit">Ücreti kaydet</button>
+        <p class="form-success" id="ucret-sonuc" role="status" aria-live="polite"></p>
+      </form>
+    </section>
   </main>
 
   <footer class="app-footer">
@@ -50,5 +73,6 @@
 
   <script src="/static/js/api.js"></script>
   <script src="/static/js/hesap.js"></script>
+  <script src="/static/js/uzman.js"></script>
 </body>
 </html>

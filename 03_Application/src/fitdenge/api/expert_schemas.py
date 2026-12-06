@@ -2,15 +2,23 @@
 
 Alan adları camelCase'dir (``fieldErrors`` anahtarlarıyla aynı, UI-04); fazladan alan 400 ile
 reddedilir (NFR-06). Aylık ücret JSON'da metin olarak döner ("750.00"); Decimal kayan noktaya
-çevrilmez (V-28).
+çevrilmez (V-28). Zamanlar Europe/Istanbul ofsetiyle döner (ör. "2026-12-08T10:00:00+03:00");
+ekranda gösterilen gün Istanbul takvim günüdür (V-08).
 """
 
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Annotated
+
+from pydantic import AfterValidator
 
 from fitdenge.api.nutrition_schemas import Out
+from fitdenge.core.clock import to_istanbul
 from fitdenge.models import ApplicationStatus, UserRole
 from fitdenge.services.registration import ApiModel
+
+# Veritabanından UTC okunan an, yanıtta Europe/Istanbul'a çevrilir (V-08).
+IstanbulDateTime = Annotated[datetime, AfterValidator(to_istanbul)]
 
 
 class RejectData(ApiModel):
@@ -43,8 +51,8 @@ class ApplicationStatusOut(Out):
 
     status: ApplicationStatus | None
     message: str | None
-    submitted_at: datetime | None
-    decided_at: datetime | None
+    submitted_at: IstanbulDateTime | None
+    decided_at: IstanbulDateTime | None
     rejection_reason: str | None
     reapply_date: date | None
     application_count: int
@@ -75,7 +83,7 @@ class PendingApplicationOut(Out):
     """FR-10: bekleyen başvuru, başvuran, uzman alanları ve belgeler."""
 
     id: int
-    submitted_at: datetime
+    submitted_at: IstanbulDateTime
     applicant: ApplicantOut
     profile: ExpertProfileOut | None
     documents: list[DocumentOut]
@@ -100,8 +108,8 @@ class ClientOut(Out):
     subscription_id: int
     client_id: int
     full_name: str
-    started_at: datetime
-    ends_at: datetime
+    started_at: IstanbulDateTime
+    ends_at: IstanbulDateTime
 
 
 class ClientsOut(Out):
