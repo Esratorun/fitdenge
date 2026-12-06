@@ -211,24 +211,29 @@ OVERRIDES = {
 
 # Kısmen otomatikleştirilmiş TC'ler: kalan kısım ve modülü (Yurutme_Kaydi "Not" sütunu)
 PARTIAL = {
-    # M4: uzman listesi (FR-11) M5'te gelir
-    "TC-I-48": "Kısmi – kalan kısım M5: M4'te kayıt, PENDING ve \"Başvurunuz incelemede\"; uzmanın "
-               "listede görünmemesi uzman listesi (FR-11) ile M5'te eklenir.",
-    "TC-I-49": "Kısmi – kalan kısım M5: M4'te onay, APPROVED ve \"Onaylı Uzman\" bilgisi; uzmanın "
-               "listede görünmesi uzman listesi (FR-11) ile M5'te eklenir.",
+    # M5: odada mesajlaşma ve yazma işlemleri (FR-13..FR-16) M6'da gelir (V-31)
+    "TC-I-42": "Kısmi – kalan kısım M6: M5'te CANCELLED, %100 iade kaydı ve oda özetinde salt "
+               "okunur durum (readOnly, V-31); odada yazma denemesinin reddi mesajlaşma (FR-13) "
+               "ile M6'da eklenir.",
+    "TC-S-09": "Kısmi – kalan kısım M6: M5'te abone olma, ACTIVE, bitiş + 30 gün, odaya "
+               "yönlendirme ve Danışanlarım; iki tarafın mesajlaşması FR-13 ile M6'da eklenir.",
+    "TC-S-11": "Kısmi – kalan kısım M6: M5'te 5 gün sonra iptal, iade 0 ve salt okunur oda "
+               "özeti; odaya mesajın reddi FR-13 ile M6'da eklenir.",
     # PR #5 onay notu 3: M2'de kısmen otomatikleştirilenler
     "TC-I-58": "Kısmi – kalan kısım M7: M2'de fotoğraf tanıma (POST /food-recognition), M4'te uzman "
                "belgesi (POST /auth/register); gönderi görseli M7'de (POST /posts) eklenir.",
-    "TC-N-23": "Kısmi – kalan kısım M5, M7: M2'de fotoğraf tanıma hatası, metinle arama ve öğün kaydı; "
-               "M3'te su ve egzersiz eklendi; abonelik M5'te, topluluk M7'de eklenir.",
+    "TC-N-23": "Kısmi – kalan kısım M7: M2'de fotoğraf tanıma hatası, metinle arama ve öğün kaydı; "
+               "M3'te su ve egzersiz, M5'te uzman listesi, abone olma ve iptal eklendi; topluluk "
+               "M7'de eklenir.",
     # PR #7 onay notu 2: M1–M3'te kısmen otomatikleştirilenler
-    "TC-N-08": "Kısmi – kalan kısım M5, M7: M1–M4'te /me, /meal-items, /foods, /food-recognition, "
+    "TC-N-08": "Kısmi – kalan kısım M7: M1–M5'te /me, /meal-items, /foods, /food-recognition, "
                "/water-goal, /water-logs, /workouts, /energy-balance, /me/application, "
-               "/expert-applications, /me/monthly-fee, /experts/me/clients, /admin/applications; "
-               "/experts M5'te, /posts M7'de eklenir.",
-    "TC-N-18": "Kısmi – kalan kısım M5, M6, M7: M1–M4'ün FR girdileri (kayıt, giriş, profil, besin, "
+               "/expert-applications, /me/monthly-fee, /experts/me/clients, /admin/applications, "
+               "/experts, /subscriptions, /me/subscriptions, /rooms; /posts M7'de eklenir.",
+    "TC-N-18": "Kısmi – kalan kısım M6, M7: M1–M5'in FR girdileri (kayıt, giriş, profil, besin, "
                "öğün, fotoğraf, su, egzersiz, enerji dengesi, uzman kaydı, yeniden başvuru, aylık "
-               "ücret, onay/ret); her modül kendi FR girdilerini ekler.",
+               "ücret, onay/ret, uzman türü filtresi, abone olma, iptal, oda); her modül kendi FR "
+               "girdilerini ekler.",
 }
 
 MANUAL_S = {"TC-S-15", "TC-S-16", "TC-S-17", "TC-S-18", "TC-S-19"}
@@ -243,6 +248,7 @@ _BELGE = _U + "test_br09_belge.py::"
 _ALAN = _U + "test_fr09_uzman_alanlari.py::"
 _BR07 = _U + "test_br07_yeniden_basvuru.py::"
 _UZMAN = _I + "test_fr09_fr10_uzman_basvurusu.py::"
+_ABONE = _I + "test_fr11_fr12_abonelik.py::"
 ACTUAL_TESTS: dict[str, list[str]] = {
     # Planlanan teste ek olarak yazılan testler (M2, M4)
     "TC-U-74": [_U + "test_fr04_fotograf_boyut.py::test_tc_u_74_jpg_10_485_761_bayt",
@@ -252,7 +258,8 @@ ACTUAL_TESTS: dict[str, list[str]] = {
                 _UZMAN + "test_tc_i_58_jpg_uzantili_pdf_exe_icerikli_belge_ret_ve_saklanmaz",
                 _BELGE + "test_tc_i_58_uzanti_icerikle_uyusmazsa_ret"],
     "TC-N-18": ["tests/nfr/test_nfr06.py::test_tc_n_18_api_ye_dogrudan_istek_tum",
-                "tests/nfr/test_nfr06.py::test_tc_n_18_m4_uzman_girdileri"],
+                "tests/nfr/test_nfr06.py::test_tc_n_18_m4_uzman_girdileri",
+                "tests/nfr/test_nfr06.py::test_tc_n_18_m5_abonelik_girdileri"],
     # M4
     "TC-I-02": [_I + "test_fr01_kayit.py::test_tc_i_02_uzman_roluyle_kayit_pending_basvuru"],
     "TC-U-01": [_BELGE + "test_tc_u_01_pdf_jpg_png_belge_kabul"],
@@ -284,13 +291,18 @@ ACTUAL_TESTS: dict[str, list[str]] = {
     "TC-U-91": [_BR07 + "test_tc_u_91_r4_siniri_6_takvim_gunu_409"],
     "TC-U-92": [_BR07 + "test_tc_u_92_r5_siniri_7_takvim_gunu_yeni_basvuru"],
     "TC-U-93": [_BR07 + "test_tc_u_93_r5_iki_ret_son_ret_arti_10_gun_ucuncu_basvuru"],
-    "TC-I-48": [_UZMAN + "test_tc_i_48_uzman_kaydi_pending_ve_basvurunuz_incelemede"],
-    "TC-I-49": [_UZMAN + "test_tc_i_49_admin_onaylar_approved_ve_onayli_uzman"],
+    "TC-I-48": [_UZMAN + "test_tc_i_48_uzman_kaydi_pending_ve_basvurunuz_incelemede",
+                _ABONE + "test_fr11_bekleyen_uzman_onaylaninca_listede_gorunur"],
+    "TC-I-49": [_UZMAN + "test_tc_i_49_admin_onaylar_approved_ve_onayli_uzman",
+                _ABONE + "test_fr11_bekleyen_uzman_onaylaninca_listede_gorunur"],
     "TC-I-50": [_UZMAN + "test_tc_i_50_admin_reddeder_uzman_gerekce_ve_tarih_gorur"],
     "TC-U-96": [_UZMAN + "test_tc_u_96_approved_basvuru_reddedilemez_ve_tekrar_onaylanamaz"],
     "TC-U-97": [_UZMAN + "test_tc_u_97_rejected_basvuru_dogrudan_onaylanamaz"],
     "TC-N-10": ["tests/nfr/test_nfr05.py::test_tc_n_10_kullanici_rolu_ile_post_admin_applications_id_approve"],
     "TC-N-11": ["tests/nfr/test_nfr05.py::test_tc_n_11_uzman_rolu_ile_get_admin_applications"],
+    # M5: planlanan teste ek olarak yazılan testler
+    "TC-U-47": [_U + "test_br06_iade.py::test_tc_u_47_uzman_ucreti_sonradan_900_tl",
+                _ABONE + "test_v26_ucret_degisikligi_aktif_aboneligi_etkilemez"],
 }
 
 # Elle yazılmış adımlar ve yürütme yöntemi: NFR ve UAT testleri
