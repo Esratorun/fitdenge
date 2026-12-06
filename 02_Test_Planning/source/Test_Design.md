@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Sürüm | v1.13 – 06.12.2026 (V-30..V-33 eklendi, §8; M5'te TC-I-48, TC-I-49 tamamlandı; TC-N-08 kalan kısım M7, TC-N-18 kalan kısım M6, M7, TC-N-23 kalan kısım M7; TC-I-42, TC-S-09, TC-S-11 kısmi – kalan kısım M6; §0.5); v1.12 – 06.12.2026 (§4.2 diyagram ve tablo: yeniden başvuru yeni PENDING kaydıdır, REJECTED kayıt son durumda kalır; V-25 gerekçesine SRS 6.3 açıklaması, §8; PR #9 onay notu 2); v1.11 – 06.12.2026 (§4.2 TC-I-51/52 paragrafı "M4'te tamamlandı" olarak düzeltildi; PR #9 onay notu 1); v1.10 – 06.12.2026 (V-25..V-29 eklendi, §8; M4'te TC-I-51, TC-I-52 tamamlandı; TC-I-48, TC-I-49 kısmi – kalan kısım M5; TC-I-58 kalan kısım M7; TC-N-18 kalan kısım M5, M6, M7; §0.5); v1.9 – 06.12.2026 (TC-N-08 ve TC-N-18 kısmi işaretlendi, §0.5; PR #7 onay notu 2); v1.8 – 05.12.2026 (V-22, V-23, V-24 eklendi; M3'te TC-I-22 ve TC-N-12 tamamlandı, TC-N-23 kalan kısmı M5, M7; §0.5); v1.7 – 05.12.2026 (TC-I-22, TC-I-58, TC-N-12, TC-N-23 kısmi işaretlendi, §0.5; PR #5 onay notu 3); v1.6 – 05.12.2026 (§7.1 AI ölçüm kuralı: servis hatası tekrar denenmez, isabetsiz / hedefi karşılamayan sayılır – TC-N-02, TC-N-04, TC-N-05; PR #5 onay notu 2); v1.5 – 05.12.2026 (V-20, V-21 eklendi; PR #3 onay notları 1–2); v1.4 – 05.12.2026 (V-17..V-19 eklendi; TC-U-113 eklendi; TC-I-01, TC-I-13, TC-I-14, TC-S-01 V-18/V-19'a göre güncellendi; TC-N-17 beklenen sonucu tasarıma göre güncellendi; TC-I-51/52 kısmi işaretlendi; PR #3 kararları); v1.3 – 04.12.2026 (V-16 eklendi; TC-I-05 V-16'ya göre güncellendi; PR #2 incelemesi); v1.2 – 03.12.2026 (V-14, V-15 eklendi; TC-S-08 V-15'e göre güncellendi; §9 dışlama yeri `pyproject.toml`); v1.1 – 03.12.2026 (V-07..V-13 eklendi); v1.0 – 03.12.2026 ilk sürüm |
+| Sürüm | v1.14 – 07.12.2026 (test tablolarındaki kısmi işaretleri §0.5 ve v1.13 ile hizalandı: TC-I-48, TC-I-49 işareti kaldırıldı; TC-N-08 ve TC-N-23 kalan kısım M7, TC-N-18 kalan kısım M6, M7; TC-I-42, TC-S-09, TC-S-11 kısmi – kalan kısım M6; PR #12 incelemesi); v1.13 – 06.12.2026 (V-30..V-33 eklendi, §8; M5'te TC-I-48, TC-I-49 tamamlandı; TC-N-08 kalan kısım M7, TC-N-18 kalan kısım M6, M7, TC-N-23 kalan kısım M7; TC-I-42, TC-S-09, TC-S-11 kısmi – kalan kısım M6; §0.5); v1.12 – 06.12.2026 (§4.2 diyagram ve tablo: yeniden başvuru yeni PENDING kaydıdır, REJECTED kayıt son durumda kalır; V-25 gerekçesine SRS 6.3 açıklaması, §8; PR #9 onay notu 2); v1.11 – 06.12.2026 (§4.2 TC-I-51/52 paragrafı "M4'te tamamlandı" olarak düzeltildi; PR #9 onay notu 1); v1.10 – 06.12.2026 (V-25..V-29 eklendi, §8; M4'te TC-I-51, TC-I-52 tamamlandı; TC-I-48, TC-I-49 kısmi – kalan kısım M5; TC-I-58 kalan kısım M7; TC-N-18 kalan kısım M5, M6, M7; §0.5); v1.9 – 06.12.2026 (TC-N-08 ve TC-N-18 kısmi işaretlendi, §0.5; PR #7 onay notu 2); v1.8 – 05.12.2026 (V-22, V-23, V-24 eklendi; M3'te TC-I-22 ve TC-N-12 tamamlandı, TC-N-23 kalan kısmı M5, M7; §0.5); v1.7 – 05.12.2026 (TC-I-22, TC-I-58, TC-N-12, TC-N-23 kısmi işaretlendi, §0.5; PR #5 onay notu 3); v1.6 – 05.12.2026 (§7.1 AI ölçüm kuralı: servis hatası tekrar denenmez, isabetsiz / hedefi karşılamayan sayılır – TC-N-02, TC-N-04, TC-N-05; PR #5 onay notu 2); v1.5 – 05.12.2026 (V-20, V-21 eklendi; PR #3 onay notları 1–2); v1.4 – 05.12.2026 (V-17..V-19 eklendi; TC-U-113 eklendi; TC-I-01, TC-I-13, TC-I-14, TC-S-01 V-18/V-19'a göre güncellendi; TC-N-17 beklenen sonucu tasarıma göre güncellendi; TC-I-51/52 kısmi işaretlendi; PR #3 kararları); v1.3 – 04.12.2026 (V-16 eklendi; TC-I-05 V-16'ya göre güncellendi; PR #2 incelemesi); v1.2 – 03.12.2026 (V-14, V-15 eklendi; TC-S-08 V-15'e göre güncellendi; §9 dışlama yeri `pyproject.toml`); v1.1 – 03.12.2026 (V-07..V-13 eklendi); v1.0 – 03.12.2026 ilk sürüm |
 | Hazırlayanlar | Esra Torun, Hülya Cerit |
 | Dayanak | SRS v1.0, User Stories v1.0, Use Case Specifications v1.0, Project Vision v1.0 |
 | Üst belge | Software_Test_Plan.md (STP) |
@@ -68,7 +68,7 @@ kısım sırasıyla M7 ve M5, M6, M7); TC-I-48 ve TC-I-49 uzman listesi (FR-11) 
 kısmi işaretlendi (kalan kısım M5) (v1.10). M5'te TC-I-48 ve TC-I-49 tamamlandı (uzmanın listede
 görünmemesi/görünmesi); TC-N-08'e M5 uç noktaları (kalan kısım M7), TC-N-18'e M5 girdileri (kalan
 kısım M6, M7), TC-N-23'e abonelik (kalan kısım M7) eklendi; TC-I-42, TC-S-09 ve TC-S-11 odada
-mesajlaşma (FR-13) M6'da geldiği için kısmi işaretlendi (kalan kısım M6, V-31) (v1.13).
+mesajlaşma (FR-13) M6'da geldiği için kısmi işaretlendi (kalan kısım M6, V-31) (v1.13). Bu değişiklikler v1.13'te yalnızca bu bölüme ve `tc_source.PARTIAL`'a yazılmıştı; test tablolarındaki satırlar v1.14'te hizalandı.
 
 ---
 
@@ -429,7 +429,7 @@ stateDiagram-v2
 
 | Test ID | Girdi / koşul | Beklenen sonuç | +/− | İzlenen ID |
 |---|---|---|---|---|
-| TC-I-42 | ACTIVE abonelik iptal edilir (S + 48 saat) | CANCELLED; %100 iade kaydı; oda salt okunur | + | FR-12, BR-06, AC-10.1 |
+| TC-I-42 | ACTIVE abonelik iptal edilir (S + 48 saat) | CANCELLED; %100 iade kaydı; oda salt okunur (kısmi – kalan kısım M6) | + | FR-12, BR-06, AC-10.1 |
 | TC-U-94 | Zamanlayıcı, now = S + 30 gün (bitiş anı) | EXPIRED | + | BR-05, FR-12, V-02 |
 | TC-U-95 | Zamanlayıcı, now = S + 30 gün − 1 sn | ACTIVE kalır | + | BR-05, V-02 |
 | TC-I-43 | CANCELLED aboneliği tekrar iptal | 409; kayıtlar (durum, iade) değişmez | − | FR-12, AC-10.3, V-11 |
@@ -463,8 +463,8 @@ SRS 6.3'teki "REJECTED → PENDING" geçişi hesap düzeyindedir (V-25): hesabı
 
 | Test ID | Girdi / koşul | Beklenen sonuç | +/− | İzlenen ID |
 |---|---|---|---|---|
-| TC-I-48 | Uzman kaydı (2 MB PDF, 120 karakter özgeçmiş, 750 TL) | PENDING; "Başvurunuz incelemede"; uzman listede yok (kısmi – kalan kısım M5) | + | FR-09, BR-02, AC-06.1 |
-| TC-I-49 | Admin PENDING başvuruyu onaylar | APPROVED; "Onaylı Uzman" rozeti; uzman listede (kısmi – kalan kısım M5) | + | FR-10, BR-02, AC-07.1 |
+| TC-I-48 | Uzman kaydı (2 MB PDF, 120 karakter özgeçmiş, 750 TL) | PENDING; "Başvurunuz incelemede"; uzman listede yok | + | FR-09, BR-02, AC-06.1 |
+| TC-I-49 | Admin PENDING başvuruyu onaylar | APPROVED; "Onaylı Uzman" rozeti; uzman listede | + | FR-10, BR-02, AC-07.1 |
 | TC-I-50 | Admin PENDING başvuruyu 10 karakter gerekçeyle reddeder | REJECTED; uzman gerekçeyi ve ret + 7 gün tarihini görür | + | FR-10, UC-03 4a, V-04 |
 | TC-U-96 | APPROVED başvuruya reddet ve tekrar onayla | Ret, 409; durum APPROVED kalır | − | FR-10, SRS 6.3, V-11 |
 | TC-U-97 | REJECTED başvuruya doğrudan onayla | Ret, 409; durum REJECTED kalır | − | FR-10, SRS 6.3, V-11 |
@@ -526,9 +526,9 @@ servisi mock'tur.
 | TC-S-06 | Su hedefi 2000, bardak 250; 1250 ml sonrası bir dokunuş; Geri Al | 1500 ml / %75; Geri Al sonrası 1250 ml / %63 (62.5 half-up) | + | FR-06, AC-04.1, AC-04.2, V-12 |
 | TC-S-07 | 70 kg kullanıcı 30 dk koşu ekler, önerilen 280'i 300 yapar; enerji dengesi ve son 7 gün | Kayıt 300 kcal; alınan/yakılan/net doğru; 7 günlük net liste | + | FR-07, FR-08, AC-05.1, AC-05.2, UC-02 6a |
 | TC-S-08 | Uzman başvurusu → admin onayı → kullanıcı uzman listesini uzman türüne (Diyetisyen / Spor Koçu) göre filtreler | Filtre yalnızca seçilen türdeki onaylı uzmanları gösterir; listede ad, uzman türü, uzmanlık açıklaması (serbest metin, filtrede kullanılmaz), özgeçmiş, ücret, kontenjan; rozet görünür; PENDING/REJECTED uzman görünmez | + | FR-09, FR-10, FR-11, BR-02, AC-07.1, V-15 |
-| TC-S-09 | Kullanıcı diyetisyene abone olur, odaya yönlenir; uzman "Danışanlarım"da danışanı görür | ACTIVE; bitiş başlangıç + 30 gün; oda açık; iki taraf mesajlaşır, mesajlar zaman sırasında | + | FR-12, FR-13, UI-02, AC-08.1 |
+| TC-S-09 | Kullanıcı diyetisyene abone olur, odaya yönlenir; uzman "Danışanlarım"da danışanı görür | ACTIVE; bitiş başlangıç + 30 gün; oda açık; iki taraf mesajlaşır, mesajlar zaman sırasında (kısmi – kalan kısım M6) | + | FR-12, FR-13, UI-02, AC-08.1 |
 | TC-S-10 | Uzman 7 günlük, günde 3 maddelik program atar ve günceller; danışan işaretler, günlük özet gönderir; uzman yanıtlar | Program gün gün görünür; güncel hal görünür; uyum yüzdesi uzmanda; "Günlük özet" kartı ve yanıt odada | + | FR-14, FR-15, FR-16, AC-09.1, AC-09.2, AC-09.3 |
-| TC-S-11 | Abonelik 5 gün önce başladı; iptal; ardından odaya mesaj | CANCELLED; iade 0; oda salt okunur, mesaj gönderilmez | +/− | FR-12, BR-05, BR-06, AC-10.2 |
+| TC-S-11 | Abonelik 5 gün önce başladı; iptal; ardından odaya mesaj | CANCELLED; iade 0; oda salt okunur, mesaj gönderilmez (kısmi – kalan kısım M6) | +/− | FR-12, BR-05, BR-06, AC-10.2 |
 | TC-S-12 | 120 karakter + 1 MB JPG + günlük ilerleme kartı paylaşır; başka kullanıcı gönderiyi iki kez üst üste beğenir, sonra yorumlar; takip + "Takip Ettiklerim" filtresi; kendi gönderisini siler | Gönderi en üstte, özetle; ilk beğenide sayı +1, ikincide beğeni geri alınır ve sayı önceki değerine döner; yorum görünür; filtre yalnızca takip edilenler; silinen gönderi akıştan kalkar | + | FR-17, FR-18, FR-19, AC-11.1, AC-11.3, AC-11.4, UC-06 4a |
 | TC-S-13 | Akışta 45 gönderi | Sayfa 1: en yeni 20; sayfa 2: 20; sayfa 3: 5; sıra en yeni üstte | + | FR-17 |
 | TC-S-14 | Kullanıcı kendini takip etmeye çalışır; başkasının gönderisini silmeye çalışır | Takip reddedilir, 409; silme 403 | − | FR-18, FR-17, UC-06 5a, UC-06 3c, V-11 |
@@ -586,7 +586,7 @@ Gerekçeler:
 | TC-N-05 | 50 fotoğraflık etiketli set (≥ 20 farklı besin, tümü veritabanında) | Doğru besin ilk 3 aday arasında ≥ %70. Ölçüm kuralı (§7.1): servis hatası (503/504) tekrar denenmez, isabetsiz sayılır ve ayrıca raporlanır | + | NFR-03, BG-02 |
 | TC-N-06 | Kayıt sonrası veritabanında users tablosu incelenir | Düz metin şifre yok; bcrypt cost ≥ 10 veya Argon2 hash | + | NFR-04, BG-07 |
 | TC-N-07 | Şifre saklama kodunun incelemesi | Hash fonksiyonu ve parametreleri kodda doğrulanır; şifre log'a yazılmaz | + | NFR-04 |
-| TC-N-08 | Oturumsuz istek: GET /me, /meal-items, /experts, /posts | 401 (kısmi – kalan kısım M5, M7) | − | NFR-05, FR-02 |
+| TC-N-08 | Oturumsuz istek: GET /me, /meal-items, /experts, /posts | 401 (kısmi – kalan kısım M7) | − | NFR-05, FR-02 |
 | TC-N-09 | Çıkış yapılmış oturumun token'ıyla istek | 401 | − | NFR-05, FR-02 |
 | TC-N-10 | Kullanıcı rolüyle POST /admin/applications/{id}/approve | 403; başvuru durumu değişmez | − | NFR-05, FR-10, AC-07.3 |
 | TC-N-11 | Uzman rolüyle GET /admin/applications | 403 | − | NFR-05, FR-10 |
@@ -596,12 +596,12 @@ Gerekçeler:
 | TC-N-15 | Danışan rolüyle PUT /rooms/{id}/program | 403 | − | NFR-05, FR-14, BR-02 |
 | TC-N-16 | Kullanıcı başkasının gönderisini siler | 403 | − | NFR-05, FR-17 |
 | TC-N-17 | Kullanıcı başkasının profilini PUT /me ile değil, ID manipülasyonuyla değiştirmeye çalışır | Profil yalnızca /me üzerinden, oturum sahibine ait olarak güncellenir; gövdeye başka kullanıcının id'si eklenirse istek 400 ile reddedilir (V-07) ve diğer kullanıcının verisi değişmez. | − | NFR-05, FR-01, V-07 |
-| TC-N-18 | API'ye doğrudan istek: tüm FR girdileri için tür hatası (sayı yerine metin, eksik alan, fazladan alan, JSON bozuk) | Her biri R-400; hiçbiri 500 değil (kısmi – kalan kısım M5, M6, M7) | − | NFR-06 |
+| TC-N-18 | API'ye doğrudan istek: tüm FR girdileri için tür hatası (sayı yerine metin, eksik alan, fazladan alan, JSON bozuk) | Her biri R-400; hiçbiri 500 değil (kısmi – kalan kısım M6, M7) | − | NFR-06 |
 | TC-N-19 | 5 katılımcı (UAT grubundan 2, ekip dışından 3); görevler: metinle öğün ekleme, uzmana abone olma, gönderi paylaşma | ≥ 4/5 katılımcı üç görevi yardımsız tamamlar; her görev ≤ 3 dk; tamamlama, süre, hata, geri bildirim kaydedilir | + | NFR-07, BG-01 |
 | TC-N-20 | Veri girilir, sunucu süreci durdurulup yeniden başlatılır | Tüm kayıtlar (kullanıcı, öğün, abonelik, oda, gönderi) korunur | + | NFR-08 |
 | TC-N-21 | Abonelik oluşturma sırasında oda oluşturma adımına hata enjekte edilir | Abonelik de geri alınır; yarım kayıt yok; genel hata mesajı | − | NFR-08, FR-12, FR-13, UC-04 6a |
 | TC-N-22 | Beklenmeyen istisna (ör. veritabanı hatası enjekte) | Yanıtta stack trace/SQL yok; `{code, message}`; log'da zaman damgalı hata kaydı | − | NFR-09 |
-| TC-N-23 | AI servisi kapalı (mock erişilemez) | Fotoğraf tanıma anlaşılır hata; metinle arama, su, egzersiz, abonelik, topluluk çalışır (kısmi – kalan kısım M5, M7) | + | NFR-09, AC-03.4, R-02 |
+| TC-N-23 | AI servisi kapalı (mock erişilemez) | Fotoğraf tanıma anlaşılır hata; metinle arama, su, egzersiz, abonelik, topluluk çalışır (kısmi – kalan kısım M7) | + | NFR-09, AC-03.4, R-02 |
 | TC-N-24 | `pytest --cov=03_Application/src --cov-branch` (v1.0) | Statement ≥ %80, branch ≥ %70 | + | NFR-10 |
 | TC-N-25 | `radon cc -s 03_Application/src` ve Ruff | Hiçbir fonksiyonun CC'si > 10 değil; Ruff hatası yok | + | NFR-10 |
 

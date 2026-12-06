@@ -573,10 +573,35 @@ def validate() -> list[str]:
     for tc in PARTIAL:
         if tc not in ids:
             errors.append(f"Kısmi işaretli {tc} yok")
+    errors += check_partial_marks(cases)
     for tc, _why in REGRESSION:
         if tc not in ids:
             errors.append(f"Regresyon setindeki {tc} yok")
     errors += check_test_locations(cases)
+    return errors
+
+
+_PARTIAL_MARK = re.compile(r"\(kısmi – (kalan kısım [^)]+)\)", re.IGNORECASE)
+
+
+def check_partial_marks(cases: list[dict]) -> list[str]:
+    """Test_Design tablosundaki "(kısmi – kalan kısım …)" işareti ``PARTIAL`` ile aynı olmalı.
+
+    PR #12 incelemesi: v1.13'te §0.5 ve ``PARTIAL`` güncellenmiş, tablo satırları eski kalmıştı
+    (TC-I-48/49 hâlâ kısmi, TC-I-42/TC-S-09/TC-S-11 işaretsiz). Tablo satırı Test_Cases'teki
+    "Beklenen sonuç" sütununa aynen geçtiği için iki kaynak birbirini tutmalı.
+    """
+    errors = []
+    for c in cases:
+        marks = _PARTIAL_MARK.findall(c["expected"])
+        note = PARTIAL.get(c["id"])
+        if note is None:
+            if marks:
+                errors.append(f"{c['id']}: tabloda kısmi işaretli ama PARTIAL'da yok")
+            continue
+        expected = note.split(":", 1)[0].removeprefix("Kısmi – ")
+        if marks != [expected]:
+            errors.append(f"{c['id']}: tablodaki işaret {marks}, PARTIAL '{expected}' diyor")
     return errors
 
 
