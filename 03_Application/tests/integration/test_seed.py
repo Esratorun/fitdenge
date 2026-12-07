@@ -215,6 +215,24 @@ def test_fr13_fr16_demo_oda_program_mesaj_ve_salt_okunur_oda(
     ) == (6, 1, 21)
 
 
+@pytest.mark.parametrize("hour", [10, 14, 23])
+def test_v40_demo_karti_kendi_gununde_gonderilmis(
+    db_session: Session, settings: Settings, hour: int
+) -> None:
+    """V-40 (PR #13 notu 6): demo kartı "Günlük özet – <gün>" o gün içinde gönderilmiş görünür
+    (API yalnızca bugünün özetini kabul eder); seed hangi saatte çalışırsa çalışsın kart abonelik
+    başlangıcından sonra, uzmanın yanıtı karttan sonra ve şimdiden önce."""
+    from fitdenge.core.clock import local_date
+    from fitdenge.models import DailySummaryCard, Message
+
+    now = T0.replace(hour=hour, minute=59)
+    run_seed(db_session, settings, FixedClock(now), demo=True)
+    [card] = db_session.scalars(select(DailySummaryCard))
+    [reply] = db_session.scalars(select(Message).where(Message.reply_to_card_id == card.id))
+    assert local_date(card.created_at) == card.summary_date == (now - timedelta(days=1)).date()
+    assert now - timedelta(days=1) <= card.created_at < reply.created_at <= now
+
+
 def test_fr10_demo_basvurularinin_her_birinde_acilabilir_belge_var(
     db_session: Session, settings: Settings, fixed_clock: FixedClock
 ) -> None:

@@ -12,13 +12,13 @@ Tekrar çalıştırıldığında çoğaltmaz: odasında program / mesaj / kart v
 metinler uydurmadır.
 """
 
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from decimal import Decimal
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from fitdenge.core.clock import local_date
+from fitdenge.core.clock import ISTANBUL, local_date
 from fitdenge.models import (
     DailySummaryCard,
     Message,
@@ -129,11 +129,20 @@ def _seed_program(session: Session, room: Room, subscription: Subscription) -> b
     return True
 
 
+def _card_sent_at(started_at: datetime) -> datetime:
+    """V-40 (PR #13 notu 6): kart, başlığındaki gün (başlangıç günü) içinde gönderilmiş olmalı;
+    API yalnızca bugünün özetini kabul ettiği için başka gün oluşamaz. Başlangıçtan 11 saat sonra,
+    en geç o günün 23:59:59'u (Europe/Istanbul)."""
+    next_day = local_date(started_at) + timedelta(days=1)
+    day_end = datetime.combine(next_day, time(0), tzinfo=ISTANBUL) - timedelta(seconds=1)
+    return min(started_at + timedelta(hours=11), day_end)
+
+
 def _seed_card(session: Session, room: Room, subscription: Subscription) -> bool:
     """FR-15, AC-09.3: başlangıç gününün özeti (uydurma değerler) ve uzmanın yanıtı."""
     if session.scalar(select(DailySummaryCard.id).where(DailySummaryCard.room_id == room.id)):
         return False
-    sent_at = subscription.started_at + timedelta(hours=11)
+    sent_at = _card_sent_at(subscription.started_at)
     card = DailySummaryCard(
         room_id=room.id,
         sender_id=subscription.client_id,
@@ -152,7 +161,10 @@ def _seed_card(session: Session, room: Room, subscription: Subscription) -> bool
             sender_id=subscription.expert_id,
             body=CARD_REPLY,
             reply_to_card_id=card.id,
-            created_at=sent_at + timedelta(hours=1),
+            # yanıt karttan sonra ve şimdiden (= başlangıç + 1 gün) önce
+            created_at=min(
+                sent_at + timedelta(hours=1), subscription.started_at + timedelta(days=1)
+            ),
         )
     )
     session.flush()
