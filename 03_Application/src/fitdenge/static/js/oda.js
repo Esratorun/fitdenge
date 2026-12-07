@@ -341,7 +341,7 @@
           body: area.value, replyToCardId: card.id,
         });
         area.value = "";
-        addMessages([created]);
+        await afterSend(created); // BUG-006: karta yanıt da aynı yoldan
       } catch (error) {
         if (!goLogin(error)) {
           FitDenge.showApiError(form, error);
@@ -386,10 +386,15 @@
     byId("bos-mesaj").hidden = entries.length > 0;
   }
 
-  function addMessages(messages) {
+  // BUG-006: mesajlar kimliğe göre tekrarsız eklenir; lastId yalnızca yoklamayla alınan
+  // mesajlarla ilerler (advance), gönderilen mesaj lastId'yi ileri atlatmaz.
+  function addMessages(messages, advance) {
     messages.forEach(function (m) {
-      if (m.id > state.lastId) {
+      var known = state.messages.some(function (x) { return x.id === m.id; });
+      if (!known) {
         state.messages.push(m);
+      }
+      if (advance && m.id > state.lastId) {
         state.lastId = m.id;
       }
     });
@@ -399,7 +404,14 @@
   async function fetchMessages() {
     var data = await FitDenge.apiRequest("GET", roomPath("/messages?after=" + state.lastId));
     state.cards = data.cards;
-    addMessages(data.messages);
+    addMessages(data.messages, true);
+  }
+
+  // V-35, BUG-006: gönderilen mesaj hemen eklenir; ardından after=<son görülen id> ile alınır ki
+  // gönderimden önce yazılmış ama henüz yoklanmamış karşı taraf mesajı atlanmasın.
+  async function afterSend(created) {
+    addMessages([created], false);
+    await loadMessages();
   }
 
   async function loadMessages() {
@@ -444,7 +456,7 @@
       try {
         var created = await FitDenge.apiRequest("POST", roomPath("/messages"), { body: byId("mesaj").value });
         byId("mesaj").value = "";
-        addMessages([created]); // V-35: gönderilen mesaj hemen eklenir
+        await afterSend(created); // V-35, BUG-006
       } catch (error) {
         if (!goLogin(error)) {
           FitDenge.showApiError(form, error);

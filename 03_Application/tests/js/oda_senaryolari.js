@@ -204,6 +204,7 @@ async function clientActive() {
     // BUG-005: uzman programı güncelleyip maddeyi kaldırdı; eski sayfadaki düğme 404 alır.
     "PUT /program-items/3/status": apiError(404, "NOT_FOUND", "Program maddesi bulunamadı"),
     "POST /rooms/3/messages": [201, message(13, CLIENT, "Bugün <script>x</script> iyiydim", "2026-12-08T10:00:00+03:00")],
+    "GET /rooms/3/messages?after=12": [200, { messages: [message(13, CLIENT, "Bugün <script>x</script> iyiydim", "2026-12-08T10:00:00+03:00")], cards: [CARD] }],
     "GET /rooms/3/messages?after=13": [[200, { messages: [message(14, EXPERT, "Harika", "2026-12-08T10:05:00+03:00")], cards: [CARD] }],
       [200, { messages: [], cards: [CARD] }]],
     "GET /rooms/3/messages?after=14": [200, { messages: [], cards: [CARD] }],
@@ -287,6 +288,8 @@ async function expertActive() {
       [200, saved],
     ],
     "POST /rooms/3/messages": [201, message(13, EXPERT, "Devam", "2026-12-08T10:00:00+03:00", 5)],
+    // BUG-006: karta yanıttan sonra after=<son görülen id> ile alınır
+    "GET /rooms/3/messages?after=12": [200, { messages: [message(13, EXPERT, "Devam", "2026-12-08T10:00:00+03:00", 5)], cards: [CARD] }],
   };
   var page = await open(routes, EXPERT_ME);
   var out = { gizli: hiddenOf(page, SECTIONS), duzenleMetni: byId(page, "program-duzenle").textContent };
@@ -349,6 +352,7 @@ async function expertActive() {
   reply.dispatch("submit");
   await dom.wait(20);
   out.yanit = {
+    hata: byId(page, "mesaj-hata").hidden ? null : byId(page, "mesaj-hata").textContent,
     istek: page.api.calls.filter(function (c) { return c.indexOf("POST /rooms/3/messages") === 0; }),
     kartYanitlari: page.document.querySelector("[data-kart=5]").querySelectorAll("[data-mesaj]")
       .map(function (n) { return n.getAttribute("data-mesaj"); }),
@@ -441,9 +445,53 @@ async function endedProgram() {
   return out;
 }
 
+// --- BUG-006: gönderimden önce gelmiş ama yoklanmamış karşı taraf mesajı kaybolmamalı ----------
+// A (karşı taraf) 11 numaralı mesajı yazdı; B yoklama gelmeden gönderir (12). B'nin ekranında 11
+// görünmeli; mesajlar sırayla ve tekrarsız durmalı; sonraki yoklama after=12 istemeli.
+async function race(me, viewerRole, reply) {
+  var card = { id: 5, sender: CLIENT, summaryDate: "2026-12-08", kcalIn: "1500.00", kcalBurned: 0,
+    waterMl: 1000, note: null, createdAt: "2026-12-08T09:00:00+03:00" };
+  var other = viewerRole === "CLIENT" ? EXPERT : CLIENT;
+  var self = viewerRole === "CLIENT" ? CLIENT : EXPERT;
+  var first = message(10, other, "İlk", "2026-12-08T09:30:00+03:00");
+  var raced = message(11, other, "Yarış A", "2026-12-08T10:00:00+03:00");
+  var mine = message(12, self, "Yarış B", "2026-12-08T10:00:01+03:00", reply ? 5 : null);
+  var page = await open({
+    "GET /rooms/3": [200, room("ACTIVE", viewerRole)],
+    "GET /rooms/3/program": [200, { program: null }],
+    "GET /rooms/3/messages?after=0": [200, { messages: [first], cards: [card] }],
+    "POST /rooms/3/messages": [201, mine],
+    "GET /rooms/3/messages?after=10": [200, { messages: [raced, mine], cards: [card] }],
+    "GET /rooms/3/messages?after=12": [200, { messages: [], cards: [card] }],
+    "GET /rooms/3/client-logs?date=2026-12-08": [200, LOGS],
+  }, me);
+  if (reply) {
+    var form = page.document.querySelector(".reply-form");
+    form.querySelector("textarea").value = "Yarış B";
+    form.dispatch("submit");
+  } else {
+    byId(page, "mesaj").value = "Yarış B";
+    byId(page, "mesaj-formu").dispatch("submit");
+  }
+  await dom.wait(30);
+  await page.timers.fire(); // sonraki 10 sn yoklaması
+  var ids = [];
+  page.document.querySelectorAll("[data-mesaj]").forEach(function (n) { ids.push(n.getAttribute("data-mesaj")); });
+  return {
+    cizelge: timeline(page),
+    kartYanitlari: page.document.querySelector("[data-kart=5]").querySelectorAll("[data-mesaj]")
+      .map(function (n) { return n.getAttribute("data-mesaj"); }),
+    mesajKimlikleri: ids,
+    yoklamalar: page.api.calls.filter(function (c) { return c.indexOf("GET /rooms/3/messages") === 0; }),
+    hata: byId(page, "mesaj-hata").hidden ? null : byId(page, "mesaj-hata").textContent,
+  };
+}
+
 (async function main() {
   var out = {
     bitmisProgram: await endedProgram(),
+    yarisDanisan: await race(CLIENT_ME, "CLIENT", false),
+    yarisUzmanKartYaniti: await race(EXPERT_ME, "EXPERT", true),
     danisanAktif: await clientActive(),
     uzmanAktif: await expertActive(),
     danisanSuresiDoldu: await readOnlyRoom("EXPIRED", CLIENT_ME, "CLIENT"),

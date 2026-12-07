@@ -211,6 +211,31 @@ def test_v35_gonderilen_mesaj_hemen_eklenir_ve_yoklama() -> None:
     }
 
 
+@pytest.mark.parametrize(
+    ("scenario", "timeline", "replies"),
+    [
+        ("yarisDanisan", ["k5", "m10", "m11", "m12"], []),
+        ("yarisUzmanKartYaniti", ["k5", "m10", "m11"], ["12"]),
+    ],
+)
+def test_bug006_gonderimden_once_gelen_karsi_taraf_mesaji_gorunur(
+    scenario: str, timeline: list[str], replies: list[str]
+) -> None:
+    """BUG-006, FR-13, V-35, UC-05: A mesaj yazar (11), B yoklama gelmeden gönderir (12; mesaj
+    formu ya da karta yanıt). Gönderimden sonra ``after=<son görülen id>`` (10) ile alınır: B'nin
+    ekranında A'nın mesajı görünür, mesajlar sırayla ve tekrarsızdır; sonraki yoklama after=12."""
+    out = _run(scenario)
+    assert out["cizelge"] == timeline
+    assert out["kartYanitlari"] == replies
+    assert sorted(out["mesajKimlikleri"]) == ["10", "11", "12"]  # tekrarsız
+    assert out["yoklamalar"] == [
+        "GET /rooms/3/messages?after=0",
+        "GET /rooms/3/messages?after=10",
+        "GET /rooms/3/messages?after=12",
+    ]
+    assert out["hata"] is None
+
+
 def test_v35_sekme_gizliyken_yoklama_durur() -> None:
     out = _run("danisanAktif")
     assert out["gizliyken"] == {"bekleyen": 0, "iptal": 1, "yeniIstek": 0}
@@ -327,6 +352,7 @@ def test_fr14_gunleri_yeniden_olusturma_ve_vazgec() -> None:
 def test_ac093_uzman_karta_yanit_yazar() -> None:
     out = _run("uzmanAktif")
     assert out["yanit"] == {
+        "hata": None,
         "istek": ['POST /rooms/3/messages {"body":"Devam","replyToCardId":5}'],
         "kartYanitlari": ["11", "13"],
     }
