@@ -142,6 +142,21 @@ def test_ac093_gunluk_ozet_karti_ve_uzman_yaniti(
     assert [m["replyToCardId"] for m in body["messages"]] == [card["id"]]
 
 
+def test_v42_karta_yanit_yalnizca_uzman_danisan_403(
+    client: TestClient, db_session: Session, room: RoomSetup
+) -> None:
+    """V-42 (PR #13 notu 5), AC-09.3, FR-15, UC-05 7: karta yanıtı yalnızca odanın uzmanı yazar;
+    danışan ``replyToCardId`` ile 403 ``FORBIDDEN`` alır, mesaj oluşmaz. Danışan normal mesaj
+    yazabilir (UC-05 5a)."""
+    login_as(client, CLIENT_EMAIL)
+    card = client.post(f"/rooms/{room.room_id}/daily-summary", json={}).json()
+    response = _post(client, room.room_id, "Kendi kartıma yanıt", replyToCardId=card["id"])
+    assert response.status_code == 403, response.json()
+    assert _error(response) == (403, "FORBIDDEN", "Bu işlem için yetkiniz yok.", {})
+    assert room_rows(db_session)["messages"] == 0
+    assert _post(client, room.room_id, "Normal mesaj").status_code == 201
+
+
 def test_v40_ayni_gun_ikinci_kart_409_ertesi_gun_kabul(
     client: TestClient, db_session: Session, room: RoomSetup, fixed_clock: FixedClock
 ) -> None:

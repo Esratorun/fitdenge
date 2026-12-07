@@ -8,7 +8,8 @@ SRS 6.3, V-08, V-11, V-12, V-30, V-31, V-35..V-41.
 * Yazma işlemleri ``begin_write`` kilidi altında (M5 kalıbı, NFR-08): süre dolumu (V-30), ACTIVE
   denetimi ve kayıt aynı işlemdedir; aynı anda gelen iki istek güncel durumu görür.
 * Mesaj (FR-13, UC-05 7a): kırpılarak 1-1000 karakter, zaman sırasıyla; ``after`` ile yalnızca
-  yeni mesajlar (V-35). Uzmanın karta yanıtı ``replyToCardId`` ile karta bağlanır (FR-15).
+  yeni mesajlar (V-35). Uzmanın karta yanıtı ``replyToCardId`` ile karta bağlanır (FR-15);
+  danışan karta yanıt veremez, 403 (V-42), normal mesaj yazar (UC-05 5a).
 * Program (FR-14, V-36..V-39): yalnızca odanın uzmanı atar/günceller; tür uzman türünden.
 * Madde işareti (FR-16, SRS 6.3, BR-08): yalnızca danışan; Tamamlandı ↔ Atlandı; BEKLİYOR'a dönüş
   409; madde günü bugün..bugün−7 dışında 400. Uyum = tamamlanan / toplam × 100, half-up (V-12).
@@ -180,11 +181,13 @@ def post_message(
     now: datetime,
     reply_to_card_id: int | None = None,
 ) -> Message:
-    """FR-13 (UC-05 5a, 7), FR-15 karta yanıt (AC-09.3); ``body`` şemada 1-1000 doğrulanmıştır."""
+    """FR-13 (UC-05 5a, 7), FR-15 karta yanıt (AC-09.3, V-42: yalnızca uzman); ``body`` şemada
+    1-1000 doğrulanmıştır."""
 
     def action() -> Message:
         access = writable_access(session, user, room_id)
         if reply_to_card_id is not None:
+            ensure_expert(access)  # V-42, AC-09.3: karta yanıtı yalnızca uzman yazar; danışan 403
             _card_in_room(session, access.room, reply_to_card_id)
         message = Message(
             room_id=access.room.id,
