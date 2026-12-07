@@ -396,8 +396,8 @@ def test_v38_gecmis_gun_degistirilemez_isaretler_korunur(
         message,
         {"days": message},
     )
-    shorter = program_body(TODAY + timedelta(days=1), TODAY + timedelta(days=4))  # 08'i bırakır
-    assert put_program(client, room.room_id, shorter).status_code == 400
+    # BUG-004: istekte olmayan geçmiş gün (ör. 08) artık hata değildir, korunur
+    # (tests/integration/test_bug004_program_ara_sonrasi.py).
     assert item_statuses(db_session) == before
 
 

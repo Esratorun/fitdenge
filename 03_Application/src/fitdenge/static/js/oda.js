@@ -236,8 +236,11 @@
     var program = state.program;
     var today = state.room.today;
     var last = state.room.subscriptionEndDate;
-    byId("startDate").value = program ? program.startDate : today;
-    byId("endDate").value = program ? program.endDate : (addDays(today, 6) < last ? addDays(today, 6) : last);
+    var week = addDays(today, 6) < last ? addDays(today, 6) : last;
+    // V-38 (BUG-004): istek bugün ve sonrasını tanımlar; geçmiş günler ve aradaki boş günler
+    // sunucuda olduğu gibi korunur. Bitmiş programda form yeni program gibi bugünden açılır.
+    byId("startDate").value = program && program.startDate > today ? program.startDate : today;
+    byId("endDate").value = program && program.endDate >= today ? program.endDate : week;
     byId("startDate").setAttribute("min", today);
     byId("endDate").setAttribute("max", last);
     byId("gun-alanlari").replaceChildren();

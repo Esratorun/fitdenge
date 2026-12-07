@@ -248,27 +248,41 @@ def test_uc05_6b_pencere_disi_tarih_kayit_gostermez() -> None:
     }
 
 
-def test_v38_program_formu_gecmis_gun_salt_okunur() -> None:
-    """V-36/V-38: form mevcut programla dolar; bugünden önceki gün salt okunur; tarih sınırları
-    bugün ve abonelik bitiş günü."""
+def test_v38_program_formu_bugunden_acilir() -> None:
+    """V-36/V-38 (BUG-004): form mevcut programla dolar ama bugünden başlar (istek yalnızca bugün
+    ve sonrasını tanımlar, geçmiş günler sunucuda korunur); tarih sınırları bugün ve abonelik
+    bitiş günü."""
     out = _run("uzmanAktif")
     assert {k: out["form"][k] for k in ("gizli", "baslangic", "bitis", "min", "max")} == {
         "gizli": False,
-        "baslangic": "2026-12-07",
+        "baslangic": "2026-12-08",
         "bitis": "2026-12-09",
         "min": "2026-12-08",
         "max": "2026-12-31",
     }
     assert out["form"]["gunler"] == [
-        {
-            "ad": "days.0.items",
-            "gun": "2026-12-07",
-            "deger": "Kahvaltıda yulaf\n2 L su",
-            "salt": True,
-        },
-        {"ad": "days.1.items", "gun": "2026-12-08", "deger": "30 dk yürüyüş", "salt": False},
-        {"ad": "days.2.items", "gun": "2026-12-09", "deger": "Sebze çorbası", "salt": False},
+        {"ad": "days.0.items", "gun": "2026-12-08", "deger": "30 dk yürüyüş", "salt": False},
+        {"ad": "days.1.items", "gun": "2026-12-09", "deger": "Sebze çorbası", "salt": False},
     ]
+
+
+def test_bug004_bitmis_programda_form_bugunden_yeni_program_gibi_acilir() -> None:
+    """BUG-004, V-38: program 03.12'de bitti (bugün 08.12); form 08..14 (7 gün) açılır, geçmiş ve
+    boş gün alanı yoktur; istek yalnızca bugün ve sonrasını gönderir."""
+    out = _run("bitmisProgram")
+    assert (out["formBaslangic"], out["formBitis"], out["saltOkunur"]) == (
+        "2026-12-08",
+        "2026-12-14",
+        0,
+    )
+    days = [f"2026-12-{d:02d}" for d in range(8, 15)]
+    assert out["gunler"] == days
+    assert out["istek"] == {
+        "startDate": "2026-12-08",
+        "endDate": "2026-12-14",
+        "days": [{"date": d, "items": ["Yeni madde"]} for d in days],
+    }
+    assert out["formGizli"] is True
 
 
 def test_v37_ui04_satirlar_madde_hata_gun_alaninin_yaninda() -> None:
@@ -276,7 +290,7 @@ def test_v37_ui04_satirlar_madde_hata_gun_alaninin_yaninda() -> None:
     alanının yanında (UI-04); başarıda form kapanır."""
     out = _run("uzmanAktif")
     sent = json.loads(out["ilkKayit"]["istek"].split(" ", 2)[2])
-    assert sent["days"][1] == {"date": "2026-12-08", "items": ["30 dk yürüyüş", "Esneme"]}
+    assert sent["days"][1] == {"date": "2026-12-09", "items": ["30 dk yürüyüş", "Esneme"]}
     assert out["ilkKayit"]["hatalar"] == {
         "alan": {"days.1.items": "Madde 1-200 karakter olmalı"},
         "genel": "Gönderilen bilgiler geçersiz.",
@@ -292,9 +306,8 @@ def test_v37_ui04_satirlar_madde_hata_gun_alaninin_yaninda() -> None:
 def test_fr14_gunleri_yeniden_olusturma_ve_vazgec() -> None:
     out = _run("uzmanAktif")
     assert out["yenidenOlustur"] == [
-        "2026-12-07=Kahvaltıda yulaf\n2 L su",
-        "2026-12-08=Yeni madde",
-        "2026-12-09=Sebze çorbası",
+        "2026-12-08=30 dk yürüyüş",
+        "2026-12-09=Yeni madde",
         "2026-12-10=",
     ]
     assert out["vazgec"] == {"formGizli": True, "duzenleGizli": False}

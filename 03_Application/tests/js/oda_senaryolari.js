@@ -399,8 +399,41 @@ async function emptyRoom() {
   };
 }
 
+// --- BUG-004: program bitti, arada boş gün var; form bugünden yeni program gibi açılır ---------
+async function endedProgram() {
+  var ended = { program: {
+    programType: "DIET", startDate: "2026-12-01", endDate: "2026-12-03", updatedAt: null,
+    days: [{ date: "2026-12-01", items: [item(1, "Eski madde", "COMPLETED")], adherencePercent: 100, markable: false },
+      { date: "2026-12-02", items: [item(2, "Eski madde", "SKIPPED")], adherencePercent: 0, markable: true },
+      { date: "2026-12-03", items: [item(3, "Eski madde", "PENDING")], adherencePercent: 0, markable: true }],
+  } };
+  var page = await open({
+    "GET /rooms/3": [200, room("ACTIVE", "EXPERT")],
+    "GET /rooms/3/program": [200, ended],
+    "GET /rooms/3/messages?after=0": [200, { messages: [], cards: [] }],
+    "GET /rooms/3/client-logs?date=2026-12-08": [200, LOGS],
+    "PUT /rooms/3/program": [200, ended],
+  }, EXPERT_ME);
+  byId(page, "program-duzenle").dispatch("click");
+  var areas = byId(page, "gun-alanlari").querySelectorAll("textarea");
+  areas.forEach(function (a) { a.value = "Yeni madde"; });
+  var out = {
+    formBaslangic: byId(page, "startDate").value,
+    formBitis: byId(page, "endDate").value,
+    gunler: areas.map(function (a) { return a.getAttribute("data-gun"); }),
+    saltOkunur: areas.filter(function (a) { return a.hasAttribute("readonly"); }).length,
+  };
+  byId(page, "program-formu").dispatch("submit");
+  await dom.wait(20);
+  var put = page.api.calls.filter(function (c) { return c.indexOf("PUT /rooms/3/program") === 0; })[0];
+  out.istek = JSON.parse(put.split(" ").slice(2).join(" "));
+  out.formGizli = byId(page, "program-formu").hidden;
+  return out;
+}
+
 (async function main() {
   var out = {
+    bitmisProgram: await endedProgram(),
     danisanAktif: await clientActive(),
     uzmanAktif: await expertActive(),
     danisanSuresiDoldu: await readOnlyRoom("EXPIRED", CLIENT_ME, "CLIENT"),

@@ -262,9 +262,11 @@ def _past_plan(items: list[ProgramItem], today: date) -> dict[date, list[str]]:
 
 
 def _check_past_unchanged(old: list[ProgramItem], days: list[DayPlan], today: date) -> None:
-    """V-38: bugünden önceki günler (tarihleri ve madde metinleri) aynen kalmalıdır."""
-    new = {d.day: d.items for d in days if d.day < today}
-    if new != _past_plan(old, today):
+    """V-38 (BUG-004): bugünden önceki günler kilitlidir. İstekte olmayan geçmiş günler (eski
+    programın günleri ve aradaki boş günler) olduğu gibi korunur; istekte gelen her geçmiş gün
+    kayıtlı haliyle (madde metinleri, sırasıyla) aynı olmalıdır, aksi 400."""
+    stored = _past_plan(old, today)
+    if any(stored.get(d.day) != d.items for d in days if d.day < today):
         raise ValidationAppError(PAST_LOCKED, field_errors={"days": PAST_LOCKED})
 
 
@@ -336,7 +338,10 @@ def save_program(
             session.add(program)
             session.flush()
         else:
-            program.start_date, program.end_date, program.updated_at = start, end, now
+            # V-38 (BUG-004): geçmiş günü olan programın başlangıcı korunur (istek bugünden
+            # başlayabilir; aradaki boş günler boş kalır).
+            first = min(program.start_date, start) if has_past else start
+            program.start_date, program.end_date, program.updated_at = first, end, now
         _rewrite_from_today(session, program, old, days, today)
         session.flush()
         return program
