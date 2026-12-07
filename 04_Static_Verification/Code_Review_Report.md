@@ -8,7 +8,7 @@
 | Depo | https://github.com/Esratorun/fitdenge |
 | Hazırlayan / inceleyen | Hülya Cerit (tester / reviewer) |
 | Geliştirici | Esra Torun |
-| Sürüm | v1.1 – 07.12.2026 (PR #11 incelemesine göre: PR #9 bulguları PR #12'de kapandı, BUG-003 Closed, 2.9/2.10 PR #2 yanıtları); v1.0 – 06.12.2026 ilk sürüm |
+| Sürüm | v1.2 – 07.12.2026 (PR #12 incelemesinin 7 bulgusu 12.1–12.7 eklendi; yanıtlar PR #13'te, yeniden inceleme bekliyor; Issue #10 PR #12 merge `a9fb661` ile kapandı); v1.1 – 07.12.2026 (PR #11 incelemesine göre: PR #9 bulguları PR #12'de kapandı, BUG-003 Closed, 2.9/2.10 PR #2 yanıtları); v1.0 – 06.12.2026 ilk sürüm |
 | Klasör | `04_Static_Verification/` (yönerge 4.3) |
 | Kaynak | GitHub PR satır yorumları, inceleme özetleri, geliştirici yanıtları, commit'ler ve Issue kayıtları (07.12.2026 itibarıyla). Tüm tarih/saatler Europe/Istanbul. |
 
@@ -25,14 +25,15 @@ Bu rapor, FitDenge geliştirme sürecinde yapılan kod incelemelerini (statik do
 | [#5](https://github.com/Esratorun/fitdenge/pull/5) | M2 Kalori hesaplama: besin arama, öğün, fotoğraftan tanıma ve NFR-03 ön denemesi | M2 | [İnceleme 05.12.2026 17:10](https://github.com/Esratorun/fitdenge/pull/5#pullrequestreview-6203520247) (`38d9f59`) | Onay (bulgular sonraki PR'da düzeltilmek üzere) | 05.12.2026 17:16 (`405fba9`) |
 | [#7](https://github.com/Esratorun/fitdenge/pull/7) | M3 Su, egzersiz ve enerji dengesi | M3 | [İnceleme 05.12.2026 22:18](https://github.com/Esratorun/fitdenge/pull/7#pullrequestreview-6205413921) (`7894bd2`) | Onay (2 düzeltme istendi; sonraki PR'da yapıldı) | 05.12.2026 22:21 (`2387012`) |
 | [#9](https://github.com/Esratorun/fitdenge/pull/9) | M4 Uzman kaydı ve admin onayı | M4 | [İnceleme 06.12.2026 15:57](https://github.com/Esratorun/fitdenge/pull/9#pullrequestreview-6210728485) (`6875fc8`) | Onay (3 düzeltme istendi, 1 nit, 1 soru); beşi de M5 PR'ında ([#12](https://github.com/Esratorun/fitdenge/pull/12)) düzeltildi ve doğrulandı | 06.12.2026 16:05 (`e29de97`) |
+| [#12](https://github.com/Esratorun/fitdenge/pull/12) | M5 Uzman listesi ve abonelik | M5 | [İnceleme 06.12.2026 23:40](https://github.com/Esratorun/fitdenge/pull/12#pullrequestreview-6213097350) (`6a8093e`) | Onay (1 karar gerektiren not, 5 nit, 1 soru); yanıtlar ve düzeltmeler M6 PR'ında ([#13](https://github.com/Esratorun/fitdenge/pull/13)) | 07.12.2026 01:04 (`a9fb661`) |
 
-Kapsam dışı: PR #1 (test planlama belgeleri) ve PR #6 (görev dağılımı belgesi) uygulama kodu içermediği için bu raporda yer almaz. Geliştiricinin geliştirme ve kendi denemeleri sırasında bulup aynı PR'da düzelttiği hatalar inceleme bulgusu olmadığından bu rapora alınmamıştır; bunlar V&V raporunda anlatılacaktır. PR [#12](https://github.com/Esratorun/fitdenge/pull/12) (M5) bu sürümde yalnızca PR #9 bulgularının kapanış kanıtı olarak kullanıldı; PR #12 incelemesinin kendi bulguları ([inceleme](https://github.com/Esratorun/fitdenge/pull/12#pullrequestreview-6213097350)) M6 PR'ındaki yanıtlarla birlikte raporun sonraki sürümüne eklenecek.
+Kapsam dışı: PR #1 (test planlama belgeleri) ve PR #6 (görev dağılımı belgesi) uygulama kodu içermediği için bu raporda yer almaz. Geliştiricinin geliştirme ve kendi denemeleri sırasında bulup aynı PR'da düzelttiği hatalar inceleme bulgusu olmadığından bu rapora alınmamıştır; bunlar V&V raporunda anlatılacaktır. PR [#12](https://github.com/Esratorun/fitdenge/pull/12) (M5) hem PR #9 bulgularının kapanış kanıtı hem de kendi 7 bulgusuyla (6.6) rapordadır. PR #12 bulgularının yanıtları ve düzeltmeleri M6 PR'ında ([#13](https://github.com/Esratorun/fitdenge/pull/13)); kapanışları PR #13 incelemesinden sonra yazılacak.
 
 ## 4. İnceleme yöntemi
 
 1. **Hazırlık:** PR açıklaması, kapsam tablosu ve (varsa) geliştiricinin "İnceleyen için kontrol listesi" okundu; ilgili SRS, User Stories, STP ve Test_Design maddeleri açıldı.
 2. **Kod okuma:** "Files changed" sekmesinde değişen dosyalar, aşağıdaki kontrol listesiyle (Bölüm 5) satır satır incelendi.
-3. **Çalıştırarak doğrulama:** Dal yerelde çalıştırıldı (PR #2: Python 3.12.4, 141 test, kapsam %99; PR #7: 612 passed / 1 skipped; PR #9: 797 passed / 1 skipped, statement %100, branch %99,62). Arayüz değişiklikleri tarayıcıda (360 px dahil) denendi; şüpheli durumlar mümkün olduğunda yeniden üretildi.
+3. **Çalıştırarak doğrulama:** Dal yerelde çalıştırıldı (PR #2: Python 3.12.4, 141 test, kapsam %99; PR #7: 612 passed / 1 skipped; PR #9: 797 passed / 1 skipped, statement %100, branch %99,62; PR #12: 924 passed / 1 skipped, statement %100, branch %99,66). Arayüz değişiklikleri tarayıcıda (360 px dahil) denendi; şüpheli durumlar mümkün olduğunda yeniden üretildi.
 4. **Bulgu kaydı:** Her bulgu ilgili satıra yorum olarak yazıldı; genel değerlendirme inceleme özetine eklendi. Her bulguya önem etiketi verildi (Tablo 4.1).
 5. **Geliştirici yanıtı:** Geliştirici her bulguya "Karar (Kabul / Kısmen kabul / Ret) – Gerekçe – Düzeltme commit'i – Test" biçiminde yanıt verdi; her düzeltme ayrı commit'te yapıldı.
 6. **Yeniden inceleme ve kapanış:** Düzeltme commit'i ve testi kontrol edildi; uygunsa bulgu kapatıldı ve PR onaylandı. Onay sonrası bırakılan notlar bir sonraki PR'da "onay notu" olarak düzeltildi ve o PR'ın incelemesinde doğrulandı.
@@ -47,6 +48,7 @@ Kapsam dışı: PR #1 (test planlama belgeleri) ve PR #6 (görev dağılımı be
 | Öneri | İyileştirme önerisi; PR'ı engellemez |
 | Nit | Küçük ayrıntı; engellemez |
 | Soru | İnceleyenin açıklama istediği nokta; yanıtı bulguya dönüşebilir |
+| Karar gerektiren | Onay incelemesinde bırakılan, geliştiricinin kabul/ret kararı vermesi ve sonraki PR'da kapatması beklenen not; PR'ı engellemez (ilk kez PR #12'de kullanıldı) |
 
 ## 5. Kontrol listesi
 
@@ -118,63 +120,80 @@ Not: PR #7 onay yorumunda "diğer yorumlar nit ya da soru, engelleyici değil" i
 | 9.2 | `02_Test_Planning/source/Test_Design.md:682` ([yorum](https://github.com/Esratorun/fitdenge/pull/9#discussion_r4816844598)) | V-25 her başvuruyu ayrı kayıt sayıyor (kod da öyle); §4.2 durum diyagramı ve SRS 6.3 ise REJECTED → PENDING geçişini aynı başvuru gibi gösteriyor; tasarım ile kod çelişkili görünüyor. | Algoritmik doğruluk | Birleştirme öncesi düzeltme istendi | **Kabul** – SRS 6.3'teki REJECTED → PENDING geçişi hesap düzeyinde yeni PENDING kaydıyla karşılanır; reddedilen kayıt son durumda kalır (V-25, TC-U-97) ([yanıt](https://github.com/Esratorun/fitdenge/pull/9#discussion_r4817681785)). | [`42a042a`](https://github.com/Esratorun/fitdenge/commit/42a042ab3c93edd8adba70bb56fb62c18113b01e) (PR #12; §4.2 diyagram ve tablo, V-25 gerekçesi; Test_Design v1.12, STP v1.15) | PR #12 [inceleme 06.12.2026 23:40](https://github.com/Esratorun/fitdenge/pull/12#pullrequestreview-6213097350): diyagram kayıt düzeyini gösteriyor, V-25 gerekçesi SRS 6.3'ü açıklıyor; kod ile çelişki kalmadı. | Kapandı |
 | 9.3 | `02_Test_Planning/source/tc_source.py:213` ([yorum](https://github.com/Esratorun/fitdenge/pull/9#discussion_r4816846046)) | Test_Cases "Planlanan test" sütunu M4'te yazılan yaklaşık 30 TC'de gerçek test dosyası/fonksiyonunu göstermiyor (izlenebilirlik). | Okunabilirlik | Birleştirme öncesi düzeltme istendi | **Kabul** – "Planlanan test" sütunu gerçek test konumlarını göstermeli ([yanıt](https://github.com/Esratorun/fitdenge/pull/9#discussion_r4817681986)). | [`eefef8c`](https://github.com/Esratorun/fitdenge/commit/eefef8cc713d6a53a32b7ba3b43540348c033525) (PR #12; `tc_source.ACTUAL_TESTS`, `validate()`, CI testi `test_tc_konumlari.py`, Test_Cases.xlsx yeniden üretildi) | PR #12 [inceleme 06.12.2026 23:40](https://github.com/Esratorun/fitdenge/pull/12#pullrequestreview-6213097350): Test_Cases konumları ve kısmi işaretleri doğru. Not: CI yalnızca yolların varlığını denetliyor; ters yön `validate()`'te (PR #12 incelemesinde ayrı not). | Kapandı |
 | 9.4 | `static/js/uzman.js:141` ([yorum](https://github.com/Esratorun/fitdenge/pull/9#discussion_r4816847531)) | Bekleyen ya da onaylı uzman `/yeniden-basvuru`'da engel mesajıyla birlikte formu da görüyor; form doldurulup gönderilince 409 alınıyor. API'de alan hataları (400) BR-07'den (409) önce denetleniyor. | Hata yönetimi | Nit | **Kabul** – BR-07 ve SRS 6.3: bekleyen ve onaylı uzman yeniden başvuru yapamaz ([yanıt](https://github.com/Esratorun/fitdenge/pull/9#discussion_r4817682211)). | [`0c5f0e7`](https://github.com/Esratorun/fitdenge/commit/0c5f0e78116cd6a4a307d339aeaf95cbe21ca49e), [`40dccd2`](https://github.com/Esratorun/fitdenge/commit/40dccd226c6be75fb1e31573e8a8458e7c3159dd), [`1e99151`](https://github.com/Esratorun/fitdenge/commit/1e99151efbbd241b5b25f1b841ba99e0ceb6d683) (PR #12) | PR #12 [inceleme 06.12.2026 23:40](https://github.com/Esratorun/fitdenge/pull/12#pullrequestreview-6213097350): form gösterilmiyor, Başvuru durumu sayfasına yönleniyor; API BR-07 engelini alan hatalarından önce 409 ile döndürüyor (API, Node senaryosu ve statik testler). | Kapandı |
-| 9.5 | `api/experts.py:138` ([yorum](https://github.com/Esratorun/fitdenge/pull/9#discussion_r4816848874)) | Eşzamanlı iki yeniden başvuruda tekil indeks ikinci kaydı durduruyor ama `IntegrityError` yakalanmıyor; yanıt 409 mu 500 mü? → **BUG-003** (Issue #10: 500 olduğu doğrulandı) | Hata yönetimi | Soru | **Kabul – hata olarak kaydedildi (BUG-003)** – BR-07 ve V-11: eşzamanlı ikinci istek 500 değil 409 almalı, tek PENDING başvuru oluşmalı ([yanıt](https://github.com/Esratorun/fitdenge/pull/9#discussion_r4817682430)). | [`9755b3e`](https://github.com/Esratorun/fitdenge/commit/9755b3e33fa4aae877759ef5992e47f73af4ad1a) (PR #12; yazma kilidi `BEGIN IMMEDIATE` sonrası BR-07 yeniden denetlenir) | Regresyon testi `test_bug003_eszamanli_yeniden_basvuru.py`: düzeltme öncesi `[201, 500]`, sonrası `[201, 409]`; mutant 4/4 kırmızı ([Issue #10](https://github.com/Esratorun/fitdenge/issues/10) Kanıt). Retest (PR #12 [inceleme 06.12.2026 23:40](https://github.com/Esratorun/fitdenge/pull/12#pullrequestreview-6213097350)): 2 passed, 10 tekrarın 10'unda geçti; düzeltme geri alınınca `[201, 500]` ile kırmızı – **Pass**. BUG-003 Closed (Bug_Report); Issue #10 PR #12 birleşince kapanır. | Kapandı |
+| 9.5 | `api/experts.py:138` ([yorum](https://github.com/Esratorun/fitdenge/pull/9#discussion_r4816848874)) | Eşzamanlı iki yeniden başvuruda tekil indeks ikinci kaydı durduruyor ama `IntegrityError` yakalanmıyor; yanıt 409 mu 500 mü? → **BUG-003** (Issue #10: 500 olduğu doğrulandı) | Hata yönetimi | Soru | **Kabul – hata olarak kaydedildi (BUG-003)** – BR-07 ve V-11: eşzamanlı ikinci istek 500 değil 409 almalı, tek PENDING başvuru oluşmalı ([yanıt](https://github.com/Esratorun/fitdenge/pull/9#discussion_r4817682430)). | [`9755b3e`](https://github.com/Esratorun/fitdenge/commit/9755b3e33fa4aae877759ef5992e47f73af4ad1a) (PR #12; yazma kilidi `BEGIN IMMEDIATE` sonrası BR-07 yeniden denetlenir) | Regresyon testi `test_bug003_eszamanli_yeniden_basvuru.py`: düzeltme öncesi `[201, 500]`, sonrası `[201, 409]`; mutant 4/4 kırmızı ([Issue #10](https://github.com/Esratorun/fitdenge/issues/10) Kanıt). Retest (PR #12 [inceleme 06.12.2026 23:40](https://github.com/Esratorun/fitdenge/pull/12#pullrequestreview-6213097350)): 2 passed, 10 tekrarın 10'unda geçti; düzeltme geri alınınca `[201, 500]` ile kırmızı – **Pass**. BUG-003 Closed (Bug_Report); Issue #10 07.12.2026 01:04'te PR #12 merge'üyle (`a9fb661`) kapandı. | Kapandı |
+
+### 6.6 PR [#12](https://github.com/Esratorun/fitdenge/pull/12) – M5 Uzman listesi ve abonelik (7 bulgu)
+
+| # | Yer | Bulgu özeti | Kategori | Önem | Karar ve gerekçe | Düzeltme | Kapanış kanıtı | Durum |
+|---|---|---|---|---|---|---|---|---|
+| 12.1 | `services/subscriptions.py:202` ([yorum](https://github.com/Esratorun/fitdenge/pull/12#discussion_r4818738536)) | `subscribe()` içindeki `expire_due` satırını (V-30) hiçbir test korumuyor: satır silinince ilgili 51 test yine geçti, çünkü testler POST'tan önce GET yapıyor ve aboneliği o EXPIRED yapıyor. | Algoritmik doğruluk | Karar gerektiren | **Kabul** – V-30 süre dolumu her abonelik isteğinde yapılmalı; arada okuma olmadan doğrudan `POST /subscriptions` senaryosu eksikti. Kod değişmedi, test eklendi (K2, K3, K4); satır silinince 3 failed (geliştirici beyanı). ([yanıt](https://github.com/Esratorun/fitdenge/pull/12#discussion_r4819897776)) | [`4f80c30`](https://github.com/Esratorun/fitdenge/commit/4f80c30cf07e8b2229525346459a8016921e7c89) (PR #13; `test_v30_abone_olmada_suresi_dolan.py`) | Bekliyor – PR #13 incelemesinde doğrulanacak | Düzeltildi – yeniden inceleme bekliyor (PR #13) |
+| 12.2 | `services/subscriptions.py:173` ([yorum](https://github.com/Esratorun/fitdenge/pull/12#discussion_r4818739878)) | SRS 6.1 K2/K3: kontenjan dolu ve danışan zaten abone olduğunda "Kontenjan dolu" önceliği test edilmemiş (TC-I-25 yalnızca abone olmayan danışanı deniyor). | Algoritmik doğruluk | Nit | **Kabul** – K2 ile K3 kontrol sırası bir testle sabitlenmeli. Kod değişmedi, test eklendi (409 `CAPACITY_FULL`). ([yanıt](https://github.com/Esratorun/fitdenge/pull/12#discussion_r4819897895)) | [`fc052ff`](https://github.com/Esratorun/fitdenge/commit/fc052ff803305a01f91df7b31e7c3ebba1358b7e) (PR #13) | Bekliyor – PR #13 incelemesinde doğrulanacak | Düzeltildi – yeniden inceleme bekliyor (PR #13) |
+| 12.3 | `tests/integration/test_ui_uzman_sayfalari.py:211` ([yorum](https://github.com/Esratorun/fitdenge/pull/12#discussion_r4818741434)) | PR #9 Not 4 / BR-07 / UC-03 2b: BR-07'yi sağlamayan reddedilmiş uzman (ret + 7 gün dolmamış, 3/3 hak bitmiş) için formun gizlenmesi ve 409'un 400'den önce gelmesi test edilmemiş. | Hata yönetimi | Nit | **Kabul** – İki engel durumu da formu göstermemeli ve API alan hatasından önce 409 dönmeli. API testleri ve Node senaryoları (`reddedilenErken`, `hakBitti`) eklendi. ([yanıt](https://github.com/Esratorun/fitdenge/pull/12#discussion_r4819898019)) | [`04720ff`](https://github.com/Esratorun/fitdenge/commit/04720ff6e23c7ec21532c7d92190796fc3f19ed7) (PR #13) | Bekliyor – PR #13 incelemesinde doğrulanacak | Düzeltildi – yeniden inceleme bekliyor (PR #13) |
+| 12.4 | `tests/nfr/test_tc_konumlari.py:44` ([yorum](https://github.com/Esratorun/fitdenge/pull/12#discussion_r4818743357)) | NFR-10 izlenebilirlik: CI yalnızca `ACTUAL_TESTS` yollarının varlığını denetliyor; ters yön (her `test_tc_*` sütunda yazılı mı) openpyxl gerektirdiği için CI'da çalışmıyor. | Okunabilirlik | Nit | **Kabul** – Sütun iki yönlü denetlenmeli. `build_risk` openpyxl'i yalnızca yazarken yüklüyor; `tc_source.check_test_locations` CI'da çalışıyor; plandan farklı adlı `test_tc_*` testinin yakalandığını gösteren test eklendi. ([yanıt](https://github.com/Esratorun/fitdenge/pull/12#discussion_r4819898127)) | [`9e13014`](https://github.com/Esratorun/fitdenge/commit/9e13014e7ba8ad3434c30a4cc77b545c910a5f7d) (PR #13) | Bekliyor – PR #13 incelemesinde doğrulanacak | Düzeltildi – yeniden inceleme bekliyor (PR #13) |
+| 12.5 | `static/pages/uzmanlar.html:25` ([yorum](https://github.com/Esratorun/fitdenge/pull/12#discussion_r4818744970)) | V-15 / FR-09 / V-27: "Uzmanlık alanı" etiketi listede uzman türünü, kayıt formunda serbest metni gösteriyor; kayıtta "Kilo yönetimi" giren uzman listede "Uzmanlık alanı: Diyetisyen" görünüyor. | Okunabilirlik | Nit | **Kabul** – Tür "Uzman türü", serbest metin "Uzmanlık alanı" (UI-04 tutarlılık). Liste, filtre ve profil etiketleri değişti; etiket testi `a5339b9` ile eklendi. ([yanıt](https://github.com/Esratorun/fitdenge/pull/12#discussion_r4819898241)) | [`22b576e`](https://github.com/Esratorun/fitdenge/commit/22b576e2b193ca3556bd27f2e1d0ed5cdf629976) (PR #13) | Bekliyor – PR #13 incelemesinde doğrulanacak | Düzeltildi – yeniden inceleme bekliyor (PR #13) |
+| 12.6 | `static/pages/oda.html:25` ([yorum](https://github.com/Esratorun/fitdenge/pull/12#discussion_r4818746364)) | V-31 / NFR-05: oda sayfası 403 ve 404'te hata mesajının altında boş değerli başlıklar (Uzman, Danışan, Durum…) gösteriyor. | Hata yönetimi | Nit | **Kabul** – `display` kuralı olan öğelerde `[hidden]` eziliyordu. Genel `[hidden] { display: none !important; }` kuralı eklendi, öğe bazlı yamalar kaldırıldı; CSS ve sayfa testi eklendi. ([yanıt](https://github.com/Esratorun/fitdenge/pull/12#discussion_r4819898343)) | [`a5339b9`](https://github.com/Esratorun/fitdenge/commit/a5339b9729635327f6c8ab86653bff5bfcd1d63f) (PR #13) | Bekliyor – PR #13 incelemesinde doğrulanacak | Düzeltildi – yeniden inceleme bekliyor (PR #13) |
+| 12.7 | `api/experts.py:140` ([yorum](https://github.com/Esratorun/fitdenge/pull/12#discussion_r4818747825)) | BUG-003 sorusu: `begin_write` kilidi belge dosyaları yazılırken de tutuluyor; ikinci istek SQLite busy timeout'unu (5 sn) aşarsa 409 yerine 500 alabilir mi? Büyük belgelerle (yaklaşık 5 MB × 3) ölçülmesi istendi. | Hata yönetimi | Soru | **Ölçüldü – düzeltme yok** – Geliştirici ölçümü: 10 koşu × 3 eşzamanlı yeniden başvuru, hepsi [201, 409, 409]; kilit 12,8–13,9 ms, en uzun bekleme 40,6 ms. Kilit yapay olarak 5,5 sn tutulunca [201, 500]. Gerekçe: 500 için kilidin ölçülenin yaklaşık 360 katı tutulması gerekir; bu SQLite'ın genel sınırı. ([yanıt](https://github.com/Esratorun/fitdenge/pull/12#discussion_r4819898443)) | – (ölçüm: PR #13 açıklaması §3 "BUG-003 ölçümü") | Bekliyor – PR #13 incelemesinde doğrulanacak | Ölçümle yanıtlandı – yeniden inceleme bekliyor (PR #13) |
+
+Not: PR #12 onay incelemesinde bulguların hiçbiri hatalı çalışan bir işlev değildi; düzeltmeler M6 PR'ının 0. adımında ayrı commit'lerle yapıldı. Kapanış kanıtı ve son durum PR #13 incelemesinden sonra yazılacak.
 
 ## 7. Özet
 
 ### 7.1 PR başına bulgu sayısı
 
-| PR | Birleştirme öncesi düzeltme istendi | Düşük | Öneri | Nit | Soru | Toplam |
-|---|---|---|---|---|---|---|
-| #2 | 0 | 2 | 7 | 0 | 1 | 10 |
-| #3 | 0 | 0 | 4 | 0 | 0 | 4 |
-| #5 | 0 | 3 | 4 | 0 | 0 | 7 |
-| #7 | 2 | 0 | 0 | 0 | 0 | 2 |
-| #9 | 3 | 0 | 0 | 1 | 1 | 5 |
-| **Toplam** | **5** | **5** | **15** | **1** | **2** | **28** |
+| PR | Birleştirme öncesi düzeltme istendi | Karar gerektiren | Düşük | Öneri | Nit | Soru | Toplam |
+|---|---|---|---|---|---|---|---|
+| #2 | 0 | 0 | 2 | 7 | 0 | 1 | 10 |
+| #3 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
+| #5 | 0 | 0 | 3 | 4 | 0 | 0 | 7 |
+| #7 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
+| #9 | 3 | 0 | 0 | 0 | 1 | 1 | 5 |
+| #12 | 0 | 1 | 0 | 0 | 5 | 1 | 7 |
+| **Toplam** | **5** | **1** | **5** | **15** | **6** | **3** | **35** |
 
 PR #2'deki 2.9 ve 2.10, yeniden incelemede (onay) bırakılan notlardır ve PR #3'te düzeltilmiştir.
 
 ### 7.2 Kategori dağılımı
 
-| Kategori | #2 | #3 | #5 | #7 | #9 | Toplam | Oran |
-|---|---|---|---|---|---|---|---|
-| Algoritmik doğruluk | 4 | 1 | 2 | 0 | 1 | 8 | %28,6 |
-| Okunabilirlik | 1 | 0 | 3 | 1 | 2 | 7 | %25,0 |
-| Modülerlik | 1 | 0 | 0 | 0 | 0 | 1 | %3,6 |
-| Tekrar | 0 | 0 | 0 | 0 | 0 | 0 | %0,0 |
-| Hata yönetimi | 3 | 0 | 2 | 1 | 2 | 8 | %28,6 |
-| Güvenlik | 1 | 3 | 0 | 0 | 0 | 4 | %14,3 |
-| **Toplam** | 10 | 4 | 7 | 2 | 5 | **28** | %100 |
+| Kategori | #2 | #3 | #5 | #7 | #9 | #12 | Toplam | Oran |
+|---|---|---|---|---|---|---|---|---|
+| Algoritmik doğruluk | 4 | 1 | 2 | 0 | 1 | 2 | 10 | %28,6 |
+| Okunabilirlik | 1 | 0 | 3 | 1 | 2 | 2 | 9 | %25,7 |
+| Modülerlik | 1 | 0 | 0 | 0 | 0 | 0 | 1 | %2,9 |
+| Tekrar | 0 | 0 | 0 | 0 | 0 | 0 | 0 | %0,0 |
+| Hata yönetimi | 3 | 0 | 2 | 1 | 2 | 3 | 11 | %31,4 |
+| Güvenlik | 1 | 3 | 0 | 0 | 0 | 0 | 4 | %11,4 |
+| **Toplam** | 10 | 4 | 7 | 2 | 5 | 7 | **35** | %100 |
 
 ### 7.3 Karar dağılımı ve kabul oranı
 
 | Karar | Sayı | Oran |
 |---|---|---|
-| Kabul | 26 | %92,9 |
-| Kısmen kabul | 1 | %3,6 |
-| Ret | 1 | %3,6 |
-| **Toplam** | **28** | %100 |
+| Kabul | 32 | %91,4 |
+| Kısmen kabul | 1 | %2,9 |
+| Ret | 1 | %2,9 |
+| Ölçümle yanıtlandı (soru, düzeltme yok) | 1 | %2,9 |
+| **Toplam** | **35** | %100 |
 
-- **Kabul oranı:** 26/28 = %92,9; kısmen kabul dahil 27/28 = %96,4.
-- **Durum:** 28 bulgunun 28'i kapandı (biri ret kararıyla, kod değişikliği olmadan). PR #9'un 5 bulgusu PR #12'de (M5) düzeltildi ve PR #12 incelemesinde doğrulandı.
-- **Hataya dönüşen bulgular:** 2 – PR #7 bulgu 1 → BUG-002 ([Issue #8](https://github.com/Esratorun/fitdenge/issues/8), kapandı, retest Pass); PR #9 bulgu 5 → BUG-003 ([Issue #10](https://github.com/Esratorun/fitdenge/issues/10); düzeltme PR #12'de, retest Pass, Bug_Report'ta Closed; Issue PR #12 birleşince kapanır).
+- **Kabul oranı:** 32/35 = %91,4; kısmen kabul dahil 33/35 = %94,3. Değişiklik gerektiren 34 bulgu üzerinden (12.7 soru, ölçümle yanıtlandı): 32/34 = %94,1.
+- **Durum:** 35 bulgunun 28'i kapandı (biri ret kararıyla, kod değişikliği olmadan). PR #9'un 5 bulgusu PR #12'de (M5) düzeltildi ve PR #12 incelemesinde doğrulandı. PR #12'nin 7 bulgusu PR #13'te yanıtlandı (6'sı düzeltildi, 1'i ölçümle yanıtlandı); yeniden inceleme bekliyor.
+- **Hataya dönüşen bulgular:** 2 – PR #7 bulgu 1 → BUG-002 ([Issue #8](https://github.com/Esratorun/fitdenge/issues/8), kapandı, retest Pass); PR #9 bulgu 5 → BUG-003 ([Issue #10](https://github.com/Esratorun/fitdenge/issues/10); düzeltme PR #12'de, retest Pass, Bug_Report'ta Closed; Issue 07.12.2026'da PR #12 merge `a9fb661` ile kapandı).
 - **Ertelenen bulgu:** 1 – PR #3 bulgu 4, M4'e ertelendi ve PR #9'da (`44b02fb`) yapıldı.
 
 ### 7.4 Değerlendirme
 
-- İnceleme, 5 PR'da toplam 28 bulgu üretti. Bulguların büyük kısmı algoritmik doğruluk, okunabilirlik (özellikle test–belge izlenebilirliği) ve hata yönetimi ölçütlerinde toplandı; tekrar ölçütünde bulgu çıkmadı.
+- İnceleme, 6 PR'da toplam 35 bulgu üretti. Bulguların büyük kısmı algoritmik doğruluk, okunabilirlik (özellikle test–belge izlenebilirliği) ve hata yönetimi ölçütlerinde toplandı; tekrar ölçütünde bulgu çıkmadı.
 - İki bulgu gerçek hataya dönüştü (BUG-002, BUG-003). İkisi de otomatik testlerin yakalamadığı durumlardı: biri tarayıcıda gecikmeli istek sırası, diğeri eşzamanlı istek. Bu, kod incelemesinin ve tarayıcıda denemenin otomatik testleri tamamladığını gösteriyor.
 - Birkaç bulgu testin kendisinin yanlış güven verdiğini gösterdi (2.2 enum testi, 5.4 her zaman doğru çıkan kontrol, 2.9 regex). Düzeltmelerde geliştirici, testin düzeltme öncesi kodda kırmızı olduğunu (mutant kanıtı dahil) göstererek kapattı.
 - Geliştirici her bulguya gerekçeli karar yazdı ve her düzeltmeyi ayrı commit'te yaptı; bu sayede her bulgudan commit'e ve teste iz sürülebiliyor. Tek ret (3.3, oturum süre sınırı) SRS kapsamı gerekçesiyle verildi.
-- PR #9'un 5 bulgusu M5 PR'ında (#12) ayrı commit'lerle düzeltildi ve PR #12 incelemesinde doğrulandı; böylece raporlanan 28 bulgunun hepsi kapandı.
+- PR #9'un 5 bulgusu M5 PR'ında (#12) ayrı commit'lerle düzeltildi ve PR #12 incelemesinde doğrulandı; böylece ilk beş PR'ın 28 bulgusunun hepsi kapandı.
+- PR #12'de (12.1) test kapsamı %100 olmasına rağmen bir satırın hiçbir testle korunmadığı, satır geçici olarak silinip testler çalıştırılarak (mutasyon) gösterildi; bu, kapsam oranının tek başına yeterli kanıt olmadığını gösteriyor.
 
 ## 8. Açık maddeler
 
-Bu raporda kayıtlı 28 bulgunun açık maddesi yoktur. İzlenecek işler:
+İlk beş PR'ın 28 bulgusunun açık maddesi yoktur. PR #12'nin 7 bulgusu yeniden inceleme bekliyor. İzlenecek işler:
 
 | Madde | Yapılacak | Hedef |
 |---|---|---|
-| BUG-003 – [Issue #10](https://github.com/Esratorun/fitdenge/issues/10) | PR #12 birleşince Issue `Closes #10` ile kapanır; Bug_Report'ta "Düzeltilen sürüm" alanı merge commit'iyle doldurulur. | PR #12 merge |
-| PR #12 incelemesinin bulguları ([inceleme](https://github.com/Esratorun/fitdenge/pull/12#pullrequestreview-6213097350)) | Geliştirici yanıtları (Karar – Düzeltme – Test) M6 PR'ında; bulgular raporun sonraki sürümüne eklenir. | M6 PR'ı |
+| BUG-003 – [Issue #10](https://github.com/Esratorun/fitdenge/issues/10) | Tamamlandı: Issue 07.12.2026 01:04'te PR #12 merge'üyle kapandı; Bug_Report'ta "Düzeltilen sürüm" = main `a9fb661`. | – |
+| PR #12 bulguları 12.1–12.7 (6.6) | PR #13 incelemesinde düzeltme commit'leri ve testler doğrulanır (12.1 mutasyon kanıtı yerelde tekrarlanır; 12.7 ölçüm yöntemi değerlendirilir); "Kapanış kanıtı" ve "Durum" sütunları güncellenir. | PR #13 incelemesi |
 
