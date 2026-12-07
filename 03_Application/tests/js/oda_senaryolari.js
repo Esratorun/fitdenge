@@ -201,6 +201,8 @@ async function clientActive() {
     "GET /rooms/3/program": [200, PROGRAM],
     "GET /rooms/3/messages?after=0": [200, MESSAGES],
     "PUT /program-items/2/status": [200, { item: item(2, "2 L su", "COMPLETED"), date: "2026-12-07", adherencePercent: 100 }],
+    // BUG-005: uzman programı güncelleyip maddeyi kaldırdı; eski sayfadaki düğme 404 alır.
+    "PUT /program-items/3/status": apiError(404, "NOT_FOUND", "Program maddesi bulunamadı"),
     "POST /rooms/3/messages": [201, message(13, CLIENT, "Bugün <script>x</script> iyiydim", "2026-12-08T10:00:00+03:00")],
     "GET /rooms/3/messages?after=13": [[200, { messages: [message(14, EXPERT, "Harika", "2026-12-08T10:05:00+03:00")], cards: [CARD] }],
       [200, { messages: [], cards: [CARD] }]],
@@ -230,6 +232,14 @@ async function clientActive() {
   await dom.wait(20);
   out.isaretIstekleri = page.api.calls.filter(function (c) { return c.indexOf("/program-items/") !== -1; });
   out.isaretSonrasiProgramYuklendi = page.api.calls.filter(function (c) { return c === "GET /rooms/3/program"; }).length;
+  var stale = page.document.querySelector("[data-madde=3]").querySelector("button[data-isaret=COMPLETED]");
+  stale.dispatch("click");
+  await dom.wait(20);
+  out.silinmisMadde = {
+    hata: byId(page, "program-hata").hidden ? null : byId(page, "program-hata").textContent,
+    dugmeAcik: !stale.disabled,
+    programYuklemesi: page.api.calls.filter(function (c) { return c === "GET /rooms/3/program"; }).length,
+  };
 
   // V-35: gönderilen mesaj hemen eklenir
   byId(page, "mesaj").value = "Bugün <script>x</script> iyiydim";

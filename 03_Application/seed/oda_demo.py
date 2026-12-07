@@ -119,6 +119,7 @@ def _seed_program(session: Session, room: Room, subscription: Subscription) -> b
                 ProgramItem(
                     program_id=program.id,
                     item_date=start + timedelta(days=offset),
+                    position=index,
                     description=text,
                     status=status,
                     status_updated_at=None if status == ProgramItemStatus.PENDING else marked_at,

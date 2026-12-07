@@ -152,6 +152,17 @@ def test_ac091_danisan_programi_gun_gun_ve_isaret_dugmeleri() -> None:
     assert out["isaretSonrasiProgramYuklendi"] == 2
 
 
+def test_bug005_silinmis_maddeye_isaret_404_program_guncellendi_mesaji() -> None:
+    """BUG-005, FR-16, UC-05 1a: eski sayfadaki düğmenin maddesi silinmişse (404) arayüz "Program
+    güncellendi, sayfayı yenileyin" gösterir; başka madde işaretlenmez, düğme yeniden açılır."""
+    out = _run("danisanAktif")
+    assert out["silinmisMadde"] == {
+        "hata": "Program güncellendi, sayfayı yenileyin",
+        "dugmeAcik": True,
+        "programYuklemesi": 2,
+    }
+
+
 def test_v31_danisan_gorunumu() -> None:
     """Danışan: program, mesajlar, mesaj ve özet formu; kayıtlar ve program düzenleme yok."""
     out = _run("danisanAktif")

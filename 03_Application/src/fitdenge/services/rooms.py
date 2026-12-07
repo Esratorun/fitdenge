@@ -218,7 +218,7 @@ def items_of(session: Session, program: Program) -> list[ProgramItem]:
         session.scalars(
             select(ProgramItem)
             .where(ProgramItem.program_id == program.id)
-            .order_by(ProgramItem.item_date, ProgramItem.id)
+            .order_by(ProgramItem.item_date, ProgramItem.position, ProgramItem.id)
         )
     )
 
@@ -270,8 +270,8 @@ def _check_past_unchanged(old: list[ProgramItem], days: list[DayPlan], today: da
         raise ValidationAppError(PAST_LOCKED, field_errors={"days": PAST_LOCKED})
 
 
-def _carry_status(old_day: list[ProgramItem], text: str) -> ProgramItem | None:
-    """V-38: aynı gün + aynı metinli ilk eşleşmeyen eski madde (işaret taşınır)."""
+def _take_match(old_day: list[ProgramItem], text: str) -> ProgramItem | None:
+    """V-38: aynı gün + aynı metinli ilk eşleşmeyen eski madde."""
     for item in old_day:
         if item.description == text:
             old_day.remove(item)
@@ -279,30 +279,41 @@ def _carry_status(old_day: list[ProgramItem], text: str) -> ProgramItem | None:
     return None
 
 
+def _place_day(
+    session: Session, program: Program, plan: DayPlan, old_day: list[ProgramItem]
+) -> None:
+    """V-38, BUG-005: günün maddeleri istekteki sırayla; eşleşen eski madde yerinde kalır
+    (kimliği ve işareti değişmez), diğerleri yeni kimlikle BEKLİYOR eklenir."""
+    for position, text in enumerate(plan.items):
+        kept = _take_match(old_day, text)
+        if kept is not None:
+            kept.position = position
+            continue
+        session.add(
+            ProgramItem(
+                program_id=program.id,
+                item_date=plan.day,
+                position=position,
+                description=text,
+                status=ProgramItemStatus.PENDING,
+            )
+        )
+
+
 def _rewrite_from_today(
     session: Session, program: Program, old: list[ProgramItem], days: list[DayPlan], today: date
 ) -> None:
-    """V-38: bugün ve sonrası yeniden yazılır (sıra korunur); eşleşen maddenin işareti taşınır,
-    yeni/değişen madde BEKLİYOR başlar, kaldırılan silinir. Geçmiş günlere dokunulmaz."""
-    by_day: dict[date, list[ProgramItem]] = {}
+    """V-38, BUG-005: bugün ve sonrası istekteki gibi olur (``_place_day``); kullanılmayan eski
+    madde silinir (kimliği yeniden verilmez, AUTOINCREMENT). Geçmiş günlere dokunulmaz."""
+    remaining: dict[date, list[ProgramItem]] = {}
     for item in old:
         if item.item_date >= today:
-            by_day.setdefault(item.item_date, []).append(item)
-            session.delete(item)
-    session.flush()
+            remaining.setdefault(item.item_date, []).append(item)
     for plan in (d for d in days if d.day >= today):
-        remaining = list(by_day.get(plan.day, []))
-        for text in plan.items:
-            kept = _carry_status(remaining, text)
-            session.add(
-                ProgramItem(
-                    program_id=program.id,
-                    item_date=plan.day,
-                    description=text,
-                    status=kept.status if kept else ProgramItemStatus.PENDING,
-                    status_updated_at=kept.status_updated_at if kept else None,
-                )
-            )
+        _place_day(session, program, plan, remaining.setdefault(plan.day, []))
+    for unused in remaining.values():
+        for item in unused:
+            session.delete(item)
 
 
 def save_program(
@@ -420,7 +431,7 @@ def day_items(session: Session, program: Program, day: date) -> list[ProgramItem
         session.scalars(
             select(ProgramItem)
             .where(ProgramItem.program_id == program.id, ProgramItem.item_date == day)
-            .order_by(ProgramItem.id)
+            .order_by(ProgramItem.position, ProgramItem.id)
         )
     )
 

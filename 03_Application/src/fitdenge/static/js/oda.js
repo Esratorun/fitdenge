@@ -176,13 +176,17 @@
     }
   }
 
+  // BUG-005: uzman programı güncelleyip maddeyi kaldırdıysa eski sayfadaki işaret 404 alır.
+  var STALE_PROGRAM = "Program güncellendi, sayfayı yenileyin";
+
   async function markItem(item, status, button) {
     button.disabled = true;
     try {
       await FitDenge.apiRequest("PUT", "/program-items/" + item.id + "/status", { status: status });
       await loadProgram();
     } catch (error) {
-      showError(byId("program-hata"), error);
+      var stale = error instanceof FitDenge.ApiError && error.status === 404;
+      showError(byId("program-hata"), stale ? { message: STALE_PROGRAM } : error);
       button.disabled = false;
     }
   }

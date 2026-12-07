@@ -213,3 +213,78 @@ def test_v40_migration_0004_gunluk_ozet_tekil_indeksi(alembic_config: Config) ->
         assert count == 2
     finally:
         engine.dispose()
+
+
+def test_bug005_migration_0005_madde_kimligi_autoincrement_ve_sira(
+    alembic_config: Config,
+) -> None:
+    """BUG-005, V-38: 0005 ``program_items``'ı AUTOINCREMENT ile yeniden oluşturur (silinen en
+    büyük kimlik yeniden verilmez), ``position``'ı gün içi kimlik sırasından doldurur ve mevcut
+    maddeleri işaretleriyle korur; downgrade sütunu kaldırır (CO-02)."""
+    url = alembic_config.get_main_option("sqlalchemy.url")
+    assert url is not None
+    command.upgrade(alembic_config, "0004")
+    engine = create_db_engine(url)
+    item = (
+        "INSERT INTO program_items (id, program_id, item_date, description, status) "
+        "VALUES (:id, 1, :day, :text, :status)"
+    )
+    try:
+        with engine.begin() as connection:
+            _insert_user(connection, 1, "ali@ornek.com")
+            _insert_user(connection, 2, "uzman@ornek.com")
+            connection.execute(
+                text(
+                    "INSERT INTO subscriptions (id, client_id, expert_id, expert_role, status, "
+                    "monthly_fee, started_at, ends_at) VALUES (1, 1, 2, 'DIETITIAN', 'ACTIVE', "
+                    "'750.00', '2026-12-08 07:00:00', '2027-01-07 07:00:00')"
+                )
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO rooms (id, subscription_id, created_at) "
+                    "VALUES (1, 1, '2026-12-08 07:00:00')"
+                )
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO programs (id, room_id, program_type, start_date, end_date, "
+                    "created_at) VALUES (1, 1, 'DIET', '2026-12-08', '2026-12-09', "
+                    "'2026-12-08 07:00:00')"
+                )
+            )
+            for row in (
+                (1, "2026-12-08", "a", "COMPLETED"),
+                (2, "2026-12-08", "b", "PENDING"),
+                (3, "2026-12-09", "c", "PENDING"),
+            ):
+                connection.execute(
+                    text(item), dict(zip(("id", "day", "text", "status"), row, strict=True))
+                )
+        command.upgrade(alembic_config, "0005")
+        with engine.begin() as connection:
+            rows = connection.execute(
+                text("SELECT id, item_date, position, description, status FROM program_items")
+            ).all()
+            table_sql = connection.execute(
+                text("SELECT sql FROM sqlite_master WHERE name = 'program_items'")
+            ).scalar()
+            connection.execute(text("DELETE FROM program_items WHERE id = 3"))
+            new_id = connection.execute(
+                text(
+                    "INSERT INTO program_items (program_id, item_date, description, status) "
+                    "VALUES (1, '2026-12-09', 'd', 'PENDING') RETURNING id"
+                )
+            ).scalar()
+        assert [tuple(r) for r in rows] == [
+            (1, "2026-12-08", 0, "a", "COMPLETED"),
+            (2, "2026-12-08", 1, "b", "PENDING"),
+            (3, "2026-12-09", 0, "c", "PENDING"),
+        ]
+        assert "AUTOINCREMENT" in str(table_sql)
+        assert new_id == 4  # silinen en büyük kimlik (3) yeniden verilmez
+        command.downgrade(alembic_config, "0004")
+        columns = {c["name"] for c in inspect(engine).get_columns("program_items")}
+        assert "position" not in columns
+    finally:
+        engine.dispose()
