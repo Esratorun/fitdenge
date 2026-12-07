@@ -292,7 +292,9 @@ işaretleri korunur; bugün ve sonrasında aynı gün + aynı metinli madde işa
 değişen madde Bekliyor başlar, kaldırılan silinir (V-38). Aynı gün ikinci özet kartı 409
 "Bugünün özeti zaten gönderildi"; kart gönderim anındaki değerleri saklar (V-40). Uzman danışan
 kayıtlarını yalnızca ACTIVE abonelikte ve abonelik başlangıcından en fazla 7 gün öncesinden
-itibaren görür (BR-13; aksi 403 / kayıt dönmez). Abonelik ACTIVE değilse oda salt okunurdur:
+itibaren görür (BR-13, RR-06): abonelik ACTIVE değilse ya da isteyen odanın uzmanı değilse (danışan
+dahil) 403; pencereden önceki bir tarih için 403 değil 200 döner ama kayıt dönmez (`inWindow:
+false`, UC-05 6b). Abonelik ACTIVE değilse oda salt okunurdur:
 mesaj, program, özet ve işaret 409 "Abonelik sona erdi; oda salt okunur." / "Abonelik iptal
 edildi; oda salt okunur.", okuma açık (BR-05, V-41).
 
