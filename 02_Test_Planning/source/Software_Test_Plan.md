@@ -36,6 +36,7 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | v1.16 | 06.12.2026 | M5: V-30 (zamanlayıcı ve okuma anında EXPIRED, idempotent, aralık ayarlanabilir), V-31 (M6'ya kadar oda özeti; yalnızca iki taraf, diğerleri 403), V-32 (uzman listesi ve abonelik yalnızca Kullanıcı rolüne) ve V-33 (kontenjan "12/20 aktif danışan" / "Kontenjan dolu") eklendi (§15) | Esra Torun |
 | v1.17 | 07.12.2026 | V-34 (NFR-07 karar kuralı, katı: her görev yardımsız ve ≤ 3:00; ≥ 4/5 başarılı katılımcı; medyan ve en uzun süre ek bilgi) eklendi (§15); TC-N-19 (PR #11 inceleme notu 6) | Esra Torun |
 | v1.18 | 07.12.2026 | M6: V-35 (10 sn yoklama, `after`, gizli sekmede durur; Locust profiline eklenecek), V-36 (program tarih aralığı), V-37 (günde 1-10 madde, madde 1-200 karakter), V-38 (güncellemede geçmiş günler kilitli, işaret taşıma), V-39 (tür uzman türünden), V-40 (not 0-500, günde tek özet kartı), V-41 (ACTIVE olmayan odada yazma 409, okuma açık) eklendi (§15); V-31 M6 notuyla güncellendi | Esra Torun |
+| v1.19 | 07.12.2026 | PR #13 incelemesi: V-38 ek açıklamaları (BUG-004: geçmiş günler ve aradaki boş günler korunur, istek bugün ve sonrasını tanımlar; BUG-005: eşleşen madde kimliği korunur, silinen kimlik yeniden verilmez, migration 0005), V-35 ek açıklaması (BUG-006: gönderimden sonra `after=<son görülen id>`), V-42 (karta yanıt yalnızca uzman, danışan 403) eklendi (§15) | Esra Torun |
 
 ## 2. Amaçlar
 

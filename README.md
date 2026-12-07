@@ -282,14 +282,19 @@ Tümü `/oda/{id}` sayfasındadır; oda yalnızca aboneliğin danışanına ve u
 | Mesajlar: zaman sırasıyla; 1-1000 karakter (kırpılarak); oda açıkken 10 sn'de bir yalnızca yeni mesajlar alınır, sekme gizliyken yoklama durur (V-35) | `GET /rooms/{id}/messages?after=<son id>`, `POST /rooms/{id}/messages` | iki taraf |
 | Program: gün gün maddeler ve günlük uyum yüzdesi (tamamlanan / toplam, half-up); "Program Ata" / "Programı güncelle" formu, her satır bir madde | `GET /rooms/{id}/program`, `PUT /rooms/{id}/program` | okuma iki taraf; atama/güncelleme uzman |
 | Madde işareti: Tamamlandı / Atlandı (ikisi arasında değişebilir, Bekliyor'a dönülemez); yalnızca bugün..bugün−7 günlerinin maddeleri | `PUT /program-items/{id}/status` | danışan |
-| "Bugünü uzmanıma gönder": günün alınan / yakılan kalori ve su değerleriyle "Günlük özet" kartı, isteğe bağlı not (0-500); uzman kartın altına yanıt yazar | `POST /rooms/{id}/daily-summary`, `POST /rooms/{id}/messages` (`replyToCardId`) | kart danışan; yanıt iki taraf |
+| "Bugünü uzmanıma gönder": günün alınan / yakılan kalori ve su değerleriyle "Günlük özet" kartı, isteğe bağlı not (0-500); uzman kartın altına yanıt yazar | `POST /rooms/{id}/daily-summary`, `POST /rooms/{id}/messages` (`replyToCardId`) | kart danışan; yanıt yalnızca uzman (danışan 403, V-42) |
 | Danışan kayıtları: seçilen günün öğün, su, egzersiz, enerji dengesi ve uyum yüzdesi (salt okunur) | `GET /rooms/{id}/client-logs?date=` | odanın uzmanı |
 
 Program kuralları: başlangıç atama gününden önce, bitiş abonelik bitiş gününden sonra olamaz;
 her günde 1-10 madde, madde 1-200 karakter (V-36, V-37). Tür uzman türünden gelir (diyetisyen →
-diyet, spor koçu → egzersiz; V-39). Güncellemede bugünden önceki günler değiştirilemez ve
-işaretleri korunur; bugün ve sonrasında aynı gün + aynı metinli madde işaretini korur, yeni ya da
-değişen madde Bekliyor başlar, kaldırılan silinir (V-38). Aynı gün ikinci özet kartı 409
+diyet, spor koçu → egzersiz; V-39). Güncellemede bugünden önceki günler (eski programın günleri
+ve program bittikten sonraki boş günler) olduğu gibi korunur ve kilitlidir; istek bugün ve sonrasını
+tanımlar, 400 "Bugünden önceki günler değiştirilemez" yalnızca bir geçmiş gün değiştirilirse döner
+(BUG-004). Bugün ve sonrasında aynı gün + aynı metinli madde yerinde kalır (kimliği ve işareti
+değişmez), yeni ya da değişen madde yeni kimlikle Bekliyor başlar, kaldırılan silinir ve kimliği
+başka maddeye verilmez (migration 0005); silinmiş maddeye işaret 404, arayüzde "Program
+güncellendi, sayfayı yenileyin" (BUG-005, V-38). Gönderimden sonra mesajlar `after=<son görülen
+id>` ile alınır; karşı tarafın henüz alınmamış mesajı kaybolmaz (BUG-006, V-35). Aynı gün ikinci özet kartı 409
 "Bugünün özeti zaten gönderildi"; kart gönderim anındaki değerleri saklar (V-40). Uzman danışan
 kayıtlarını yalnızca ACTIVE abonelikte ve abonelik başlangıcından en fazla 7 gün öncesinden
 itibaren görür (BR-13, RR-06): abonelik ACTIVE değilse ya da isteyen odanın uzmanı değilse (danışan
@@ -354,7 +359,7 @@ yüklenir. Çalışmalar: <https://github.com/Esratorun/fitdenge/actions/workflo
 | `03_Application/tests/` | Otomatik testler (`unit/`, `integration/`, `system/`, `nfr/`) |
 | `03_Application/alembic/` | Veritabanı migration'ları |
 | `03_Application/seed/` | Seed verisi ve komutu |
-| `03_Application/scripts/` | Yardımcı script'ler (karmaşıklık kontrolü) |
+| `03_Application/scripts/` | Yardımcı script'ler (karmaşıklık, kapsam, kilit denetimi; NFR-03 ön denemesi; BUG-003 kilit ölçümü `bug003_olcum.py`) |
 | `04_Static_Verification/` | Statik doğrulama: kod gözden geçirme, lint ve karmaşıklık raporları |
 | `05_Dynamic_Testing/` | Dinamik test sonuçları |
 | `05_Dynamic_Testing/Coverage_Report/` | Kod kapsam raporu (HTML, XML) |
