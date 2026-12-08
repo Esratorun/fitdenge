@@ -241,7 +241,7 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-N-16 | Kullanıcı başkasının gönderisini siler | − | NFR-05, FR-17 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-17 | Kullanıcı başkasının profilini PUT /me ile değil, ID manipülasyonuyla değiştirmeye çalışır | − | NFR-05, FR-01, V-07 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-18 | API'ye doğrudan istek: tüm FR girdileri için tür hatası (sayı yerine metin, eksik alan, fazladan alan, JSON bozuk) | − | NFR-06 | 7. Fonksiyonel olmayan testler (NFR) |
-| TC-N-19 | 5 katılımcı (UAT grubundan 2, ekip dışından 3); görevler: metinle öğün ekleme, uzmana abone olma, gönderi paylaşma | + | NFR-07, BG-01 | 7. Fonksiyonel olmayan testler (NFR) |
+| TC-N-19 | 5 katılımcı (UAT grubundan 2, ekip dışından 3); görevler: metinle öğün ekleme, uzmana abone olma, gönderi paylaşma | + | NFR-07, BG-01, V-34 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-20 | Veri girilir, sunucu süreci durdurulup yeniden başlatılır | + | NFR-08 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-21 | Abonelik oluşturma sırasında oda oluşturma adımına hata enjekte edilir | − | NFR-08, FR-12, FR-13, UC-04 6a | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-22 | Beklenmeyen istisna (ör. veritabanı hatası enjekte) | − | NFR-09 | 7. Fonksiyonel olmayan testler (NFR) |

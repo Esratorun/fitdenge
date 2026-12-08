@@ -4,6 +4,7 @@ Alan adları camelCase'dir; fazladan alan 400 ile reddedilir (NFR-06). Para alan
 metindir ("750.00"; Decimal, V-28). Zamanlar Europe/Istanbul ofsetiyle döner (V-08).
 """
 
+from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 
@@ -115,8 +116,14 @@ def subscription_out(view: SubscriptionView) -> SubscriptionOut:
 
 
 class RoomOut(Out):
-    """V-31: oda özeti; mesajlaşma ve program M6'da (FR-13..FR-16)."""
+    """V-31 oda özeti; M6: ``viewerRole`` (CLIENT / EXPERT) arayüzün hangi bölümleri
+    göstereceğini, ``today`` (Europe/Istanbul) BR-08 ve V-36 sınırlarını, ``subscriptionEndDate``
+    V-36 program bitiş sınırını verir. ``notice`` yalnızca salt okunur odada doludur
+    (BR-05, V-41, AC-09.4)."""
 
     id: int
     subscription: SubscriptionOut
-    notice: str
+    notice: str | None
+    viewer_role: str
+    today: date
+    subscription_end_date: date

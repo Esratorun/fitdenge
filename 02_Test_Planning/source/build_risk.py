@@ -13,10 +13,10 @@ script yeniden çalıştırılır).
 from __future__ import annotations
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from openpyxl import Workbook
-from openpyxl.styles import Alignment, Font, PatternFill
-from openpyxl.utils import get_column_letter
+if TYPE_CHECKING:  # openpyxl yalnızca yazarken yüklenir; tc_source verisi CI testinde okunur
+    from openpyxl import Workbook
 
 TARGET = Path(__file__).resolve().parents[1] / "Risk_Analysis.xlsx"
 ESRA, HULYA, EKIP = "Esra Torun", "Hülya Cerit", "Esra Torun, Hülya Cerit"
@@ -191,21 +191,19 @@ LEVEL_SCALE = [
 ]
 LEVEL_RANK = {"Yüksek": 0, "Orta": 1, "Düşük": 2}
 
-HEAD_FONT = Font(bold=True, color="FFFFFF")
-HEAD_FILL = PatternFill("solid", fgColor="1F4E78")
-WRAP = Alignment(wrap_text=True, vertical="top")
-
-
 def style_sheet(ws, widths: list[int]) -> None:
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
+
     for idx, width in enumerate(widths, start=1):
         ws.column_dimensions[get_column_letter(idx)].width = width
     for cell in ws[1]:
-        cell.font = HEAD_FONT
-        cell.fill = HEAD_FILL
+        cell.font = Font(bold=True, color="FFFFFF")
+        cell.fill = PatternFill("solid", fgColor="1F4E78")
         cell.alignment = Alignment(wrap_text=True, vertical="center")
     for row in ws.iter_rows(min_row=2):
         for cell in row:
-            cell.alignment = WRAP
+            cell.alignment = Alignment(wrap_text=True, vertical="top")
     ws.freeze_panes = "A2"
     ws.auto_filter.ref = ws.dimensions
 
@@ -241,6 +239,8 @@ def build_risks(wb: Workbook) -> dict[str, int]:
 
 
 def build_scale(wb: Workbook) -> None:
+    from openpyxl.styles import Font
+
     ws = wb.create_sheet("Ölçek")
     ws.append(["Değer", "Olasılık", "Olasılık tanımı", "Etki", "Etki tanımı"])
     for (val, p_name, p_def), (_, i_name, i_def) in zip(PROB_SCALE, IMPACT_SCALE):
@@ -293,6 +293,8 @@ def build_requirements(wb: Workbook, risk_rows: dict[str, int]) -> None:
 
 
 def main() -> None:
+    from openpyxl import Workbook
+
     wb = Workbook()
     risk_rows = build_risks(wb)
     build_scale(wb)

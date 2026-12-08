@@ -1,13 +1,19 @@
-"""Test_Cases "Planlanan test" sütunu – NFR-10 (izlenebilirlik), STP §5.3, PR #9 onay notu 3.
+"""Test_Cases "Planlanan test" sütunu – NFR-10 (izlenebilirlik), STP §5.3, PR #9 onay notu 3,
+PR #12 onay notu 4.
 
-``02_Test_Planning/source/tc_source.py`` içindeki ``ACTUAL_TESTS`` tablosu, planlanan addan farklı
-yazılmış testlerin gerçek konumunu verir. Belge üretim araçları (openpyxl) CI'da kurulu olmadığı
-için modül içe aktarılmaz; yalnızca tablo ve kullandığı yol sabitleri ``ast`` ile okunur.
-Tam denetim (her ``test_tc_*`` testinin sütunda yazılı olması) ``tc_source.validate()`` içindedir
-ve belge script'leri her çalıştığında uygulanır.
+``02_Test_Planning/source/tc_source.py`` Test_Cases ve RTM'nin tek kaynağıdır. Belge araçları
+openpyxl'i yalnızca dosya yazarken yükler (``build_risk``); bu yüzden modül CI'da openpyxl
+olmadan içe aktarılır ve ``check_test_locations`` iki yönü de denetler:
+
+* ``ACTUAL_TESTS``'teki her ``dosya::fonksiyon`` depoda vardır;
+* ``test_tc_<seviye>_<no>_`` ile başlayan her test, o TC'nin "Planlanan test" sütununda yazılıdır
+  (adı veya yeri plandan ayrılan test ``ACTUAL_TESTS``'e eklenmeden CI yeşil kalmaz).
 """
 
-import ast
+import importlib
+import subprocess
+import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -15,38 +21,45 @@ import pytest
 pytestmark = pytest.mark.nfr
 
 APP_DIR = Path(__file__).resolve().parents[2]
-TC_SOURCE = APP_DIR.parent / "02_Test_Planning" / "source" / "tc_source.py"
+SOURCE_DIR = APP_DIR.parent / "02_Test_Planning" / "source"
 
 
-def _actual_tests() -> dict[str, list[str]]:
-    tree = ast.parse(TC_SOURCE.read_text(encoding="utf-8"))
-    wanted: list[ast.stmt] = []
-    for node in tree.body:
-        target = node.targets[0] if isinstance(node, ast.Assign) else getattr(node, "target", None)
-        name = getattr(target, "id", "")
-        is_path_constant = isinstance(getattr(node, "value", None), ast.Constant | ast.BinOp)
-        if name == "ACTUAL_TESTS" or (name.startswith("_") and name.isupper() and is_path_constant):
-            wanted.append(node)
-    namespace: dict[str, object] = {}
-    exec(compile(ast.Module(body=wanted, type_ignores=[]), str(TC_SOURCE), "exec"), namespace)
-    return namespace["ACTUAL_TESTS"]  # type: ignore[return-value]
+@pytest.fixture(scope="module")
+def tc_source() -> types.ModuleType:
+    sys.path.insert(0, str(SOURCE_DIR))
+    try:
+        return importlib.import_module("tc_source")
+    finally:
+        sys.path.remove(str(SOURCE_DIR))
 
 
-def _written_tests() -> set[str]:
-    found = set()
-    for path in (APP_DIR / "tests").rglob("test_*.py"):
-        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
-                found.add(f"{path.relative_to(APP_DIR).as_posix()}::{node.name}")
-    return found
+def test_nfr10_tc_source_openpyxl_olmadan_ice_aktarilir() -> None:
+    """PR #12 notu 4: denetim CI'da çalışabilsin diye veri modülleri openpyxl yüklemez
+    (openpyxl içe aktarımı engellenmiş ayrı süreçte TC listesi üretilir)."""
+    code = (
+        "import sys; sys.modules['openpyxl'] = None; sys.path.insert(0, sys.argv[1]); "
+        "import tc_source; print(len(tc_source.test_cases()), 'TC-U-52' in tc_source.ACTUAL_TESTS)"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", code, str(SOURCE_DIR)], capture_output=True, text=True, check=False
+    )
+    assert result.returncode == 0, result.stderr
+    count, found = result.stdout.split()
+    assert int(count) > 200 and found == "True"
 
 
-def test_nfr10_planlanan_test_sutunundaki_gercek_konumlar_vardir() -> None:
-    """PR #9 notu 3: ``ACTUAL_TESTS``'teki her ``dosya::fonksiyon`` depoda vardır."""
-    actual = _actual_tests()
-    assert "TC-U-52" in actual  # tablo gerçekten okundu
-    written = _written_tests()
-    missing = [
-        f"{tc}: {path}" for tc, paths in actual.items() for path in paths if path not in written
-    ]
-    assert missing == []
+def test_nfr10_planlanan_test_sutunu_iki_yonlu_tutarli(tc_source: types.ModuleType) -> None:
+    """PR #9 notu 3, PR #12 notu 4: ACTUAL_TESTS yolları vardır ve her ``test_tc_*`` testi
+    sütunda yazılıdır."""
+    assert tc_source.check_test_locations(tc_source.test_cases()) == []
+
+
+def test_nfr10_sutunda_olmayan_test_tc_testi_yakalanir(
+    tc_source: types.ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Ters yön gerçekten denetleniyor: plandan farklı adlı yeni bir ``test_tc_*`` hata verir."""
+    extra = "tests/unit/test_yeni.py::test_tc_u_52_plandan_farkli_ad"
+    written = tc_source.written_tests() | {extra}
+    monkeypatch.setattr(tc_source, "written_tests", lambda: written)
+    errors = tc_source.check_test_locations(tc_source.test_cases())
+    assert errors == [f"TC-U-52: '{extra}' Planlanan test sütununda yok"]

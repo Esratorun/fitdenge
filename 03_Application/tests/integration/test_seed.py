@@ -161,7 +161,7 @@ def test_fr11_fr12_demo_abonelikler_ve_dolu_kontenjan(
     from fitdenge.services.subscriptions import approved_experts
 
     result = run_seed(db_session, settings, fixed_clock, demo=True)
-    assert result.created["abonelik"] == 23
+    assert result.created["abonelik"] == 24
     cards = {c.user.email: c for c in approved_experts(db_session, None)}
     assert (
         cards["demo.diyetisyen2@ornek.com"].active_clients,
@@ -170,11 +170,67 @@ def test_fr11_fr12_demo_abonelikler_ve_dolu_kontenjan(
     assert cards["demo.diyetisyen1@ornek.com"].active_clients == 2
     assert cards["demo.koc1@ornek.com"].active_clients == 1
     subscriptions = list(db_session.scalars(select(Subscription)))
-    assert all(s.status == SubscriptionStatus.ACTIVE for s in subscriptions)
+    statuses = [s.status for s in subscriptions]
+    assert statuses.count(SubscriptionStatus.ACTIVE) == 23
+    assert statuses.count(SubscriptionStatus.EXPIRED) == 1  # M6 salt okunur oda (V-41)
     assert all(s.ends_at - s.started_at == timedelta(days=30) for s in subscriptions)
-    assert db_session.scalar(select(func.count()).select_from(Room)) == 23
+    assert db_session.scalar(select(func.count()).select_from(Room)) == 24
     fees = {s.monthly_fee for s in subscriptions if s.expert_role == UserRole.COACH}
     assert fees == {Decimal("600.00")}
+
+
+def test_fr13_fr16_demo_oda_program_mesaj_ve_salt_okunur_oda(
+    db_session: Session, settings: Settings, fixed_clock: FixedClock
+) -> None:
+    """M6 demo: aktif odada 7 günlük program, dünün uyumu %67, bugünün ilk maddesi işaretli,
+    mesajlar, günlük özet kartı ve yanıtı; EXPIRED odada iki mesaj. Tekrar çalıştırmada
+    çoğalmaz."""
+    from fitdenge.models import DailySummaryCard, Message, Program, ProgramItem
+    from fitdenge.services.rooms import adherence
+
+    result = run_seed(db_session, settings, fixed_clock, demo=True)
+    assert {k: result.created[k] for k in ("program", "mesaj", "özet kartı")} == {
+        "program": 1,
+        "mesaj": 2,
+        "özet kartı": 1,
+    }
+    [program] = db_session.scalars(select(Program))
+    yesterday, today = T0.date() - timedelta(days=1), T0.date()
+    assert (program.start_date, program.end_date) == (yesterday, yesterday + timedelta(days=6))
+    items = list(db_session.scalars(select(ProgramItem).order_by(ProgramItem.id)))
+    assert len(items) == 21
+    assert adherence([i for i in items if i.item_date == yesterday]) == 67
+    assert adherence([i for i in items if i.item_date == today]) == 33
+    assert all(i.status_updated_at is None or i.status_updated_at <= T0 for i in items)
+    counts = (
+        db_session.scalar(select(func.count()).select_from(Message)),
+        db_session.scalar(select(func.count()).select_from(DailySummaryCard)),
+    )
+    assert counts == (6, 1)
+    run_seed(db_session, settings, fixed_clock, demo=True)
+    assert (
+        db_session.scalar(select(func.count()).select_from(Message)),
+        db_session.scalar(select(func.count()).select_from(DailySummaryCard)),
+        db_session.scalar(select(func.count()).select_from(ProgramItem)),
+    ) == (6, 1, 21)
+
+
+@pytest.mark.parametrize("hour", [10, 14, 23])
+def test_v40_demo_karti_kendi_gununde_gonderilmis(
+    db_session: Session, settings: Settings, hour: int
+) -> None:
+    """V-40 (PR #13 notu 6): demo kartı "Günlük özet – <gün>" o gün içinde gönderilmiş görünür
+    (API yalnızca bugünün özetini kabul eder); seed hangi saatte çalışırsa çalışsın kart abonelik
+    başlangıcından sonra, uzmanın yanıtı karttan sonra ve şimdiden önce."""
+    from fitdenge.core.clock import local_date
+    from fitdenge.models import DailySummaryCard, Message
+
+    now = T0.replace(hour=hour, minute=59)
+    run_seed(db_session, settings, FixedClock(now), demo=True)
+    [card] = db_session.scalars(select(DailySummaryCard))
+    [reply] = db_session.scalars(select(Message).where(Message.reply_to_card_id == card.id))
+    assert local_date(card.created_at) == card.summary_date == (now - timedelta(days=1)).date()
+    assert now - timedelta(days=1) <= card.created_at < reply.created_at <= now
 
 
 def test_fr10_demo_basvurularinin_her_birinde_acilabilir_belge_var(

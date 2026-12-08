@@ -1,9 +1,9 @@
-"""Sistem akışları: abone olma → oda → Danışanlarım; iptal → salt okunur oda – TC-S-09,
-TC-S-11; FR-12, FR-13, BR-05, BR-06, UI-02, AC-08.1, AC-10.2, UC-04 adım 1-7, V-02, V-31
-(Test_Design §5).
+"""Sistem akışları: abone olma → oda → Danışanlarım → mesaj; iptal → salt okunur oda – TC-S-09,
+TC-S-11; FR-12, FR-13, BR-05, BR-06, UI-02, AC-08.1, AC-10.2, UC-04 adım 1-7, V-02, V-31,
+V-35, V-41 (Test_Design §5).
 
-Kısmi – kalan kısım M6: odada mesajlaşma (FR-13) M6'da eklenir; TC-S-09'da "iki taraf
-mesajlaşır", TC-S-11'de "odaya mesaj gönderilmez" adımları o modülle bu dosyaya eklenecektir.
+M6: TC-S-09'da iki taraf odada mesajlaşır (zaman sırası); TC-S-11'de iptal sonrası odaya mesaj
+gönderilmez (409, V-41).
 """
 
 from datetime import timedelta
@@ -59,6 +59,17 @@ def test_tc_s_09_kullanici_diyetisyene_abone_olur_odaya(
     mine = [c for c in clients if c["fullName"] == "Ayşe Deneme"]
     assert [c["roomId"] for c in mine] == [body["roomId"]]
     assert client.get(f"/rooms/{body['roomId']}").status_code == 200
+    # 5. FR-13: iki taraf mesajlaşır; mesajlar zaman sırasında.
+    messages = f"/rooms/{body['roomId']}/messages"
+    assert client.post(messages, json={"body": "Hoş geldiniz"}).status_code == 201
+    client.cookies.clear()
+    assert login(client, "ayse@ornek.com").status_code == 200
+    assert client.post(messages, json={"body": "Teşekkürler"}).status_code == 201
+    listed = client.get(messages).json()["messages"]
+    assert [(m["sender"]["fullName"], m["body"]) for m in listed] == [
+        ("Ayla Diyetisyen", "Hoş geldiniz"),
+        ("Ayşe Deneme", "Teşekkürler"),
+    ]
 
 
 def test_tc_s_11_abonelik_5_gun_once_basladi(client: TestClient, db_session: Session) -> None:
@@ -79,3 +90,11 @@ def test_tc_s_11_abonelik_5_gun_once_basladi(client: TestClient, db_session: Ses
     assert login(client, EXPERT_EMAIL).status_code == 200
     assert client.get(f"/rooms/{body['roomId']}").json()["subscription"]["readOnly"] is True
     assert client.get("/experts/me/clients").json()["clients"] == []
+    # 3. Odaya mesaj gönderilmez (BR-05, V-41); oda okunabilir kalır.
+    for email in (EXPERT_EMAIL, "ayse@ornek.com"):
+        client.cookies.clear()
+        assert login(client, email).status_code == 200
+        response = client.post(f"/rooms/{body['roomId']}/messages", json={"body": "Merhaba"})
+        assert response.status_code == 409
+        assert response.json()["message"] == "Abonelik iptal edildi; oda salt okunur."
+    assert client.get(f"/rooms/{body['roomId']}/messages").json()["messages"] == []

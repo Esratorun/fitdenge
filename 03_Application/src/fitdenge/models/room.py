@@ -25,9 +25,13 @@ class Room(Base):
 
 
 class DailySummaryCard(Base):
-    """Danışanın odaya gönderdiği "Günlük özet" kartı (FR-15, AC-09.3)."""
+    """Danışanın odaya gönderdiği "Günlük özet" kartı (FR-15, AC-09.3). Oda ve gün başına tek kart
+    (V-40, migration 0004); değerler gönderim anındakilerdir, sonradan değişmez."""
 
     __tablename__ = "daily_summary_cards"
+    __table_args__ = (
+        Index("uq_daily_summary_cards_room_date", "room_id", "summary_date", unique=True),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     room_id: Mapped[int] = mapped_column(
@@ -94,16 +98,24 @@ class ProgramItemStatus(enum.StrEnum):
 
 
 class ProgramItem(Base):
-    """Programın günlük maddesi ve durumu (FR-14, FR-16, BR-08)."""
+    """Programın günlük maddesi ve durumu (FR-14, FR-16, BR-08).
+
+    BUG-005, V-38 (migration 0005): güncellemede eşleşen madde yerinde kalır (kimlik değişmez);
+    AUTOINCREMENT sayesinde silinen maddenin kimliği başka bir maddeye verilmez. ``position`` gün
+    içindeki sıradır (istekteki sıra)."""
 
     __tablename__ = "program_items"
-    __table_args__ = (Index("ix_program_items_program_date", "program_id", "item_date"),)
+    __table_args__ = (
+        Index("ix_program_items_program_date", "program_id", "item_date"),
+        {"sqlite_autoincrement": True},
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     program_id: Mapped[int] = mapped_column(
         ForeignKey("programs.id", ondelete="CASCADE"), nullable=False
     )
     item_date: Mapped[date] = mapped_column(Date, nullable=False)
+    position: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
     description: Mapped[str] = mapped_column(Text, nullable=False)
     status: Mapped[ProgramItemStatus] = mapped_column(
         enum_column(ProgramItemStatus, "program_item_status"),

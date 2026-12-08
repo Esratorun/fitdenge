@@ -230,12 +230,12 @@ def test_v31_oda_ozeti_danisan_ve_uzman_gorur(
     client: TestClient,
     room: dict,  # type: ignore[type-arg]
 ) -> None:
-    """V-31: ACTIVE abonelikte özet ve M6 notu; uzman da aynı odayı görür."""
+    """V-31, V-41: ACTIVE abonelikte özet, uyarı yok; uzman da aynı odayı görür."""
     body = client.get(f"/rooms/{room['roomId']}").json()
     assert body["id"] == room["roomId"]
     assert body["subscription"]["status"] == "ACTIVE"
     assert body["subscription"]["client"]["fullName"] == "Test Kişi"
-    assert body["notice"] == "Mesajlaşma ve program bir sonraki sürümde eklenecek."
+    assert body["notice"] is None  # V-41: ACTIVE odada uyarı yok (M5 notu M6 ile kalktı)
     client.cookies.clear()
     login(client, EXPERT_EMAIL)
     assert client.get(f"/rooms/{room['roomId']}").status_code == 200

@@ -267,3 +267,36 @@ def test_br07_bekleyen_veya_onayli_uzmanda_alan_hatasindan_once_409(
     assert response.json()["fieldErrors"] == {}
     assert application_count(db_session) == 1
     assert _profile(db_session) == OLD_PROFILE
+
+
+# --------------------------------------------------------------------------- PR #12 onay notu 3
+@pytest.mark.usefixtures("rejected")
+def test_br07_ret_arti_7_gun_dolmamis_reddedilmis_uzmanda_alan_hatasindan_once_409(
+    client: TestClient, db_session: Session, fixed_clock: FixedClock
+) -> None:
+    """PR #12 onay notu 3, BR-07, AC-06.3, UC-03 2b, V-11: ret + 7 gün dolmamışken geçersiz alanlı
+    ve belgesiz istek 400 değil 409 REAPPLY_TOO_EARLY alır; hiçbir şey yazılmaz."""
+    _at(fixed_clock, 14, 23, 59)
+    response = _reapply(client, documents=[], bio="kısa", monthlyFee="5")
+    assert response.status_code == 409
+    assert (response.json()["code"], response.json()["fieldErrors"]) == ("REAPPLY_TOO_EARLY", {})
+    assert application_count(db_session) == 1
+    assert _profile(db_session) == OLD_PROFILE
+
+
+@pytest.mark.usefixtures("rejected")
+def test_br07_hakki_biten_reddedilmis_uzmanda_alan_hatasindan_once_409(
+    client: TestClient, db_session: Session, fixed_clock: FixedClock
+) -> None:
+    """PR #12 onay notu 3, BR-07 (3/3 hak), V-11: geçersiz alanlı ve belgesiz istek 409
+    APPLICATION_LIMIT alır; başvuru sayısı ve profil değişmez."""
+    for day in (15, 22):
+        _at(fixed_clock, day)
+        assert _reapply(client).status_code == 201
+        _reject_latest(client, db_session)
+    _at(fixed_clock, 31)
+    response = _reapply(client, documents=[], bio="kısa", monthlyFee="5")
+    assert response.status_code == 409
+    assert (response.json()["code"], response.json()["fieldErrors"]) == ("APPLICATION_LIMIT", {})
+    assert application_count(db_session) == 3
+    assert _profile(db_session)[2] == "900.50"

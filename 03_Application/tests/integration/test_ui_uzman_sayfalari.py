@@ -208,14 +208,17 @@ def test_br07_hak_bitince_neden_gosterilir_baglanti_yok() -> None:
     [
         ("bekleyen", True, "/basvuru-durumu"),
         ("onayli", True, "/basvuru-durumu"),
+        ("reddedilenErken", True, "/basvuru-durumu"),  # PR #12 onay notu 3, AC-06.3
+        ("hakBitti", True, "/basvuru-durumu"),  # PR #12 onay notu 3, BR-07 (3/3)
         ("reddedilenUygun", False, None),
     ],
 )
 def test_br07_yeniden_basvuru_formu_engel_varken_gosterilmez(
     case: str, hidden: bool, target: str | None
 ) -> None:
-    """PR #9 notu 4, BR-07, SRS 6.3: bekleyen/onaylı uzmanda form gizli kalır ve Başvuru durumu
-    ekranına gidilir; koşul sağlanan reddedilmiş uzmanda form önceki değerlerle görünür."""
+    """PR #9 notu 4, PR #12 onay notu 3, BR-07, SRS 6.3, AC-06.3: bekleyen/onaylı uzmanda ve
+    BR-07'yi sağlamayan (ret + 7 gün dolmamış, 3/3 hak bitmiş) reddedilmiş uzmanda form gizli kalır
+    ve Başvuru durumu ekranına gidilir; koşul sağlanan reddedilmiş uzmanda form görünür."""
     result = _run("yenidenBasvuru")[case]
     assert (result["formGizli"], result["gidilen"]) == (hidden, target)
     if not hidden:

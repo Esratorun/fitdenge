@@ -6,6 +6,12 @@
   box-sizing: border-box;
 }
 
+/* hidden niteliği display kuralı olan öğelerde de (ör. .profile-list grid) geçerli kalır
+   (PR #12 onay notu 6: 403/404'te oda bilgileri boş başlıklarla görünüyordu). */
+[hidden] {
+  display: none !important;
+}
+
 :root {
   --color-bg: #f6f7f9;
   --color-surface: #ffffff;
@@ -569,11 +575,6 @@ textarea {
   margin: 0;
 }
 
-/* display kuralı olan öğelerde de hidden niteliği geçerli kalır (ör. rozet yalnızca onaylıda). */
-.badge[hidden] {
-  display: none;
-}
-
 .badge {
   display: inline-block;
   padding: 0.125rem 0.625rem;
@@ -651,10 +652,122 @@ textarea {
   font-size: 1.125rem;
 }
 
-.button[hidden] {
-  display: none;
-}
-
 #odeme-formu .form-error {
   margin-top: 0.5rem;
+}
+
+/* M6 Özel oda (FR-13..FR-16, AC-09.1..AC-09.5; UI-01: 360 px'te yatay kaydırma yok). */
+.room-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+}
+
+.program-days,
+.program-items,
+.message-list,
+.summary-card__replies,
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.program-day,
+.message,
+.summary-card {
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.program-day__head,
+.message__meta,
+.summary-card__title {
+  margin: 0 0 0.5rem;
+}
+
+.message__meta {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.message__body {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message--client {
+  border-left: 4px solid var(--color-primary);
+}
+
+.summary-card {
+  background: var(--color-bg);
+}
+
+.summary-card__title {
+  font-weight: 600;
+}
+
+.summary-card__replies {
+  margin-top: 0.5rem;
+}
+
+.program-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.program-item__text {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.program-item__actions,
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.status-badge {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.status-badge--completed {
+  color: var(--color-primary-dark);
+}
+
+.status-badge--skipped {
+  color: var(--color-error);
+}
+
+.button--small {
+  padding: 0.25rem 0.625rem;
+  font-size: 0.875rem;
+}
+
+.program-form,
+#mesaj-formu,
+#ozet-formu,
+.reply-form {
+  margin-top: 0.75rem;
+}
+
+.program-form textarea[readonly] {
+  background: var(--color-bg);
+  color: var(--color-muted);
 }

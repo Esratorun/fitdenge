@@ -1,6 +1,6 @@
 /*
  * M5 arayüz senaryoları – UI-02, UI-04, FR-11, FR-12, BR-04, BR-05, BR-06, AC-08.2, AC-08.3,
- * UC-04 4a, UC-04 adım 7, V-31, V-32, V-33, NFR-05.
+ * UC-04 4a, UC-04 adım 7, V-31, V-32, V-33, NFR-05 (oda sayfası M6: oda_senaryolari.js).
  *
  * Gerçek api.js, hesap.js ve abonelik.js sahte DOM'da (sahte_dom.js) çalıştırılır; API sahte
  * fetch ile yanıtlanır. Sonuçlar JSON olarak yazılır; denetim
@@ -196,33 +196,6 @@ async function mySubscriptions(answer) {
   };
 }
 
-// --- Oda özeti (V-31, BR-05) ----------------------------------------------------------------
-async function room(status, response) {
-  var document = new dom.Document();
-  var el = function (tag, attrs, children) { return dom.el(document, tag, attrs, children); };
-  page(document, "oda", [
-    el("p", { id: "oda-hata", hidden: "" }), el("p", { id: "oda-uyari", hidden: "" }),
-    el("dl", { id: "oda-bilgileri", hidden: "" }, [el("dd", { "data-oda": "status" })]),
-    el("p", { id: "oda-not" }),
-  ]);
-  var body = response || {
-    id: 3, subscription: subscription(status, status === "ACTIVE" ? null : "0.00"),
-    notice: status === "ACTIVE" ? "Mesajlaşma ve program bir sonraki sürümde eklenecek."
-      : "Abonelik iptal edildi; oda salt okunur.",
-  };
-  var api = fakeApi({ "GET /rooms/3": response ? [403, body] : [200, body] }, { role: "DIETITIAN", homePath: "/danisanlarim" });
-  dom.runScripts(document, api.fetch, jsDir, SCRIPTS, { pathname: "/oda/3" });
-  await dom.wait(20);
-  return {
-    bilgilerGizli: document.getElementById("oda-bilgileri").hidden,
-    durum: document.querySelector("[data-oda=status]").textContent,
-    uyariGizli: document.getElementById("oda-uyari").hidden,
-    uyari: document.getElementById("oda-uyari").textContent,
-    not: document.getElementById("oda-not").textContent,
-    hata: document.getElementById("oda-hata").hidden ? null : document.getElementById("oda-hata").textContent,
-  };
-}
-
 // --- Rol yönlendirmesi (V-31, V-32, UI-02) --------------------------------------------------
 async function redirect(me, pathname) {
   var document = new dom.Document();
@@ -252,15 +225,11 @@ async function redirectScenario() {
 }
 
 (async function main() {
-  var forbidden = { code: "FORBIDDEN", message: "Bu işlem için yetkiniz yok.", fieldErrors: {} };
   var out = {
     liste: await expertList(),
     profil: await profileScenario(),
     iptalVazgec: await mySubscriptions(false),
     iptalOnay: await mySubscriptions(true),
-    odaAktif: await room("ACTIVE"),
-    odaIptal: await room("CANCELLED"),
-    odaYasak: await room("ACTIVE", forbidden),
     yonlendirme: await redirectScenario(),
   };
   process.stdout.write(JSON.stringify(out));

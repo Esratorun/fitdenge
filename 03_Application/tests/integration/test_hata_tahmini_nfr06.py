@@ -1,4 +1,5 @@
-"""Hata tahmini – TC-I-55, TC-I-58; NFR-06, NFR-09, FR-01, FR-03, FR-04 (Test_Design §6).
+"""Hata tahmini – TC-I-54, TC-I-55, TC-I-58; NFR-06, NFR-09, FR-01, FR-03, FR-04, FR-13, FR-15
+(Test_Design §6).
 
 Yalnızca kendi test ortamımızda (CO-05).
 
@@ -7,6 +8,10 @@ Yalnızca kendi test ortamımızda (CO-05).
 * TC-I-58 ``.jpg`` uzantılı ama içeriği PDF/EXE olan dosya: fotoğraf tanıma (FR-04, M2) burada;
   uzman belgesi (FR-09, M4) ``test_fr09_fr10_uzman_basvurusu.py`` ve ``unit/test_br09_belge.py``
   içinde; gönderi görseli (FR-17, M7) kendi modülünde eklenecek.
+* TC-I-54 script / olay işleyicili metin: oda mesajı ve günlük özet notu (FR-13, FR-15, M6)
+  olduğu gibi kaydedilir ve JSON metni olarak döner; oda betiği metni ``textContent`` ile yazar
+  (davranışı ``test_ui_oda_sayfasi.py``). Kısmi – kalan kısım M7: gönderi ve yorum (FR-17,
+  FR-19) kendi modülüyle bu teste eklenecek.
 """
 
 import pytest
@@ -72,3 +77,34 @@ def test_tc_i_58_jpg_uzantili_ama_icerigi_pdf(
     assert recognizer.calls == []
     assert meal_item_count(db_session) == 0
     assert not (tmp_path / "uploads").exists()
+
+
+XSS_PAYLOADS = ["<script>alert(1)</script>", '<img src=x onerror="alert(1)">']
+
+
+@pytest.mark.parametrize("payload", XSS_PAYLOADS)
+def test_tc_i_54_gonderi_yorum_mesaj_metni_script(
+    client: TestClient, db_session: Session, payload: str
+) -> None:
+    """NFR-06 (M6): mesaj ve özet notu kaydedilir, okunurken metin olarak aynen döner (HTML'e
+    çevrilmez, temizlenmez); oda betiği HTML işlemez."""
+    from pathlib import Path
+
+    from tests.factories import CLIENT_EMAIL, EXPERT_EMAIL, login_as, room_setup
+
+    room = room_setup(db_session)
+    login_as(client, CLIENT_EMAIL)
+    sent = client.post(f"/rooms/{room.room_id}/messages", json={"body": payload})
+    assert (sent.status_code, sent.json()["body"]) == (201, payload)
+    card = client.post(f"/rooms/{room.room_id}/daily-summary", json={"note": payload})
+    assert (card.status_code, card.json()["note"]) == (201, payload)
+    login_as(client, EXPERT_EMAIL)
+    response = client.get(f"/rooms/{room.room_id}/messages")
+    assert response.headers["content-type"].startswith("application/json")
+    body = response.json()
+    assert [m["body"] for m in body["messages"]] == [payload]
+    assert [c["note"] for c in body["cards"]] == [payload]
+    script = (
+        Path(__file__).resolve().parents[2] / "src" / "fitdenge" / "static" / "js" / "oda.js"
+    ).read_text(encoding="utf-8")
+    assert "innerHTML" not in script and "insertAdjacentHTML" not in script

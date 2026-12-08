@@ -4,7 +4,9 @@
  * Yalnızca api.js, takip.js, kalori.js, hesap.js, uzman.js ve abonelik.js'in senaryolarda
  * kullandığı DOM özelliklerini taklit eder:
  * öğe ağacı, sınıflar, nitelikler, basit seçiciler (".a", "#a", "[a]", "e[a=b]", virgüllü
- * liste), closest, form.elements, olaylar, template.content ve cloneNode (M5). Gerçek tarayıcı denemesinin yerine geçmez; davranışı
+ * liste), closest, form.elements, olaylar, template.content ve cloneNode (M5); M6 için
+ * hasAttribute, document.hidden / visibilitychange ve sayfa HTML'inden ağaç kurma (parseHtml).
+ * Gerçek tarayıcı denemesinin yerine geçmez; davranışı
  * CI'da tekrarlanabilir kılar. Bağımlılık yoktur (yalnızca Node).
  */
 "use strict";
@@ -67,6 +69,9 @@ Element.prototype.getAttribute = function (name) {
 };
 Element.prototype.setAttribute = function (name, value) {
   this.attributes[name] = String(value);
+};
+Element.prototype.hasAttribute = function (name) {
+  return this.getAttribute(name) !== null;
 };
 Element.prototype.removeAttribute = function (name) {
   delete this.attributes[name];
@@ -190,7 +195,11 @@ Object.defineProperty(Element.prototype, "elements", {
 function Document() {
   this.body = new Element(this, "body");
   this.title = "";
+  this.hidden = false; // M6, V-35: sekme görünürlüğü
+  this.listeners = {};
 }
+Document.prototype.addEventListener = Element.prototype.addEventListener;
+Document.prototype.dispatch = Element.prototype.dispatch;
 Document.prototype.createElement = function (tag) {
   return new Element(this, tag);
 };
@@ -213,6 +222,44 @@ function el(document, tag, attrs, children) {
 }
 
 module.exports = { Document: Document, el: el };
+
+var VOID = ["input", "meta", "link", "br", "img", "hr"];
+
+/**
+ * M6: sayfanın gerçek HTML'inden (ör. oda.html) <body> niteliklerini ve <main> ağacını kurar;
+ * senaryo sayfanın kimlikleriyle senkron kalır. Yalnızca projenin düzgün biçimli sayfaları için.
+ */
+function parseHtml(document, html) {
+  var bodyTag = /<body([^>]*)>/.exec(html);
+  var start = html.indexOf("<main");
+  var end = html.indexOf("</main>") + "</main>".length;
+  var source = html.slice(start, end).replace(/<!--[\s\S]*?-->/g, "");
+  var attrs = function (node, text) {
+    var re = /([\w-]+)(?:="([^"]*)")?/g;
+    var m;
+    while ((m = re.exec(text))) node.setAttribute(m[1], m[2] === undefined ? "" : m[2]);
+  };
+  attrs(document.body, bodyTag ? bodyTag[1] : "");
+  var stack = [document.body];
+  var re = /<(\/?)([a-z0-9]+)([^>]*)>|([^<]+)/g;
+  var m;
+  while ((m = re.exec(source))) {
+    var top = stack[stack.length - 1];
+    if (m[4] !== undefined) {
+      var text = m[4].replace(/\s+/g, " ").trim();
+      if (text) top._text += (top._text ? " " : "") + text;
+    } else if (m[1]) {
+      stack.pop();
+    } else {
+      var node = document.createElement(m[2]);
+      attrs(node, m[3]);
+      top.appendChild(node);
+      if (VOID.indexOf(m[2]) === -1) stack.push(node);
+    }
+  }
+}
+
+module.exports.parseHtml = parseHtml;
 
 /** API yanıtı: fetch'in döndürdüğü nesnenin api.js'in kullandığı kısmı. */
 function jsonResponse(status, body) {
