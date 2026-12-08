@@ -13,6 +13,7 @@ M4: kayıtta uzman alanları ve belgeler (FR-09); "Başvuru durumu" ve "Yeniden 
 V-25, BR-07), "Bekleyen Başvurular" (FR-10), "Danışanlarım" (V-04) ve profilde uzman bölümü (V-26).
 M5: "Uzmanlar" (FR-11), uzman profili ve simüle ödeme (FR-12, UC-04), "Aboneliklerim" (BR-06) ve
 oda özeti (V-31). Profil ve oda adresleri kimlik içerir; sayfa betiği kimliği adresten okur.
+M7: "Topluluk" akışı, paylaşım, beğeni, yorum ve takip (FR-17..FR-19, V-43..V-48).
 """
 
 from collections.abc import Callable
@@ -41,6 +42,7 @@ PAGES = {
     "/yeniden-basvuru": "yeniden-basvuru.html",
     "/uzmanlar": "uzmanlar.html",
     "/aboneliklerim": "aboneliklerim.html",
+    "/topluluk": "topluluk.html",
 }
 # Kimlikli adresler (M5): /uzmanlar/{id}, /oda/{id}.
 ID_PAGES = {
