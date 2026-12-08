@@ -1,5 +1,5 @@
-"""NFR-05 yetkisiz erişim – TC-N-08..TC-N-15, TC-N-17 (Test_Design §7); FR-01..FR-05, FR-09..FR-16,
-BR-02, V-04, V-07, V-32, V-41.
+"""NFR-05 yetkisiz erişim – TC-N-08..TC-N-17 (Test_Design §7); FR-01..FR-05, FR-09..FR-17,
+BR-02, V-04, V-07, V-32, V-41, V-46, V-48.
 
 TC-N-08/09: oturumsuz (veya çıkış yapılmış oturumla) istek; M1 (``/me``), M2 (``/meal-items``,
 ``/foods``, ``/food-recognition``), M3 (``/water-goal``, ``/water-logs``, ``/workouts``,
@@ -7,12 +7,13 @@ TC-N-08/09: oturumsuz (veya çıkış yapılmış oturumla) istek; M1 (``/me``),
 ``/experts/me/clients``, ``/admin/applications``) ve M5 (``/experts``, ``/subscriptions``,
 ``/me/subscriptions``, ``/rooms``) ve M6 (``/rooms/{id}/messages``, ``/rooms/{id}/program``,
 ``/program-items/{id}/status``, ``/rooms/{id}/client-logs``, ``/rooms/{id}/daily-summary``)
-uç noktaları. TC-N-08 kısmi – kalan kısım M7: ``/posts``
-kendi modülüyle ``PROTECTED`` listesine eklenecektir.
+ve M7 (``/posts``, ``/posts/{id}``, ``/posts/{id}/image``, ``/posts/{id}/like``,
+``/posts/{id}/comments``, ``/users/{id}/follow``) uç noktaları.
 TC-N-12: öğün (meal-item), egzersiz (workout) ve su (water-log) kayıtları.
 TC-N-10, TC-N-11 (M4): kullanıcı rolüyle başvuru onayı ve uzman rolüyle başvuru listesi 403.
 TC-N-13, TC-N-14, TC-N-15 (M6): odanın tarafı olmayan kullanıcı odayı okuyamaz / yazamaz;
-danışan başka odanın programını okuyamaz; danışan program atayamaz. TC-N-16 M7'ye aittir.
+danışan başka odanın programını okuyamaz; danışan program atayamaz.
+TC-N-16 (M7): kullanıcı başkasının gönderisini silemez (403, V-48: hiçbir şey silinmez).
 TC-N-17: profil uç noktası yalnızca ``/me``'dir (SRS 5.2); ID manipülasyonu gövdeye başka
 kullanıcının ``id``'si eklenerek denenir.
 """
@@ -112,7 +113,28 @@ M6_PROTECTED = [
     ("GET", "/rooms/1/client-logs?date=2026-12-08", None),
     ("POST", "/rooms/1/daily-summary", {}),
 ]
-PROTECTED = M1_PROTECTED + M2_PROTECTED + M3_PROTECTED + M4_PROTECTED + M5_PROTECTED + M6_PROTECTED
+# M7 Topluluk (FR-17, FR-18, FR-19, V-43..V-48).
+M7_PROTECTED = [
+    ("GET", "/posts", None),
+    ("GET", "/posts?filter=following&before=10", None),
+    ("POST", "/posts", {"body": "Merhaba"}),
+    ("DELETE", "/posts/1", None),
+    ("GET", "/posts/1/image", None),
+    ("POST", "/posts/1/like", None),
+    ("DELETE", "/posts/1/like", None),
+    ("POST", "/posts/1/comments", {"body": "Harika"}),
+    ("POST", "/users/1/follow", None),
+    ("DELETE", "/users/1/follow", None),
+]
+PROTECTED = (
+    M1_PROTECTED
+    + M2_PROTECTED
+    + M3_PROTECTED
+    + M4_PROTECTED
+    + M5_PROTECTED
+    + M6_PROTECTED
+    + M7_PROTECTED
+)
 
 
 @pytest.mark.parametrize(("method", "path", "body"), PROTECTED)
@@ -325,3 +347,36 @@ def test_tc_n_15_danisan_roluyle_put_rooms_id(client: TestClient, db_session: Se
     response = put_program(client, room.room_id, program_body(T0.date(), T0.date()))
     assert (response.status_code, response.json()) == (403, FORBIDDEN)
     assert room_rows(db_session)["programs"] == 0
+
+
+def test_tc_n_16_kullanici_baskasinin_gonderisini_siler(
+    client: TestClient, db_session: Session
+) -> None:
+    """NFR-05, FR-17, UC-06 3c, V-48: 403; gönderi, beğeni ve yorum yerinde kalır."""
+    from tests.factories import community_rows, login_as, share
+
+    make_user(db_session, "yazar@ornek.com")
+    make_user(db_session, "diger@ornek.com")
+    login_as(client, "yazar@ornek.com")
+    post_id = share(client).json()["id"]
+    client.post(f"/posts/{post_id}/like")
+    client.post(f"/posts/{post_id}/comments", json={"body": "Kendi yorumum"})
+    before = community_rows(db_session)
+    login_as(client, "diger@ornek.com")
+    response = client.delete(f"/posts/{post_id}")
+    assert response.status_code == 403
+    assert response.json() == {
+        "code": "FORBIDDEN",
+        "message": "Yalnızca kendi gönderinizi silebilirsiniz",
+        "fieldErrors": {},
+    }
+    assert (
+        community_rows(db_session)
+        == before
+        == {
+            "posts": 1,
+            "likes": 1,
+            "comments": 1,
+            "follows": 0,
+        }
+    )
