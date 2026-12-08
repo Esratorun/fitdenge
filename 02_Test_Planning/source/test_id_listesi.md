@@ -191,7 +191,7 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-I-53 | Uzman, danışanın maddesini işaretlemeye çalışır | − | FR-16, NFR-05 | 4.3 Program maddesi |
 | TC-I-54 | Gönderi/yorum/mesaj metni `<script>alert(1)</script>` ve `<img src=x onerror=…>` | − | NFR-06, FR-17, FR-19, FR-13 | 6. Error guessing (hata tahmini) |
 | TC-I-55 | Besin araması `' OR 1=1 --`; e-posta alanına `a@b.com'; DROP TABLE users;--` | − | NFR-06, NFR-09, FR-03, FR-01 | 6. Error guessing (hata tahmini) |
-| TC-I-56 | Aynı gönderiye çok hızlı art arda iki beğeni isteği | − | FR-19, AC-11.3 | 6. Error guessing (hata tahmini) |
+| TC-I-56 | Aynı gönderiye çok hızlı art arda iki beğeni isteği | − | FR-19, AC-11.3, V-45 | 6. Error guessing (hata tahmini) |
 | TC-I-57 | Uzmanın 19 aktif danışanı var; iki kullanıcı aynı anda son kontenjana abone olur | − | BR-04, NFR-08, UC-04 5b | 6. Error guessing (hata tahmini) |
 | TC-I-58 | `.jpg` uzantılı ama içeriği PDF/EXE olan fotoğraf, belge ve gönderi görseli | − | NFR-06, FR-04, FR-09, FR-17, BR-09 | 6. Error guessing (hata tahmini) |
 
@@ -210,9 +210,9 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-S-09 | Kullanıcı diyetisyene abone olur, odaya yönlenir; uzman "Danışanlarım"da danışanı görür | + | FR-12, FR-13, UI-02, AC-08.1 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-10 | Uzman 7 günlük, günde 3 maddelik program atar ve günceller; danışan işaretler, günlük özet gönderir; uzman yanıtlar | + | FR-14, FR-15, FR-16, AC-09.1, AC-09.2, AC-09.3 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-11 | Abonelik 5 gün önce başladı; iptal; ardından odaya mesaj | +/− | FR-12, BR-05, BR-06, AC-10.2 | 5. Sistem testleri (uçtan uca akışlar) |
-| TC-S-12 | 120 karakter + 1 MB JPG + günlük ilerleme kartı paylaşır; başka kullanıcı gönderiyi iki kez üst üste beğenir, sonra yorumlar; takip + "Takip Ettiklerim" filtresi; kendi gönderisini siler | + | FR-17, FR-18, FR-19, AC-11.1, AC-11.3, AC-11.4, UC-06 4a | 5. Sistem testleri (uçtan uca akışlar) |
-| TC-S-13 | Akışta 45 gönderi | + | FR-17 | 5. Sistem testleri (uçtan uca akışlar) |
-| TC-S-14 | Kullanıcı kendini takip etmeye çalışır; başkasının gönderisini silmeye çalışır | − | FR-18, FR-17, UC-06 5a, UC-06 3c, V-11 | 5. Sistem testleri (uçtan uca akışlar) |
+| TC-S-12 | 120 karakter + 1 MB JPG + günlük ilerleme kartı paylaşır; başka kullanıcı gönderiyi iki kez üst üste beğenir, sonra yorumlar; takip + "Takip Ettiklerim" filtresi; kendi gönderisini siler | + | FR-17, FR-18, FR-19, AC-11.1, AC-11.3, AC-11.4, UC-06 4a, V-45, V-47 | 5. Sistem testleri (uçtan uca akışlar) |
+| TC-S-13 | Akışta 45 gönderi | + | FR-17, V-43 | 5. Sistem testleri (uçtan uca akışlar) |
+| TC-S-14 | Kullanıcı kendini takip etmeye çalışır; başkasının gönderisini silmeye çalışır | − | FR-18, FR-17, UC-06 5a, UC-06 3c, V-11, V-44 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-15 | Tüm ana ekranlar 360 px ve 1280 px genişlikte | + | UI-01 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-16 | "Bugün" paneli 360 × 640 görünümde | + | UI-03 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-17 | Formlarda geçersiz alan | − | UI-04, NFR-06 | 5. Sistem testleri (uçtan uca akışlar) |
@@ -238,14 +238,14 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-N-13 | Aboneliğin tarafı olmayan kullanıcı odanın mesajlarını okur/yazar | − | NFR-05, FR-13 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-14 | Danışan, başka bir danışanın odasının programını okur | − | NFR-05, FR-14 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-15 | Danışan rolüyle PUT /rooms/{id}/program | − | NFR-05, FR-14, BR-02 | 7. Fonksiyonel olmayan testler (NFR) |
-| TC-N-16 | Kullanıcı başkasının gönderisini siler | − | NFR-05, FR-17 | 7. Fonksiyonel olmayan testler (NFR) |
+| TC-N-16 | Kullanıcı başkasının gönderisini siler | − | NFR-05, FR-17, V-48 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-17 | Kullanıcı başkasının profilini PUT /me ile değil, ID manipülasyonuyla değiştirmeye çalışır | − | NFR-05, FR-01, V-07 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-18 | API'ye doğrudan istek: tüm FR girdileri için tür hatası (sayı yerine metin, eksik alan, fazladan alan, JSON bozuk) | − | NFR-06 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-19 | 5 katılımcı (UAT grubundan 2, ekip dışından 3); görevler: metinle öğün ekleme, uzmana abone olma, gönderi paylaşma | + | NFR-07, BG-01, V-34 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-20 | Veri girilir, sunucu süreci durdurulup yeniden başlatılır | + | NFR-08 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-21 | Abonelik oluşturma sırasında oda oluşturma adımına hata enjekte edilir | − | NFR-08, FR-12, FR-13, UC-04 6a | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-22 | Beklenmeyen istisna (ör. veritabanı hatası enjekte) | − | NFR-09 | 7. Fonksiyonel olmayan testler (NFR) |
-| TC-N-23 | AI servisi kapalı (mock erişilemez) | + | NFR-09, AC-03.4, R-02 | 7. Fonksiyonel olmayan testler (NFR) |
+| TC-N-23 | AI servisi kapalı (mock erişilemez) | + | NFR-09, AC-03.4, R-02, V-46 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-24 | `pytest --cov=03_Application/src --cov-branch` (v1.0) | + | NFR-10 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-25 | `radon cc -s 03_Application/src` ve Ruff | + | NFR-10 | 7. Fonksiyonel olmayan testler (NFR) |
 

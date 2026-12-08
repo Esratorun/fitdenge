@@ -210,29 +210,8 @@ OVERRIDES = {
 }
 
 # Kısmen otomatikleştirilmiş TC'ler: kalan kısım ve modülü (Yurutme_Kaydi "Not" sütunu)
-PARTIAL = {
-    # M6: TC-I-54'ün mesaj / günlük özet kısmı (FR-13, FR-15); gönderi ve yorum M7'de
-    "TC-I-54": "Kısmi – kalan kısım M7: M6'da oda mesajı ve günlük özet notu (script / olay "
-               "işleyicili metin aynen saklanır, metin olarak döner, arayüz HTML işlemez); "
-               "gönderi ve yorum (FR-17, FR-19) M7'de eklenir.",
-    # PR #5 onay notu 3: M2'de kısmen otomatikleştirilenler
-    "TC-I-58": "Kısmi – kalan kısım M7: M2'de fotoğraf tanıma (POST /food-recognition), M4'te uzman "
-               "belgesi (POST /auth/register); gönderi görseli M7'de (POST /posts) eklenir.",
-    "TC-N-23": "Kısmi – kalan kısım M7: M2'de fotoğraf tanıma hatası, metinle arama ve öğün kaydı; "
-               "M3'te su ve egzersiz, M5'te uzman listesi, abone olma ve iptal eklendi; topluluk "
-               "M7'de eklenir.",
-    # PR #7 onay notu 2: M1–M3'te kısmen otomatikleştirilenler
-    "TC-N-08": "Kısmi – kalan kısım M7: M1–M6'da /me, /meal-items, /foods, /food-recognition, "
-               "/water-goal, /water-logs, /workouts, /energy-balance, /me/application, "
-               "/expert-applications, /me/monthly-fee, /experts/me/clients, /admin/applications, "
-               "/experts, /subscriptions, /me/subscriptions, /rooms, /rooms/{id}/messages, "
-               "/rooms/{id}/program, /program-items/{id}/status, /rooms/{id}/client-logs, "
-               "/rooms/{id}/daily-summary; /posts M7'de eklenir.",
-    "TC-N-18": "Kısmi – kalan kısım M7: M1–M6'nın FR girdileri (kayıt, giriş, profil, besin, "
-               "öğün, fotoğraf, su, egzersiz, enerji dengesi, uzman kaydı, yeniden başvuru, aylık "
-               "ücret, onay/ret, uzman türü filtresi, abone olma, iptal, oda, mesaj, program, "
-               "madde işareti, danışan kayıtları, günlük özet); her modül kendi FR girdilerini "
-               "ekler.",
+PARTIAL: dict[str, str] = {
+    # M7 ile kısmi TC kalmadı (TC-I-54, TC-I-58, TC-N-08, TC-N-18, TC-N-23 tamamlandı; §0.5).
 }
 
 MANUAL_S = {"TC-S-15", "TC-S-16", "TC-S-17", "TC-S-18", "TC-S-19"}
@@ -254,12 +233,14 @@ ACTUAL_TESTS: dict[str, list[str]] = {
                 _U + "test_fr04_fotograf_boyut.py::"
                 "test_tc_u_74_kontrol_gecerli_fotografta_kaydeden_sahte_cagriyi_gorur"],
     "TC-I-58": [_I + "test_hata_tahmini_nfr06.py::test_tc_i_58_jpg_uzantili_ama_icerigi_pdf",
+                _I + "test_hata_tahmini_nfr06.py::test_tc_i_58_gonderi_gorseli_jpg_uzantili_pdf_exe",
                 _UZMAN + "test_tc_i_58_jpg_uzantili_pdf_exe_icerikli_belge_ret_ve_saklanmaz",
                 _BELGE + "test_tc_i_58_uzanti_icerikle_uyusmazsa_ret"],
     "TC-N-18": ["tests/nfr/test_nfr06.py::test_tc_n_18_api_ye_dogrudan_istek_tum",
                 "tests/nfr/test_nfr06.py::test_tc_n_18_m4_uzman_girdileri",
                 "tests/nfr/test_nfr06.py::test_tc_n_18_m5_abonelik_girdileri",
-                "tests/nfr/test_nfr06.py::test_tc_n_18_m6_oda_girdileri"],
+                "tests/nfr/test_nfr06.py::test_tc_n_18_m6_oda_girdileri",
+                "tests/nfr/test_nfr06.py::test_tc_n_18_m7_topluluk_girdileri"],
     # M4
     "TC-I-02": [_I + "test_fr01_kayit.py::test_tc_i_02_uzman_roluyle_kayit_pending_basvuru"],
     "TC-U-01": [_BELGE + "test_tc_u_01_pdf_jpg_png_belge_kabul"],
@@ -303,6 +284,11 @@ ACTUAL_TESTS: dict[str, list[str]] = {
     # M5: planlanan teste ek olarak yazılan testler
     "TC-U-47": [_U + "test_br06_iade.py::test_tc_u_47_uzman_ucreti_sonradan_900_tl",
                 _ABONE + "test_v26_ucret_degisikligi_aktif_aboneligi_etkilemez"],
+    # M7: planlanan teste ek olarak yazılan testler
+    "TC-I-54": [_I + "test_hata_tahmini_nfr06.py::test_tc_i_54_gonderi_yorum_mesaj_metni_script",
+                _I + "test_ui_topluluk_sayfasi.py::test_tc_i_54_nfr06_gonderi_ve_yorum_metin_olarak_gosterilir"],
+    "TC-N-23": ["tests/nfr/test_nfr09.py::test_tc_n_23_ai_servisi_kapali_mock_erisilemez",
+                "tests/nfr/test_nfr09.py::test_tc_n_23_v46_dort_rol_topluluk_erisim_matrisi"],
 }
 
 # Elle yazılmış adımlar ve yürütme yöntemi: NFR ve UAT testleri

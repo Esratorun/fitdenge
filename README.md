@@ -154,6 +154,10 @@ veritabanı dosyası commit edilmez.
   maddelik program (dün 2 Tamamlandı + 1 Atlandı → %67, bugünün ilk maddesi Tamamlandı), dört
   mesaj, dünün "Günlük özet" kartı ve uzmanın yanıtı; `demo.kullanici2` ↔ `demo.koc1` aboneliği
   40 gün önce başladığı için EXPIRED, odası iki mesajla salt okunur (AC-09.4).
+  M7 topluluğu: `demo.kullanici1`, `demo.kullanici2`, `demo.diyetisyen1` ve `demo.koc1`'in 3 saat
+  arayla 24 gönderisi (en yenisi seed anında; akışta 20 + "Daha fazla göster" ile 4), bunlardan biri
+  görselli (küçük düz renk PNG), biri paylaşım günündeki değerlerle ilerleme kartlı; 9 beğeni, 5 yorum
+  ve 3 takip (`demo.kullanici1` → diyetisyen ve koç, `demo.kullanici2` → `demo.kullanici1`).
 
 > **Yaklaşık değerler notu:** Besin değerleri yaklaşıktır. `seed/foods.py` içinde
 > `USDA` ile işaretli kayıtlar USDA FoodData Central genel kayıtlarındaki yaklaşık
@@ -302,6 +306,28 @@ dahil) 403; pencereden önceki bir tarih için 403 değil 200 döner ama kayıt 
 false`, UC-05 6b). Abonelik ACTIVE değilse oda salt okunurdur:
 mesaj, program, özet ve işaret 409 "Abonelik sona erdi; oda salt okunur." / "Abonelik iptal
 edildi; oda salt okunur.", okuma açık (BR-05, V-41).
+
+### M7 Topluluk: gönderi, takip, beğeni ve yorum (FR-17, FR-18, FR-19, BR-10)
+
+Tümü `/topluluk` sayfasındadır. Topluluğu danışanlar ve onaylı (APPROVED) uzmanlar kullanır; admin ve
+bekleyen/reddedilmiş uzman tüm uç noktalarda 403 alır ve menüde Topluluk sekmesini görmez (V-46).
+
+| Bölüm | API | Rol |
+|---|---|---|
+| Akış: en yeni üstte, sayfa başına 20, "Daha fazla göster" imleçle (`before=<son gönderi id>`, arada yeni gönderi eklense de tekrar/atlama yok); "Tümü" / "Takip Ettiklerim" filtresi aynı imleçle (V-43) | `GET /posts?filter=all\|following&before=` | üye |
+| Gönderi paylaşma: metin 1-500 karakter (kırpılarak), isteğe bağlı tek JPG/PNG görsel (≤ 5 MB, içerik imzasıyla denetlenir) ve "Günlük ilerleme kartı" (paylaşım anındaki bugünün alınan / yakılan kalori ve su değeri; sonradan değişmez, kayıt yoksa 0; V-47) | `POST /posts` (multipart veya JSON) | üye |
+| Gönderi görseli: `nosniff`, `Cache-Control: private` | `GET /posts/{id}/image` | üye |
+| Gönderi silme: gönderi, beğenileri ve yorumları tek transaction'da kalıcı silinir, görsel dosyası commit'ten sonra diskten (silinemezse log, yanıt yine 204; V-48) | `DELETE /posts/{id}` | yalnızca gönderinin sahibi (diğerleri 403) |
+| Beğeni / geri alma: kullanıcı başına en fazla 1, idempotent, yanıt `{liked, likeCount}` (V-45) | `POST`, `DELETE /posts/{id}/like` | üye |
+| Yorum: 1-300 karakter (kırpılarak), eskiden yeniye | `POST /posts/{id}/comments` | üye |
+| Takip / bırakma: idempotent; kendini takip 409 `SELF_FOLLOW` "Kendinizi takip edemezsiniz"; olmayan ya da topluluk dışı kullanıcı 404 (V-44) | `POST`, `DELETE /users/{id}/follow` | üye |
+
+Hata mesajları (BR-10, AC-11.2, alanın yanında): "En fazla 500 karakter", "Gönderi metni boş olamaz",
+"Yorum 1-300 karakter olmalı", "Görsel en fazla 5 MB olabilir" (413), "Görsel JPG veya PNG olmalı"
+(uzantısı .jpg olsa da içeriği görsel olmayan dosya dahil), "En fazla bir görsel eklenebilir".
+Gönderi ve yorum metni HTML olarak yorumlanmaz, düz metin gösterilir (NFR-06). Takip edilmeyen
+kullanıcıların gönderileri de "Tümü" akışında görünür; "Takip Ettiklerim" yalnızca takip edilenleri
+listeler.
 
 ## Testler ve kapsam
 
