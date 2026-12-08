@@ -217,6 +217,31 @@ async function shareScenario() {
   return out;
 }
 
+// --- BUG-007 (UC-06 3, AC-11.4): "Takip Ettiklerim"deyken paylaşım → "Tümü", gönderi en üstte --
+async function shareWhileFollowingScenario() {
+  var page = await open({
+    "GET /posts?filter=all": [[200, FIRST_PAGE],
+      [200, { posts: [post(31, AYSE, "Takipteyken paylaştım")].concat(FIRST_PAGE.posts),
+        nextBefore: 28 }]],
+    "GET /posts?filter=following": [200, { posts: [post(30, BURAK, "x", { authorFollowed: true })],
+      nextBefore: null }],
+    "POST /posts": [201, post(31, AYSE, "Takipteyken paylaştım")],
+  });
+  byId(page, "filtre-takip").dispatch("click");
+  await dom.wait(20);
+  var form = byId(page, "paylas-formu");
+  form.elements.body.value = "Takipteyken paylaştım";
+  form.dispatch("submit");
+  await dom.wait(20);
+  return {
+    istekler: requests(page).slice(-2),
+    ilk: postIds(page)[0],
+    basili: [byId(page, "filtre-tumu").getAttribute("aria-pressed"),
+      byId(page, "filtre-takip").getAttribute("aria-pressed")],
+    dahaFazlaGizli: byId(page, "daha-fazla").hidden,
+  };
+}
+
 // --- UC-06 3a, V-48: kendi gönderisini silme (onay sorusuyla) ---------------------------------
 async function deleteScenario() {
   var page = await open({
@@ -287,6 +312,7 @@ async function roleScenario(me) {
     begeni: await likeScenario(),
     takip: await followScenario(),
     paylas: await shareScenario(),
+    paylasTakipteyken: await shareWhileFollowingScenario(),
     sil: await deleteScenario(),
     silYasak: await forbiddenDelete(),
     yorum: await commentScenario(),

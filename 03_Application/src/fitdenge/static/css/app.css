@@ -664,6 +664,18 @@ textarea {
   margin-top: 0.75rem;
 }
 
+/* M7 akış filtresi: seçili düğme ayrı görünür (AC-11.4, BUG-007). */
+.room-tabs [aria-pressed="true"] {
+  background: var(--color-primary);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.room-tabs [aria-pressed="true"]:hover,
+.room-tabs [aria-pressed="true"]:focus-visible {
+  background: var(--color-primary-dark);
+}
+
 .program-days,
 .program-items,
 .message-list,

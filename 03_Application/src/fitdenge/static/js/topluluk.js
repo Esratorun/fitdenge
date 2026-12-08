@@ -261,7 +261,9 @@
         form.elements.body.value = "";
         form.elements.image.value = "";
         form.elements.progressCard.checked = false;
-        await setFilter(state.filter); // UC-06 3: yeni gönderi akışın en üstünde.
+        // UC-06 3: yeni gönderi akışın en üstünde. Kişinin kendi gönderisi "Takip Ettiklerim"de
+        // yer almadığı için (AC-11.4) paylaşımdan sonra her zaman "Tümü" yüklenir (BUG-007).
+        await setFilter("all");
       } catch (error) {
         FitDenge.showApiError(form, error);
       } finally {

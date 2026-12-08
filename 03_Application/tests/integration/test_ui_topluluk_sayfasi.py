@@ -150,6 +150,31 @@ def test_ac11_2_ui04_paylasim_hatalari_alanin_yaninda_ve_basarili_paylasim() -> 
     assert out["bosAkisSonra"] is False
 
 
+def test_bug007_uc06_3_takip_filtresinde_paylasim_tumu_filtresine_gecer() -> None:
+    """BUG-007 (#19), UC-06 3, AC-11.4: "Takip Ettiklerim"deyken paylaşılan gönderi kişinin kendi
+    gönderisi olduğu için o filtrede yer almaz; başarılı paylaşımdan sonra akış "Tümü"ye geçer ve
+    yeni gönderi en üstte görünür."""
+    out = _run("paylasTakipteyken")
+    assert out["istekler"] == ["POST /posts", "GET /posts?filter=all"]
+    assert out["ilk"] == 31
+    assert out["basili"] == ["true", "false"]
+    assert out["dahaFazlaGizli"] is False
+
+
+def test_bug007_ui_secili_filtre_dugmesi_gorsel_olarak_ayrilir() -> None:
+    """BUG-007 (#19), AC-11.4: seçili akış filtresi (aria-pressed="true") ayrı bir görünümle
+    çizilir: dolu arka plan, beyaz yazı (seçili olmayan düğme beyaz zemin, yeşil yazı)."""
+    css = (STATIC / "css" / "app.css").read_text(encoding="utf-8")
+    selector = '.room-tabs [aria-pressed="true"] {'
+    assert selector in css
+    rule = css[css.index(selector) :]
+    rule = rule[: rule.index("}")]
+    assert "background: var(--color-primary);" in rule
+    assert "color: #ffffff;" in rule
+    html = PAGE.read_text(encoding="utf-8")
+    assert 'class="room-tabs" role="group" aria-label="Akış filtresi"' in html
+
+
 def test_uc06_3a_v48_silme_onay_sorusuyla() -> None:
     out = _run("sil")
     assert out["hayir"] == [1, [29]]  # Vazgeç: DELETE gönderilmez
