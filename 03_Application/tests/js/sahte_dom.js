@@ -11,7 +11,8 @@
  */
 "use strict";
 
-var SIMPLE = /^([a-z]+)?(?:#([\w-]+))?(?:\.([\w-]+))?(?:\[([\w-]+)(?:=([\w-]+))?\])?$/;
+// M7: nitelik değeri tırnaklı da olabilir ([data-takip="2"]; gerçek CSS'te sayı tırnak ister).
+var SIMPLE = /^([a-z]+)?(?:#([\w-]+))?(?:\.([\w-]+))?(?:\[([\w-]+)(?:="?([\w-]+)"?)?\])?$/;
 
 function matchesSimple(el, selector) {
   var m = SIMPLE.exec(selector.trim());
