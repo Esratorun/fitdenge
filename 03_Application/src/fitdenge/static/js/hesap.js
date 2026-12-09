@@ -9,6 +9,8 @@
  * - M4 (FR-09, V-04): Diyetisyen / Spor Koçu kaydı uzman alanları ve belgelerle
  *   multipart/form-data olarak gönderilir. Rol hedef sayfalarından (UI-02) başka bir role ait
  *   olanı açan kullanıcı kendi hedef sayfasına yönlendirilir (yetki denetimi yine API'dedir).
+ * - M7 (V-46): "Topluluk" sekmesi yalnızca danışana ve onaylı uzmana (hedef sayfası Danışanlarım)
+ *   görünür; admin ve onay bekleyen / reddedilen uzman sayfayı açarsa hedef sayfasına gider.
  * Metinler her zaman textContent ile yazılır; HTML işlenmez (NFR-06).
  */
 (function (FitDenge) {
@@ -22,6 +24,11 @@
   };
   var EXPERT_ROLES = ["DIETITIAN", "COACH"];
   var ROLE_LABELS = { USER: "Kullanıcı", DIETITIAN: "Diyetisyen", COACH: "Spor Koçu", ADMIN: "Admin" };
+
+  // V-46: topluluk danışan ve APPROVED uzman içindir (onaylı uzmanın hedef sayfası Danışanlarım).
+  function communityMember(me) {
+    return me.role === "USER" || me.homePath === "/danisanlarim";
+  }
 
   function go(path) {
     window.location.assign(path);
@@ -106,6 +113,9 @@
       // M5 (FR-11, FR-12; V-32): uzman listesi ve abonelikler yalnızca danışana.
       nav.append(navLink("/uzmanlar", "Uzmanlar"), navLink("/aboneliklerim", "Aboneliklerim"));
     }
+    if (communityMember(me)) {
+      nav.append(navLink("/topluluk", "Topluluk")); // M7, V-46
+    }
     if (me.role !== "ADMIN") {
       nav.append(navLink("/profil", "Profil"));
     }
@@ -178,6 +188,9 @@
     }
     if (path === "/uzmanlar" || path.indexOf("/uzmanlar/") === 0 || path === "/aboneliklerim") {
       return me.role === "USER";
+    }
+    if (path === "/topluluk") {
+      return communityMember(me); // V-46
     }
     if (path.indexOf("/oda/") === 0) {
       return me.role !== "ADMIN";

@@ -509,3 +509,55 @@ def item_statuses(db: Session) -> list[tuple[int, str, Any]]:
     db.expire_all()
     rows = db.scalars(select(ProgramItem).order_by(ProgramItem.id))
     return [(i.id, i.status.value, i.status_updated_at) for i in rows]
+
+
+# ---------------------------------------------------------------------------
+# M7 Topluluk – FR-17, FR-18, FR-19, BR-10 (Test_Design §1.3, §2.10, §5, §7; V-43..V-48)
+# ---------------------------------------------------------------------------
+def share(
+    client: TestClient,
+    body: str = "Bugün 5 km yürüdüm",
+    *,
+    image: bytes | None = None,
+    card: bool = False,
+    name: str = "ogun.jpg",
+    mime: str = "image/jpeg",
+) -> Response:
+    """POST /posts (multipart: ``body``, ``progressCard``, isteğe bağlı ``image``)."""
+    data = {"body": body, "progressCard": "true" if card else "false"}
+    files = {"image": (name, image, mime)} if image is not None else None
+    return client.post("/posts", data=data, files=files)
+
+
+def add_posts(db: Session, author: User, count: int, prefix: str = "Gönderi") -> list[int]:
+    """``author`` adına ``count`` gönderi, doğrudan veritabanına (sıra: eskiden yeniye)."""
+    from fitdenge.models import Post
+
+    posts = [
+        Post(
+            author_id=author.id,
+            body=f"{prefix} {i + 1}",
+            created_at=T0 - timedelta(minutes=count - i),
+        )
+        for i in range(count)
+    ]
+    db.add_all(posts)
+    db.commit()
+    return [p.id for p in posts]
+
+
+def community_rows(db: Session) -> dict[str, int]:
+    """Gönderi, beğeni, yorum ve takip satır sayıları (kayıt oluşmadığını doğrulamak için)."""
+    from fitdenge.models import Comment, Follow, Like, Post
+
+    db.expire_all()
+    return {
+        model.__tablename__: db.scalar(select(func.count()).select_from(model)) or 0
+        for model in (Post, Like, Comment, Follow)
+    }
+
+
+def feed(client: TestClient, **params: Any) -> Any:
+    response = client.get("/posts", params=params)
+    assert response.status_code == 200, response.text
+    return response.json()

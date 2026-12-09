@@ -3,7 +3,8 @@
 Kullanım (03_Application klasöründe, migration uygulandıktan sonra)::
 
     python -m seed            # besinler, MET tablosu, admin
-    python -m seed --demo     # + uydurma demo uzman, kullanıcı, abonelik (M5) ve oda (M6)
+    python -m seed --demo     # + uydurma demo uzman, kullanıcı, abonelik (M5), oda (M6) ve
+                              #   topluluk (M7)
 
 Tekrar çalıştırıldığında kayıt çoğaltmaz: besin adı, egzersiz türü ve e-posta
 tekil anahtar olarak kullanılır; mevcut kayıt güncellenir.
@@ -41,6 +42,7 @@ from fitdenge.services.subscriptions import CAPACITY, DURATION, create_room
 from seed.foods import FOODS
 from seed.met import MET_VALUES
 from seed.oda_demo import seed_demo_rooms
+from seed.topluluk_demo import seed_demo_community
 
 # Yalnızca ilk oluşturmada yazılan alanlar; tekrar çalıştırmada değiştirilmez.
 _CREATE_ONLY_FIELDS = frozenset({"created_at", "kvkk_consent_at"})
@@ -58,6 +60,10 @@ REQUIRED_TABLES = (
     "daily_summary_cards",
     "programs",
     "program_items",
+    "posts",
+    "likes",
+    "comments",
+    "follows",
 )
 
 
@@ -277,7 +283,8 @@ def seed_demo(
     session: Session, settings: Settings, clock: Clock, admin: User, result: SeedResult
 ) -> None:
     """İsteğe bağlı demo veri: onaylı, bekleyen ve reddedilmiş uzmanlar, kullanıcılar ve
-    abonelikler (M5); özel oda programı, mesajları ve günlük özet kartı (M6)."""
+    abonelikler (M5); özel oda programı, mesajları ve günlük özet kartı (M6); topluluk gönderileri,
+    beğeniler, yorumlar ve takipler (M7)."""
     if settings.demo_password is None:
         raise SeedError("--demo için DEMO_PASSWORD .env dosyasında tanımlanmalı.")
     password = settings.demo_password.get_secret_value()
@@ -300,7 +307,9 @@ def seed_demo(
         if email in _DEMO_EXPERTS:
             _seed_expert(session, user, admin, now, result, store)
     seed_demo_subscriptions(session, password, now, result)
-    for kind, count in seed_demo_rooms(session).items():
+    created = seed_demo_rooms(session)
+    created.update(seed_demo_community(session, settings.upload_dir, now))
+    for kind, count in created.items():
         for _ in range(count):
             result.count(kind, created=True)
 

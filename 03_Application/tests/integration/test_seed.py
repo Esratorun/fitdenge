@@ -289,3 +289,40 @@ def test_as02_seed_komutu_calisir(
     )
     assert seed_run.main([]) == 1
     assert "ADMIN_EMAIL" in capsys.readouterr().out
+
+
+def test_fr17_fr19_demo_topluluk_verisi(
+    db_session: Session, settings: Settings, fixed_clock: FixedClock
+) -> None:
+    """M7 demo (NFR-07, UAT): 24 gönderi (20'den fazla, V-43), biri görselli (geçerli PNG dosyası),
+    biri kartlı (V-47); beğeni, yorum ve takip; yalnızca topluluk üyeleri (V-46). Tekrar
+    çalıştırmada çoğalmaz."""
+    from pathlib import Path
+
+    from fitdenge.models import Comment, Follow, Like, Post
+    from fitdenge.services.community import is_member
+
+    result = run_seed(db_session, settings, fixed_clock, demo=True)
+    assert {k: result.created[k] for k in ("gönderi", "beğeni", "yorum", "takip")} == {
+        "gönderi": 24,
+        "beğeni": 9,
+        "yorum": 5,
+        "takip": 3,
+    }
+    posts = list(db_session.scalars(select(Post).order_by(Post.id.desc())))
+    assert len(posts) == 24
+    newest = posts[0]
+    assert newest.created_at == T0 and all(p.created_at <= T0 for p in posts)
+    stored = Path(settings.upload_dir) / "posts" / str(newest.image_path)
+    assert stored.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+    [card] = [p for p in posts if p.progress_date is not None]
+    assert (card.progress_date, card.progress_water_ml) == (T0.date(), 2000)
+    authors = {db_session.get_one(User, p.author_id) for p in posts}
+    assert all(is_member(db_session, user) for user in authors)
+    comments = list(db_session.scalars(select(Comment)))
+    assert all(c.created_at <= T0 for c in comments)
+    run_seed(db_session, settings, fixed_clock, demo=True)
+    assert [
+        db_session.scalar(select(func.count()).select_from(m))
+        for m in (Post, Like, Comment, Follow)
+    ] == [24, 9, 5, 3]

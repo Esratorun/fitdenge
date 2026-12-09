@@ -22,6 +22,7 @@ from fitdenge import __version__
 from fitdenge.api import (
     admin,
     auth,
+    community,
     energy,
     experts,
     foods,
@@ -121,6 +122,8 @@ def create_app(
     app.include_router(subscriptions.router)
     # M6 Özel oda: FR-13..FR-16, BR-05, BR-08, BR-13, V-35..V-41.
     app.include_router(rooms.router)
+    # M7 Topluluk: FR-17, FR-18, FR-19, BR-10, V-43..V-48.
+    app.include_router(community.router)
 
     # UI-01..UI-04: mobil uyumlu statik arayüz iskeleti.
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

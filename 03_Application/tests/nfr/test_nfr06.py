@@ -5,8 +5,8 @@ M3 (su hedefi, su kaydı, egzersiz, kalori önerisi, enerji dengesi) ve M4 (uzma
 yeniden başvuru, aylık ücret, onay/ret), M5 (uzman listesi, abone olma, iptal, oda) ve M6
 (mesaj, program, madde işareti, danışan kayıtları, günlük özet) uç noktaları için tür hatası,
 eksik alan, fazladan alan ve bozuk JSON; her biri R-400 ({code, message, fieldErrors}), hiçbiri
-500 değil ve kayıt oluşmaz. TC-N-18 kısmi – kalan kısım M7: topluluk uç noktaları kendi
-modülüyle ``M7_CASES`` listesine eklenecektir.
+500 değil ve kayıt oluşmaz. M7 (``M7_CASES``): gönderi, akış sorgusu, yorum, beğeni ve takip
+(gövdesiz uç noktalarda yol parametresi türü).
 """
 
 from datetime import timedelta
@@ -467,3 +467,57 @@ def test_tc_n_18_m6_oda_girdileri(
     assert payload["code"] == "VALIDATION_ERROR"
     assert field in payload["fieldErrors"]
     assert room_rows(db_session) == {"messages": 0, "cards": 0, "programs": 0, "items": 0}
+
+
+# M7 Topluluk (FR-17, FR-18, FR-19, BR-10, V-43): (ad, yöntem, adres, gövde, beklenen alan).
+M7_CASES = [
+    ("gonderi_metin_sayi", "POST", "/posts", {"body": 123}, "body"),
+    ("gonderi_metin_eksik", "POST", "/posts", {"progressCard": True}, "body"),
+    ("gonderi_fazladan_alan", "POST", "/posts", {"body": "Merhaba", "authorId": 2}, "authorId"),
+    (
+        "gonderi_kart_metin",
+        "POST",
+        "/posts",
+        {"body": "Merhaba", "progressCard": "evet"},
+        "progressCard",
+    ),
+    ("gonderi_json_bozuk", "POST", "/posts", b'{"body": "Merhaba",', "body"),
+    ("gonderi_govde_dizi", "POST", "/posts", [], "body"),
+    ("akis_filtre_gecersiz", "GET", "/posts?filter=hepsi", None, "filter"),
+    ("akis_imlec_metin", "GET", "/posts?before=son", None, "before"),
+    ("akis_imlec_sifir", "GET", "/posts?before=0", None, "before"),
+    ("yorum_metin_sayi", "POST", "/posts/{post}/comments", {"body": 5}, "body"),
+    ("yorum_eksik", "POST", "/posts/{post}/comments", {}, "body"),
+    ("yorum_fazladan_alan", "POST", "/posts/{post}/comments", {"body": "Ok", "x": 1}, "x"),
+    ("yorum_json_bozuk", "POST", "/posts/{post}/comments", b'{"body": ', "body"),
+    ("yorum_gonderi_id_metin", "POST", "/posts/abc/comments", {"body": "Ok"}, "post_id"),
+    ("begeni_gonderi_id_metin", "POST", "/posts/abc/like", None, "post_id"),
+    ("begeni_geri_id_metin", "DELETE", "/posts/abc/like", None, "post_id"),
+    ("silme_gonderi_id_metin", "DELETE", "/posts/abc", None, "post_id"),
+    ("takip_kullanici_id_metin", "POST", "/users/abc/follow", None, "user_id"),
+    ("takipten_cik_id_metin", "DELETE", "/users/abc/follow", None, "user_id"),
+]
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "body", "field"),
+    [case[1:] for case in M7_CASES],
+    ids=[case[0] for case in M7_CASES],
+)
+def test_tc_n_18_m7_topluluk_girdileri(
+    client: TestClient, db_session: Session, method: str, path: str, body: Any, field: str
+) -> None:
+    """TC-N-18 (M7): tür hatası, eksik / fazladan alan, bozuk JSON → 400 + alan hatası; hiçbiri
+    500 değil; gönderi, beğeni, yorum ve takip oluşmaz (NFR-06, BR-10)."""
+    from tests.factories import community_rows, register, share
+
+    assert register(client).status_code == 201
+    post_id = share(client).json()["id"]
+    before = community_rows(db_session)
+    response = _send(client, method, path.format(post=post_id), body)
+    assert response.status_code == 400
+    payload = response.json()
+    assert set(payload) == {"code", "message", "fieldErrors"}
+    assert payload["code"] == "VALIDATION_ERROR"
+    assert field in payload["fieldErrors"]
+    assert community_rows(db_session) == before
