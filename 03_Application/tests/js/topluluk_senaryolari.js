@@ -51,10 +51,16 @@ FakeFormData.prototype.append = function (name, value, filename) {
 };
 
 /** Sahte API: yol → [durum, gövde] (dizi verilirse sırayla tüketilir); istekler kaydedilir. */
-function fakeApi(routes, me) {
+function fakeApi(routes, me, anonymous) {
   var calls = [];
+  var unauthorized = { code: "UNAUTHORIZED", message: "Bu işlem için giriş yapmalısınız.", fieldErrors: {} };
   function fetch(url, options) {
     var method = (options && options.method) || "GET";
+    if (anonymous) {
+      // Oturumsuz: /me dahil her korumalı istek 401 (NFR-05).
+      calls.push({ request: method + " " + url, body: null });
+      return Promise.resolve(dom.jsonResponse(401, unauthorized));
+    }
     if (url === "/me") return Promise.resolve(dom.jsonResponse(200, me || ME));
     var body = options && options.body;
     calls.push({
@@ -75,7 +81,7 @@ async function open(routes, options) {
   var nav = document.createElement("nav");
   nav.id = "app-nav";
   document.body.append(nav);
-  var api = fakeApi(routes, options.me);
+  var api = fakeApi(routes, options.me, options.anonymous);
   var answers = options.confirm || [];
   var context = dom.runScripts(document, api.fetch, jsDir, SCRIPTS, {
     pathname: "/topluluk",
@@ -309,6 +315,13 @@ async function roleScenario(me) {
   };
 }
 
+// --- NFR-05, görsel iyileştirme: oturumsuz kullanıcı uyarı yerine giriş ekranına gider --------------
+async function anonymousScenario() {
+  var page = await open({}, { anonymous: true });
+  var error = byId(page, "akis-hata");
+  return { yonlendirme: page.context.assigned || null, uyariGizli: error.hidden, uyari: error.textContent };
+}
+
 (async function main() {
   var out = {
     akis: await feedScenario(),
@@ -322,6 +335,7 @@ async function roleScenario(me) {
     onayliUzman: await roleScenario({ id: 5, role: "DIETITIAN", homePath: "/danisanlarim" }),
     bekleyenUzman: await roleScenario({ id: 6, role: "COACH", homePath: "/basvuru-durumu" }),
     admin: await roleScenario({ id: 7, role: "ADMIN", homePath: "/bekleyen-basvurular" }),
+    oturumsuz: await anonymousScenario(),
   };
   process.stdout.write(JSON.stringify(out));
 })().catch(function (error) {

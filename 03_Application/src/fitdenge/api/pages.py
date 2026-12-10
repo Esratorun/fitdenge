@@ -45,6 +45,10 @@ PAGES = {
     "/aboneliklerim": "aboneliklerim.html",
     "/topluluk": "topluluk.html",
     "/nasil-kullanilir": "nasil-kullanilir.html",
+    # Görsel iyileştirme: role göre kullanım rehberi (statik sayfa; V-18 gibi herkese açık).
+    "/nasil-kullanilir/danisan": "nasil-kullanilir-danisan.html",
+    "/nasil-kullanilir/uzman": "nasil-kullanilir-uzman.html",
+    "/nasil-kullanilir/admin": "nasil-kullanilir-admin.html",
 }
 # Kimlikli adresler (M5): /uzmanlar/{id}, /oda/{id}.
 ID_PAGES = {

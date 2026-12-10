@@ -7,6 +7,9 @@
  *   (name niteliği alan adına eşit olan öğenin) yanında gösterir (UI-04).
  * - confirm: window.confirm yerine sayfa içi onay penceresi (Promise<boolean>); Esc ve
  *   "Vazgeç" false, onay düğmesi true döner; odak pencerede kalır ve kapanınca geri döner.
+ * - Oturum denetimi (NFR-05, ortak tek kontrol): korumalı sayfada (body data-page="korumali" veya
+ *   "profil") herhangi bir istek 401 dönerse kullanıcı /giris'e yönlendirilir; sayfa betiğine hata
+ *   iletilmez (boş sayfa + "giriş yapmalısınız" uyarısı gösterilmez). Oturum ortada sona ererse de geçerli.
  * - Metinler her zaman textContent ile yazılır; HTML işlenmez (NFR-06).
  */
 (function (global) {
@@ -24,6 +27,19 @@
   }
   ApiError.prototype = Object.create(Error.prototype);
   ApiError.prototype.constructor = ApiError;
+
+  var PROTECTED_PAGES = ["korumali", "profil"];
+
+  function onProtectedPage() {
+    var body = global.document && global.document.body;
+    return Boolean(body) && PROTECTED_PAGES.indexOf(body.getAttribute("data-page")) !== -1;
+  }
+
+  // NFR-05: korumalı sayfada 401 → giriş ekranı; çağırana dönülmez (bekleyen söz).
+  function redirectToLogin() {
+    global.location.assign("/giris");
+    return new Promise(function () {});
+  }
 
   async function parseJson(response) {
     var text = await response.text();
@@ -50,6 +66,9 @@
       response = await fetch(path, options);
     } catch (err) {
       throw new ApiError(0, { code: "NETWORK_ERROR", message: NETWORK_MESSAGE });
+    }
+    if (response.status === 401 && onProtectedPage()) {
+      return redirectToLogin();
     }
     var data = await parseJson(response);
     if (!response.ok) {

@@ -49,18 +49,43 @@ def _run(name: str) -> Any:
 
 
 # --------------------------------------------------------------------------- statik sözleşme
-def test_ui02_nasil_kullanilir_sayfasi_herkese_acik_ve_uc_gorev(client: TestClient) -> None:
-    response = client.get("/nasil-kullanilir")
-    assert response.status_code == 200
-    for step in ("1. Besin ekle", "2. Su iç, hedef belirle", "3. Uzmana abone ol"):
-        assert step in response.text
-    assert 'data-page="nasil-kullanilir"' in response.text
+def test_ui02_nasil_kullanilir_role_gore_uc_ayri_sayfa_herkese_acik(client: TestClient) -> None:
+    """Görsel iyileştirme: rehber role göre ayrı sayfadır; genel sayfa üçüne bağlanır (V-18)."""
+    chooser = client.get("/nasil-kullanilir")
+    assert chooser.status_code == 200
+    for role in ("danisan", "uzman", "admin"):
+        assert f'href="/nasil-kullanilir/{role}"' in chooser.text
+        page = client.get(f"/nasil-kullanilir/{role}")
+        assert page.status_code == 200, role
+        assert 'data-page="nasil-kullanilir"' in page.text and f'data-yardim="{role}"' in page.text
+
+
+def test_nfr07_danisan_rehberi_uc_ana_gorev_ve_ek_bilgi(client: TestClient) -> None:
+    """NFR-07 (V-34): danışanın üç ana görevi metinle öğün ekleme, uzmana abone olma, toplulukta
+    gönderi paylaşma; su ve egzersiz yalnızca ek bilgi."""
+    html = client.get("/nasil-kullanilir/danisan").text
+    tasks = ["1. Metinle öğün ekle", "2. Uzmana abone ol", "3. Toplulukta gönderi paylaş"]
+    positions = [html.index(task) for task in tasks]
+    assert positions == sorted(positions)
+    assert "Ek bilgi: su ve egzersiz" in html and html.index("Ek bilgi") > positions[-1]
+
+
+def test_ui02_uzman_ve_admin_rehberi_kendi_ekranlarini_anlatir(client: TestClient) -> None:
+    uzman = client.get("/nasil-kullanilir/uzman").text
+    for text in ("Başvuru durumu", "Danışanlarım", "Program Ata", "Ücreti kaydet"):
+        assert text in uzman, text
+    admin = client.get("/nasil-kullanilir/admin").text
+    for text in ("Bekleyen Başvurular", "Onayla", "Ret gerekçesi", "Reddet"):
+        assert text in admin, text
 
 
 def test_ui02_tanitim_sayfasi_giris_kayit_ve_destek_adresi(client: TestClient) -> None:
     html = client.get("/").text
     assert 'href="/giris"' in html and 'href="/kayit"' in html
     assert "Destek:" in html and "destek@fitdenge.test" in html
+    assert 'class="hero"' in html and html.count('class="card feature-card"') == 4
+    for title in ("Kalori ve fotoğraf", "Su ve egzersiz", "Uzman desteği", "Topluluk"):
+        assert title in html, title
 
 
 def test_ui03_fotograf_dugmesi_her_yerde_fotografla_besin_ekle(client: TestClient) -> None:
@@ -146,7 +171,31 @@ def test_bugun_bildirimi_sabit_metin_ve_baska_anahtarlar_yok_sayilir() -> None:
     assert 'id="bildirim"' in (STATIC / "pages" / "bugun.html").read_text(encoding="utf-8")
 
 
-def test_fr10_gorsel_yonetici_sayilari_bekleyen_ve_oturum_kararlari() -> None:
+def test_fr10_gorsel_yonetici_ozeti_yalnizca_bekleyen_sayisi() -> None:
+    """Admin özeti yalnızca mevcut veriden gelen bekleyen başvuru sayısını gösterir; "bu oturum"
+    onay/ret sayıları yoktur (yeni uç nokta yok)."""
     out = _run("yoneticiSayilari")
-    assert out["ilk"] == ["3", "0", "0"]
-    assert out["sonra"] == ["1", "1", "1"]
+    assert (out["ilk"], out["sonra"]) == ("3", "1")
+    html = (STATIC / "pages" / "bekleyen-basvurular.html").read_text(encoding="utf-8")
+    assert 'id="sayi-bekleyen"' in html
+    assert "sayi-onayli" not in html and "sayi-reddedilen" not in html and "bu oturum" not in html
+
+
+def test_ui02_menu_yardim_baglantisi_role_gore_ve_ikonlu_dugmeler() -> None:
+    out = _run("menuRoller")
+    assert out["USER"]["yardim"] == "/nasil-kullanilir/danisan"
+    assert out["DIETITIAN"]["yardim"] == "/nasil-kullanilir/uzman"
+    assert out["COACH"]["yardim"] == "/nasil-kullanilir/uzman"
+    assert out["ADMIN"]["yardim"] == "/nasil-kullanilir/admin"
+    assert out["oturumsuz"]["yardim"] == "/nasil-kullanilir"
+    for role, menu in out.items():
+        assert all(menu["ikonlar"]), role  # her öğede ikon (data-ikon)
+        if role != "oturumsuz":
+            assert menu["son"] == "cikis", role  # Çıkış en altta, ayrı
+
+
+def test_ui01_menu_ikonlari_satir_ici_svg_harici_kaynak_yok() -> None:
+    css = (STATIC / "css" / "app.css").read_text(encoding="utf-8")
+    assert "data:image/svg+xml" in css and ".nav-item--logout" in css
+    assert "http://" not in css.replace("http://www.w3.org/2000/svg", "")
+    assert "https://" not in css and "@import" not in css

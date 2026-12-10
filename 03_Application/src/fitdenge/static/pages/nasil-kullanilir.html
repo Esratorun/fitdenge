@@ -18,40 +18,29 @@
   </header>
 
   <main class="container app-main" id="app-main">
-    <section class="card">
+    <!-- Görsel iyileştirme: role göre rehber seçimi (V-18: oturum açık da kapalı da okunur). -->
+    <section class="page-head">
       <h1>Nasıl kullanılır?</h1>
-      <p class="hint">Üç ana görevin kısa adımları.</p>
-      <div class="grid grid--3">
-        <div class="card">
-          <h2>1. Besin ekle</h2>
-          <ol>
-            <li>Bugün sayfasında "Besin Ekle" veya "Fotoğrafla Besin Ekle"ye dokunun.</li>
-            <li>Öğünü seçin; besini arayın ya da yemeğin fotoğrafını yükleyin.</li>
-            <li>Miktarı (gram) girin ve "Ekle"ye dokunun.</li>
-          </ol>
-        </div>
-        <div class="card">
-          <h2>2. Su iç, hedef belirle</h2>
-          <ol>
-            <li>Bugün sayfasında "+ Su" ile bir bardak su ekleyin.</li>
-            <li>"Hedef ve bardak"tan günlük hedefinizi girin.</li>
-            <li>İlerlemenizi su çubuğundan izleyin; yanlış kaydı "Geri Al" ile silin.</li>
-          </ol>
-        </div>
-        <div class="card">
-          <h2>3. Uzmana abone ol</h2>
-          <ol>
-            <li>"Uzmanlar" sayfasında bir uzman seçip profiline gidin.</li>
-            <li>"Abone ol"a dokunup (simüle) ödemeyi onaylayın.</li>
-            <li>Özel odada programınızı görün, uzmanınızla mesajlaşın.</li>
-          </ol>
-        </div>
-      </div>
+      <p class="page-head__lead">Rolünüzü seçin; giriş yaptıysanız menüdeki bağlantı doğrudan kendi rehberinizi açar.</p>
+    </section>
+    <section class="grid grid--3">
+      <a class="card feature-card feature-card--link" href="/nasil-kullanilir/danisan">
+        <h2>Danışan</h2>
+        <p>Metinle öğün ekleme, uzmana abone olma, toplulukta gönderi paylaşma.</p>
+      </a>
+      <a class="card feature-card feature-card--link" href="/nasil-kullanilir/uzman">
+        <h2>Diyetisyen ve Spor Koçu</h2>
+        <p>Başvuru durumu, danışanlara program atama, ücret ve topluluk.</p>
+      </a>
+      <a class="card feature-card feature-card--link" href="/nasil-kullanilir/admin">
+        <h2>Admin</h2>
+        <p>Uzman başvurularını inceleme, onaylama ve reddetme.</p>
+      </a>
     </section>
   </main>
 
   <footer class="app-footer">
-    <div class="container">FitDenge</div>
+    <div class="container">FitDenge · Destek: <a href="mailto:destek@fitdenge.test">destek@fitdenge.test</a></div>
   </footer>
 
   <script src="/static/js/api.js"></script>

@@ -20,11 +20,9 @@
   <main class="container app-main" id="app-main">
     <section class="card">
       <h1>Bekleyen Başvurular</h1>
-      <!-- Özet: bekleyen sayısı listeden; onay/ret sayıları bu oturumdaki kararlardandır. -->
-      <dl class="totals totals--three stat-tiles" id="basvuru-sayilari" aria-live="polite">
-        <div class="stat-tile"><dt>Bekleyen</dt><dd id="sayi-bekleyen">0</dd></div>
-        <div class="stat-tile"><dt>Onaylanan (bu oturum)</dt><dd id="sayi-onayli">0</dd></div>
-        <div class="stat-tile"><dt>Reddedilen (bu oturum)</dt><dd id="sayi-reddedilen">0</dd></div>
+      <!-- Özet: yalnızca mevcut veriden gelen bekleyen başvuru sayısı (liste uzunluğu). -->
+      <dl class="totals stat-tiles stat-tiles--single" id="basvuru-sayilari" aria-live="polite">
+        <div class="stat-tile"><dt>Bekleyen başvuru</dt><dd id="sayi-bekleyen">0</dd></div>
       </dl>
       <!-- FR-10, UI-02: yalnızca admin. Belgeler yeni sekmede açılır; Onayla (AC-07.1) veya
            en az 10 karakter gerekçeyle Reddet (AC-07.2, V-29). -->

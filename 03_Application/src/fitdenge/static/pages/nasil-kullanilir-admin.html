@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <!-- UI-01: mobil uyumlu; 360 px ve 1280 px'te yatay kaydırma yok -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nasıl kullanılır (admin) – FitDenge</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body data-page="nasil-kullanilir" data-yardim="admin">
+  <header class="app-header">
+    <div class="container app-header__inner">
+      <a class="brand" href="/">FitDenge</a>
+      <button class="nav-toggle" id="menu-dugmesi" type="button" aria-expanded="false"
+              aria-controls="app-nav" aria-label="Menüyü aç veya kapat">Menü</button>
+      <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
+    </div>
+  </header>
+
+  <main class="container app-main" id="app-main">
+    <!-- Görsel iyileştirme: admin rehberi (FR-10, BR-02). -->
+    <section class="page-head">
+      <h1>Nasıl kullanılır? – Admin</h1>
+      <p class="page-head__lead">Uzman başvurusu onay akışının kısa adımları.</p>
+    </section>
+    <section class="grid grid--3">
+      <div class="card help-card">
+        <h2>1. Bekleyen başvuruları aç</h2>
+        <ol class="steps">
+          <li>Giriş yapınca "Bekleyen Başvurular" sayfası açılır.</li>
+          <li>Üstteki özet, şu anda bekleyen başvuru sayısını gösterir.</li>
+        </ol>
+      </div>
+      <div class="card help-card">
+        <h2>2. Başvuruyu incele</h2>
+        <ol class="steps">
+          <li>Başvuranın uzman bilgilerini ve özgeçmişini okuyun.</li>
+          <li>"Diploma / sertifika" bağlantılarından belgeleri açıp kontrol edin.</li>
+        </ol>
+      </div>
+      <div class="card help-card">
+        <h2>3. Karar ver</h2>
+        <ol class="steps">
+          <li>Uygunsa "Onayla"ya dokunun; uzman listede görünür.</li>
+          <li>Uygun değilse "Ret gerekçesi"ni yazıp "Reddet"e dokunun.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">FitDenge · Destek: <a href="mailto:destek@fitdenge.test">destek@fitdenge.test</a></div>
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/hesap.js"></script>
+</body>
+</html>

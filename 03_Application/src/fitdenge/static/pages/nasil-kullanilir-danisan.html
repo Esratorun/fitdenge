@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <!-- UI-01: mobil uyumlu; 360 px ve 1280 px'te yatay kaydırma yok -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nasıl kullanılır (danışan) – FitDenge</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body data-page="nasil-kullanilir" data-yardim="danisan">
+  <header class="app-header">
+    <div class="container app-header__inner">
+      <a class="brand" href="/">FitDenge</a>
+      <button class="nav-toggle" id="menu-dugmesi" type="button" aria-expanded="false"
+              aria-controls="app-nav" aria-label="Menüyü aç veya kapat">Menü</button>
+      <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
+    </div>
+  </header>
+
+  <main class="container app-main" id="app-main">
+    <!-- Görsel iyileştirme: danışan rehberi. Üç ana görev NFR-07 ile aynı: metinle öğün ekleme, uzmana abone olma, toplulukta gönderi paylaşma (FR-03..FR-05, FR-11, FR-17); su ve egzersiz ek bilgi (FR-06, FR-07). -->
+    <section class="page-head">
+      <h1>Nasıl kullanılır? – Danışan</h1>
+      <p class="page-head__lead">Üç ana görevin kısa adımları.</p>
+    </section>
+    <section class="grid grid--3">
+      <div class="card help-card">
+        <h2>1. Metinle öğün ekle</h2>
+        <ol class="steps">
+          <li>Bugün sayfasında "Besin Ekle"ye dokunun.</li>
+          <li>Öğünü seçin ve "Besin ara" alanına besinin adını yazın (ör. pilav).</li>
+          <li>Sonuçlardan besini seçin, "Miktar (g)" girin ve "Ekle"ye dokunun.</li>
+        </ol>
+      </div>
+      <div class="card help-card">
+        <h2>2. Uzmana abone ol</h2>
+        <ol class="steps">
+          <li>Menüden "Uzmanlar"ı açın ve bir uzmanın profiline gidin.</li>
+          <li>"Abone Ol"a dokunun, "Ödemeyi onayla" ile (simülasyon) aboneliği başlatın.</li>
+          <li>Aboneliğiniz "Aboneliklerim"de görünür; özel odadan uzmanınızla mesajlaşın.</li>
+        </ol>
+      </div>
+      <div class="card help-card">
+        <h2>3. Toplulukta gönderi paylaş</h2>
+        <ol class="steps">
+          <li>Menüden "Topluluk"u açın.</li>
+          <li>"Ne paylaşmak istersin?" alanına yazın; isterseniz görsel veya günlük ilerleme kartı ekleyin.</li>
+          <li>"Paylaş"a dokunun; gönderiniz akışın en üstünde görünür.</li>
+        </ol>
+      </div>
+    </section>
+    <section class="card help-extra">
+      <h2>Ek bilgi: su ve egzersiz</h2>
+      <ul>
+        <li>Bugün sayfasında "+ Su" ile bir bardak su ekleyin; günlük hedefi "Hedef ve bardak"tan belirleyin.</li>
+        <li>Menüden "Egzersiz"i açıp türü ve süreyi girerek egzersizinizi kaydedin.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">FitDenge · Destek: <a href="mailto:destek@fitdenge.test">destek@fitdenge.test</a></div>
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/hesap.js"></script>
+</body>
+</html>

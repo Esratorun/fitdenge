@@ -18,27 +18,42 @@
   </header>
 
   <main class="container app-main" id="app-main">
-    <!-- Giriş öncesi tanıtım (UI-02: oturum açıksa betik role göre hedef sayfaya yönlendirir). -->
+    <!-- Giriş öncesi karşılama (UI-02: oturum açıksa betik role göre hedef sayfaya yönlendirir). -->
     <section class="hero">
+      <p class="hero__eyebrow">Sağlıklı yaşam asistanınız</p>
       <h1>FitDenge</h1>
-      <p class="hero__lead">Kalori, su, egzersiz ve uzman desteği tek yerde.</p>
+      <p class="hero__lead">Kalori, su, egzersiz ve uzman desteği tek yerde. Dengeni bul, hedefine birlikte ulaş.</p>
       <p class="link-row">
-        <a class="button" href="/giris">Giriş yap</a>
-        <a class="button button--secondary" href="/kayit">Kayıt ol</a>
+        <a class="button button--large" href="/giris">Giriş Yap</a>
+        <a class="button button--secondary button--large" href="/kayit">Kayıt Ol</a>
       </p>
     </section>
-    <section class="grid grid--3 features" aria-label="Neler yapabilirsiniz?">
-      <div class="card"><h2>Kalori takibi</h2>
-        <p>Besinleri arayarak veya yemeğin fotoğrafını çekerek öğünlerinizi ekleyin; günlük kalori ve makrolarınızı görün.</p></div>
-      <div class="card"><h2>Su ve egzersiz</h2>
-        <p>Günlük su hedefinizi belirleyin, egzersizlerinizi kaydedin ve enerji dengenizi izleyin.</p></div>
-      <div class="card"><h2>Uzman desteği</h2>
-        <p>Onaylı diyetisyen ve spor koçlarına abone olun, özel odada program ve mesajlaşmayla ilerleyin.</p></div>
+    <section class="grid grid--4 features" aria-label="Neler yapabilirsiniz?">
+      <article class="card feature-card">
+        <svg class="feature-card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3l2-3h8l2 3h3v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
+        <h2>Kalori ve fotoğraf</h2>
+        <p>Besinleri arayarak ya da yemeğin fotoğrafını çekerek öğünlerinizi ekleyin; günlük kalori ve makrolarınızı görün.</p>
+      </article>
+      <article class="card feature-card">
+        <svg class="feature-card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>
+        <h2>Su ve egzersiz</h2>
+        <p>Günlük su hedefinizi belirleyin, egzersizlerinizi kaydedin ve enerji dengenizi izleyin.</p>
+      </article>
+      <article class="card feature-card">
+        <svg class="feature-card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/><path d="m15 4 1.5 1.5L19 3"/></svg>
+        <h2>Uzman desteği</h2>
+        <p>Onaylı diyetisyen ve spor koçlarına abone olun; özel odada program ve mesajlaşmayla ilerleyin.</p>
+      </article>
+      <article class="card feature-card">
+        <svg class="feature-card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+        <h2>Topluluk</h2>
+        <p>İlerlemenizi paylaşın, diğer kullanıcıların gönderilerini beğenin, yorum yapın ve takip edin.</p>
+      </article>
     </section>
-    <p class="hint"><a href="/nasil-kullanilir">Nasıl kullanılır?</a></p>
+    <p class="features__help"><a href="/nasil-kullanilir">Nasıl kullanılır?</a></p>
   </main>
 
-  <footer class="app-footer">
+  <footer class="app-footer app-footer--landing">
     <div class="container">FitDenge · Destek: <a href="mailto:destek@fitdenge.test">destek@fitdenge.test</a></div>
   </footer>
 

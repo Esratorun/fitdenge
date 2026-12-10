@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <!-- UI-01: mobil uyumlu; 360 px ve 1280 px'te yatay kaydırma yok -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nasıl kullanılır (uzman) – FitDenge</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body data-page="nasil-kullanilir" data-yardim="uzman">
+  <header class="app-header">
+    <div class="container app-header__inner">
+      <a class="brand" href="/">FitDenge</a>
+      <button class="nav-toggle" id="menu-dugmesi" type="button" aria-expanded="false"
+              aria-controls="app-nav" aria-label="Menüyü aç veya kapat">Menü</button>
+      <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
+    </div>
+  </header>
+
+  <main class="container app-main" id="app-main">
+    <!-- Görsel iyileştirme: uzman rehberi (FR-09, FR-10, V-25, FR-13..FR-16, FR-17). -->
+    <section class="page-head">
+      <h1>Nasıl kullanılır? – Diyetisyen ve Spor Koçu</h1>
+      <p class="page-head__lead">Uzman ekranlarının kısa adımları.</p>
+    </section>
+    <section class="grid grid--3">
+      <div class="card help-card">
+        <h2>1. Başvurunu takip et</h2>
+        <ol class="steps">
+          <li>Kayıttan sonra "Başvuru durumu" sayfasında başvurunuzun durumunu görün.</li>
+          <li>Onaylanınca menünüzde "Danışanlarım" açılır.</li>
+          <li>Reddedilirse gerekçeyi okuyup "Yeniden başvuru" ile bilgileri güncelleyip "Başvuruyu gönder"e dokunun.</li>
+        </ol>
+      </div>
+      <div class="card help-card">
+        <h2>2. Danışanlarına program ata</h2>
+        <ol class="steps">
+          <li>"Danışanlarım"dan bir danışanın özel odasını açın.</li>
+          <li>"Program" sekmesinde "Program Ata"ya dokunun; tarihleri seçip "Günleri oluştur"a dokunun.</li>
+          <li>Günlere maddeleri yazıp "Kaydet"e dokunun; "Mesajlar" sekmesinden yazışın.</li>
+        </ol>
+      </div>
+      <div class="card help-card">
+        <h2>3. Ücretini ve topluluğu yönet</h2>
+        <ol class="steps">
+          <li>"Profil" sayfasında aylık ücretinizi girip "Ücreti kaydet"e dokunun.</li>
+          <li>"Topluluk"ta gönderi paylaşın, yorum yapın ve diğer kullanıcıları takip edin.</li>
+          <li>Danışanınızın gönderdiği günlük özet kartlarını odada görün ve yanıtlayın.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">FitDenge · Destek: <a href="mailto:destek@fitdenge.test">destek@fitdenge.test</a></div>
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/hesap.js"></script>
+</body>
+</html>

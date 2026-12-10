@@ -13,6 +13,8 @@
  *   görünür; admin ve onay bekleyen / reddedilen uzman sayfayı açarsa hedef sayfasına gider.
  * - Görsel iyileştirme: oturum açıkken menü masaüstünde sol kenar çubuğu, dar ekranda hamburger
  *   paneli olur; kayıtta "Şifre (tekrar)" yalnızca istemci tarafında denetlenir.
+ * - Menü öğeleri ikonlu düğme görünümündedir (ikon CSS'te satır içi SVG; data-ikon); "Çıkış" altta
+ *   ayrıdır. "Nasıl kullanılır" bağlantısı role göre ayrı sayfayı açar (danışan / uzman / admin).
  * Metinler her zaman textContent ile yazılır; HTML işlenmez (NFR-06).
  */
 (function (FitDenge) {
@@ -25,6 +27,23 @@
     "/bekleyen-basvurular": "Bekleyen Başvurular",
   };
   var EXPERT_ROLES = ["DIETITIAN", "COACH"];
+  // Menü ikonları (data-ikon → CSS'teki satır içi SVG).
+  var ICONS = {
+    "/bugun": "ev",
+    "/danisanlarim": "kisiler",
+    "/basvuru-durumu": "belge",
+    "/bekleyen-basvurular": "gelen",
+    "/egzersiz": "egzersiz",
+    "/uzmanlar": "uzman",
+    "/aboneliklerim": "kart",
+    "/topluluk": "sohbet",
+    "/profil": "kisi",
+    "/giris": "giris",
+    "/kayit": "kayit",
+  };
+  // Role göre "Nasıl kullanılır" sayfası; oturum yoksa genel sayfa.
+  var HELP_PATHS = { USER: "/nasil-kullanilir/danisan", DIETITIAN: "/nasil-kullanilir/uzman",
+    COACH: "/nasil-kullanilir/uzman", ADMIN: "/nasil-kullanilir/admin" };
   var ROLE_LABELS = { USER: "Kullanıcı", DIETITIAN: "Diyetisyen", COACH: "Spor Koçu", ADMIN: "Admin" };
 
   // V-46: topluluk danışan ve APPROVED uzman içindir (onaylı uzmanın hedef sayfası Danışanlarım).
@@ -108,9 +127,15 @@
     }
   }
 
+  function helpPath(me) {
+    return (me && HELP_PATHS[me.role]) || "/nasil-kullanilir";
+  }
+
   function navLink(href, text) {
     var link = document.createElement("a");
     link.href = href;
+    link.className = "nav-item";
+    link.setAttribute("data-ikon", ICONS[href] || (href.indexOf("/nasil-kullanilir") === 0 ? "yardim" : "ev"));
     link.textContent = text;
     if (window.location.pathname === href) {
       link.setAttribute("aria-current", "page");
@@ -150,14 +175,15 @@
     nav.replaceChildren();
     if (!me) {
       nav.append(navLink("/giris", "Giriş yap"), navLink("/kayit", "Kayıt ol"),
-        navLink("/nasil-kullanilir", "Nasıl kullanılır"));
+        navLink(helpPath(null), "Nasıl kullanılır"));
       return;
     }
     document.body.classList.add("has-sidebar"); // Masaüstünde sol menü, dar ekranda hamburger.
     bindMenuToggle(nav);
     var logout = document.createElement("button");
     logout.type = "button";
-    logout.className = "link-button";
+    logout.className = "link-button nav-item nav-item--logout";
+    logout.setAttribute("data-ikon", "cikis");
     logout.textContent = "Çıkış";
     logout.addEventListener("click", async function () {
       try {
@@ -178,7 +204,7 @@
     if (me.role !== "ADMIN") {
       nav.append(navLink("/profil", "Profil"));
     }
-    nav.append(navLink("/nasil-kullanilir", "Nasıl kullanılır"), logout);
+    nav.append(navLink(helpPath(me), "Nasıl kullanılır"), logout);
   }
 
   function fillProfile(me) {

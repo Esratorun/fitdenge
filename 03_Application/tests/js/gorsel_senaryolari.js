@@ -200,7 +200,7 @@ async function waterGoal() {
   return { gidilen: context.assigned || null, istekler: calls };
 }
 
-// --- Yönetici özeti: bekleyen sayısı listeden, karar sayıları bu oturumdan --------------------
+// --- Yönetici özeti: yalnızca bekleyen başvuru sayısı (listeden) ------------------------------
 async function adminCounts() {
   var document = new dom.Document();
   document.body.setAttribute("data-uzman", "bekleyen-basvurular");
@@ -215,8 +215,7 @@ async function adminCounts() {
   document.body.append(el(document, "main", { id: "app-main" }, [
     el(document, "p", { id: "liste-hata", hidden: "" }), el(document, "p", { id: "karar-sonuc" }),
     el(document, "p", { id: "bos-liste", hidden: "" }),
-    el(document, "dd", { id: "sayi-bekleyen" }), el(document, "dd", { id: "sayi-onayli" }),
-    el(document, "dd", { id: "sayi-reddedilen" }), el(document, "ul", { id: "basvuru-listesi" }), template,
+    el(document, "dd", { id: "sayi-bekleyen" }), el(document, "ul", { id: "basvuru-listesi" }), template,
   ]));
   function application(id) {
     return { id: id, applicant: { fullName: "A" + id, role: "COACH", email: "a@x" }, submittedAt: "2026-12-08",
@@ -230,9 +229,7 @@ async function adminCounts() {
   dom.runScripts(document, api, jsDir, ["api.js", "hesap.js", "uzman.js"], { pathname: "/bekleyen-basvurular" });
   await dom.wait(20);
   function counts() {
-    return ["sayi-bekleyen", "sayi-onayli", "sayi-reddedilen"].map(function (id) {
-      return document.getElementById(id).textContent;
-    });
+    return document.getElementById("sayi-bekleyen").textContent;
   }
   var out = { ilk: counts() };
   var cards = document.getElementById("basvuru-listesi").children;
@@ -245,6 +242,33 @@ async function adminCounts() {
   return out;
 }
 
+// --- Menü: role göre "Nasıl kullanılır" bağlantısı, ikonlar, Çıkış en altta -------------------
+async function menuFor(me, page, pathname) {
+  var document = new dom.Document();
+  document.body.setAttribute("data-page", page);
+  document.body.append(el(document, "nav", { id: "app-nav" }), el(document, "main", { id: "app-main" }));
+  dom.runScripts(document, fetchWith({}, me, []), jsDir, ["api.js", "hesap.js"], { pathname: pathname });
+  await dom.wait(20);
+  var items = document.getElementById("app-nav").children;
+  var help = items.filter(function (n) { return n.textContent === "Nasıl kullanılır"; })[0];
+  return {
+    yardim: help ? help.href : null,
+    ikonlar: items.map(function (n) { return n.getAttribute("data-ikon"); }),
+    son: items.length ? items[items.length - 1].getAttribute("data-ikon") : null,
+  };
+}
+
+async function menuRoles() {
+  var out = {};
+  var roles = { USER: "/bugun", DIETITIAN: "/danisanlarim", COACH: "/basvuru-durumu",
+    ADMIN: "/bekleyen-basvurular" };
+  for (var role in roles) {
+    out[role] = await menuFor({ role: role, homePath: roles[role] }, "nasil-kullanilir", "/nasil-kullanilir");
+  }
+  out.oturumsuz = await menuFor(null, "nasil-kullanilir", "/nasil-kullanilir");
+  return out;
+}
+
 (async function main() {
   var out = {
     onayPenceresi: await dialog(),
@@ -253,6 +277,7 @@ async function adminCounts() {
     abonelikFiltre: await subscriptions(),
     suHedefi: await waterGoal(),
     yoneticiSayilari: await adminCounts(),
+    menuRoller: await menuRoles(),
   };
   process.stdout.write(JSON.stringify(out));
 })().catch(function (error) {
