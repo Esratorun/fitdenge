@@ -11,25 +11,35 @@
   <header class="app-header">
     <div class="container app-header__inner">
       <a class="brand" href="/">FitDenge</a>
-      <nav class="app-nav" aria-label="Ana menü" id="app-nav">
-      </nav>
+      <button class="nav-toggle" id="menu-dugmesi" type="button" aria-expanded="false"
+              aria-controls="app-nav" aria-label="Menüyü aç veya kapat">Menü</button>
+      <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
     </div>
   </header>
 
   <main class="container app-main" id="app-main">
-    <section class="card">
+    <!-- Giriş öncesi tanıtım (UI-02: oturum açıksa betik role göre hedef sayfaya yönlendirir). -->
+    <section class="hero">
       <h1>FitDenge</h1>
-      <p>Kalori, su, egzersiz ve uzman desteği tek yerde.</p>
-      <!-- Oturum açıksa betik, role göre hedef sayfaya yönlendirir (UI-02). -->
+      <p class="hero__lead">Kalori, su, egzersiz ve uzman desteği tek yerde.</p>
       <p class="link-row">
         <a class="button" href="/giris">Giriş yap</a>
         <a class="button button--secondary" href="/kayit">Kayıt ol</a>
       </p>
     </section>
+    <section class="grid grid--3 features" aria-label="Neler yapabilirsiniz?">
+      <div class="card"><h2>Kalori takibi</h2>
+        <p>Besinleri arayarak veya yemeğin fotoğrafını çekerek öğünlerinizi ekleyin; günlük kalori ve makrolarınızı görün.</p></div>
+      <div class="card"><h2>Su ve egzersiz</h2>
+        <p>Günlük su hedefinizi belirleyin, egzersizlerinizi kaydedin ve enerji dengenizi izleyin.</p></div>
+      <div class="card"><h2>Uzman desteği</h2>
+        <p>Onaylı diyetisyen ve spor koçlarına abone olun, özel odada program ve mesajlaşmayla ilerleyin.</p></div>
+    </section>
+    <p class="hint"><a href="/nasil-kullanilir">Nasıl kullanılır?</a></p>
   </main>
 
   <footer class="app-footer">
-    <div class="container">FitDenge</div>
+    <div class="container">FitDenge · Destek: <a href="mailto:destek@fitdenge.test">destek@fitdenge.test</a></div>
   </footer>
 
   <script src="/static/js/api.js"></script>

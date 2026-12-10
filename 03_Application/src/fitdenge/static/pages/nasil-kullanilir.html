@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <!-- UI-01: mobil uyumlu; 360 px ve 1280 px'te yatay kaydırma yok -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nasıl kullanılır – FitDenge</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body data-page="nasil-kullanilir">
+  <header class="app-header">
+    <div class="container app-header__inner">
+      <a class="brand" href="/">FitDenge</a>
+      <button class="nav-toggle" id="menu-dugmesi" type="button" aria-expanded="false"
+              aria-controls="app-nav" aria-label="Menüyü aç veya kapat">Menü</button>
+      <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
+    </div>
+  </header>
+
+  <main class="container app-main" id="app-main">
+    <section class="card">
+      <h1>Nasıl kullanılır?</h1>
+      <p class="hint">Üç ana görevin kısa adımları.</p>
+      <div class="grid grid--3">
+        <div class="card">
+          <h2>1. Besin ekle</h2>
+          <ol>
+            <li>Bugün sayfasında "Besin Ekle" veya "Fotoğrafla Besin Ekle"ye dokunun.</li>
+            <li>Öğünü seçin; besini arayın ya da yemeğin fotoğrafını yükleyin.</li>
+            <li>Miktarı (gram) girin ve "Ekle"ye dokunun.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h2>2. Su iç, hedef belirle</h2>
+          <ol>
+            <li>Bugün sayfasında "+ Su" ile bir bardak su ekleyin.</li>
+            <li>"Hedef ve bardak"tan günlük hedefinizi girin.</li>
+            <li>İlerlemenizi su çubuğundan izleyin; yanlış kaydı "Geri Al" ile silin.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h2>3. Uzmana abone ol</h2>
+          <ol>
+            <li>"Uzmanlar" sayfasında bir uzman seçip profiline gidin.</li>
+            <li>"Abone ol"a dokunup (simüle) ödemeyi onaylayın.</li>
+            <li>Özel odada programınızı görün, uzmanınızla mesajlaşın.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">FitDenge</div>
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/hesap.js"></script>
+</body>
+</html>

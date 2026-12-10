@@ -5,6 +5,8 @@
  *   {code, message, fieldErrors} biçiminde ApiError olarak fırlatır.
  * - showFieldErrors: fieldErrors'taki Türkçe mesajları ilgili alanın
  *   (name niteliği alan adına eşit olan öğenin) yanında gösterir (UI-04).
+ * - confirm: window.confirm yerine sayfa içi onay penceresi (Promise<boolean>); Esc ve
+ *   "Vazgeç" false, onay düğmesi true döner; odak pencerede kalır ve kapanınca geri döner.
  * - Metinler her zaman textContent ile yazılır; HTML işlenmez (NFR-06).
  */
 (function (global) {
@@ -158,7 +160,86 @@
     }
   }
 
+  function modalNode(tag, className, text) {
+    var node = document.createElement(tag);
+    node.className = className;
+    if (text !== undefined) {
+      node.textContent = text;
+    }
+    return node;
+  }
+
+  function trapFocus(event, first, last) {
+    var active = document.activeElement;
+    if (event.shiftKey && active === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  // Sayfa içi onay penceresi (görsel iyileştirme; window.confirm yerine). Soru metni çağıranındır
+  // ve textContent ile yazılır (NFR-06). Esc ve arka plana dokunma = Vazgeç.
+  function confirmDialog(message, confirmLabel) {
+    return new Promise(function (resolve) {
+      var previous = document.activeElement;
+      var overlay = modalNode("div", "modal");
+      var box = modalNode("div", "modal__box");
+      box.setAttribute("role", "dialog");
+      box.setAttribute("aria-modal", "true");
+      box.setAttribute("aria-labelledby", "onay-metni");
+      var text = modalNode("p", "modal__text", message);
+      text.id = "onay-metni";
+      var actions = modalNode("div", "form-actions modal__actions");
+      var no = modalNode("button", "button button--secondary", "Vazgeç");
+      var yes = modalNode("button", "button button--danger", confirmLabel || "Evet");
+      no.type = "button";
+      yes.type = "button";
+      no.setAttribute("data-onay", "hayir");
+      yes.setAttribute("data-onay", "evet");
+      function close(result) {
+        document.removeEventListener("keydown", onKey);
+        overlay.remove();
+        if (previous && previous.focus) {
+          previous.focus();
+        }
+        resolve(result);
+      }
+      function onKey(event) {
+        if (event.key === "Escape") {
+          close(false);
+        } else if (event.key === "Tab") {
+          trapFocus(event, no, yes);
+        }
+      }
+      no.addEventListener("click", function () { close(false); });
+      yes.addEventListener("click", function () { close(true); });
+      overlay.addEventListener("click", function (event) {
+        if (event.target === overlay) {
+          close(false);
+        }
+      });
+      document.addEventListener("keydown", onKey);
+      actions.append(no, yes);
+      box.append(text, actions);
+      overlay.append(box);
+      document.body.append(overlay);
+      no.focus(); // Güvenli varsayılan: yanlışlıkla Enter ile silinmez.
+    });
+  }
+
+  // Avatar için ad ve soyadın baş harfleri (yalnızca görünüm).
+  function initials(name) {
+    return String(name).trim().split(/\s+/).slice(0, 2).map(function (word) {
+      return word.charAt(0).toLocaleUpperCase("tr-TR");
+    }).join("");
+  }
+
   global.FitDenge = {
+    confirm: confirmDialog,
+    initials: initials,
     ApiError: ApiError,
     apiRequest: apiRequest,
     clearFieldErrors: clearFieldErrors,
