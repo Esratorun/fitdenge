@@ -487,6 +487,24 @@ async function race(me, viewerRole, reply) {
   };
 }
 
+// --- Görsel iyileştirme: "Mesajlar" / "Program" sekmeleri ve sohbet balonları -------------------
+async function tabsAndBubbles() {
+  var page = await open({
+    "GET /rooms/3": [200, room("ACTIVE", "CLIENT")],
+    "GET /rooms/3/program": [200, PROGRAM],
+    "GET /rooms/3/messages?after=0": [200, MESSAGES],
+  }, CLIENT_ME);
+  function off(id) { return byId(page, id).classList.contains("is-tab-off"); }
+  var once = { mesajlar: off("sekme-mesajlar"), program: off("sekme-program") };
+  byId(page, "sekme-dugme-program").dispatch("click");
+  var sonra = { mesajlar: off("sekme-mesajlar"), program: off("sekme-program") };
+  var balonlar = {};
+  page.document.querySelectorAll("[data-mesaj]").forEach(function (n) {
+    balonlar[n.getAttribute("data-mesaj")] = n.classList.contains("message--own") ? "sag" : "sol";
+  });
+  return { once: once, sonra: sonra, balonlar: balonlar };
+}
+
 (async function main() {
   var out = {
     bitmisProgram: await endedProgram(),
@@ -498,6 +516,7 @@ async function race(me, viewerRole, reply) {
     uzmanIptal: await readOnlyRoom("CANCELLED", EXPERT_ME, "EXPERT"),
     yasak: await forbidden(),
     bosOda: await emptyRoom(),
+    sekmeler: await tabsAndBubbles(),
   };
   process.stdout.write(JSON.stringify(out));
 })().catch(function (error) {

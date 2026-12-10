@@ -402,3 +402,12 @@ def test_nfr05_baska_kullanicinin_odasi_yalniz_hata() -> None:
     assert _visible(out) == {"oda-hata"}
     assert out["hata"] == "Bu işlem için yetkiniz yok."
     assert (out["istekler"], out["yoklama"]) == (["GET /rooms/3"], 0)
+
+
+def test_gorsel_oda_sekmeleri_ve_sohbet_balonlari() -> None:
+    """Görsel iyileştirme (UI-01): "Mesajlar" açılır, "Program" sekmesi onu gizleyip programı açar;
+    danışanın kendi mesajı sağda (message--own), uzmanınki solda."""
+    out = _run("sekmeler")
+    assert out["once"] == {"mesajlar": False, "program": True}
+    assert out["sonra"] == {"mesajlar": True, "program": False}
+    assert out["balonlar"] == {"10": "sag", "11": "sol", "12": "sol"}

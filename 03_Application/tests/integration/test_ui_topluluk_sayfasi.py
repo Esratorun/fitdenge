@@ -204,7 +204,7 @@ def test_v46_menu_ve_yonlendirme() -> None:
     assert "Topluluk" in _run("akis")["menu"]
     assert _run("onayliUzman") == {
         "yonlendirme": None,
-        "menu": ["Danışanlarım", "Topluluk", "Profil"],
+        "menu": ["Danışanlarım", "Topluluk", "Profil", "Nasıl kullanılır"],
     }
     assert _run("bekleyenUzman")["yonlendirme"] == "/basvuru-durumu"
     assert _run("admin")["yonlendirme"] == "/bekleyen-basvurular"
