@@ -205,6 +205,8 @@
         try {
           await FitDenge.apiRequest("POST", "/admin/applications/" + id + "/" + action, body);
           card.remove();
+          decided[action] += 1;
+          updateCounts();
           byId("karar-sonuc").textContent = action === "reject" ? REJECTED_MESSAGE : APPROVED_MESSAGE;
           byId("bos-liste").hidden = byId("basvuru-listesi").children.length > 0;
         } catch (error) {
@@ -218,12 +220,23 @@
     });
   }
 
+  // Görünüm: üstteki sayılar. Bekleyen = listedeki başvuru sayısı; onay/ret sayıları bu oturumda
+  // verilen kararlardır (mevcut uç noktalar yalnızca bekleyenleri döndürür; yeni veri alanı yok).
+  var decided = { approve: 0, reject: 0 };
+
+  function updateCounts() {
+    byId("sayi-bekleyen").textContent = String(byId("basvuru-listesi").children.length);
+    byId("sayi-onayli").textContent = String(decided.approve);
+    byId("sayi-reddedilen").textContent = String(decided.reject);
+  }
+
   async function initPending() {
     var list = byId("basvuru-listesi");
     try {
       var data = await FitDenge.apiRequest("GET", "/admin/applications");
       list.replaceChildren.apply(list, data.applications.map(applicationCard));
       byId("bos-liste").hidden = data.applications.length > 0;
+      updateCounts();
     } catch (error) {
       showError(byId("liste-hata"), error);
     }

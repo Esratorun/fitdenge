@@ -312,7 +312,11 @@
   }
 
   function messageRow(message) {
-    var li = make("li", "message" + (message.sender.role === "USER" ? " message--client" : " message--expert"));
+    var fromClient = message.sender.role === "USER";
+    // Görünüm: kendi mesajı sağda, karşı tarafınki solda (balon düzeni; işlev değişmez).
+    var own = fromClient === isClient();
+    var li = make("li", "message" + (fromClient ? " message--client" : " message--expert") +
+      (own ? " message--own" : " message--other"));
     li.setAttribute("data-mesaj", String(message.id));
     li.append(make("p", "message__meta", senderLine(message)));
     li.append(make("p", "message__body", message.body)); // NFR-06: textContent
@@ -549,6 +553,41 @@
   }
 
   // ------------------------------------------------------------------ Başlangıç
+  // Görünüm: "Mesajlar" / "Program" / "Danışan kayıtları" sekmeleri; yalnızca bir bölüm görünür.
+  var TABS = [
+    ["mesajlar", "sekme-mesajlar", "sekme-dugme-mesajlar"],
+    ["program", "sekme-program", "sekme-dugme-program"],
+    ["kayitlar", "sekme-kayitlar", "kayitlar-baglantisi"],
+  ];
+
+  function showTab(name) {
+    TABS.forEach(function (tab) {
+      var link = byId(tab[2]);
+      var active = tab[0] === name;
+      if (link) {
+        link.setAttribute("aria-current", active ? "true" : "false");
+      }
+      if (active) {
+        byId(tab[1]).classList.remove("is-tab-off");
+      } else {
+        byId(tab[1]).classList.add("is-tab-off");
+      }
+    });
+  }
+
+  function bindTabs() {
+    TABS.forEach(function (tab) {
+      var link = byId(tab[2]);
+      link.addEventListener("click", function (event) {
+        if (event && event.preventDefault) {
+          event.preventDefault();
+        }
+        showTab(tab[0]);
+      });
+    });
+    showTab("mesajlar");
+  }
+
   async function initRoom() {
     var parts = window.location.pathname.split("/");
     try {
@@ -566,6 +605,7 @@
     byId("ozet-formu").hidden = readOnly() || !client; // AC-09.3: danışan gönderir
     byId("sekme-kayitlar").hidden = client; // AC-09.2: yalnızca uzman
     byId("kayitlar-baglantisi").hidden = client;
+    bindTabs();
     bindProgramForm();
     bindMessageForms();
     var loads = [loadProgram(), loadMessages()];

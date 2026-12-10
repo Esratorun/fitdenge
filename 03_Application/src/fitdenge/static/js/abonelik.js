@@ -9,6 +9,9 @@
  *   "Kontenjan dolu" görünür (AC-08.2). Başarıda odaya gidilir (UC-04 adım 7).
  * - Aboneliklerim (/aboneliklerim): durum, başlangıç/bitiş, ödenen ücret, iade; ACTIVE abonelikte
  *   onay sorusuyla "İptal et" (BR-06).
+ * - Görünüm (görsel iyileştirme, istemci tarafı): uzman kartında avatar ve kontenjan çubuğu, ücrete
+ *   göre sıralama, "Kontenjanı dolu olanları gizle"; Aboneliklerim'de durum rozeti ve "Tümü / Aktif".
+ *   İptal onayı sayfa içi pencerededir (FitDenge.confirm).
  * Kurallar ve mesajlar sunucudadır; tarayıcı yalnızca gösterir. Metinler textContent ile (NFR-06).
  */
 (function (FitDenge) {
@@ -58,8 +61,17 @@
       : expert.activeClients + "/" + expert.capacity + " aktif danışan";
   }
 
+  // Kontenjan çubuğu doluluk yüzdesi (yalnızca görünüm; kural sunucudadır, BR-04).
+  function capacityPercent(expert) {
+    if (!expert.capacity) {
+      return 0;
+    }
+    return Math.min(100, Math.round((expert.activeClients * 100) / expert.capacity));
+  }
+
   function expertValues(expert) {
     return {
+      avatar: FitDenge.initials(expert.fullName),
       fullName: expert.fullName,
       role: ROLE_LABELS[expert.role] || expert.role,
       specialtyDescription: expert.specialtyDescription,
@@ -90,17 +102,50 @@
     var link = card.querySelector("[data-kart=link]");
     link.textContent = "Profili gör";
     link.href = "/uzmanlar/" + expert.id;
+    var bar = card.querySelector("[data-kart=bar]");
+    if (bar) {
+      bar.setAttribute("style", "width: " + capacityPercent(expert) + "%");
+    }
+    if (expert.isFull) {
+      card.classList.add("expert-card--full");
+    }
     return card;
   }
 
-  async function loadExperts() {
+  // Görünüm: ücrete göre sıralama ve kontenjanı dolu uzmanları gizleme yalnızca istemcidedir.
+  var experts = [];
+
+  function visibleExperts() {
+    var list = experts.slice();
+    if (byId("dolu-gizle").checked) {
+      list = list.filter(function (expert) {
+        return !expert.isFull;
+      });
+    }
+    var order = byId("siralama").value;
+    if (order) {
+      var sign = order === "azalan" ? -1 : 1;
+      list.sort(function (a, b) {
+        return sign * (Number(a.monthlyFee) - Number(b.monthlyFee));
+      });
+    }
+    return list;
+  }
+
+  function renderExperts() {
     var list = byId("uzman-listesi");
+    var shown = visibleExperts();
+    list.replaceChildren.apply(list, shown.map(expertCard));
+    byId("bos-liste").hidden = shown.length > 0;
+  }
+
+  async function loadExperts() {
     var type = byId("type").value;
     byId("liste-hata").hidden = true;
     try {
       var data = await FitDenge.apiRequest("GET", "/experts" + (type ? "?type=" + type : ""));
-      list.replaceChildren.apply(list, data.experts.map(expertCard));
-      byId("bos-liste").hidden = data.experts.length > 0;
+      experts = data.experts;
+      renderExperts();
     } catch (error) {
       showError(byId("liste-hata"), error);
     }
@@ -108,6 +153,8 @@
 
   function initExperts() {
     byId("type").addEventListener("change", loadExperts);
+    byId("siralama").addEventListener("change", renderExperts);
+    byId("dolu-gizle").addEventListener("change", renderExperts);
     return loadExperts();
   }
 
@@ -181,6 +228,7 @@
   function subscriptionCard(s) {
     var card = byId("abonelik-sablonu").content.firstElementChild.cloneNode(true);
     fill(card, "data-abonelik-alan", subscriptionValues(s));
+    card.querySelector("[data-abonelik-alan=status]").className = "badge badge--" + String(s.status).toLowerCase();
     var room = card.querySelector("[data-abonelik-alan=room]");
     room.textContent = "Odaya git";
     room.hidden = s.roomId === null;
@@ -195,7 +243,7 @@
   }
 
   async function cancelSubscription(s, button) {
-    if (!window.confirm(CANCEL_QUESTION)) {
+    if (!(await FitDenge.confirm(CANCEL_QUESTION, "Aboneliği iptal et"))) {
       return; // Onay verilmezse istek gönderilmez.
     }
     button.disabled = true;
@@ -210,21 +258,51 @@
     }
   }
 
-  async function loadSubscriptions() {
+  // Görünüm: "Tümü" / "Aktif" filtresi yalnızca istemcidedir.
+  var subscriptions = [];
+  var subscriptionFilter = "all";
+
+  function renderSubscriptions() {
     var list = byId("abonelik-listesi");
+    var shown = subscriptions.filter(function (s) {
+      return subscriptionFilter === "all" || s.status === "ACTIVE";
+    });
+    list.replaceChildren.apply(list, shown.map(subscriptionCard));
+    byId("bos-abonelik").hidden = subscriptions.length > 0;
+    byId("bos-aktif").hidden = subscriptions.length === 0 || shown.length > 0;
+  }
+
+  function setSubscriptionFilter(filter) {
+    subscriptionFilter = filter;
+    byId("abonelik-filtre-tumu").setAttribute("aria-pressed", filter === "all" ? "true" : "false");
+    byId("abonelik-filtre-aktif").setAttribute("aria-pressed", filter === "active" ? "true" : "false");
+    renderSubscriptions();
+  }
+
+  async function loadSubscriptions() {
     try {
       var data = await FitDenge.apiRequest("GET", "/me/subscriptions");
-      list.replaceChildren.apply(list, data.subscriptions.map(subscriptionCard));
-      byId("bos-abonelik").hidden = data.subscriptions.length > 0;
+      subscriptions = data.subscriptions;
+      renderSubscriptions();
     } catch (error) {
       showError(byId("abonelik-hata"), error);
     }
   }
 
+  function initSubscriptions() {
+    byId("abonelik-filtre-tumu").addEventListener("click", function () {
+      setSubscriptionFilter("all");
+    });
+    byId("abonelik-filtre-aktif").addEventListener("click", function () {
+      setSubscriptionFilter("active");
+    });
+    return loadSubscriptions();
+  }
+
   var PAGES = {
     uzmanlar: initExperts,
     "uzman-profili": initExpertProfile,
-    aboneliklerim: loadSubscriptions,
+    aboneliklerim: initSubscriptions,
   };
   var init = PAGES[document.body.getAttribute("data-abonelik")];
   if (init) {

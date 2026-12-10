@@ -126,7 +126,20 @@
     }));
   }
 
+  // Bugün'e dönüşte kısa başarı bildirimi (yalnızca bilinen anahtarlar, sabit metin).
+  var NOTICES = { "su-hedefi": "Su hedefi kaydedildi." };
+
+  function showNotice() {
+    var key = new URLSearchParams(window.location.search).get("bildirim");
+    var node = byId("bildirim");
+    if (node && Object.prototype.hasOwnProperty.call(NOTICES, key)) {
+      node.textContent = NOTICES[key];
+      node.hidden = false;
+    }
+  }
+
   function initToday() {
+    showNotice();
     var state = { date: null };
     var errorNode = byId("takip-hata");
     var waterForm = byId("su-formu");
@@ -210,6 +223,8 @@
           glassSizeMl: form.elements.glassSizeMl.value.trim(),
         });
         status.textContent = SAVED;
+        // Görünüm: başarı mesajıyla Bugün'e dönülür (mesaj sabit metindir, kullanıcı girdisi değil).
+        window.location.assign("/bugun?bildirim=su-hedefi");
       } catch (error) {
         if (!goLogin(error)) {
           FitDenge.showApiError(form, error); // Kaydedilmez; mesaj alanın yanında (UI-04).

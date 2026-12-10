@@ -4,20 +4,22 @@
   <meta charset="utf-8">
   <!-- UI-01: mobil uyumlu; 360 px ve 1280 px'te yatay kaydırma yok -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fotoğrafı Tara – FitDenge</title>
+  <title>Fotoğrafla Besin Ekle – FitDenge</title>
   <link rel="stylesheet" href="/static/css/app.css">
 </head>
 <body data-page="korumali" data-kalori="fotograf-tara">
   <header class="app-header">
     <div class="container app-header__inner">
       <a class="brand" href="/">FitDenge</a>
+      <button class="nav-toggle" id="menu-dugmesi" type="button" aria-expanded="false"
+              aria-controls="app-nav" aria-label="Menüyü aç veya kapat">Menü</button>
       <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
     </div>
   </header>
 
   <main class="container app-main" id="app-main">
     <section class="card card--narrow">
-      <h1>Fotoğrafı Tara</h1>
+      <h1>Fotoğrafla Besin Ekle</h1>
       <!-- FR-04 / UC-01 1a: kamera veya galeriden JPG/PNG (en fazla 10 MB). -->
       <form id="tara-formu" novalidate>
         <div class="form-field">
@@ -36,6 +38,21 @@
 
       <!-- BR-11: kullanıcı adayı seçip miktarı onaylamadan kayıt oluşmaz (AC-03.2). -->
       <form id="onay-formu" novalidate hidden>
+        <div class="grid grid--2 meal-pick">
+          <div class="form-field">
+            <label for="mealType">Öğüne ekle</label>
+            <select id="mealType" name="mealType">
+              <option value="BREAKFAST">Kahvaltı</option>
+              <option value="LUNCH">Öğle</option>
+              <option value="DINNER">Akşam</option>
+              <option value="SNACK">Ara öğün</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="entryDate">Tarih</label>
+            <input id="entryDate" name="entryDate" type="date">
+          </div>
+        </div>
         <fieldset class="candidates">
           <legend>Aday besinler (güven skoru)</legend>
           <div id="adaylar"></div>
@@ -52,21 +69,6 @@
           <div><dt>Karbonhidrat</dt><dd data-onizleme="carbG"></dd></div>
           <div><dt>Yağ</dt><dd data-onizleme="fatG"></dd></div>
         </dl>
-        <div class="grid grid--2">
-          <div class="form-field">
-            <label for="mealType">Öğün</label>
-            <select id="mealType" name="mealType">
-              <option value="BREAKFAST">Kahvaltı</option>
-              <option value="LUNCH">Öğle</option>
-              <option value="DINNER">Akşam</option>
-              <option value="SNACK">Ara öğün</option>
-            </select>
-          </div>
-          <div class="form-field">
-            <label for="entryDate">Tarih</label>
-            <input id="entryDate" name="entryDate" type="date">
-          </div>
-        </div>
         <button class="button button--block" type="submit">Onayla ve ekle</button>
       </form>
       <p class="form-footer"><a href="/bugun" id="geri-bugun">Vazgeç ve Bugün'e dön</a></p>

@@ -11,6 +11,8 @@
   <header class="app-header">
     <div class="container app-header__inner">
       <a class="brand" href="/">FitDenge</a>
+      <button class="nav-toggle" id="menu-dugmesi" type="button" aria-expanded="false"
+              aria-controls="app-nav" aria-label="Menüyü aç veya kapat">Menü</button>
       <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
     </div>
   </header>
@@ -19,8 +21,9 @@
     <section class="card">
       <h1>Uzmanlar</h1>
       <!-- FR-11, BR-02: yalnızca onaylı uzmanlar; V-15: filtre uzman türüdür (Diyetisyen / Spor Koçu).
-           V-33: kontenjan "12/20 aktif danışan", 20'de "Kontenjan dolu" (BR-04). -->
-      <form id="filtre-formu" novalidate>
+           V-33: kontenjan "12/20 aktif danışan", 20'de "Kontenjan dolu" (BR-04).
+           Görünüm: sıralama ve "dolu olanları gizle" yalnızca istemci tarafındadır (yeni uç nokta yok). -->
+      <form id="filtre-formu" class="toolbar" novalidate>
         <div class="form-field">
           <label for="type">Uzman türü</label>
           <select id="type" name="type">
@@ -29,23 +32,41 @@
             <option value="COACH">Spor Koçu</option>
           </select>
         </div>
+        <div class="form-field">
+          <label for="siralama">Sıralama</label>
+          <select id="siralama">
+            <option value="">Varsayılan</option>
+            <option value="artan">Ücret: önce düşük</option>
+            <option value="azalan">Ücret: önce yüksek</option>
+          </select>
+        </div>
+        <div class="form-field check-row toolbar__check">
+          <input type="checkbox" id="dolu-gizle">
+          <label for="dolu-gizle">Kontenjanı dolu olanları gizle</label>
+        </div>
       </form>
       <p class="form-error" id="liste-hata" role="alert" hidden></p>
       <p id="bos-liste" hidden>Bu alanda onaylı uzman yok</p>
-      <ul class="expert-list" id="uzman-listesi"></ul>
+      <ul class="expert-list expert-grid" id="uzman-listesi"></ul>
       <template id="uzman-sablonu">
-        <li class="expert-card">
-          <div class="page-title">
-            <h2 data-kart="fullName"></h2>
+        <li class="expert-card expert-card--rich">
+          <div class="expert-card__head">
+            <span class="avatar" data-kart="avatar" aria-hidden="true"></span>
+            <div class="expert-card__id">
+              <h2 data-kart="fullName"></h2>
+            </div>
             <span class="badge">Onaylı Uzman</span>
           </div>
-          <dl class="profile-list">
+          <dl class="profile-list meta-list">
             <dt>Uzman türü</dt><dd data-kart="role"></dd>
             <dt>Uzmanlık alanı</dt><dd data-kart="specialtyDescription"></dd>
-            <dt>Özgeçmiş</dt><dd data-kart="bio"></dd>
-            <dt>Aylık ücret</dt><dd data-kart="monthlyFee"></dd>
-            <dt>Kontenjan</dt><dd data-kart="capacity"></dd>
           </dl>
+          <p class="expert-card__bio" data-kart="bio"></p>
+          <p class="expert-card__fee"><strong data-kart="monthlyFee"></strong> <span class="hint">/ ay</span></p>
+          <div class="quota">
+            <div class="progress" aria-hidden="true"><div class="progress__bar" data-kart="bar"></div></div>
+            <p class="hint" data-kart="capacity"></p>
+          </div>
           <a class="button button--secondary" data-kart="link" href="#">Profili gör</a>
         </li>
       </template>

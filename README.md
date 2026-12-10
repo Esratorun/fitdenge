@@ -199,7 +199,7 @@ yönlendirilir (yetki denetimi yine API'dedir). Korumalı uç noktalar için
 |---|---|---|
 | Bugün paneli (öğünler, günlük toplam, tarih seçici) | `/bugun` | `GET /meal-items?date=` |
 | Besin Ekle (metinle arama, önizleme) | `/besin-ekle` | `GET /foods?q=`, `GET /foods/{id}/nutrition?quantityG=`, `POST /meal-items` |
-| Fotoğrafı Tara (aday seçimi ve onay) | `/fotograf-tara` | `POST /food-recognition`, `POST /meal-items` |
+| Fotoğrafla Besin Ekle (aday seçimi ve onay) | `/fotograf-tara` | `POST /food-recognition`, `POST /meal-items` |
 | Öğün kaydı düzenleme / silme | `/bugun` | `PUT /meal-items/{id}`, `DELETE /meal-items/{id}` |
 
 Kalori ve makrolar sunucuda `Decimal` + ROUND_HALF_UP ile hesaplanır (BR-12). Kayıt
@@ -213,6 +213,28 @@ NFR-03 ön denemesi (TC-N-04; gerçek Gemini, 10 fotoğraf, bir kez çalıştır
 ```bash
 python scripts/nfr03_on_deneme.py --kosu 2   # çıktı: 05_Dynamic_Testing/NFR03_On_Deneme/
 ```
+
+### Görsel iyileştirme (v1.0 öncesi; işlev, API ve iş kuralları değişmedi)
+
+Tek ortak stil dosyası (`static/css/app.css`) tüm sayfalarda kullanılır. Oturum açıkken menü
+masaüstünde (≥ 900 px) sol kenar çubuğu, dar ekranda hamburger panelidir; bağlantılar rol bazlıdır.
+Silme ve abonelik iptali onayları `window.confirm` yerine sayfa içi onay penceresindedir (Esc ve
+odak desteği). Sıralama, "Kontenjanı dolu olanları gizle", "Tümü / Aktif" filtresi ve yönetici
+özet sayıları yalnızca istemci tarafındadır; yeni uç nokta veya veri alanı yoktur.
+
+| Ekran | Adres | Görünüm |
+|---|---|---|
+| Tanıtım (giriş öncesi) | `/` | Kısa tanıtım, Giriş / Kayıt, "Destek: destek@fitdenge.test" |
+| Nasıl kullanılır | `/nasil-kullanilir` | Üç ana görevin kısa adımları (herkese açık) |
+| Bugün | `/bugun` | Alınan / yakılan / net kalori ve su büyük rakamlarla, su ilerleme çubuğu |
+| Besin Ekle, Fotoğrafla Besin Ekle | `/besin-ekle`, `/fotograf-tara` | Öğün seçimi üstte; "Öğüne ekle" aday listesinin üstünde |
+| Su hedefi | `/su-hedefi` | Kaydedince başarı mesajıyla `/bugun` |
+| Uzmanlar | `/uzmanlar` | Avatar, rozet, kontenjan çubuğu; ücrete göre sıralama |
+| Özel oda | `/oda/{id}` | "Mesajlar" / "Program" sekmeleri, sohbet balonları, belirgin günlük özet |
+| Aboneliklerim | `/aboneliklerim` | Durum rozetli kartlar, "Tümü / Aktif" filtresi |
+| Topluluk | `/topluluk` | X benzeri akış: sekmeler, kompakt paylaşım kutusu, avatarlı kartlar |
+| Bekleyen Başvurular | `/bekleyen-basvurular` | Üstte bekleyen / onaylanan / reddedilen sayıları |
+| Kayıt | `/kayit` | "Şifre (tekrar)" istemci tarafında denetlenir |
 
 ### M3 Su, egzersiz ve enerji dengesi (FR-06, FR-07, FR-08, BR-08, BR-12)
 

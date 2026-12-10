@@ -11,6 +11,8 @@
   <header class="app-header">
     <div class="container app-header__inner">
       <a class="brand" href="/">FitDenge</a>
+      <button class="nav-toggle" id="menu-dugmesi" type="button" aria-expanded="false"
+              aria-controls="app-nav" aria-label="Menüyü aç veya kapat">Menü</button>
       <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
     </div>
   </header>
@@ -34,6 +36,11 @@
           <input id="password" name="password" type="password" autocomplete="new-password"
                  aria-describedby="password-ipucu" required>
           <small id="password-ipucu" class="hint">8-64 karakter; en az bir harf ve bir rakam.</small>
+        </div>
+        <div class="form-field">
+          <label for="passwordConfirm">Şifre (tekrar)</label>
+          <!-- name yok: sunucuya gönderilmez; eşleşme yalnızca istemci tarafında denetlenir. -->
+          <input id="passwordConfirm" type="password" autocomplete="new-password" required>
         </div>
         <div class="form-field">
           <label for="birthDate">Doğum tarihi</label>
