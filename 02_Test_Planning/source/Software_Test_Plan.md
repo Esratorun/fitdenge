@@ -39,10 +39,11 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | v1.19 | 07.12.2026 | PR #13 incelemesi: V-38 ek açıklamaları (BUG-004: geçmiş günler ve aradaki boş günler korunur, istek bugün ve sonrasını tanımlar; BUG-005: eşleşen madde kimliği korunur, silinen kimlik yeniden verilmez, migration 0005), V-35 ek açıklaması (BUG-006: gönderimden sonra `after=<son görülen id>`), V-42 (karta yanıt yalnızca uzman, danışan 403) eklendi (§15) | Esra Torun |
 | v1.20 | 08.12.2026 | M7: V-43 (imleçle sayfalama), V-44 (takip kodları), V-45 (idempotent beğeni), V-46 (topluluk erişimi), V-47 (ilerleme kartı paylaşım anında), V-48 (gönderi silme ve görsel dosyası) eklendi (§15); M7 ile kısmi TC kalmadı | Esra Torun |
 | v1.21 | 09.12.2026 | PR #18 incelemesi: §15 V-44 satırına Test_Design §8'deki 404 kuralı (topluluk üyesi olmayan veya olmayan takip hedefi 404 "Kullanıcı bulunamadı") eklendi; kural değişmedi | Esra Torun |
+| v1.22 | 12.12.2026 | FR-20 admin kullanıcı yönetimi (SRS eki `01_Requirements/SRS_Ek_FR-20.md`): §2, §3.1, §4 (Unit 116, Integration 66, NFR 27), §11.2; V-49 (admin hesap ekleme kayıtla aynı, KVKK beyanı, belgesiz APPROVED uzman) ve V-50 (şifre görüntülenmez; silme = pasife alma, pasif girişte genel 401) eklendi (§15); §3.3 Gelecek sürüm önerileri | Esra Torun |
 
 ## 2. Amaçlar
 
-1. SRS v1.0'daki 19 fonksiyonel (FR-01..FR-19), 10 fonksiyonel olmayan (NFR-01..NFR-10)
+1. SRS v1.0'daki 19 fonksiyonel (FR-01..FR-19) ve SRS ekindeki FR-20, 10 fonksiyonel olmayan (NFR-01..NFR-10)
    gereksinimin ve 13 iş kuralının (BR-01..BR-13) karşılandığını **doğrulamak**
    (verification): her gereksinim en az bir testle izlenir, gereksinim kapsamı %100.
 2. Ürünün kullanıcı ihtiyacını karşıladığını bağımsız UAT grubuyla **geçerlemek**
@@ -67,6 +68,7 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | M5 Abonelik | Uzman listesi, abone olma, iptal, süre sonu | FR-11, FR-12, BR-03, BR-04, BR-05, BR-06, NFR-08 |
 | M6 Özel oda | Mesaj, program, danışan kayıtları, günlük özet, işaretleme | FR-13..FR-16, BR-05, BR-13 |
 | M7 Topluluk | Gönderi, takip, beğeni, yorum, akış | FR-17, FR-18, FR-19, BR-10 |
+| Admin kullanıcı yönetimi (SRS eki) | Hesap listeleme, arama, ekleme, düzenleme, şifre atama, silme (pasife alma) | FR-20, NFR-04, NFR-05, V-49, V-50 |
 
 Ayrıca: kullanıcı arayüzü gereksinimleri UI-01..UI-04, REST hata biçimi (SRS 5.2), AI
 arabirimi (SRS 5.3), tüm NFR'ler.
@@ -93,14 +95,24 @@ Ek test kısıtları:
 - Test ortamı tarayıcısı Google Chrome'dur (Android ve masaüstü, SRS 1.2); diğer
   tarayıcılar test edilmez.
 
+### 3.3 Gelecek sürüm önerileri
+
+FR-20 (admin kullanıcı yönetimi) kapsamında bilinçli olarak yapılmayanlar; bu sürümde test
+edilmez:
+
+- Kullanıcı profil fotoğrafı
+- Toplu işlem (birden çok hesabı birlikte pasife alma, rol veya durum değiştirme)
+- E-posta ile şifre sıfırlama (bu sürümde yalnızca admin yeni şifre atar, V-50)
+- Silinen (pasife alınan) hesapların geri alınması
+
 ## 4. Test seviyeleri ve hedefler
 
 | Seviye | Amaç | Hedef (en az) | Planlanan (Test_Design v1.4) | Ortam |
 |---|---|---|---|---|
-| Unit | BR ve doğrulama fonksiyonları, durum makineleri | ≥ 15 otomatik test | 113 (TC-U) | pytest, sabit clock |
-| Integration | API + veritabanı + mock AI; transaction, yetki, eşzamanlılık | ≥ 6 | 58 (TC-I) | pytest + TestClient/httpx, geçici SQLite |
+| Unit | BR ve doğrulama fonksiyonları, durum makineleri | ≥ 15 otomatik test | 116 (TC-U) | pytest, sabit clock |
+| Integration | API + veritabanı + mock AI; transaction, yetki, eşzamanlılık | ≥ 6 | 66 (TC-I) | pytest + TestClient/httpx, geçici SQLite |
 | System | Uçtan uca use case akışları ve UI gereksinimleri | ≥ 8 fonksiyonel | 19 (TC-S) | Çalışan uygulama, Chrome 360/1280 px |
-| Fonksiyonel olmayan | NFR-01..NFR-10 ölçümleri | Her NFR ≥ 1 | 25 (TC-N) | Locust, veritabanı incelemesi, pytest-cov, Radon |
+| Fonksiyonel olmayan | NFR-01..NFR-10 ölçümleri | Her NFR ≥ 1 | 27 (TC-N) | Locust, veritabanı incelemesi, pytest-cov, Radon |
 | UAT | Bağımsız grup tarafından kabul | ≥ 5 bağımsız senaryo | 8 (TC-A) | v1.0, seed verisi |
 | Regression | v1.1 değişikliklerinden sonra mevcut testlerin yeniden yürütülmesi | ≥ 5 yeniden yürütülen test | Tam otomatik suite + §13.3 temel seti | GitHub Actions + yerel |
 
@@ -330,7 +342,7 @@ En yüksek skorlu 6 risk (tümü Yüksek seviye):
 
 ### 11.2 Çıkış kriterleri
 
-1. Tüm gereksinimler (FR-01..FR-19, NFR-01..NFR-10) en az bir testle yürütülmüştür
+1. Tüm gereksinimler (FR-01..FR-20, NFR-01..NFR-10) en az bir testle yürütülmüştür
    (gereksinim kapsamı %100).
 2. Açık **Critical** hata yoktur.
 3. Yürütülen testlerin **≥ %95'i Pass**'tir.
@@ -546,6 +558,8 @@ V-xx olarak belirtilir.
 | V-46 | UC-06, BR-02, V-04 | Topluluğu danışanlar ve APPROVED uzmanlar kullanır; admin ve PENDING/REJECTED uzman tüm topluluk uç noktalarında 403, menüde Topluluk sekmesi yok. | UC-06 aktörü "danışanlar ve uzmanlar dahil"; admin yetkisi yalnızca başvurular (08.12.2026 kullanıcı kararı, M7). |
 | V-47 | FR-17, AC-11.1 | Günlük ilerleme kartı paylaşım anındaki bugünün (İstanbul) alınan kalori, yakılan kalori ve su değerlerini saklar, sonradan değişmez; kayıt yoksa 0 değerli kart paylaşılabilir. | FR-17 "o günün özeti"; V-40 ile aynı mantık (08.12.2026 kullanıcı kararı, M7). |
 | V-48 | FR-17, UC-06 3a | Gönderi silinince gönderi, beğeniler ve yorumlar tek transaction'da kalıcı silinir (CASCADE, `begin_write`); görsel dosyası commit'ten sonra diskten silinir, silinemezse log + yine 204; silinen gönderinin görsel adresi 404. | UC-06 3a; KVKK – silinen kişisel veri saklanmaz (08.12.2026 kullanıcı kararı, M7). |
+| V-49 | FR-20, FR-01, FR-09, BR-01 | Admin hesap eklerken kayıtla aynı alanlar ve kurallar: ad, e-posta, rol, başlangıç şifresi, doğum tarihi (18+), boy, kilo ve zorunlu "Kişinin KVKK açık rızası alındı" beyanı (kvkkConsent ile aynı kural ve mesaj). Admin, KVKK açık rızasının kişiden alındığını beyan eder; rıza zamanı admin'in beyan anı olarak Clock ile kaydedilir. Uzman için uzmanlık açıklaması, özgeçmiş (50-1000) ve aylık ücret (100-10000) zorunlu, belge istenmez; başvuru kaydı belgesiz APPROVED olur, karar veren = admin. Rol düzenlenemez; admin hesapları bu ekrandan yönetilmez. | FR-20 (SRS eki); 12.12.2026 kullanıcı kararı. |
+| V-50 | FR-20, NFR-04, NFR-05 | Şifreler güvenlik nedeniyle görüntülenemez, yalnızca yenisi atanabilir; şifre yanıtta, ekranda ve log'da yer almaz, yeni şifrede hedefin oturumları kapanır. Silme = pasife alma (`users.is_active`, migration 0006): oturumlar silinir, uzman listeden çıkar, geçmiş kayıtlar korunur; aktif aboneliği olan hesap ve admin'in kendisi silinemez (409). Pasif hesabın girişi AC-01.4 ile aynı 401 "E-posta veya şifre hatalı" (aynı bcrypt doğrulama yolu; hesabın varlığı ele verilmez). | FR-20 (SRS eki); veri bütünlüğü (abonelik, mesaj, gönderi kayıtları); 12.12.2026 kullanıcı kararı. |
 
 İşveren ileride farklı bir yanıt verirse ilgili varsayım **Change Request** ile
 güncellenir; etkilenen testler retest edilir ve regresyon yürütülür.

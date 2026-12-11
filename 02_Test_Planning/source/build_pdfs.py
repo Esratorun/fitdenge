@@ -1,4 +1,4 @@
-"""Markdown belgelerinden PDF üretir: STP ve Test Design.
+"""Markdown belgelerinden PDF üretir: STP, Test Design ve SRS eki (FR-20).
 
 Yöntem: markdown → HTML (tablolar, kod blokları, A4 CSS, sayfa numarası) → yüklü
 Google Chrome veya Microsoft Edge ile headless --print-to-pdf. Mermaid diyagramları
@@ -26,6 +26,9 @@ OUT_DIR = HERE.parent
 DOCS = [
     ("Software_Test_Plan.md", "Software_Test_Plan.pdf", "FitDenge – Yazılım Test Planı"),
     ("Test_Design.md", "Test_Design.pdf", "FitDenge – Test Tasarımı"),
+    # FR-20: SRS v1.0 eki; kaynak ve PDF 01_Requirements/ altında (SRS.pdf değişmez).
+    ("../../01_Requirements/SRS_Ek_FR-20.md", "../01_Requirements/SRS_Ek_FR-20.pdf",
+     "FitDenge – SRS v1.0 Eki: FR-20"),
 ]
 # Chrome önce: bu makinede Edge headless modda PDF yazmadan çıkıyor (03.12.2026 denemesi).
 BROWSERS = [

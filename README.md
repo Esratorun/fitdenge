@@ -351,6 +351,22 @@ Gönderi ve yorum metni HTML olarak yorumlanmaz, düz metin gösterilir (NFR-06)
 kullanıcıların gönderileri de "Tümü" akışında görünür; "Takip Ettiklerim" yalnızca takip edilenleri
 listeler.
 
+### Admin kullanıcı yönetimi (FR-20, SRS eki; V-49, V-50)
+
+Tümü `/yonetim` sayfasındadır ve yalnızca Admin'e açıktır (diğer roller 403, oturumsuz 401;
+menüde yalnızca Admin "Kullanıcı yönetimi"ni görür).
+
+| Bölüm | API |
+|---|---|
+| Liste: ad, e-posta, rol, durum (Aktif / Pasif; uzmanda başvuru durumu), kayıt tarihi; ad/e-posta araması, rol ve durum filtresi, 20'şer sayfa (`before=<son id>`); admin hesapları listede yok | `GET /admin/users?q=&role=USER\|DIETITIAN\|COACH&status=ACTIVE\|PASSIVE&before=` |
+| Ekle: kayıtla aynı alan ve kurallar, başlangıç şifresi ve zorunlu "Kişinin KVKK açık rızası alındı" beyanı; uzmanda uzmanlık, özgeçmiş, ücret (belge yok, başvuru doğrudan APPROVED, karar veren admin) (V-49) | `POST /admin/users` |
+| Ayrıntı / düzenle: rol dışındaki alanlar | `GET`, `PUT /admin/users/{id}` |
+| Yeni şifre ata: şifre hiçbir yerde gösterilmez ve log'a yazılmaz; hedefin oturumları kapanır (V-50) | `PUT /admin/users/{id}/password` (204) |
+| Sil = pasife al (onay penceresiyle): oturumlar silinir, uzman listeden çıkar, geçmiş kayıtlar korunur; aktif aboneliği olan hesap 409 "Aktif aboneliği olan hesap silinemez", admin kendini silemez (V-50) | `DELETE /admin/users/{id}` |
+
+Pasif hesabın giriş denemesi yanlış şifreyle aynı 401 "E-posta veya şifre hatalı" yanıtını alır
+(AC-01.4). Şema: `users.is_active` (migration 0006).
+
 ## Testler ve kapsam
 
 ```bash
@@ -423,6 +439,7 @@ yüklenir. Çalışmalar: <https://github.com/Esratorun/fitdenge/actions/workflo
 |---|---|
 | Project Vision Document | [01_Requirements/Project_Vision.pdf](01_Requirements/Project_Vision.pdf) |
 | SRS – Yazılım Gereksinimleri Belirtimi | [01_Requirements/SRS.pdf](01_Requirements/SRS.pdf) |
+| SRS eki: FR-20 admin kullanıcı yönetimi | [01_Requirements/SRS_Ek_FR-20.pdf](01_Requirements/SRS_Ek_FR-20.pdf) (kaynak: [SRS_Ek_FR-20.md](01_Requirements/SRS_Ek_FR-20.md)) |
 | User Stories ve Acceptance Criteria | [01_Requirements/User_Stories.pdf](01_Requirements/User_Stories.pdf) |
 | Use Case Specifications | [01_Requirements/Use_Case_Specs.pdf](01_Requirements/Use_Case_Specs.pdf) |
 | Requirements Review Raporu | [01_Requirements/Requirements_Review.pdf](01_Requirements/Requirements_Review.pdf) |
