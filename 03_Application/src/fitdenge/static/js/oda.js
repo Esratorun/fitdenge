@@ -8,6 +8,8 @@
  *   veya günceller (V-36..V-38; bugünden önceki günler değiştirilemez).
  * - Mesajlar (FR-13): zaman sırasıyla; oda açıkken 10 sn'de bir yalnızca yeni mesajlar alınır,
  *   sekme gizliyken yoklama durur (V-35). Günlük özet kartları (FR-15, AC-09.3) ve uzmanın yanıtları.
+ *   BUG-008: yoklama listeyi yeniden kurmaz; mesaj ve kart öğeleri kimliğe göre saklanır, yalnızca
+ *   eksik olanlar yerine eklenir. Karta yanıt kutusu (taslak, odak, hata) ve açık formlar korunur.
  * - Danışan kayıtları (FR-15, AC-09.2): yalnızca uzmana; seçilen günün kayıtları salt okunur.
  * Kurallar ve mesajlar sunucudadır; metinler textContent ile yazılır, HTML işlenmez (NFR-06).
  */
@@ -22,6 +24,8 @@
   var DAY_NAMES = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
 
   var state = { room: null, messages: [], cards: [], lastId: 0, program: null, timer: null };
+  // BUG-008: çizilmiş mesaj ve kart öğeleri (kimliğe göre); yoklamada yeniden oluşturulmaz.
+  var drawn = { messages: {}, cards: {} };
 
   function byId(id) {
     return document.getElementById(id);
@@ -367,26 +371,48 @@
     if (card.note) {
       li.append(make("p", "message__body", card.note));
     }
-    var replies = make("ol", "summary-card__replies");
-    state.messages.filter(function (m) { return m.replyToCardId === card.id; }).forEach(function (m) {
-      replies.append(messageRow(m));
-    });
-    li.append(replies);
+    li.append(make("ol", "summary-card__replies")); // yanıtlar renderMessages'ta yerleştirilir
     if (!isClient() && !readOnly()) {
       li.append(replyForm(card)); // AC-09.3: uzman karta yanıt yazar
     }
     return li;
   }
 
+  function messageNode(message) {
+    return drawn.messages[message.id] || (drawn.messages[message.id] = messageRow(message));
+  }
+
+  function cardNode(card) {
+    return drawn.cards[card.id] || (drawn.cards[card.id] = cardRow(card));
+  }
+
+  // BUG-008: öğeler istenen sıraya getirilir; zaten yerinde olan öğeye dokunulmaz (taşınan öğe
+  // tarayıcıda odağını kaybeder). Fazla öğe kalmaz.
+  function placeInOrder(parent, nodes) {
+    nodes.forEach(function (node, index) {
+      if (parent.children[index] !== node) {
+        parent.insertBefore(node, parent.children[index] || null);
+      }
+    });
+    while (parent.children.length > nodes.length) {
+      parent.children[nodes.length].remove();
+    }
+  }
+
+  function placeReplies(card) {
+    var replies = state.messages.filter(function (m) { return m.replyToCardId === card.id; });
+    placeInOrder(cardNode(card).querySelector(".summary-card__replies"), replies.map(messageNode));
+  }
+
   function renderMessages() {
     var entries = state.messages.filter(function (m) { return m.replyToCardId === null; })
-      .map(function (m) { return { at: m.createdAt, kind: 1, id: m.id, node: messageRow(m) }; })
-      .concat(state.cards.map(function (c) { return { at: c.createdAt, kind: 0, id: c.id, node: cardRow(c) }; }));
+      .map(function (m) { return { at: m.createdAt, kind: 1, id: m.id, node: messageNode(m) }; })
+      .concat(state.cards.map(function (c) { return { at: c.createdAt, kind: 0, id: c.id, node: cardNode(c) }; }));
     entries.sort(function (a, b) {
       return a.at < b.at ? -1 : a.at > b.at ? 1 : a.kind - b.kind || a.id - b.id;
     });
-    var list = byId("mesaj-listesi");
-    list.replaceChildren.apply(list, entries.map(function (e) { return e.node; }));
+    state.cards.forEach(placeReplies);
+    placeInOrder(byId("mesaj-listesi"), entries.map(function (e) { return e.node; }));
     byId("bos-mesaj").hidden = entries.length > 0;
   }
 

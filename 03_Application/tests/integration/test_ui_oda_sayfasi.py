@@ -411,3 +411,37 @@ def test_gorsel_oda_sekmeleri_ve_sohbet_balonlari() -> None:
     assert out["once"] == {"mesajlar": False, "program": True}
     assert out["sonra"] == {"mesajlar": True, "program": False}
     assert out["balonlar"] == {"10": "sag", "11": "sol", "12": "sol"}
+
+
+@pytest.mark.parametrize("scenario", ["bug008Diyetisyen", "bug008Koc"])
+def test_bug008_yoklama_karta_yanit_taslagini_ve_odagi_korur(scenario: str) -> None:
+    """BUG-008, FR-15, AC-09.3, V-35: uzman (diyetisyen / koç) karta yanıt yazarken 10 sn
+    yoklaması gelir. Yanıt kutusu aynı öğe kalır; yarım taslak ve odak korunur; mesaj kutusu, özet
+    notu ve açık program formu silinmez. Yoklamanın getirdiği yeni mesaj, karta yanıt ve yeni kart
+    yine görünür (yeni kartın kendi yanıt formu vardır)."""
+    out = _run(scenario)
+    assert out["yanitKutusuAyni"] is True
+    assert out["yanitTaslagi"] == "Yarım yanıt"
+    assert out["odakTaslakta"] is True
+    assert out["mesajKutusu"] == "Yarım mesaj"
+    assert out["programFormuAcik"] is True
+    assert out["programTaslagi"] == "Taslak madde"
+    assert out["cizelge"] == ["m10", "k5", "m12", "m13", "k6"]
+    assert out["kart5Yanitlari"] == ["11", "14"]
+    assert out["kart6YanitFormu"] == 1
+    assert out["yoklamalar"] == [
+        "GET /rooms/3/messages?after=0",
+        "GET /rooms/3/messages?after=12",
+        "GET /rooms/3/messages?after=13",
+    ]
+
+
+def test_bug008_danisan_yoklamada_mesaj_ve_ozet_taslagi_korunur() -> None:
+    """BUG-008, FR-13, FR-15, V-35: danışanın yarım mesajı ve günlük özet notu yoklamada silinmez;
+    yeni mesaj, uzmanın karta yanıtı ve yeni kart görünür (danışanda yanıt formu yoktur)."""
+    out = _run("bug008Danisan")
+    assert out["mesajKutusu"] == "Yarım mesaj"
+    assert out["ozetNotu"] == "Yarım not"
+    assert out["cizelge"] == ["m10", "k5", "m12", "m13", "k6"]
+    assert out["kart5Yanitlari"] == ["11", "14"]
+    assert out["kart6YanitFormu"] == 0
