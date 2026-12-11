@@ -289,7 +289,7 @@
 
   // --- Besin Ekle (FR-03) ----------------------------------------------------------------
   function selectFood(form, food) {
-    form.hidden = false;
+    byId("miktar-alani").hidden = false; // Form görünür kalır; yalnızca miktar bölümü açılır.
     form.elements.foodId.value = food.id;
     byId("secilen-besin").textContent = food.name + " – 100 g: " + food.kcalPer100g + " kcal";
     form.elements.quantityG.focus();

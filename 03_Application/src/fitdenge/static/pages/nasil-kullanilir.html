@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <!-- UI-01: mobil uyumlu; 360 px ve 1280 px'te yatay kaydırma yok -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nasıl kullanılır – FitDenge</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body data-page="nasil-kullanilir">
+  <header class="app-header">
+    <div class="container app-header__inner">
+      <a class="brand" href="/">FitDenge</a>
+      <button class="nav-toggle" id="menu-dugmesi" type="button" aria-expanded="false"
+              aria-controls="app-nav" aria-label="Menüyü aç veya kapat">Menü</button>
+      <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
+    </div>
+  </header>
+
+  <main class="container app-main" id="app-main">
+    <!-- Görsel iyileştirme: role göre rehber seçimi (V-18: oturum açık da kapalı da okunur). -->
+    <section class="page-head">
+      <h1>Nasıl kullanılır?</h1>
+      <p class="page-head__lead">Rolünüzü seçin; giriş yaptıysanız menüdeki bağlantı doğrudan kendi rehberinizi açar.</p>
+    </section>
+    <section class="grid grid--3">
+      <a class="card feature-card feature-card--link" href="/nasil-kullanilir/danisan">
+        <h2>Danışan</h2>
+        <p>Metinle öğün ekleme, uzmana abone olma, toplulukta gönderi paylaşma.</p>
+      </a>
+      <a class="card feature-card feature-card--link" href="/nasil-kullanilir/uzman">
+        <h2>Diyetisyen ve Spor Koçu</h2>
+        <p>Başvuru durumu, danışanlara program atama, ücret ve topluluk.</p>
+      </a>
+      <a class="card feature-card feature-card--link" href="/nasil-kullanilir/admin">
+        <h2>Admin</h2>
+        <p>Uzman başvurularını inceleme, onaylama ve reddetme.</p>
+      </a>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">FitDenge · Destek: <a href="mailto:destek@fitdenge.test">destek@fitdenge.test</a></div>
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/hesap.js"></script>
+</body>
+</html>

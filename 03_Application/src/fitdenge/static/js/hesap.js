@@ -11,6 +11,11 @@
  *   olanı açan kullanıcı kendi hedef sayfasına yönlendirilir (yetki denetimi yine API'dedir).
  * - M7 (V-46): "Topluluk" sekmesi yalnızca danışana ve onaylı uzmana (hedef sayfası Danışanlarım)
  *   görünür; admin ve onay bekleyen / reddedilen uzman sayfayı açarsa hedef sayfasına gider.
+ * - Görsel iyileştirme: oturum açıkken menü masaüstünde sol kenar çubuğu, dar ekranda hamburger
+ *   paneli olur; kayıtta "Şifre (tekrar)" yalnızca istemci tarafında denetlenir.
+ * - Menü öğeleri ikonlu düğme görünümündedir (ikon CSS'te satır içi SVG; data-ikon); "Çıkış" altta
+ *   ayrıdır. "Nasıl kullanılır" bağlantısı role göre ayrı sayfayı açar (danışan / uzman / admin).
+ * - FR-20: admin menüsünde "Kullanıcı yönetimi" (/yonetim); başka rol açarsa hedef sayfasına gider.
  * Metinler her zaman textContent ile yazılır; HTML işlenmez (NFR-06).
  */
 (function (FitDenge) {
@@ -23,6 +28,24 @@
     "/bekleyen-basvurular": "Bekleyen Başvurular",
   };
   var EXPERT_ROLES = ["DIETITIAN", "COACH"];
+  // Menü ikonları (data-ikon → CSS'teki satır içi SVG).
+  var ICONS = {
+    "/bugun": "ev",
+    "/danisanlarim": "kisiler",
+    "/basvuru-durumu": "belge",
+    "/bekleyen-basvurular": "gelen",
+    "/egzersiz": "egzersiz",
+    "/uzmanlar": "uzman",
+    "/aboneliklerim": "kart",
+    "/topluluk": "sohbet",
+    "/yonetim": "kisiler",
+    "/profil": "kisi",
+    "/giris": "giris",
+    "/kayit": "kayit",
+  };
+  // Role göre "Nasıl kullanılır" sayfası; oturum yoksa genel sayfa.
+  var HELP_PATHS = { USER: "/nasil-kullanilir/danisan", DIETITIAN: "/nasil-kullanilir/uzman",
+    COACH: "/nasil-kullanilir/uzman", ADMIN: "/nasil-kullanilir/admin" };
   var ROLE_LABELS = { USER: "Kullanıcı", DIETITIAN: "Diyetisyen", COACH: "Spor Koçu", ADMIN: "Admin" };
 
   // V-46: topluluk danışan ve APPROVED uzman içindir (onaylı uzmanın hedef sayfası Danışanlarım).
@@ -50,13 +73,42 @@
     return values;
   }
 
-  function bindForm(form, submit) {
+  // Kayıtta "Şifre (tekrar)": eşleşmezse alan yanında mesaj; form gönderilmez (yalnızca istemci).
+  var MISMATCH = "Şifreler eşleşmiyor";
+
+  function checkPasswordConfirm(form) {
+    var confirm = document.getElementById("passwordConfirm");
+    if (!confirm) {
+      return true;
+    }
+    var old = document.getElementById("hata-passwordConfirm");
+    if (old) {
+      old.remove();
+    }
+    confirm.classList.remove("is-invalid");
+    if (confirm.value === form.elements.password.value) {
+      return true;
+    }
+    var node = document.createElement("span");
+    node.className = "field-error";
+    node.id = "hata-passwordConfirm";
+    node.textContent = MISMATCH;
+    confirm.classList.add("is-invalid");
+    confirm.setAttribute("aria-describedby", node.id);
+    confirm.closest(".form-field").appendChild(node);
+    return false;
+  }
+
+  function bindForm(form, submit, validate) {
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
       var button = form.querySelector("button[type=submit]");
       button.disabled = true;
       FitDenge.clearFieldErrors(form);
       try {
+        if (validate && !validate(form)) {
+          return;
+        }
         await submit(formValues(form));
       } catch (error) {
         FitDenge.showApiError(form, error);
@@ -77,14 +129,44 @@
     }
   }
 
+  function helpPath(me) {
+    return (me && HELP_PATHS[me.role]) || "/nasil-kullanilir";
+  }
+
   function navLink(href, text) {
     var link = document.createElement("a");
     link.href = href;
+    link.className = "nav-item";
+    link.setAttribute("data-ikon", ICONS[href] || (href.indexOf("/nasil-kullanilir") === 0 ? "yardim" : "ev"));
     link.textContent = text;
     if (window.location.pathname === href) {
       link.setAttribute("aria-current", "page");
     }
     return link;
+  }
+
+  // Dar ekranda hamburger düğmesi menü panelini açar / kapatır; Esc kapatır.
+  function bindMenuToggle(nav) {
+    var toggle = document.getElementById("menu-dugmesi");
+    if (!toggle) {
+      return;
+    }
+    function setOpen(open) {
+      if (open) {
+        nav.classList.add("is-open");
+      } else {
+        nav.classList.remove("is-open");
+      }
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    toggle.addEventListener("click", function () {
+      setOpen(!nav.classList.contains("is-open"));
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    });
   }
 
   function renderNav(me) {
@@ -94,12 +176,16 @@
     }
     nav.replaceChildren();
     if (!me) {
-      nav.append(navLink("/giris", "Giriş yap"), navLink("/kayit", "Kayıt ol"));
+      nav.append(navLink("/giris", "Giriş yap"), navLink("/kayit", "Kayıt ol"),
+        navLink(helpPath(null), "Nasıl kullanılır"));
       return;
     }
+    document.body.classList.add("has-sidebar"); // Masaüstünde sol menü, dar ekranda hamburger.
+    bindMenuToggle(nav);
     var logout = document.createElement("button");
     logout.type = "button";
-    logout.className = "link-button";
+    logout.className = "link-button nav-item nav-item--logout";
+    logout.setAttribute("data-ikon", "cikis");
     logout.textContent = "Çıkış";
     logout.addEventListener("click", async function () {
       try {
@@ -111,15 +197,19 @@
     nav.append(navLink(me.homePath, HOME_LABELS[me.homePath] || "Ana sayfa"));
     if (me.role === "USER") {
       // M5 (FR-11, FR-12; V-32): uzman listesi ve abonelikler yalnızca danışana.
-      nav.append(navLink("/uzmanlar", "Uzmanlar"), navLink("/aboneliklerim", "Aboneliklerim"));
+      nav.append(navLink("/egzersiz", "Egzersiz"), navLink("/uzmanlar", "Uzmanlar"),
+        navLink("/aboneliklerim", "Aboneliklerim"));
     }
     if (communityMember(me)) {
       nav.append(navLink("/topluluk", "Topluluk")); // M7, V-46
     }
+    if (me.role === "ADMIN") {
+      nav.append(navLink("/yonetim", "Kullanıcı yönetimi")); // FR-20
+    }
     if (me.role !== "ADMIN") {
       nav.append(navLink("/profil", "Profil"));
     }
-    nav.append(logout);
+    nav.append(navLink(helpPath(me), "Nasıl kullanılır"), logout);
   }
 
   function fillProfile(me) {
@@ -156,7 +246,13 @@
       var body = expert ? expertBody(form, values) : values;
       var me = await FitDenge.apiRequest("POST", "/auth/register", body);
       go(me.homePath);
-    });
+    }, checkPasswordConfirm);
+    var confirm = document.getElementById("passwordConfirm");
+    if (confirm) {
+      confirm.addEventListener("input", function () {
+        checkPasswordConfirm(form);
+      });
+    }
   }
 
   function initLogin() {
@@ -195,14 +291,17 @@
     if (path.indexOf("/oda/") === 0) {
       return me.role !== "ADMIN";
     }
+    if (path === "/yonetim") {
+      return me.role === "ADMIN"; // FR-20
+    }
     return path !== "/yeniden-basvuru" || EXPERT_ROLES.indexOf(me.role) !== -1;
   }
 
   async function init() {
     var page = document.body.getAttribute("data-page");
     var me = await loadMe();
-    if (page === "kvkk-aydinlatma") {
-      renderNav(me); // V-18: aydınlatma metni oturum açık da kapalı da okunur.
+    if (page === "kvkk-aydinlatma" || page === "nasil-kullanilir") {
+      renderNav(me); // V-18: aydınlatma metni ve kullanım rehberi oturum açık da kapalı da okunur.
       return;
     }
     var publicPage = page === "index" || page === "kayit" || page === "giris";

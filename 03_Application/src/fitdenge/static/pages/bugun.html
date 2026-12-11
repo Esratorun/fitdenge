@@ -11,18 +11,57 @@
   <header class="app-header">
     <div class="container app-header__inner">
       <a class="brand" href="/">FitDenge</a>
+      <button class="nav-toggle" id="menu-dugmesi" type="button" aria-expanded="false"
+              aria-controls="app-nav" aria-label="Menüyü aç veya kapat">Menü</button>
       <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
     </div>
   </header>
 
   <main class="container app-main" id="app-main">
-    <!-- UI-03: su ekleme ve "Fotoğrafı Tara" düğmeleri ilk ekranda, kaydırmadan görünür. -->
+    <!-- Görsel iyileştirme: kısa başarı bildirimi (ör. su hedefi kaydedildi); sabit metin. -->
+    <p class="alert alert--success" id="bildirim" role="status" hidden></p>
+
+    <!-- UI-03: su ekleme ve "Fotoğrafla Besin Ekle" düğmeleri ilk ekranda, kaydırmadan görünür. -->
     <section class="quick-actions" aria-label="Hızlı işlemler">
       <!-- FR-06 / AC-04.1: tek dokunuşla bir bardak su (seçili güne, BR-08). -->
       <button class="button quick-actions__button" id="su-ekle" type="button">+ Su (250 ml)</button>
-      <a class="button quick-actions__button" id="fotografi-tara" href="/fotograf-tara">Fotoğrafı Tara</a>
+      <a class="button quick-actions__button" id="fotografi-tara" href="/fotograf-tara">Fotoğrafla Besin Ekle</a>
       <a class="button quick-actions__button" id="besin-ekle" href="/besin-ekle">Besin Ekle</a>
     </section>
+
+    <!-- Pano: alınan / yakılan / net kalori ve su büyük rakamlarla (FR-06, FR-08). -->
+    <div class="dashboard">
+      <!-- FR-08: seçilen günün enerji dengesi (alınan / yakılan / net, BR-12). -->
+      <section class="card dashboard__energy" id="enerji-karti" aria-labelledby="enerji-baslik">
+        <div class="meal__header">
+          <h2 id="enerji-baslik">Enerji dengesi</h2>
+          <a href="/son-7-gun" id="son-7-gun-baglanti">Son 7 gün</a>
+        </div>
+        <dl class="totals totals--three stat-tiles" id="enerji-dengesi" aria-live="polite">
+          <div class="stat-tile"><dt>Alınan</dt><dd data-enerji="intakeKcal">0.0 kcal</dd></div>
+          <div class="stat-tile"><dt>Yakılan</dt><dd data-enerji="burnedKcal">0 kcal</dd></div>
+          <div class="stat-tile stat-tile--net"><dt>Net</dt><dd data-enerji="netKcal">0.0 kcal</dd></div>
+        </dl>
+      </section>
+
+      <!-- FR-06: su kartı (hedef, içilen, % ilerleme, Geri Al). V-22: hedef yoksa yüzde gösterilmez. -->
+      <section class="card water-card" id="su-karti" aria-labelledby="su-baslik">
+        <div class="meal__header">
+          <h2 id="su-baslik">Su</h2>
+          <a href="/su-hedefi" id="su-hedefi-baglanti">Hedef ve bardak</a>
+        </div>
+        <p class="water-card__amount" aria-live="polite">
+          <span id="su-icilen">0 ml</span> / <span id="su-hedef">–</span>
+          <strong id="su-yuzde"></strong>
+        </p>
+        <div class="progress progress--large" aria-hidden="true"><div class="progress__bar" id="su-cubuk"></div></div>
+        <p class="hint" id="su-ipucu"></p>
+        <!-- AC-04.2: son su kaydı geri alınır. -->
+        <form id="su-formu" novalidate>
+          <button class="button button--secondary" id="su-geri-al" type="button" disabled>Geri Al</button>
+        </form>
+      </section>
+    </div>
 
     <section class="card day-card">
       <div class="day-header">
@@ -43,37 +82,6 @@
         <div><dt>Yağ</dt><dd data-toplam="fatG">0.0 g</dd></div>
       </dl>
       <p class="form-error" id="gun-hata" role="alert" hidden></p>
-    </section>
-
-    <!-- FR-06: su kartı (hedef, içilen, % ilerleme, Geri Al). V-22: hedef yoksa yüzde gösterilmez. -->
-    <section class="card water-card" id="su-karti" aria-labelledby="su-baslik">
-      <div class="meal__header">
-        <h2 id="su-baslik">Su</h2>
-        <a href="/su-hedefi" id="su-hedefi-baglanti">Hedef ve bardak</a>
-      </div>
-      <p class="water-card__amount" aria-live="polite">
-        <span id="su-icilen">0 ml</span> / <span id="su-hedef">–</span>
-        <strong id="su-yuzde"></strong>
-      </p>
-      <div class="progress" aria-hidden="true"><div class="progress__bar" id="su-cubuk"></div></div>
-      <p class="hint" id="su-ipucu"></p>
-      <!-- AC-04.2: son su kaydı geri alınır. -->
-      <form id="su-formu" novalidate>
-        <button class="button button--secondary" id="su-geri-al" type="button" disabled>Geri Al</button>
-      </form>
-    </section>
-
-    <!-- FR-08: seçilen günün enerji dengesi (alınan / yakılan / net, BR-12). -->
-    <section class="card" id="enerji-karti" aria-labelledby="enerji-baslik">
-      <div class="meal__header">
-        <h2 id="enerji-baslik">Enerji dengesi</h2>
-        <a href="/son-7-gun" id="son-7-gun-baglanti">Son 7 gün</a>
-      </div>
-      <dl class="totals totals--three" id="enerji-dengesi" aria-live="polite">
-        <div><dt>Alınan</dt><dd data-enerji="intakeKcal">0.0 kcal</dd></div>
-        <div><dt>Yakılan</dt><dd data-enerji="burnedKcal">0 kcal</dd></div>
-        <div><dt>Net</dt><dd data-enerji="netKcal">0.0 kcal</dd></div>
-      </dl>
     </section>
 
     <!-- FR-07: egzersiz listesi; düzenle / sil (BR-08). -->

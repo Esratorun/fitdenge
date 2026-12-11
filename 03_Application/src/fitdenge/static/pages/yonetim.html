@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <!-- UI-01: mobil uyumlu; 360 px ve 1280 px'te yatay kaydırma yok -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kullanıcı yönetimi – FitDenge</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body data-page="korumali" data-yonetim="kullanicilar">
+  <header class="app-header">
+    <div class="container app-header__inner">
+      <a class="brand" href="/">FitDenge</a>
+      <button class="nav-toggle" id="menu-dugmesi" type="button" aria-expanded="false"
+              aria-controls="app-nav" aria-label="Menüyü aç veya kapat">Menü</button>
+      <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
+    </div>
+  </header>
+
+  <main class="container app-main" id="app-main">
+    <!-- FR-20: yalnızca admin. Danışan, Diyetisyen ve Spor Koçu hesaplarını listeler, ekler,
+         düzenler, yeni şifre atar ve siler (pasife alır, V-50). Yetki denetimi API'dedir (NFR-05). -->
+    <section class="card">
+      <div class="page-head">
+        <h1>Kullanıcı yönetimi</h1>
+        <button class="button" id="yeni-hesap" type="button">Yeni hesap ekle</button>
+      </div>
+      <p class="hint" id="sifre-notu">Şifreler güvenlik nedeniyle görüntülenemez, yalnızca yenisi atanabilir.</p>
+      <form id="filtre-formu" class="toolbar toolbar--wide" novalidate>
+        <div class="form-field">
+          <label for="q">Ara (ad veya e-posta)</label>
+          <input id="q" name="q" type="search" maxlength="100" autocomplete="off">
+        </div>
+        <div class="form-field">
+          <label for="filtre-rol">Rol</label>
+          <select id="filtre-rol" name="role">
+            <option value="">Tümü</option>
+            <option value="USER">Danışan</option>
+            <option value="DIETITIAN">Diyetisyen</option>
+            <option value="COACH">Spor Koçu</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="filtre-durum">Durum</label>
+          <select id="filtre-durum" name="status">
+            <option value="">Tümü</option>
+            <option value="ACTIVE">Aktif</option>
+            <option value="PASSIVE">Pasif</option>
+          </select>
+        </div>
+        <button class="button button--secondary" type="submit">Ara</button>
+      </form>
+      <p class="form-error" id="liste-hata" role="alert" hidden></p>
+      <p class="form-success" id="islem-sonuc" role="status" aria-live="polite"></p>
+      <p id="bos-liste" hidden>Kayıt bulunamadı</p>
+      <ul class="application-list" id="kullanici-listesi"></ul>
+      <button class="button button--secondary" id="daha-fazla" type="button" hidden>Daha fazla göster</button>
+    </section>
+
+    <!-- Ekle / Düzenle (FR-20, V-49): kayıtla aynı alanlar ve kurallar; hatalar alanın yanında (UI-04). -->
+    <section class="card card--narrow" id="hesap-bolumu" hidden>
+      <h2 id="hesap-baslik">Yeni hesap</h2>
+      <form id="hesap-formu" novalidate>
+        <div class="form-field" data-yalniz-ekle>
+          <label for="role">Rol</label>
+          <select id="role" name="role">
+            <option value="USER" selected>Danışan</option>
+            <option value="DIETITIAN">Diyetisyen</option>
+            <option value="COACH">Spor Koçu</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="fullName">Ad soyad</label>
+          <input id="fullName" name="fullName" type="text" autocomplete="off">
+        </div>
+        <div class="form-field">
+          <label for="email">E-posta</label>
+          <input id="email" name="email" type="email" autocomplete="off">
+        </div>
+        <div class="form-field" data-yalniz-ekle>
+          <label for="password">Başlangıç şifresi</label>
+          <input id="password" name="password" type="password" autocomplete="new-password"
+                 aria-describedby="password-ipucu">
+          <small id="password-ipucu" class="hint">8-64 karakter; en az bir harf ve bir rakam.</small>
+        </div>
+        <div class="form-field">
+          <label for="birthDate">Doğum tarihi</label>
+          <input id="birthDate" name="birthDate" type="date">
+        </div>
+        <div class="grid grid--2">
+          <div class="form-field">
+            <label for="heightCm">Boy (cm)</label>
+            <input id="heightCm" name="heightCm" type="number" inputmode="numeric" step="1"
+                   min="100" max="250">
+          </div>
+          <div class="form-field">
+            <label for="weightKg">Kilo (kg)</label>
+            <input id="weightKg" name="weightKg" type="number" inputmode="decimal" step="0.1"
+                   min="30" max="300">
+          </div>
+        </div>
+        <!-- FR-09 alanları yalnızca Diyetisyen / Spor Koçu için; belge istenmez (V-49). -->
+        <fieldset class="expert-fields" id="uzman-alanlari" hidden>
+          <legend>Uzman bilgileri</legend>
+          <div class="form-field">
+            <label for="specialtyDescription">Uzmanlık alanı</label>
+            <input id="specialtyDescription" name="specialtyDescription" type="text">
+          </div>
+          <div class="form-field">
+            <label for="bio">Özgeçmiş</label>
+            <textarea id="bio" name="bio" rows="5" aria-describedby="bio-ipucu"></textarea>
+            <small id="bio-ipucu" class="hint">50-1000 karakter.</small>
+          </div>
+          <div class="form-field">
+            <label for="monthlyFee">Aylık ücret (TL)</label>
+            <input id="monthlyFee" name="monthlyFee" type="number" inputmode="decimal" step="0.01"
+                   min="100" max="10000" aria-describedby="ucret-ipucu">
+            <small id="ucret-ipucu" class="hint">100-10000 TL. Ücret değişikliği yalnızca yeni abonelikleri etkiler.</small>
+          </div>
+        </fieldset>
+        <div class="form-field form-field--check" data-yalniz-ekle>
+          <div class="check-row">
+            <input id="kvkkConsent" name="kvkkConsent" type="checkbox">
+            <label for="kvkkConsent">Kişinin KVKK açık rızası alındı.</label>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="button" type="submit">Kaydet</button>
+          <button class="button button--secondary" id="hesap-vazgec" type="button">Vazgeç</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Şifre ata (V-50): mevcut şifre gösterilmez; yalnızca yenisi atanır. -->
+    <section class="card card--narrow" id="sifre-bolumu" hidden>
+      <h2 id="sifre-baslik">Yeni şifre ata</h2>
+      <p class="hint">Şifreler güvenlik nedeniyle görüntülenemez, yalnızca yenisi atanabilir.
+        Kişinin açık oturumları kapatılır.</p>
+      <form id="sifre-formu" novalidate>
+        <div class="form-field">
+          <label for="yeni-sifre">Yeni şifre</label>
+          <input id="yeni-sifre" name="password" type="password" autocomplete="new-password"
+                 aria-describedby="yeni-sifre-ipucu">
+          <small id="yeni-sifre-ipucu" class="hint">8-64 karakter; en az bir harf ve bir rakam.</small>
+        </div>
+        <div class="form-actions">
+          <button class="button" type="submit">Şifreyi ata</button>
+          <button class="button button--secondary" id="sifre-vazgec" type="button">Vazgeç</button>
+        </div>
+      </form>
+    </section>
+
+    <template id="kullanici-sablonu">
+      <li class="card application">
+        <h2 class="application__name" data-kullanici="fullName"></h2>
+        <dl class="profile-list">
+          <dt>E-posta</dt><dd data-kullanici="email"></dd>
+          <dt>Rol</dt><dd data-kullanici="role"></dd>
+          <dt>Durum</dt><dd data-kullanici="status"></dd>
+          <dt>Kayıt tarihi</dt><dd data-kullanici="createdAt"></dd>
+        </dl>
+        <div class="application__actions" data-kullanici="actions">
+          <button class="button button--small button--secondary" type="button" data-islem="edit">Düzenle</button>
+          <button class="button button--small button--secondary" type="button" data-islem="password">Şifre ata</button>
+          <button class="button button--small button--danger" type="button" data-islem="delete">Sil</button>
+        </div>
+      </li>
+    </template>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">FitDenge</div>
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/hesap.js"></script>
+  <script src="/static/js/yonetim.js"></script>
+</body>
+</html>

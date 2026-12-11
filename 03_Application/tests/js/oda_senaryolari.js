@@ -487,6 +487,73 @@ async function race(me, viewerRole, reply) {
   };
 }
 
+// --- BUG-008: 10 sn yoklaması yazılmakta olan karta yanıtı ve açık formları silmemeli ----------
+// Uzman karta yanıt yazarken (odak kutuda) iki yoklama gelir: ilki yeni bir danışan mesajı,
+// ikincisi karta başka sekmeden gelen yanıt ve yeni bir günlük özet kartı getirir. Yarım taslak,
+// odak, mesaj kutusu, özet notu ve açık program formu korunmalı; yeni girdiler yine görünmeli.
+async function draftsSurvivePoll(me, viewerRole) {
+  var card6 = { id: 6, sender: CLIENT, summaryDate: "2026-12-08", kcalIn: "1500.00", kcalBurned: 0,
+    waterMl: 1000, note: null, createdAt: "2026-12-08T09:30:00+03:00" };
+  var page = await open({
+    "GET /rooms/3": [200, room("ACTIVE", viewerRole)],
+    "GET /rooms/3/program": [200, PROGRAM],
+    "GET /rooms/3/messages?after=0": [200, MESSAGES],
+    "GET /rooms/3/messages?after=12": [200, {
+      messages: [message(13, CLIENT, "Yeni soru", "2026-12-08T09:00:00+03:00")], cards: [CARD] }],
+    "GET /rooms/3/messages?after=13": [200, {
+      messages: [message(14, EXPERT, "Başka sekmeden yanıt", "2026-12-08T09:45:00+03:00", 5)],
+      cards: [CARD, card6] }],
+    "GET /rooms/3/client-logs?date=2026-12-08": [200, LOGS],
+  }, me);
+  var expert = viewerRole === "EXPERT";
+  byId(page, "mesaj").value = "Yarım mesaj";
+  byId(page, "ozet-notu").value = "Yarım not";
+  var draft = null;
+  if (expert) {
+    byId(page, "program-duzenle").dispatch("click");
+    byId(page, "gun-alanlari").querySelectorAll("textarea")[1].value = "Taslak madde";
+    draft = page.document.querySelector("[data-kart=5]").querySelector(".reply-form").querySelector("textarea");
+    draft.value = "Yarım yanıt";
+    draft.focus();
+  }
+  await page.timers.fire();
+  await page.timers.fire();
+  var inDocument = draft !== null && page.document.querySelectorAll("textarea").indexOf(draft) !== -1;
+  var card5 = page.document.querySelector("[data-kart=5]");
+  var card6Node = page.document.querySelector("[data-kart=6]");
+  return {
+    cizelge: timeline(page),
+    yoklamalar: page.api.calls.filter(function (c) { return c.indexOf("GET /rooms/3/messages") === 0; }),
+    kart5Yanitlari: card5.querySelectorAll("[data-mesaj]").map(function (n) { return n.getAttribute("data-mesaj"); }),
+    kart6YanitFormu: card6Node ? card6Node.querySelectorAll(".reply-form").length : null,
+    yanitKutusuAyni: inDocument,
+    yanitTaslagi: expert ? card5.querySelector(".reply-form").querySelector("textarea").value : null,
+    odakTaslakta: expert ? inDocument && page.document.activeElement === draft : null,
+    mesajKutusu: byId(page, "mesaj").value,
+    ozetNotu: byId(page, "ozet-notu").value,
+    programFormuAcik: expert ? !byId(page, "program-formu").hidden : null,
+    programTaslagi: expert ? byId(page, "gun-alanlari").querySelectorAll("textarea")[1].value : null,
+  };
+}
+
+// --- Görsel iyileştirme: "Mesajlar" / "Program" sekmeleri ve sohbet balonları -------------------
+async function tabsAndBubbles() {
+  var page = await open({
+    "GET /rooms/3": [200, room("ACTIVE", "CLIENT")],
+    "GET /rooms/3/program": [200, PROGRAM],
+    "GET /rooms/3/messages?after=0": [200, MESSAGES],
+  }, CLIENT_ME);
+  function off(id) { return byId(page, id).classList.contains("is-tab-off"); }
+  var once = { mesajlar: off("sekme-mesajlar"), program: off("sekme-program") };
+  byId(page, "sekme-dugme-program").dispatch("click");
+  var sonra = { mesajlar: off("sekme-mesajlar"), program: off("sekme-program") };
+  var balonlar = {};
+  page.document.querySelectorAll("[data-mesaj]").forEach(function (n) {
+    balonlar[n.getAttribute("data-mesaj")] = n.classList.contains("message--own") ? "sag" : "sol";
+  });
+  return { once: once, sonra: sonra, balonlar: balonlar };
+}
+
 (async function main() {
   var out = {
     bitmisProgram: await endedProgram(),
@@ -498,6 +565,10 @@ async function race(me, viewerRole, reply) {
     uzmanIptal: await readOnlyRoom("CANCELLED", EXPERT_ME, "EXPERT"),
     yasak: await forbidden(),
     bosOda: await emptyRoom(),
+    sekmeler: await tabsAndBubbles(),
+    bug008Diyetisyen: await draftsSurvivePoll(EXPERT_ME, "EXPERT"),
+    bug008Koc: await draftsSurvivePoll({ role: "COACH", homePath: "/danisanlarim" }, "EXPERT"),
+    bug008Danisan: await draftsSurvivePoll(CLIENT_ME, "CLIENT"),
   };
   process.stdout.write(JSON.stringify(out));
 })().catch(function (error) {

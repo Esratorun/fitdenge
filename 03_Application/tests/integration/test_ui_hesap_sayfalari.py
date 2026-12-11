@@ -98,5 +98,5 @@ def test_v18_aydinlatma_metni_sayfasi_ornek_uyarisi_en_ustte(client: TestClient)
 def test_v18_aydinlatma_metni_oturumdan_bagimsiz_acilir(client: TestClient) -> None:
     """Sayfa betiği bu sayfada giriş ekranına veya ana sayfaya yönlendirmez."""
     js = client.get("/static/js/hesap.js").text
-    branch = js[js.index('if (page === "kvkk-aydinlatma")') :]
+    branch = js[js.index('if (page === "kvkk-aydinlatma"') :]
     assert branch.index("return;") < branch.index("go(")

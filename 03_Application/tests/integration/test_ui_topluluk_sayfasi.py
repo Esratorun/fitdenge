@@ -204,7 +204,15 @@ def test_v46_menu_ve_yonlendirme() -> None:
     assert "Topluluk" in _run("akis")["menu"]
     assert _run("onayliUzman") == {
         "yonlendirme": None,
-        "menu": ["Danışanlarım", "Topluluk", "Profil"],
+        "menu": ["Danışanlarım", "Topluluk", "Profil", "Nasıl kullanılır"],
     }
     assert _run("bekleyenUzman")["yonlendirme"] == "/basvuru-durumu"
     assert _run("admin")["yonlendirme"] == "/bekleyen-basvurular"
+
+
+def test_nfr05_oturumsuz_topluluk_uyari_yerine_giris_ekranina_gider() -> None:
+    """Oturumsuz kullanıcı korumalı sayfada boş akış + "giriş yapmalısınız" uyarısı görmez; ortak
+    401 denetimi (api.js) /giris'e yönlendirir (görsel iyileştirme, NFR-05)."""
+    out = _run("oturumsuz")
+    assert out["yonlendirme"] == "/giris"
+    assert out["uyariGizli"] is True and out["uyari"] == ""

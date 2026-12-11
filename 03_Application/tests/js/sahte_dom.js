@@ -179,8 +179,25 @@ Element.prototype.closest = function (selector) {
 Element.prototype.addEventListener = function (type, fn) {
   (this.listeners[type] = this.listeners[type] || []).push(fn);
 };
-Element.prototype.dispatch = function (type) {
-  var event = { type: type, target: this, defaultPrevented: false };
+// Görsel iyileştirme: onay penceresi ve menü için odak ve olay kaldırma (gerçek DOM'daki gibi).
+Element.prototype.focus = function () {
+  this.ownerDocument.activeElement = this;
+};
+// FR-20: form.reset() gerçek DOM'daki gibi alanları boşaltır; select ilk seçeneğine döner.
+Element.prototype.reset = function () {
+  this.querySelectorAll("[name]").forEach(function (field) {
+    var first = field.tagName === "SELECT" ? field.children[0] : null;
+    field.value = first ? first.getAttribute("value") || "" : "";
+    field.checked = false;
+  });
+};
+Element.prototype.removeEventListener = function (type, fn) {
+  var list = this.listeners[type] || [];
+  var index = list.indexOf(fn);
+  if (index !== -1) list.splice(index, 1);
+};
+Element.prototype.dispatch = function (type, props) {
+  var event = Object.assign({ type: type, target: this, defaultPrevented: false }, props || {});
   event.preventDefault = function () { event.defaultPrevented = true; };
   (this.listeners[type] || []).forEach(function (fn) { fn(event); });
   return event;
@@ -200,6 +217,7 @@ function Document() {
   this.listeners = {};
 }
 Document.prototype.addEventListener = Element.prototype.addEventListener;
+Document.prototype.removeEventListener = Element.prototype.removeEventListener;
 Document.prototype.dispatch = Element.prototype.dispatch;
 Document.prototype.createElement = function (tag) {
   return new Element(this, tag);
@@ -303,6 +321,17 @@ function runScripts(document, fetch, jsDir, names, options) {
   return context;
 }
 
+/** Sayfa içi onay penceresini yanıtlar (yes: "Evet" / "Vazgeç"); sorulan metni döndürür, pencere yoksa null. */
+async function answerDialog(document, yes) {
+  await wait(5);
+  var text = document.querySelector(".modal__text");
+  if (!text) return null;
+  var question = text.textContent;
+  document.querySelector(yes ? "[data-onay=evet]" : "[data-onay=hayir]").dispatch("click");
+  await wait(5);
+  return question;
+}
+
 function wait(ms) {
   return new Promise(function (resolve) { setTimeout(resolve, ms); });
 }
@@ -320,4 +349,5 @@ function fieldErrors(form) {
 module.exports.jsonResponse = jsonResponse;
 module.exports.runScripts = runScripts;
 module.exports.wait = wait;
+module.exports.answerDialog = answerDialog;
 module.exports.fieldErrors = fieldErrors;

@@ -11,25 +11,36 @@
   <header class="app-header">
     <div class="container app-header__inner">
       <a class="brand" href="/">FitDenge</a>
+      <button class="nav-toggle" id="menu-dugmesi" type="button" aria-expanded="false"
+              aria-controls="app-nav" aria-label="Menüyü aç veya kapat">Menü</button>
       <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
     </div>
   </header>
 
   <main class="container app-main" id="app-main">
     <section class="card">
-      <h1>Aboneliklerim</h1>
+      <div class="page-title">
+        <h1>Aboneliklerim</h1>
+        <div class="room-tabs" role="group" aria-label="Abonelik filtresi">
+          <button class="button button--secondary button--small" type="button" id="abonelik-filtre-tumu" aria-pressed="true">Tümü</button>
+          <button class="button button--secondary button--small" type="button" id="abonelik-filtre-aktif" aria-pressed="false">Aktif</button>
+        </div>
+      </div>
       <!-- FR-12, BR-06: durum, başlangıç/bitiş, ödenen ücret, iade; ACTIVE abonelikte İptal et
            (onay sorusuyla). İade: ilk 72 saat (72:00 dahil, V-01) %100, sonrasında %0. -->
-      <p class="hint">İlk 72 saat içinde iptalde %100, sonrasında %0 iade yapılır.</p>
-      <p class="form-success" id="iptal-sonuc" role="status"></p>
+      <p class="alert alert--info">İlk 72 saat içinde iptalde %100, sonrasında %0 iade yapılır.</p>
+      <p class="alert alert--success" id="iptal-sonuc" role="status"></p>
       <p class="form-error" id="abonelik-hata" role="alert" hidden></p>
       <p id="bos-abonelik" hidden>Henüz aboneliğiniz yok. <a href="/uzmanlar">Uzmanlar</a></p>
-      <ul class="expert-list" id="abonelik-listesi"></ul>
+      <p id="bos-aktif" hidden>Aktif aboneliğiniz yok.</p>
+      <ul class="expert-list expert-grid" id="abonelik-listesi"></ul>
       <template id="abonelik-sablonu">
-        <li class="expert-card">
-          <h2 data-abonelik-alan="expert"></h2>
+        <li class="expert-card subscription-card">
+          <div class="expert-card__head">
+            <h2 data-abonelik-alan="expert"></h2>
+            <span class="badge" data-abonelik-alan="status"></span>
+          </div>
           <dl class="profile-list">
-            <dt>Durum</dt><dd data-abonelik-alan="status"></dd>
             <dt>Başlangıç</dt><dd data-abonelik-alan="startedAt"></dd>
             <dt>Bitiş</dt><dd data-abonelik-alan="endsAt"></dd>
             <dt>Ödenen ücret</dt><dd data-abonelik-alan="monthlyFee"></dd>

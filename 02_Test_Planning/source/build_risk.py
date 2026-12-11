@@ -55,7 +55,7 @@ RISKS = [
     ("R-08", "Ürün", "Bir uç noktada yetki kontrolünün eksik kalması veya BR-13 durum/pencere "
      "kontrolünün yanlış uygulanması sonucu sağlık verisine yetkisiz erişim "
      "(R-04'ün uygulama düzeyindeki karşılığı).",
-     "BR-13, NFR-05, FR-02, FR-15", 3, 5,
+     "BR-13, NFR-05, FR-02, FR-15, FR-20", 3, 5,
      "Merkezi yetki bağımlılığı; her korumalı uç nokta için 401/403 testi; "
      "en az 10 yetkisiz erişim senaryosu, hedef %100 ret.", ESRA),
     ("R-09", "Ürün", "Kalori/makro/net kalori hesabında yuvarlama hatası "
@@ -158,6 +158,7 @@ REQUIREMENTS = [
     ("FR-17", "Gönderi paylaşma ve akış", "Orta", ["R-12", "R-14", "R-21"]),
     ("FR-18", "Takip etme", "Düşük", ["R-21"]),
     ("FR-19", "Beğeni ve yorum", "Orta", ["R-12", "R-21"]),
+    ("FR-20", "Admin kullanıcı yönetimi (SRS eki, V-49, V-50)", "Yüksek", ["R-04", "R-08"]),
     ("NFR-01", "Performans", "Orta", ["R-14"]),
     ("NFR-02", "AI yanıt süresi", "Orta", ["R-02", "R-13"]),
     ("NFR-03", "AI doğruluğu", "Orta", ["R-01", "R-13"]),

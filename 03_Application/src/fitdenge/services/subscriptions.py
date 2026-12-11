@@ -95,9 +95,11 @@ def run_expiry(factory: sessionmaker[Session], clock: Clock) -> int:
 
 # --- FR-11 uzman listesi ------------------------------------------------------------------
 def _approved() -> Exists:
+    """BR-02 APPROVED uzman. FR-20, V-50: pasif hesap listede görünmez ve abone alınamaz (404)."""
     return exists().where(
         ExpertApplication.user_id == User.id,
         ExpertApplication.status == ApplicationStatus.APPROVED,
+        User.is_active.is_(True),
     )
 
 

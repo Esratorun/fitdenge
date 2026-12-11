@@ -199,7 +199,7 @@ yönlendirilir (yetki denetimi yine API'dedir). Korumalı uç noktalar için
 |---|---|---|
 | Bugün paneli (öğünler, günlük toplam, tarih seçici) | `/bugun` | `GET /meal-items?date=` |
 | Besin Ekle (metinle arama, önizleme) | `/besin-ekle` | `GET /foods?q=`, `GET /foods/{id}/nutrition?quantityG=`, `POST /meal-items` |
-| Fotoğrafı Tara (aday seçimi ve onay) | `/fotograf-tara` | `POST /food-recognition`, `POST /meal-items` |
+| Fotoğrafla Besin Ekle (aday seçimi ve onay) | `/fotograf-tara` | `POST /food-recognition`, `POST /meal-items` |
 | Öğün kaydı düzenleme / silme | `/bugun` | `PUT /meal-items/{id}`, `DELETE /meal-items/{id}` |
 
 Kalori ve makrolar sunucuda `Decimal` + ROUND_HALF_UP ile hesaplanır (BR-12). Kayıt
@@ -213,6 +213,28 @@ NFR-03 ön denemesi (TC-N-04; gerçek Gemini, 10 fotoğraf, bir kez çalıştır
 ```bash
 python scripts/nfr03_on_deneme.py --kosu 2   # çıktı: 05_Dynamic_Testing/NFR03_On_Deneme/
 ```
+
+### Görsel iyileştirme (v1.0 öncesi; işlev, API ve iş kuralları değişmedi)
+
+Tek ortak stil dosyası (`static/css/app.css`) tüm sayfalarda kullanılır. Oturum açıkken menü
+masaüstünde (≥ 900 px) sol kenar çubuğu, dar ekranda hamburger panelidir; bağlantılar rol bazlıdır.
+Silme ve abonelik iptali onayları `window.confirm` yerine sayfa içi onay penceresindedir (Esc ve
+odak desteği). Sıralama, "Kontenjanı dolu olanları gizle", "Tümü / Aktif" filtresi ve yönetici
+özet sayıları yalnızca istemci tarafındadır; yeni uç nokta veya veri alanı yoktur.
+
+| Ekran | Adres | Görünüm |
+|---|---|---|
+| Tanıtım (giriş öncesi) | `/` | Kısa tanıtım, Giriş / Kayıt, "Destek: destek@fitdenge.test" |
+| Nasıl kullanılır | `/nasil-kullanilir` | Üç ana görevin kısa adımları (herkese açık) |
+| Bugün | `/bugun` | Alınan / yakılan / net kalori ve su büyük rakamlarla, su ilerleme çubuğu |
+| Besin Ekle, Fotoğrafla Besin Ekle | `/besin-ekle`, `/fotograf-tara` | Öğün seçimi üstte; "Öğüne ekle" aday listesinin üstünde |
+| Su hedefi | `/su-hedefi` | Kaydedince başarı mesajıyla `/bugun` |
+| Uzmanlar | `/uzmanlar` | Avatar, rozet, kontenjan çubuğu; ücrete göre sıralama |
+| Özel oda | `/oda/{id}` | "Mesajlar" / "Program" sekmeleri, sohbet balonları, belirgin günlük özet |
+| Aboneliklerim | `/aboneliklerim` | Durum rozetli kartlar, "Tümü / Aktif" filtresi |
+| Topluluk | `/topluluk` | X benzeri akış: sekmeler, kompakt paylaşım kutusu, avatarlı kartlar |
+| Bekleyen Başvurular | `/bekleyen-basvurular` | Üstte bekleyen / onaylanan / reddedilen sayıları |
+| Kayıt | `/kayit` | "Şifre (tekrar)" istemci tarafında denetlenir |
 
 ### M3 Su, egzersiz ve enerji dengesi (FR-06, FR-07, FR-08, BR-08, BR-12)
 
@@ -329,6 +351,22 @@ Gönderi ve yorum metni HTML olarak yorumlanmaz, düz metin gösterilir (NFR-06)
 kullanıcıların gönderileri de "Tümü" akışında görünür; "Takip Ettiklerim" yalnızca takip edilenleri
 listeler.
 
+### Admin kullanıcı yönetimi (FR-20, SRS eki; V-49, V-50)
+
+Tümü `/yonetim` sayfasındadır ve yalnızca Admin'e açıktır (diğer roller 403, oturumsuz 401;
+menüde yalnızca Admin "Kullanıcı yönetimi"ni görür).
+
+| Bölüm | API |
+|---|---|
+| Liste: ad, e-posta, rol, durum (Aktif / Pasif; uzmanda başvuru durumu), kayıt tarihi; ad/e-posta araması, rol ve durum filtresi, 20'şer sayfa (`before=<son id>`); admin hesapları listede yok | `GET /admin/users?q=&role=USER\|DIETITIAN\|COACH&status=ACTIVE\|PASSIVE&before=` |
+| Ekle: kayıtla aynı alan ve kurallar, başlangıç şifresi ve zorunlu "Kişinin KVKK açık rızası alındı" beyanı; uzmanda uzmanlık, özgeçmiş, ücret (belge yok, başvuru doğrudan APPROVED, karar veren admin) (V-49) | `POST /admin/users` |
+| Ayrıntı / düzenle: rol dışındaki alanlar | `GET`, `PUT /admin/users/{id}` |
+| Yeni şifre ata: şifre hiçbir yerde gösterilmez ve log'a yazılmaz; hedefin oturumları kapanır (V-50) | `PUT /admin/users/{id}/password` (204) |
+| Sil = pasife al (onay penceresiyle): oturumlar silinir, uzman listeden çıkar, geçmiş kayıtlar korunur; aktif aboneliği olan hesap 409 "Aktif aboneliği olan hesap silinemez", admin kendini silemez (V-50) | `DELETE /admin/users/{id}` |
+
+Pasif hesabın giriş denemesi yanlış şifreyle aynı 401 "E-posta veya şifre hatalı" yanıtını alır
+(AC-01.4). Şema: `users.is_active` (migration 0006).
+
 ## Testler ve kapsam
 
 ```bash
@@ -401,6 +439,7 @@ yüklenir. Çalışmalar: <https://github.com/Esratorun/fitdenge/actions/workflo
 |---|---|
 | Project Vision Document | [01_Requirements/Project_Vision.pdf](01_Requirements/Project_Vision.pdf) |
 | SRS – Yazılım Gereksinimleri Belirtimi | [01_Requirements/SRS.pdf](01_Requirements/SRS.pdf) |
+| SRS eki: FR-20 admin kullanıcı yönetimi | [01_Requirements/SRS_Ek_FR-20.pdf](01_Requirements/SRS_Ek_FR-20.pdf) (kaynak: [SRS_Ek_FR-20.md](01_Requirements/SRS_Ek_FR-20.md)) |
 | User Stories ve Acceptance Criteria | [01_Requirements/User_Stories.pdf](01_Requirements/User_Stories.pdf) |
 | Use Case Specifications | [01_Requirements/Use_Case_Specs.pdf](01_Requirements/Use_Case_Specs.pdf) |
 | Requirements Review Raporu | [01_Requirements/Requirements_Review.pdf](01_Requirements/Requirements_Review.pdf) |

@@ -187,6 +187,9 @@ SECTIONS = {
             "Belirtilen başvuru geçmişi"),
     "3.4": ("Karar tablosu (BR-13)", "", "GET /rooms/{id}/client-logs", "br13_erisim",
             "Abonelik başlangıcı S = 01.12.2026 10:00; danışanın belirtilen tarihlerde kayıtları"),
+    "3.5": ("Karar tablosu (FR-20)", "admin kullanıcı yönetimi doğrulaması",
+            "GET|POST /admin/users, GET|PUT|DELETE /admin/users/{id}, PUT /admin/users/{id}/password",
+            "fr20_admin_kullanici", "Admin seed hesabıyla oturum açık; belirtilen hesaplar ve abonelikler"),
     "4.1": ("Durum geçişi (abonelik)", "abonelik zamanlayıcısı", "POST /subscriptions/{id}/cancel, POST /rooms/{id}/messages",
             "durum_abonelik", "Abonelik belirtilen durumda"),
     "4.2": ("Durum geçişi (uzman başvurusu)", "başvuru durum makinesi",
@@ -227,7 +230,25 @@ _ALAN = _U + "test_fr09_uzman_alanlari.py::"
 _BR07 = _U + "test_br07_yeniden_basvuru.py::"
 _UZMAN = _I + "test_fr09_fr10_uzman_basvurusu.py::"
 _ABONE = _I + "test_fr11_fr12_abonelik.py::"
+_FR20U = _U + "test_fr20_admin_kullanici.py::"
+_FR20I = _I + "test_fr20_admin_kullanici.py::"
 ACTUAL_TESTS: dict[str, list[str]] = {
+    # FR-20 (V-49, V-50): testler girdi özetinden farklı adla yazıldı.
+    "TC-U-114": [_FR20U + "test_tc_u_114_arama_rol_durum_filtresi_admin_listede_yok"],
+    "TC-U-115": [_FR20U + "test_tc_u_115_imlecli_sayfalama_20_20_5_tekrar_yok"],
+    "TC-U-116": [_FR20U + "test_tc_u_116_duzenleme_govdesi_dogrulamasi",
+                 _FR20U + "test_tc_u_116_gecerli_govde_kirpilir_ve_uzman_alanlari_zorunlu"],
+    "TC-I-59": [_FR20I + "test_tc_i_59_admin_danisan_ekler_kayit_kurallariyla"],
+    "TC-I-60": [_FR20I + "test_tc_i_60_admin_uzman_ekler_belgesiz_approved"],
+    "TC-I-61": [_FR20I + "test_tc_i_61_ekle_gecersiz_alan_400_kayit_yok",
+                _FR20I + "test_tc_i_61_uzman_alanlari_ve_kayitli_eposta"],
+    "TC-I-62": [_FR20I + "test_tc_i_62_duzenle_alanlar_guncellenir_rol_degismez"],
+    "TC-I-63": [_FR20I + "test_tc_i_63_sifre_ata_eski_oturumlar_kapanir"],
+    "TC-I-64": [_FR20I + "test_tc_i_64_aktif_aboneligi_olan_hesap_silinemez_409"],
+    "TC-I-65": [_FR20I + "test_tc_i_65_pasife_alinan_hesap_oturumu_silinir_giris_401"],
+    "TC-I-66": [_FR20I + "test_tc_i_66_admin_kendini_silemez_admin_hesabi_yonetilemez"],
+    "TC-N-26": ["tests/nfr/test_nfr05.py::test_tc_n_26_admin_disi_roller_kullanici_yonetimi_403"],
+    "TC-N-27": ["tests/nfr/test_nfr05.py::test_tc_n_27_pasif_hesap_girisi_ayni_401_ve_ayni_dogrulama_yolu"],
     # Planlanan teste ek olarak yazılan testler (M2, M4)
     "TC-U-74": [_U + "test_fr04_fotograf_boyut.py::test_tc_u_74_jpg_10_485_761_bayt",
                 _U + "test_fr04_fotograf_boyut.py::"

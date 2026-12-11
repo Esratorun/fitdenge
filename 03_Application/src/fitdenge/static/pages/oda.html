@@ -11,6 +11,8 @@
   <header class="app-header">
     <div class="container app-header__inner">
       <a class="brand" href="/">FitDenge</a>
+      <button class="nav-toggle" id="menu-dugmesi" type="button" aria-expanded="false"
+              aria-controls="app-nav" aria-label="Menüyü aç veya kapat">Menü</button>
       <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
     </div>
   </header>
@@ -32,8 +34,8 @@
         <dt>İade tutarı</dt><dd data-oda="refundAmount"></dd>
       </dl>
       <nav class="room-tabs" id="oda-sekmeler" aria-label="Oda bölümleri" hidden>
-        <a href="#sekme-program">Program</a>
-        <a href="#sekme-mesajlar">Mesajlar</a>
+        <a href="#sekme-mesajlar" id="sekme-dugme-mesajlar">Mesajlar</a>
+        <a href="#sekme-program" id="sekme-dugme-program">Program</a>
         <a href="#sekme-kayitlar" id="kayitlar-baglantisi" hidden>Danışan kayıtları</a>
       </nav>
     </section>

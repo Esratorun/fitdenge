@@ -118,7 +118,7 @@
     button.type = "button";
     button.setAttribute("data-sil", String(post.id));
     button.addEventListener("click", async function () {
-      if (!window.confirm("Gönderi silinsin mi? Beğeniler ve yorumlar da silinir.")) {
+      if (!(await FitDenge.confirm("Gönderi silinsin mi? Beğeniler ve yorumlar da silinir.", "Sil"))) {
         return;
       }
       button.disabled = true;
@@ -144,7 +144,7 @@
     return item;
   }
 
-  function commentForm(post, list) {
+  function commentForm(post, list, count) {
     var form = node("form", "comment-form");
     form.setAttribute("novalidate", "");
     var field = node("div", "form-field");
@@ -165,6 +165,7 @@
       try {
         var comment = await FitDenge.apiRequest("POST", "/posts/" + post.id + "/comments", { body: input.value });
         list.append(commentItem(comment));
+        count.textContent = String(list.children.length);
         input.value = "";
       } catch (error) {
         FitDenge.showApiError(form, error);
@@ -182,7 +183,12 @@
     var meta = node("p", "message__meta",
       post.author.fullName + " (" + (ROLE_LABELS[post.author.role] || post.author.role) + ") · " +
       formatTime(post.createdAt));
-    item.append(meta, node("p", "message__body", post.body));
+    // X benzeri görünüm: avatar + ad/zaman başlığı (yalnızca görünüm).
+    var head = node("div", "post__head");
+    var avatar = node("span", "avatar", FitDenge.initials(post.author.fullName));
+    avatar.setAttribute("aria-hidden", "true");
+    head.append(avatar, meta);
+    item.append(head, node("p", "message__body", post.body));
     if (post.imageUrl) {
       var image = node("img", "post__image");
       image.setAttribute("src", post.imageUrl);
@@ -194,13 +200,15 @@
       item.append(progressCard(post.progressCard));
     }
     var actions = node("div", "form-actions");
-    actions.append(likeButton(post));
+    var count = node("span", "post__comments", String(post.comments.length));
+    count.setAttribute("title", "Yorum sayısı");
+    actions.append(likeButton(post), count);
     actions.append(post.own ? deleteButton(post, item) : followButton(post));
     var comments = node("ol", "plain-list comment-list");
     post.comments.forEach(function (comment) {
       comments.append(commentItem(comment));
     });
-    item.append(actions, comments, commentForm(post, comments));
+    item.append(actions, comments, commentForm(post, comments, count));
     return item;
   }
 

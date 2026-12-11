@@ -33,8 +33,12 @@ def current_user(
     user_session: UserSession = Depends(current_session), db: Session = Depends(get_db)
 ) -> User:
     """Oturumdaki kullanıcı (NFR-05). Kullanıcı silinirse oturumu da silinir (ON DELETE
-    CASCADE); bu yüzden geçerli oturumun kullanıcısı her zaman vardır."""
-    return db.get_one(User, user_session.user_id)
+    CASCADE); bu yüzden geçerli oturumun kullanıcısı her zaman vardır. Pasife alınan hesabın
+    oturumları silinir (FR-20, V-50); yine de pasif hesap 401 alır."""
+    user = db.get_one(User, user_session.user_id)
+    if not user.is_active:
+        raise UnauthorizedError()
+    return user
 
 
 def require_role(*roles: UserRole) -> Callable[..., User]:

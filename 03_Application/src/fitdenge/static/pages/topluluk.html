@@ -11,40 +11,45 @@
   <header class="app-header">
     <div class="container app-header__inner">
       <a class="brand" href="/">FitDenge</a>
+      <button class="nav-toggle" id="menu-dugmesi" type="button" aria-expanded="false"
+              aria-controls="app-nav" aria-label="Menüyü aç veya kapat">Menü</button>
       <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
     </div>
   </header>
 
-  <main class="container app-main" id="app-main">
-    <!-- FR-17, UC-06 2-3, AC-11.1, AC-11.2: metin (1-500), isteğe bağlı tek görsel (JPG/PNG, en fazla
-         5 MB) ve günlük ilerleme kartı. Hatalar alanın yanında (UI-04). -->
-    <section class="card">
-      <h1>Topluluk</h1>
-      <form id="paylas-formu" novalidate>
+  <main class="container app-main feed-main" id="app-main">
+    <!-- X benzeri görünüm: önce akış sekmeleri, üstte kompakt paylaşım kutusu, altta akış.
+         FR-17, UC-06 2-3, AC-11.1, AC-11.2: metin (1-500), isteğe bağlı tek görsel (JPG/PNG, en fazla
+         5 MB) ve günlük ilerleme kartı. FR-17, FR-18, AC-11.4, V-43: en yeni üstte, 20'şer.
+         Hatalar alanın yanında (UI-04). -->
+    <section class="card feed">
+      <div class="feed__head">
+        <h1>Topluluk</h1>
+        <div class="room-tabs" role="group" aria-label="Akış filtresi">
+          <button class="button button--secondary button--small" type="button" id="filtre-tumu" aria-pressed="true">Tümü</button>
+          <button class="button button--secondary button--small" type="button" id="filtre-takip" aria-pressed="false">Takip Ettiklerim</button>
+        </div>
+      </div>
+
+      <form id="paylas-formu" class="composer" novalidate>
         <div class="form-field">
-          <label for="gonderi-metni">Ne paylaşmak istersin?</label>
-          <textarea id="gonderi-metni" name="body" rows="3"></textarea>
+          <label for="gonderi-metni" class="visually-hidden">Ne paylaşmak istersin?</label>
+          <textarea id="gonderi-metni" name="body" rows="2" placeholder="Ne paylaşmak istersin?"></textarea>
           <span class="hint">En fazla 500 karakter.</span>
         </div>
-        <div class="form-field">
-          <label for="gonderi-gorseli">Görsel (isteğe bağlı, JPG veya PNG, en fazla 5 MB)</label>
-          <input type="file" id="gonderi-gorseli" name="image" accept="image/jpeg,image/png">
+        <div class="composer__tools">
+          <div class="form-field">
+            <label for="gonderi-gorseli">Görsel (JPG veya PNG, en fazla 5 MB)</label>
+            <input type="file" id="gonderi-gorseli" name="image" accept="image/jpeg,image/png">
+          </div>
+          <div class="form-field check-row">
+            <input type="checkbox" id="ilerleme-karti" name="progressCard">
+            <label for="ilerleme-karti">Günlük ilerleme kartı ekle</label>
+          </div>
+          <button class="button" type="submit">Paylaş</button>
         </div>
-        <div class="form-field check-row">
-          <input type="checkbox" id="ilerleme-karti" name="progressCard">
-          <label for="ilerleme-karti">Günlük ilerleme kartı ekle (bugünün kalori, su, egzersiz özeti)</label>
-        </div>
-        <button class="button" type="submit">Paylaş</button>
       </form>
-    </section>
 
-    <!-- FR-17, FR-18, AC-11.4, V-43: en yeni üstte, 20'şer; "Tümü" / "Takip Ettiklerim". -->
-    <section class="card">
-      <h2>Akış</h2>
-      <div class="room-tabs" role="group" aria-label="Akış filtresi">
-        <button class="button button--secondary button--small" type="button" id="filtre-tumu" aria-pressed="true">Tümü</button>
-        <button class="button button--secondary button--small" type="button" id="filtre-takip" aria-pressed="false">Takip Ettiklerim</button>
-      </div>
       <p class="form-error" id="akis-hata" role="alert" hidden></p>
       <p class="hint" id="bos-akis" hidden>Henüz gönderi yok.</p>
       <ol class="post-list" id="akis"></ol>

@@ -21,6 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from fitdenge import __version__
 from fitdenge.api import (
     admin,
+    admin_users,
     auth,
     community,
     energy,
@@ -118,6 +119,7 @@ def create_app(
     # M4 Uzman doğrulama: FR-09, FR-10, BR-02, BR-07, BR-09.
     app.include_router(experts.router)
     app.include_router(admin.router)
+    app.include_router(admin_users.router)  # FR-20
     # M5 Abonelik: FR-11, FR-12, BR-02..BR-06, NFR-08; zamanlayıcı V-30 (lifespan).
     app.include_router(subscriptions.router)
     # M6 Özel oda: FR-13..FR-16, BR-05, BR-08, BR-13, V-35..V-41.

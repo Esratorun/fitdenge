@@ -1,10 +1,10 @@
-"""M1 Hesap ve kimlik – FR-01, FR-02, BR-01, NFR-04, V-13, V-16."""
+"""M1 Hesap ve kimlik – FR-01, FR-02, FR-20, BR-01, NFR-04, V-13, V-16, V-50."""
 
 import enum
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, Date, ForeignKey, Integer, String
+from sqlalchemy import Boolean, CheckConstraint, Date, ForeignKey, Integer, String, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from fitdenge.core.datetime_type import UTCDateTime
@@ -55,6 +55,10 @@ class User(Base):
     # FR-01: KVKK aydınlatma ve açık rıza onayının anı (UTC).
     kvkk_consent_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
     created_at: Mapped[datetime] = created_at_column()
+    # FR-20, V-50: admin'in "Sil" işlemi hesabı pasife alır (migration 0006); kayıtlar korunur.
+    is_active: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=text("1")
+    )
 
 
 class UserSession(Base):

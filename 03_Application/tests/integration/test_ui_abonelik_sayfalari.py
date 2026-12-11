@@ -72,7 +72,8 @@ def test_ui02_m5_sayfalari_sunulur_ve_betik_kimlikleri_var(client: TestClient, p
 
 def test_fr11_v15_filtre_uzman_turudur(client: TestClient) -> None:
     html = client.get("/uzmanlar").text
-    assert re.findall(r'<option value="([A-Z]*)">', html) == ["", "DIETITIAN", "COACH"]
+    type_select = html[html.index('id="type"') : html.index("</select>", html.index('id="type"'))]
+    assert re.findall(r'<option value="([A-Z]*)">', type_select) == ["", "DIETITIAN", "COACH"]
     assert "Onaylı Uzman" in html  # FR-10 rozeti kartta
 
 

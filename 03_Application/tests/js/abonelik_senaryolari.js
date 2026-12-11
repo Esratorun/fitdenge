@@ -47,14 +47,15 @@ async function expertList() {
   var document = new dom.Document();
   var el = function (tag, attrs, children) { return dom.el(document, tag, attrs, children); };
   var template = el("template", { id: "uzman-sablonu" }, [
-    el("li", { class: "expert-card" }, ["fullName", "role", "specialtyDescription", "bio",
-      "monthlyFee", "capacity", "link"].map(function (k) {
+    el("li", { class: "expert-card" }, ["avatar", "fullName", "role", "specialtyDescription", "bio",
+      "monthlyFee", "bar", "capacity", "link"].map(function (k) {
       return el(k === "link" ? "a" : "span", { "data-kart": k });
     })),
   ]);
   var select = el("select", { id: "type", name: "type" });
   page(document, "uzmanlar", [
-    select, el("p", { id: "liste-hata", hidden: "" }), el("p", { id: "bos-liste", hidden: "" }),
+    select, el("select", { id: "siralama" }), el("input", { id: "dolu-gizle", type: "checkbox" }),
+    el("p", { id: "liste-hata", hidden: "" }), el("p", { id: "bos-liste", hidden: "" }),
     el("ul", { id: "uzman-listesi" }), template,
   ]);
   var api = fakeApi({
@@ -159,7 +160,8 @@ async function mySubscriptions(answer) {
   ]);
   page(document, "aboneliklerim", [
     el("p", { id: "iptal-sonuc" }), el("p", { id: "abonelik-hata", hidden: "" }),
-    el("p", { id: "bos-abonelik", hidden: "" }), el("ul", { id: "abonelik-listesi" }), template,
+    el("button", { id: "abonelik-filtre-tumu" }), el("button", { id: "abonelik-filtre-aktif" }),
+    el("p", { id: "bos-abonelik", hidden: "" }), el("p", { id: "bos-aktif", hidden: "" }), el("ul", { id: "abonelik-listesi" }), template,
   ]);
   var listed = 0;
   var questions = [];
@@ -172,8 +174,7 @@ async function mySubscriptions(answer) {
     }
     return api.fetch(url, options);
   };
-  var confirm = function (q) { questions.push(q); return answer; };
-  dom.runScripts(document, fetch, jsDir, SCRIPTS, { pathname: "/aboneliklerim", globals: { confirm: confirm } });
+  dom.runScripts(document, fetch, jsDir, SCRIPTS, { pathname: "/aboneliklerim" });
   await dom.wait(20);
   var list = document.getElementById("abonelik-listesi");
   var first = list.children[0];
@@ -186,6 +187,7 @@ async function mySubscriptions(answer) {
     iptalGizli: first.querySelector("[data-abonelik-alan=cancel]").hidden,
   };
   first.querySelector("[data-abonelik-alan=cancel]").dispatch("click");
+  questions.push(await dom.answerDialog(document, answer)); // Sayfa içi onay penceresi
   await dom.wait(30);
   var after = list.children[0];
   return {

@@ -11,39 +11,20 @@
   <header class="app-header">
     <div class="container app-header__inner">
       <a class="brand" href="/">FitDenge</a>
+      <button class="nav-toggle" id="menu-dugmesi" type="button" aria-expanded="false"
+              aria-controls="app-nav" aria-label="Menüyü aç veya kapat">Menü</button>
       <nav class="app-nav" aria-label="Ana menü" id="app-nav"></nav>
     </div>
   </header>
 
   <main class="container app-main" id="app-main">
-    <section class="card card--narrow">
+    <!-- Besin Ekle: öğün seçimi üstte. Tek form (ekle-formu) CSS "display: contents" ile arama
+         formunun çevresine yerleşir: Öğün/Tarih → arama → sonuçlar → miktar. -->
+    <section class="card card--narrow card--stack">
       <h1>Besin Ekle</h1>
-      <!-- FR-03 / UC-01: arama → seç → gram → önizleme → öğün → ekle. UI-04: hata alanın yanında. -->
-      <form id="arama-formu" role="search" novalidate>
-        <div class="form-field">
-          <label for="q">Besin ara</label>
-          <input id="q" name="q" type="search" autocomplete="off" maxlength="100"
-                 placeholder="Örn. pilav" aria-describedby="arama-ipucu">
-          <span class="hint" id="arama-ipucu" aria-live="polite"></span>
-        </div>
-      </form>
-      <ul class="result-list" id="arama-sonuclari" aria-label="Arama sonuçları"></ul>
-
-      <form id="ekle-formu" novalidate hidden>
-        <p class="selected-food" id="secilen-besin"></p>
-        <input type="hidden" name="foodId">
-        <div class="form-field">
-          <label for="quantityG">Miktar (g)</label>
-          <input id="quantityG" name="quantityG" type="number" inputmode="numeric" step="1"
-                 min="1" max="2000" required>
-        </div>
-        <dl class="totals totals--compact" id="onizleme" aria-live="polite" hidden>
-          <div><dt>Kalori</dt><dd data-onizleme="kcal"></dd></div>
-          <div><dt>Protein</dt><dd data-onizleme="proteinG"></dd></div>
-          <div><dt>Karbonhidrat</dt><dd data-onizleme="carbG"></dd></div>
-          <div><dt>Yağ</dt><dd data-onizleme="fatG"></dd></div>
-        </dl>
-        <div class="grid grid--2">
+      <!-- FR-03 / UC-01: öğün → arama → seç → gram → önizleme → ekle. UI-04: hata alanın yanında. -->
+      <form id="ekle-formu" class="form-contents" novalidate>
+        <div class="grid grid--2 order-first">
           <div class="form-field">
             <label for="mealType">Öğün</label>
             <select id="mealType" name="mealType">
@@ -58,9 +39,33 @@
             <input id="entryDate" name="entryDate" type="date">
           </div>
         </div>
-        <button class="button button--block" type="submit">Ekle</button>
+        <div id="miktar-alani" class="order-last" hidden>
+          <p class="selected-food" id="secilen-besin"></p>
+          <input type="hidden" name="foodId">
+          <div class="form-field">
+            <label for="quantityG">Miktar (g)</label>
+            <input id="quantityG" name="quantityG" type="number" inputmode="numeric" step="1"
+                   min="1" max="2000" required>
+          </div>
+          <dl class="totals totals--compact" id="onizleme" aria-live="polite" hidden>
+            <div><dt>Kalori</dt><dd data-onizleme="kcal"></dd></div>
+            <div><dt>Protein</dt><dd data-onizleme="proteinG"></dd></div>
+            <div><dt>Karbonhidrat</dt><dd data-onizleme="carbG"></dd></div>
+            <div><dt>Yağ</dt><dd data-onizleme="fatG"></dd></div>
+          </dl>
+          <button class="button button--block" type="submit">Ekle</button>
+        </div>
       </form>
-      <p class="form-footer"><a href="/bugun" id="geri-bugun">Bugün'e dön</a></p>
+      <form id="arama-formu" role="search" novalidate>
+        <div class="form-field">
+          <label for="q">Besin ara</label>
+          <input id="q" name="q" type="search" autocomplete="off" maxlength="100"
+                 placeholder="Örn. pilav" aria-describedby="arama-ipucu">
+          <span class="hint" id="arama-ipucu" aria-live="polite"></span>
+        </div>
+      </form>
+      <ul class="result-list" id="arama-sonuclari" aria-label="Arama sonuçları"></ul>
+      <p class="form-footer order-last"><a href="/bugun" id="geri-bugun">Bugün'e dön</a></p>
     </section>
   </main>
 
