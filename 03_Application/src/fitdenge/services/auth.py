@@ -69,10 +69,13 @@ def _dummy_hash() -> str:
 
 def authenticate(session: Session, email: str, password: str) -> User:
     """E-posta (V-16: küçük harfe çevrilir) ve parola doğruysa kullanıcıyı döndürür;
-    değilse alan belirtmeyen 401 (FR-02, AC-01.4)."""
+    değilse alan belirtmeyen 401 (FR-02, AC-01.4).
+
+    FR-20, V-50: pasif hesap da aynı yoldan (bcrypt doğrulaması yapılarak) aynı 401'i alır;
+    yanıt ve süre hesabın varlığını ele vermez."""
     user = session.scalar(select(User).where(User.email == normalize_email(email)))
     password_hash = user.password_hash if user is not None else _dummy_hash()
-    if not verify_password(password, password_hash) or user is None:
+    if not verify_password(password, password_hash) or user is None or not user.is_active:
         raise UnauthorizedError(INVALID_CREDENTIALS_MESSAGE, code="INVALID_CREDENTIALS")
     return user
 

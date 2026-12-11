@@ -2145,3 +2145,14 @@ ol.steps {
   color: var(--color-muted);
   font-weight: 500;
 }
+
+/* FR-20 Kullanıcı yönetimi: arama + iki filtre + düğme (UI-01: dar ekranda tek sütun). */
+@media (min-width: 768px) {
+  .toolbar--wide {
+    grid-template-columns: 2fr 1fr 1fr auto;
+  }
+}
+
+#daha-fazla {
+  margin-top: 1rem;
+}

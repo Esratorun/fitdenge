@@ -356,11 +356,12 @@ def commit_or_discard(session: Session, store: DocumentStore) -> None:
 
 # --- FR-10 admin ----------------------------------------------------------------------------
 def pending_applications(session: Session) -> list[ExpertApplication]:
-    """FR-10: bekleyen başvurular, en eskiden yeniye."""
+    """FR-10: bekleyen başvurular, en eskiden yeniye. FR-20, V-50: pasif hesabınki listelenmez."""
     return list(
         session.scalars(
             select(ExpertApplication)
-            .where(ExpertApplication.status == ApplicationStatus.PENDING)
+            .join(User, User.id == ExpertApplication.user_id)
+            .where(ExpertApplication.status == ApplicationStatus.PENDING, User.is_active.is_(True))
             .order_by(ExpertApplication.submitted_at, ExpertApplication.id)
         )
     )

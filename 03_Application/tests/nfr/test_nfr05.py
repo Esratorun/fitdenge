@@ -8,12 +8,16 @@ TC-N-08/09: oturumsuz (veya çıkış yapılmış oturumla) istek; M1 (``/me``),
 ``/me/subscriptions``, ``/rooms``) ve M6 (``/rooms/{id}/messages``, ``/rooms/{id}/program``,
 ``/program-items/{id}/status``, ``/rooms/{id}/client-logs``, ``/rooms/{id}/daily-summary``)
 ve M7 (``/posts``, ``/posts/{id}``, ``/posts/{id}/image``, ``/posts/{id}/like``,
-``/posts/{id}/comments``, ``/users/{id}/follow``) uç noktaları.
+``/posts/{id}/comments``, ``/users/{id}/follow``) ve FR-20 (``/admin/users``) uç noktaları.
 TC-N-12: öğün (meal-item), egzersiz (workout) ve su (water-log) kayıtları.
 TC-N-10, TC-N-11 (M4): kullanıcı rolüyle başvuru onayı ve uzman rolüyle başvuru listesi 403.
 TC-N-13, TC-N-14, TC-N-15 (M6): odanın tarafı olmayan kullanıcı odayı okuyamaz / yazamaz;
 danışan başka odanın programını okuyamaz; danışan program atayamaz.
 TC-N-16 (M7): kullanıcı başkasının gönderisini silemez (403, V-48: hiçbir şey silinmez).
+TC-N-26 (FR-20): Danışan, Diyetisyen ve Spor Koçu rolleri admin kullanıcı yönetimi uç noktalarında
+403 alır; hiçbir hesap oluşmaz, değişmez, pasife alınmaz.
+TC-N-27 (FR-20, V-50): pasif hesapla giriş AC-01.4 ile aynı 401'i alır ve aynı bcrypt doğrulama
+yolundan geçer (hesabın varlığı yanıt veya süre farkıyla ele verilmez).
 TC-N-17: profil uç noktası yalnızca ``/me``'dir (SRS 5.2); ID manipülasyonu gövdeye başka
 kullanıcının ``id``'si eklenerek denenir.
 """
@@ -126,6 +130,16 @@ M7_PROTECTED = [
     ("POST", "/users/1/follow", None),
     ("DELETE", "/users/1/follow", None),
 ]
+# FR-20: admin kullanıcı yönetimi (V-49, V-50).
+FR20_PROTECTED = [
+    ("GET", "/admin/users", None),
+    ("GET", "/admin/users?q=a&role=USER&status=ACTIVE&before=10", None),
+    ("GET", "/admin/users/1", None),
+    ("POST", "/admin/users", {"fullName": "A"}),
+    ("PUT", "/admin/users/1", {"fullName": "A"}),
+    ("PUT", "/admin/users/1/password", {"password": "Yeni2026sifre"}),
+    ("DELETE", "/admin/users/1", None),
+]
 PROTECTED = (
     M1_PROTECTED
     + M2_PROTECTED
@@ -134,6 +148,7 @@ PROTECTED = (
     + M5_PROTECTED
     + M6_PROTECTED
     + M7_PROTECTED
+    + FR20_PROTECTED
 )
 
 
@@ -380,3 +395,76 @@ def test_tc_n_16_kullanici_baskasinin_gonderisini_siler(
             "follows": 0,
         }
     )
+
+
+# --- FR-20: admin kullanıcı yönetimi ----------------------------------------------------
+@pytest.mark.parametrize("role", ["USER", "DIETITIAN", "COACH"])
+def test_tc_n_26_admin_disi_roller_kullanici_yonetimi_403(
+    client: TestClient, db_session: Session, role: str
+) -> None:
+    """FR-20, NFR-05: yönetilen üç rol de her uç noktada 403; hesap sayısı, hedefin adı, şifresi
+    ve durumu değişmez."""
+    from fitdenge.models import UserRole
+    from tests.factories import registration, user_count
+
+    target = make_user(db_session, "hedef@ornek.com")
+    make_user(db_session, "istekci@ornek.com", role=UserRole(role))
+    assert login(client, "istekci@ornek.com").status_code == 200
+    before = (user_count(db_session), target.full_name, target.password_hash)
+    requests = [
+        ("GET", "/admin/users", None),
+        ("GET", f"/admin/users/{target.id}", None),
+        ("POST", "/admin/users", registration(email="yeni@ornek.com")),
+        ("PUT", f"/admin/users/{target.id}", {"fullName": "Değişti"}),
+        ("PUT", f"/admin/users/{target.id}/password", {"password": "Yeni2026sifre"}),
+        ("DELETE", f"/admin/users/{target.id}", None),
+    ]
+    for method, path, body in requests:
+        response = client.request(method, path, json=body)
+        assert response.status_code == 403, (method, path)
+        assert response.json() == FORBIDDEN
+    db_session.expire_all()
+    changed = db_session.get(User, target.id)
+    assert (user_count(db_session), changed.full_name, changed.password_hash) == before
+    assert changed.is_active is True
+
+
+def test_tc_n_27_pasif_hesap_girisi_ayni_401_ve_ayni_dogrulama_yolu(
+    client: TestClient, db_session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """FR-20, V-50, AC-01.4: pasif hesap doğru şifreyle de 401 "E-posta veya şifre hatalı" alır;
+    yanıt yanlış şifre ve kayıtsız e-postayla birebir aynıdır; üçünde de bcrypt doğrulaması bir
+    kez çalışır (süre farkı yaratan kısa yol yok); oturum açılmaz."""
+    from fitdenge.services import auth
+
+    passive = make_user(db_session, "pasif@ornek.com")
+    passive.is_active = False
+    db_session.commit()
+    make_user(db_session, "aktif@ornek.com")
+    calls: list[str] = []
+    real = auth.verify_password
+    monkeypatch.setattr(auth, "verify_password", lambda pw, h: calls.append(pw) or real(pw, h))
+    cases = [
+        ("pasif@ornek.com", "Denge2026"),
+        ("aktif@ornek.com", "Yanlis2026"),
+        ("kayitsiz@ornek.com", "Denge2026"),
+    ]
+    bodies = []
+    for email, password in cases:
+        response = login(client, email, password)
+        assert response.status_code == 401
+        assert SESSION_COOKIE not in response.cookies
+        bodies.append(response.json())
+    assert (
+        bodies
+        == [
+            {
+                "code": "INVALID_CREDENTIALS",
+                "message": "E-posta veya şifre hatalı",
+                "fieldErrors": {},
+            }
+        ]
+        * 3
+    )
+    assert len(calls) == 3
+    assert session_count(db_session) == 0

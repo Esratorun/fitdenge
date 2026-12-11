@@ -183,6 +183,14 @@ Element.prototype.addEventListener = function (type, fn) {
 Element.prototype.focus = function () {
   this.ownerDocument.activeElement = this;
 };
+// FR-20: form.reset() gerçek DOM'daki gibi alanları boşaltır; select ilk seçeneğine döner.
+Element.prototype.reset = function () {
+  this.querySelectorAll("[name]").forEach(function (field) {
+    var first = field.tagName === "SELECT" ? field.children[0] : null;
+    field.value = first ? first.getAttribute("value") || "" : "";
+    field.checked = false;
+  });
+};
 Element.prototype.removeEventListener = function (type, fn) {
   var list = this.listeners[type] || [];
   var index = list.indexOf(fn);

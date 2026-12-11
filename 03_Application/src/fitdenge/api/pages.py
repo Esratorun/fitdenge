@@ -15,6 +15,7 @@ M5: "Uzmanlar" (FR-11), uzman profili ve simüle ödeme (FR-12, UC-04), "Aboneli
 oda özeti (V-31). Profil ve oda adresleri kimlik içerir; sayfa betiği kimliği adresten okur.
 Görsel iyileştirme: herkese açık "Nasıl kullanılır" sayfası (UI-02, UI-03).
 M7: "Topluluk" akışı, paylaşım, beğeni, yorum ve takip (FR-17..FR-19, V-43..V-48).
+FR-20: admin "Kullanıcı yönetimi" (/yonetim; V-49, V-50).
 """
 
 from collections.abc import Callable
@@ -44,6 +45,7 @@ PAGES = {
     "/uzmanlar": "uzmanlar.html",
     "/aboneliklerim": "aboneliklerim.html",
     "/topluluk": "topluluk.html",
+    "/yonetim": "yonetim.html",  # FR-20: yalnızca admin (yetki API'de)
     "/nasil-kullanilir": "nasil-kullanilir.html",
     # Görsel iyileştirme: role göre kullanım rehberi (statik sayfa; V-18 gibi herkese açık).
     "/nasil-kullanilir/danisan": "nasil-kullanilir-danisan.html",

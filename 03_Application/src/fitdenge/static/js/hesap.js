@@ -15,6 +15,7 @@
  *   paneli olur; kayıtta "Şifre (tekrar)" yalnızca istemci tarafında denetlenir.
  * - Menü öğeleri ikonlu düğme görünümündedir (ikon CSS'te satır içi SVG; data-ikon); "Çıkış" altta
  *   ayrıdır. "Nasıl kullanılır" bağlantısı role göre ayrı sayfayı açar (danışan / uzman / admin).
+ * - FR-20: admin menüsünde "Kullanıcı yönetimi" (/yonetim); başka rol açarsa hedef sayfasına gider.
  * Metinler her zaman textContent ile yazılır; HTML işlenmez (NFR-06).
  */
 (function (FitDenge) {
@@ -37,6 +38,7 @@
     "/uzmanlar": "uzman",
     "/aboneliklerim": "kart",
     "/topluluk": "sohbet",
+    "/yonetim": "kisiler",
     "/profil": "kisi",
     "/giris": "giris",
     "/kayit": "kayit",
@@ -201,6 +203,9 @@
     if (communityMember(me)) {
       nav.append(navLink("/topluluk", "Topluluk")); // M7, V-46
     }
+    if (me.role === "ADMIN") {
+      nav.append(navLink("/yonetim", "Kullanıcı yönetimi")); // FR-20
+    }
     if (me.role !== "ADMIN") {
       nav.append(navLink("/profil", "Profil"));
     }
@@ -285,6 +290,9 @@
     }
     if (path.indexOf("/oda/") === 0) {
       return me.role !== "ADMIN";
+    }
+    if (path === "/yonetim") {
+      return me.role === "ADMIN"; // FR-20
     }
     return path !== "/yeniden-basvuru" || EXPERT_ROLES.indexOf(me.role) !== -1;
   }
