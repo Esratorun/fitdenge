@@ -9,6 +9,9 @@ Oturumlar FastAPI bağımlılığı olarak verilir (``get_db``).
 kontenjan – UC-04 5b, NFR-08) işlem SQLite'ta ``BEGIN IMMEDIATE`` ile açılır: yazma kilidi
 denetimden ÖNCE alınır, aynı anda gelen ikinci istek ilk işlem bitene kadar bekler
 (``sqlite3`` varsayılan bekleme süresi 5 sn) ve denetimi güncel veriyle yapar.
+
+``tr_search_key``: SQLite ``lower()`` yalnızca ASCII küçültür; Türkçe duyarlı arama anahtarı
+(FR-20, V-55, Issue #22) her bağlantıya SQL fonksiyonu olarak kaydedilir.
 """
 
 from collections.abc import Iterator
@@ -19,6 +22,8 @@ from fastapi import Request
 from sqlalchemy import Connection, Engine, create_engine, event, text
 from sqlalchemy.orm import Session, sessionmaker
 
+from fitdenge.core.text import SQL_FUNCTION_NAME, search_key
+
 
 def _enable_sqlite_foreign_keys(dbapi_connection: Any, connection_record: Any) -> None:
     cursor = dbapi_connection.cursor()
@@ -26,6 +31,8 @@ def _enable_sqlite_foreign_keys(dbapi_connection: Any, connection_record: Any) -
         cursor.execute("PRAGMA foreign_keys=ON")
     finally:
         cursor.close()
+    # V-55: Türkçe duyarlı arama anahtarı (deterministic: aynı girdi aynı sonuç).
+    dbapi_connection.create_function(SQL_FUNCTION_NAME, 1, search_key, deterministic=True)
 
 
 def create_db_engine(database_url: str) -> Engine:

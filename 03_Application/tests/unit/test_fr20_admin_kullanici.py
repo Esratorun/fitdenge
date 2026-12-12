@@ -11,6 +11,7 @@ import pytest
 from sqlalchemy.orm import Session
 
 from fitdenge.core.errors import ValidationAppError
+from fitdenge.core.text import search_key
 from fitdenge.models import ApplicationStatus, User, UserRole
 from fitdenge.services.admin_users import (
     PAGE_SIZE,
@@ -144,3 +145,20 @@ def test_tc_u_116_gecerli_govde_kirpilir_ve_uzman_alanlari_zorunlu() -> None:
     expert = _update({**BASE_EDIT, **BASE_EXPERT_FIELDS, "monthlyFee": "100"}, AdminExpertUpdate)
     assert str(expert.monthly_fee) == "100.00"
     assert T0.date() == TODAY
+
+
+@pytest.mark.parametrize(
+    ("text", "key"),
+    [
+        ("İREM", "irem"),
+        ("IREM", "irem"),
+        ("ırem", "irem"),
+        ("ÖZGE Şahin", "özge şahin"),
+        ("ÇAĞLA Ü", "çağla ü"),
+        ("", ""),
+        (None, ""),
+    ],
+)
+def test_v55_issue22_arama_anahtari_turkce_kucultme(text: str | None, key: str) -> None:
+    """FR-20, V-55: Türkçe küçültme (I → ı, İ → i), ardından ı = i; diğer harfler korunur."""
+    assert search_key(text) == key

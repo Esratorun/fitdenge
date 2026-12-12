@@ -23,12 +23,13 @@ from datetime import date, datetime
 from typing import Annotated, Any
 
 from pydantic import AfterValidator, ValidationInfo, field_validator
-from sqlalchemy import ColumnElement, delete, exists, or_, select
+from sqlalchemy import ColumnElement, delete, exists, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from fitdenge.core.errors import AppError, ConflictError, NotFoundError
 from fitdenge.core.security import hash_password
+from fitdenge.core.text import search_key
 from fitdenge.db import begin_write
 from fitdenge.models import (
     ApplicationStatus,
@@ -133,13 +134,14 @@ def view(session: Session, user: User) -> ManagedUser:
 
 def _conditions(filters: UserFilter) -> list[ColumnElement[bool]]:
     conditions: list[ColumnElement[bool]] = [User.role.in_(REGISTRATION_ROLES)]
-    # SQLite lower() yalnızca ASCII küçültür; Türkçe harfler (Ş, Ç…) için metin burada küçültülür.
-    text = (filters.q or "").strip().lower()
+    # SQLite lower() yalnızca ASCII küçültür (Issue #22); sütun ve metin Türkçe kurala göre
+    # aynı anahtara çevrilir (V-55: I → ı, İ → i, ardından ı = i).
+    text = search_key((filters.q or "").strip())
     if text:
         conditions.append(
             or_(
-                User.full_name.icontains(text, autoescape=True),
-                User.email.icontains(text, autoescape=True),
+                func.tr_search_key(User.full_name).contains(text, autoescape=True),
+                func.tr_search_key(User.email).contains(text, autoescape=True),
             )
         )
     if filters.role is not None:
