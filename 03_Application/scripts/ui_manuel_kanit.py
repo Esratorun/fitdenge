@@ -180,7 +180,8 @@ def tc_s_16(cdp: Cdp, url: str, parolalar: dict[str, str]) -> dict:
         "gorunum": "360x640",
         "dugmeler": olcum,
         "scrollY": cdp.js("scrollY"),
-        "gecti": all(d["gorunur"] and d["ekranda"] for d in olcum),
+        "gecti": all(d["gorunur"] and d["ekranda"] for d in olcum)
+        and [d["metin"] for d in olcum][1] == "Fotoğrafı Tara",  # UI-03 adı (BUG-009)
         "goruntu": cdp.goruntu("tc_s_16_bugun_360x640"),
     }
 
