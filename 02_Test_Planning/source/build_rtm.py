@@ -33,8 +33,11 @@ TEST_CASES = HERE.parent / "Test_Cases.xlsx"
 RESULTS = ["Not Run", "Pass", "Fail", "Kısmi"]
 # Test kaydında Bug ID'si olmayan, ancak gereksinime bağlı bilinen hatalar (GitHub Issue):
 # gereksinim → (Bug ID metni, Retest metni). Değerler Bug_Report.xlsx satırıyla aynı tutulur.
+# Retest None: yeniden test metni yürütme kaydından üretilir (ilk Fail → en son yürütme).
+_BUG011 = "BUG-011 (#27, Retest – düzeltme 5fd15af, main 1a32241, PR #28; Hülya Cerit retesti bekleniyor)"
 KNOWN_BUGS = {"FR-20": ("BUG-010 (#22, Closed – düzeltme 4bb2450, v1.1; kapanış PR #25)",
-                        "Pass (BUG-010 retest, Hülya Cerit, 12.12.2026, PR #25)")}
+                        "Pass (BUG-010 retest, Hülya Cerit, 12.12.2026, PR #25)"),
+              "FR-04": (_BUG011, None), "NFR-02": (_BUG011, None), "NFR-03": (_BUG011, None)}
 
 
 def latest_runs() -> dict[str, list[dict[str, str]]]:
@@ -71,8 +74,25 @@ def req_bugs(req: str, ids: list[str], runs: dict[str, list[dict[str, str]]]) ->
     if req in KNOWN_BUGS:
         bug, retest = KNOWN_BUGS[req]
         bugs.append(bug)
-        retests.append(retest)
+        retests += [retest] if retest else fail_then_latest(ids, runs)
     return "; ".join(dict.fromkeys(bugs)) or None, "; ".join(dict.fromkeys(retests)) or None
+
+
+def fail_then_latest(ids: list[str], runs: dict[str, list[dict[str, str]]]) -> list[str]:
+    """Bug ID'siz ilk Fail yürütmeden sonra yeniden koşan TC'ler: "TC: sürüm Fail → sürüm durum"."""
+    out = []
+    for tc in ids:
+        rows = runs.get(tc, [])
+        fails = [r for r in rows[:-1] if r["Durum"] == "Fail" and not r["Bug ID"]]
+        if fails:
+            out.append(f"{tc}: {fails[0]['Sürüm']} Fail → {rows[-1]['Sürüm']} {rows[-1]['Durum']}")
+    return out
+
+
+def req_versions(ids: list[str], runs: dict[str, list[dict[str, str]]], default: str) -> str:
+    """Gereksinimin testlerinin en son yürütüldüğü sürüm(ler); kısmi yeniden yürütme ayrıca görünür."""
+    found = [runs[tc][-1]["Sürüm"] for tc in ids if tc in runs]
+    return ", ".join(dict.fromkeys(found)) or default
 
 
 def story_for(req: str) -> str:
@@ -98,7 +118,7 @@ def sheet_rtm(wb: Workbook, by_id: dict[str, dict]) -> tuple[set[str], list[tupl
                "Sonuç", "Bug ID", "Retest", "Kanıt"])
     levels = tc_source.requirement_levels()
     runs = latest_runs()
-    version = next(reversed(build_yurutme_kaydi.kayit_oku()), {"Sürüm": "v1.0"})["Sürüm"]
+    version = build_yurutme_kaydi.ozet_surumu() or "v1.0"
     used: set[str] = set()
     summary_rows: list[tuple[str, str, str]] = []  # (tür, test ID'leri, sonuç) – Kapsam_Ozeti için
     for req, kind, title, prio in tc_source.all_reqs():
@@ -106,11 +126,12 @@ def sheet_rtm(wb: Workbook, by_id: dict[str, dict]) -> tuple[set[str], list[tupl
         used.update(ids)
         risk = f"{levels[req][1]} ({levels[req][0]})" if req in levels else "-"
         bug, retest = req_bugs(req, ids, runs)
-        evidence = (f"Test_Cases.xlsx › Yurutme_Kaydi ({version})" if runs else None)
+        req_version = req_versions(ids, runs, version)
+        evidence = (f"Test_Cases.xlsx › Yurutme_Kaydi ({req_version})" if runs else None)
         result = req_result(ids, runs)
         summary_rows.append((kind, ", ".join(ids), result))
         ws.append([req, kind, title, prio, risk, story_for(req), ", ".join(ids),
-                   levels_of(ids, by_id), version, result, bug, retest, evidence])
+                   levels_of(ids, by_id), req_version, result, bug, retest, evidence])
     dv = DataValidation(type="list", formula1='"' + ",".join(RESULTS) + '"', allow_blank=False)
     dv.add(f"J2:J{ws.max_row}")
     ws.add_data_validation(dv)

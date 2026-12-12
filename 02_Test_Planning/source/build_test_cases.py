@@ -94,14 +94,17 @@ def execution_rows(cases: list[dict]) -> list[list]:
     if unknown:
         raise ValueError(f"yurutme_kaydi.csv'de bilinmeyen TC: {unknown}")
     latest = build_yurutme_kaydi.son_satir_indisleri(record)
+    # Kısmi yeniden yürütme sürümleri Ozet'e girmez (Ozet son tam koşuyu sayar; BUG-011 ölçümü).
+    partial = {r["Sürüm"] for r in build_yurutme_kaydi.kismi_yurutmeler()}
     rows = sorted(enumerate(record), key=lambda item: (order[item[1]["TC ID"]], item[0]))
     return [[r[k] or None for k in build_yurutme_kaydi.SUTUNLAR]
-            + [COUNTED[0] if i in latest else COUNTED[1]] for i, r in rows]
+            + [COUNTED[0] if i in latest and r["Sürüm"] not in partial else COUNTED[1]]
+            for i, r in rows]
 
 
 def current_version() -> str:
-    record = build_yurutme_kaydi.kayit_oku()
-    return record[-1]["Sürüm"] if record else FIRST_VERSION
+    """Ozet'in saydığı sürüm: tüm TC'lerin yürütüldüğü (tam koşu) en son sürüm."""
+    return build_yurutme_kaydi.ozet_surumu() or FIRST_VERSION
 
 
 def sheet_execution(wb: Workbook, cases: list[dict]) -> list[list]:
@@ -203,6 +206,12 @@ def sheet_summary(wb: Workbook, counts: dict[str, dict[str, int]]) -> dict[str, 
     ws.cell(t + 2, 1, "Sayılar L1'deki sürüm için Yurutme_Kaydi'ndan COUNTIFS ile hesaplanır; "
                       "her TC yalnızca en son yürütmesiyle ('Özette sayılır' = Evet) bir kez sayılır. "
                       "Pass Rate = Pass / (Pass + Fail); payda 0 ise N/A.")
+    partial = build_yurutme_kaydi.kismi_yurutmeler()
+    if partial:
+        ws.cell(t + 3, 1, "Kısmi yeniden yürütmeler (Ozet'e dahil değil; RTM sonucu en son yürütmeyi "
+                          "kullanır; ayrıntı Yurutme_Kaydi):")
+        for n, r in enumerate(partial, t + 4):
+            ws.cell(n, 1, f"{r['TC ID']} – {r['Sürüm']}, {r['Tarih']}: {r['Durum']}")
     return values
 
 

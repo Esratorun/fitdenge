@@ -163,13 +163,31 @@ RISKS = [
      "Kullanıcı onayı olmadan kayıt yok, metinle arama her zaman alternatif (V-05). Önerilen aksiyonlar: "
      "SRS NFR-03 gereği Change Request (işleniş kararı ekipte bekliyor); görseli servise göndermeden "
      "önce küçültme, model/zaman aşımı ayarlarının incelenmesi (ayrı Issue kararı ekipte); düzeltmeden "
-     "sonra TC-N-02 ve TC-N-05 aynı setle ve aynı kuralla (§7.1) yeniden koşulur.", ESRA),
+     "sonra TC-N-02 ve TC-N-05 aynı setle ve aynı kuralla (§7.1) yeniden koşulur. Uygulandı "
+     "(12.12.2026): görsel küçültme ve süre aşımında arka plan işinin iptali BUG-011 (Issue #27, PR #28, "
+     "V-62) ile yapıldı; TC-N-02 ve TC-N-05 yeniden koşuldu ve Pass; Change Request gerekmedi.", ESRA),
+    # BUG-011 (Issue #27) düzeltmesi sonrası ölçüm (main 1a32241; System_Test_Report
+    # "Düzeltme sonrası ölçüm"): kalan servis dalgalanması ayrı risk olarak izlenir.
+    ("R-28", "Ürün", "Gemini kota / servis dalgalanması: düzeltme sonrası NFR-03 ölçümünde 50 isteğin "
+     "8'i servis hatasıyla (504: 5, 503: 3) sonuçlandı ve §7.1 gereği isabetsiz sayıldı; ücretsiz katman "
+     "kotası ve servis yükü sonucu koşudan koşuya değiştirebilir, NFR-03 marjı (hedef %70) bu hatalara "
+     "duyarlıdır.",
+     "NFR-02, NFR-03, FR-04", 3, 2,
+     "Hata kullanıcıya anlaşılır mesajla döner, metinle arama her zaman kullanılabilir (V-05); 10 sn "
+     "toplam süre ve arka plan işinin iptali (V-62). Ölçümde hatalar tekrar denenmez (§7.1); teslim "
+     "öncesi ölçüm koşulları (katman, saat) kayda geçirilir. Kanıt: "
+     "05_Dynamic_Testing/NFR03_Olcum_v1_1_duzeltme/.", ESRA),
 ]
 
 # Varsayılan durum "Açık"; burada yalnızca farklı olanlar.
 STATUS = {
     "R-17": "Kapandı – devir yapılmadı (05.12.2026 görev dağılımı; yerine R-22)",
-    "R-13": "Gerçekleşti – Adım 8-B ölçümü (12.12.2026); izleme R-27",
+    "R-13": "Gerçekleşti – Adım 8-B ölçümü (12.12.2026); izleme R-27. Düzeltme sonrası ölçümde "
+            "(BUG-011, 1a32241) hedefler karşılandı; Change Request gerekmedi",
+    "R-27": "Azaldı / kapatılabilir – BUG-011 düzeltmesi (PR #28, main 1a32241) sonrası tek koşuda NFR-03 "
+            "41/50 = %82,00, NFR-02 28/30 = %93,33 (p90 4,30 sn); kanıt 05_Dynamic_Testing/"
+            "NFR03_Olcum_v1_1_duzeltme/, NFR02_Olcum_v1_1_duzeltme/. Kapanış Hülya Cerit'in BUG-011 "
+            "retestinden sonra; kalan dalgalanma R-28",
 }
 
 # (ID, kısa başlık, SRS önceliği, ilgili risk ID'leri)
@@ -177,7 +195,7 @@ REQUIREMENTS = [
     ("FR-01", "Kayıt, KVKK onayı, profil", "Yüksek", ["R-11", "R-12"]),
     ("FR-02", "Giriş / çıkış", "Yüksek", ["R-08"]),
     ("FR-03", "Besin arama ve hesaplama", "Yüksek", ["R-09", "R-14"]),
-    ("FR-04", "Fotoğraftan tanıma", "Yüksek", ["R-01", "R-02", "R-12", "R-13", "R-27"]),
+    ("FR-04", "Fotoğraftan tanıma", "Yüksek", ["R-01", "R-02", "R-12", "R-13", "R-27", "R-28"]),
     ("FR-05", "Öğün ekleme/düzenleme/silme", "Yüksek", ["R-09", "R-10"]),
     ("FR-06", "Su hedefi ve kaydı", "Orta", ["R-10"]),
     ("FR-07", "Egzersiz kaydı", "Yüksek", ["R-09", "R-10"]),
@@ -197,8 +215,8 @@ REQUIREMENTS = [
     ("FR-21", "Verilerimi indir (CR-01, SRS eki, V-56..V-61)", "Yüksek",
      ["R-04", "R-08", "R-23", "R-24", "R-25", "R-26"]),
     ("NFR-01", "Performans", "Orta", ["R-14"]),
-    ("NFR-02", "AI yanıt süresi", "Orta", ["R-02", "R-13", "R-27"]),
-    ("NFR-03", "AI doğruluğu", "Orta", ["R-01", "R-13", "R-27"]),
+    ("NFR-02", "AI yanıt süresi", "Orta", ["R-02", "R-13", "R-27", "R-28"]),
+    ("NFR-03", "AI doğruluğu", "Orta", ["R-01", "R-13", "R-27", "R-28"]),
     ("NFR-04", "Şifre saklama", "Yüksek", ["R-04"]),
     ("NFR-05", "Erişim kontrolü", "Yüksek", ["R-04", "R-08"]),
     ("NFR-06", "Girdi doğrulama", "Yüksek", ["R-12"]),
