@@ -55,7 +55,7 @@ RISKS = [
     ("R-08", "Ürün", "Bir uç noktada yetki kontrolünün eksik kalması veya BR-13 durum/pencere "
      "kontrolünün yanlış uygulanması sonucu sağlık verisine yetkisiz erişim "
      "(R-04'ün uygulama düzeyindeki karşılığı).",
-     "BR-13, NFR-05, FR-02, FR-15, FR-20", 3, 5,
+     "BR-13, NFR-05, FR-02, FR-15, FR-20, FR-21", 3, 5,
      "Merkezi yetki bağımlılığı; her korumalı uç nokta için 401/403 testi; "
      "en az 10 yetkisiz erişim senaryosu, hedef %100 ret.", ESRA),
     ("R-09", "Ürün", "Kalori/makro/net kalori hesabında yuvarlama hatası "
@@ -130,6 +130,29 @@ RISKS = [
      "kayması (görev dağılımı 05.12.2026: M1–M7 geliştirmesi tek kişide, R-17'nin yerine).",
      "Tümü", 4, 4,
      "Modül başına küçük PR'lar; günlük ILERLEME takibi.", ESRA),
+    # v1.1 – CR-01 (FR-21 Verilerimi indir) ile eklenen riskler (Change_Request.pdf §5).
+    ("R-23", "Ürün", "Veri indirmede (FR-21) başka kullanıcının öğün/su/egzersiz kaydının CSV'ye "
+     "girmesi: sorguda kullanıcı filtresinin eksik kalması veya kimlik parametresiyle başkasının "
+     "verisinin istenebilmesi (sağlık verisi sızıntısı).",
+     "FR-21, NFR-05", 2, 5,
+     "Uç noktada kimlik parametresi yok (V-56), her sorgu oturum sahibine filtreli; yalnızca USER "
+     "rolü; TC-I-69 (iki kullanıcı, userId/user_id/id yok sayılır), TC-N-28 (401/403).", ESRA),
+    ("R-24", "Ürün", "CSV injection: indirilen dosyada formülle başlayan metnin Excel'de "
+     "çalışması (ör. =HYPERLINK ile veri sızdırma).",
+     "FR-21, NFR-06", 2, 4,
+     "= + - @ ile başlayan metin hücresine ' öneki (V-59); TC-U-118, TC-N-29. Kalan: sekme/CR ile "
+     "başlayan hücre kaçışlanmaz (talepte yok); metin hücreleri bugün seed ve sabit etiketlerden gelir.",
+     ESRA),
+    ("R-25", "Ürün", "CSV'nin Excel'de yanlış açılması: Türkçe karakter bozulması, sütunların "
+     "ayrılmaması veya ondalık/tarih yanlış yorumlanması (Türkçe dışı yerel ayar dahil).",
+     "FR-21", 3, 2,
+     "UTF-8 BOM, ';' ayraç, ondalık virgül, GG.AA.YYYY (V-57); TC-U-117, TC-I-67, TC-S-20. Kalan: "
+     "İngilizce yerel ayarlı Excel'de ';' ayrılmayabilir (Veri > Metni Sütunlara ile açılır).", ESRA),
+    ("R-26", "Ürün", "Çok kayıtlı kullanıcıda indirmenin yavaşlaması veya belleği zorlaması "
+     "(tüm kayıtlar tek yanıtta, bellekte üretilir).",
+     "FR-21, NFR-01", 2, 2,
+     "Tarih aralığı ile daraltma (V-56); kayıt sayısı kullanıcı başına sınırlı (günde birkaç kayıt). "
+     "NFR-01 yük profilinde yok; v1.1'de ölçülmedi (kalan risk).", ESRA),
 ]
 
 # Varsayılan durum "Açık"; burada yalnızca farklı olanlar.
@@ -159,6 +182,8 @@ REQUIREMENTS = [
     ("FR-18", "Takip etme", "Düşük", ["R-21"]),
     ("FR-19", "Beğeni ve yorum", "Orta", ["R-12", "R-21"]),
     ("FR-20", "Admin kullanıcı yönetimi (SRS eki, V-49, V-50)", "Yüksek", ["R-04", "R-08"]),
+    ("FR-21", "Verilerimi indir (CR-01, SRS eki, V-56..V-61)", "Yüksek",
+     ["R-04", "R-08", "R-23", "R-24", "R-25", "R-26"]),
     ("NFR-01", "Performans", "Orta", ["R-14"]),
     ("NFR-02", "AI yanıt süresi", "Orta", ["R-02", "R-13"]),
     ("NFR-03", "AI doğruluğu", "Orta", ["R-01", "R-13"]),

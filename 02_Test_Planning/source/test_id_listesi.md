@@ -7,12 +7,12 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 
 | Seviye | Önek | Pozitif (+) | Negatif (−) | Karma (+/−) | Toplam |
 |---|---|---|---|---|---|
-| Unit | TC-U | 56 | 52 | 8 | 116 |
-| Integration | TC-I | 17 | 46 | 3 | 66 |
-| System | TC-S | 13 | 4 | 2 | 19 |
-| Fonksiyonel olmayan | TC-N | 11 | 16 | 0 | 27 |
+| Unit | TC-U | 58 | 52 | 10 | 120 |
+| Integration | TC-I | 19 | 48 | 5 | 72 |
+| System | TC-S | 13 | 4 | 3 | 20 |
+| Fonksiyonel olmayan | TC-N | 11 | 18 | 0 | 29 |
 | UAT senaryosu | TC-A | 7 | 1 | 0 | 8 |
-| **Toplam** | | | | | **236** |
+| **Toplam** | | | | | **249** |
 
 ## Unit (TC-U)
 
@@ -118,6 +118,10 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-U-114 | Arama (ad veya e-posta, büyük/küçük harf duyarsız; "%" ve "_" düz metin), rol ve durum (ACTIVE/PASSIVE) filtresi; admin hesabı | +/− | FR-20, V-49 | 3.5 FR-20 – admin kullanıcı yönetimi (SRS eki, V-49, V-50) |
 | TC-U-115 | 45 hesap; sayfa başına 20, imleç `before=<son id>` | + | FR-20, V-43 | 3.5 FR-20 – admin kullanıcı yönetimi (SRS eki, V-49, V-50) |
 | TC-U-116 | Düzenleme gövdesi: ad yalnız boşluk, geçersiz e-posta, 18. yaş günü yarın, boy 251 / kilo 29.9, `role` veya `password` alanı; sınır değerler (bugün 18, boy 100, kilo 300) | +/− | FR-20, FR-01, BR-01, FR-09, NFR-06, V-49 | 3.5 FR-20 – admin kullanıcı yönetimi (SRS eki, V-49, V-50) |
+| TC-U-120 | Arama anahtarı: "İREM", "IREM", "ırem", "ÖZGE Şahin", "ÇAĞLA Ü", boş metin, metin yok | + | FR-20, V-55 | 3.5 FR-20 – admin kullanıcı yönetimi (SRS eki, V-49, V-50) |
+| TC-U-117 | Hücre biçimi: tarih 05.01.2026, UTC 07:05 zaman damgası, Decimal 260.0 / 0.5 / 1E+1, tam sayı, boş, metin; `;` ve `"` içeren besin adı; dosya adı | + | FR-21, BR-12, V-57, V-58 | 3.6 FR-21 – Verilerimi indir (CR-01, SRS eki, V-56..V-60) |
+| TC-U-118 | Metin hücresi `=HYPERLINK(...)`, `+90 555`, `-2+3`, `@SUM(A1)`, `Elma`, `Su = hayat`, boş; öğün adı ve besin adı formülle başlayan satır | +/− | FR-21, NFR-06, V-59 | 3.6 FR-21 – Verilerimi indir (CR-01, SRS eki, V-56..V-60) |
+| TC-U-119 | Aralık: ikisi boş; yalnızca başlangıç; yalnızca bitiş; aynı gün; 2020–2030; başlangıç 02.12 > bitiş 01.12 | +/− | FR-21, BR-08, V-56 | 3.6 FR-21 – Verilerimi indir (CR-01, SRS eki, V-56..V-60) |
 | TC-U-94 | Zamanlayıcı, now = S + 30 gün (bitiş anı) | + | BR-05, FR-12, V-02 | 4.1 Abonelik |
 | TC-U-95 | Zamanlayıcı, now = S + 30 gün − 1 sn | + | BR-05, V-02 | 4.1 Abonelik |
 | TC-U-96 | APPROVED başvuruya reddet ve tekrar onayla | − | FR-10, SRS 6.3, V-11 | 4.2 Uzman başvurusu |
@@ -188,6 +192,12 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-I-64 | R4: ACTIVE aboneliği olan Danışan ve ACTIVE danışanı olan uzman silinir | − | FR-20, BR-05, V-50 | 3.5 FR-20 – admin kullanıcı yönetimi (SRS eki, V-49, V-50) |
 | TC-I-65 | R5: aboneliği EXPIRED uzman silinir; ardından giriş, oturumlu istek, ikinci silme, düzenleme, şifre atama, uzman listesi, abone olma | +/− | FR-20, FR-02, FR-11, AC-01.4, NFR-08, V-50 | 3.5 FR-20 – admin kullanıcı yönetimi (SRS eki, V-49, V-50) |
 | TC-I-66 | R1–R2: admin kendini siler; başka admin hesabı ve olmayan kimlik üzerinde işlem; boş liste | − | FR-20, NFR-05, V-50 | 3.5 FR-20 – admin kullanıcı yönetimi (SRS eki, V-49, V-50) |
+| TC-I-72 | Issue #22 (BUG-010) regresyonu: adı "Özge Şahin", "İrem Çağlar", "Deniz Ünal", "ILKER GÜNDOĞDU" olan hesaplar; arama ÖZGE / Özge / özge / ŞAHİN, İREM / irem / ırem / IREM / ÇAĞLAR, DENİZ / DENIZ / ünal, ilker / gündoğdu; ayrıca "ozge", "caglar", "unal"; HTTP `/admin/users?q=` | +/− | FR-20, NFR-05, V-55 | 3.5 FR-20 – admin kullanıcı yönetimi (SRS eki, V-49, V-50) |
+| TC-I-67 | R6: 18.11.2026 kahvaltı 150 g (7 günden eski), 07.12 bir bardak su, 08.12 koşu 30 dk + su + Pirinç pilavı 200 g öğle; tarih verilmeden indirme | + | FR-21, FR-03, FR-05, FR-06, FR-07, BR-08, BR-12, V-56, V-57, V-58 | 3.6 FR-21 – Verilerimi indir (CR-01, SRS eki, V-56..V-60) |
+| TC-I-68 | R6: aralık 07.12–07.12; yalnızca başlangıç 08.12; yalnızca bitiş 07.12; 01.11–30.11 | + | FR-21, V-56 | 3.6 FR-21 – Verilerimi indir (CR-01, SRS eki, V-56..V-60) |
+| TC-I-69 | İki kullanıcının kayıtları var; kullanıcı A indirir; sorguya `userId`, `user_id`, `id` = B eklenir | − | FR-21, NFR-05, V-56 | 3.6 FR-21 – Verilerimi indir (CR-01, SRS eki, V-56..V-60) |
+| TC-I-70 | R3–R5: kaydı olmayan kullanıcı; kayıt düşmeyen aralık (01.12–06.12, 2027 sonrası); başlangıç > bitiş; `startDate=2026-13-01`; `endDate=08.12.2026` | − | FR-21, NFR-06, V-56, V-60 | 3.6 FR-21 – Verilerimi indir (CR-01, SRS eki, V-56..V-60) |
+| TC-I-71 | Profil sayfası (gerçek `profil.html` + `api.js`, `veri-indir.js`, `hesap.js`, sahte DOM): Kullanıcı tarih seçmeden / aralıkla indirir; 400 aralık hatası; 404 kayıt yok; oturum biter (401); Diyetisyen profili | +/− | FR-21, UI-04, NFR-05, NFR-06, V-56, V-60 | 3.6 FR-21 – Verilerimi indir (CR-01, SRS eki, V-56..V-60) |
 | TC-I-42 | ACTIVE abonelik iptal edilir (S + 48 saat) | + | FR-12, BR-06, AC-10.1 | 4.1 Abonelik |
 | TC-I-43 | CANCELLED aboneliği tekrar iptal | − | FR-12, AC-10.3, V-11 | 4.1 Abonelik |
 | TC-I-44 | EXPIRED aboneliği iptal | − | FR-12, BR-05, V-11 | 4.1 Abonelik |
@@ -229,6 +239,7 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-S-17 | Formlarda geçersiz alan | − | UI-04, NFR-06 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-18 | Admin girişi | + | UI-02, FR-10 | 5. Sistem testleri (uçtan uca akışlar) |
 | TC-S-19 | Uzmanın 20 aktif danışanı var; kullanıcı uzman listesinden uzmanın profilini açar ve "Abone Ol"a basmayı dener | − | BR-04, FR-11, FR-12, AC-08.2, UC-04 3a | 5. Sistem testleri (uçtan uca akışlar) |
+| TC-S-20 | Kullanıcı kaydolur; Pirinç pilavı 200 g öğle, iki bardak su ve 30 dk koşu ekler; Profil'den tarih seçmeden "Verilerimi indir"; çıkış yapıp yeniden indirmeyi dener | +/− | FR-21, FR-01, FR-03, FR-05, FR-06, FR-07, NFR-05, V-57, V-58 | 5. Sistem testleri (uçtan uca akışlar) |
 
 ## Fonksiyonel olmayan (TC-N)
 
@@ -241,7 +252,7 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-N-05 | 50 fotoğraflık etiketli set (≥ 20 farklı besin, tümü veritabanında) | + | NFR-03, BG-02 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-06 | Kayıt sonrası veritabanında users tablosu incelenir | + | NFR-04, BG-07 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-07 | Şifre saklama kodunun incelemesi | + | NFR-04 | 7. Fonksiyonel olmayan testler (NFR) |
-| TC-N-08 | Oturumsuz istek: GET /me, /meal-items, /experts, /posts, /admin/users (FR-20 uç noktaları dahil) | − | NFR-05, FR-02 | 7. Fonksiyonel olmayan testler (NFR) |
+| TC-N-08 | Oturumsuz istek: GET /me, /meal-items, /experts, /posts, /admin/users (FR-20 uç noktaları dahil), /me/data-export (FR-21) | − | NFR-05, FR-02 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-09 | Çıkış yapılmış oturumun token'ıyla istek | − | NFR-05, FR-02 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-10 | Kullanıcı rolüyle POST /admin/applications/{id}/approve | − | NFR-05, FR-10, AC-07.3 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-11 | Uzman rolüyle GET /admin/applications | − | NFR-05, FR-10 | 7. Fonksiyonel olmayan testler (NFR) |
@@ -261,6 +272,8 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | TC-N-25 | `radon cc -s 03_Application/src` ve Ruff | + | NFR-10 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-26 | Kullanıcı, Diyetisyen ve Spor Koçu rolleriyle tüm `/admin/users` uç noktaları (liste, ayrıntı, ekle, düzenle, şifre ata, sil) | − | NFR-05, FR-20 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-27 | Pasif hesabın doğru şifresiyle, kayıtlı hesabın yanlış şifresiyle ve kayıtsız e-postayla giriş | − | NFR-05, FR-02, FR-20, AC-01.4, V-50 | 7. Fonksiyonel olmayan testler (NFR) |
+| TC-N-28 | `GET /me/data-export` oturumsuz, çıkış yapılmış oturumla; Diyetisyen, Spor Koçu ve Admin rolleriyle (sorguda danışanın kimliği `userId` dahil) | − | NFR-05, FR-21, V-56 | 7. Fonksiyonel olmayan testler (NFR) |
+| TC-N-29 | Veritabanında adı `=HYPERLINK(...)`, `+90 cmd`, `-2+3`, `@SUM(A1)` ve `Ayran; "ev"` olan besinlerle öğün kayıtları; indirme | − | NFR-06, FR-21, V-59 | 7. Fonksiyonel olmayan testler (NFR) |
 
 ## UAT senaryosu (TC-A)
 
@@ -279,13 +292,13 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 
 | Gereksinim | Test sayısı | Test ID'leri |
 |---|---|---|
-| FR-01 | 32 | TC-I-01, TC-I-02, TC-I-03, TC-I-04, TC-I-05, TC-I-06, TC-I-07, TC-I-08, TC-I-09, TC-I-10, TC-I-11, TC-I-12, TC-I-13, TC-I-14, TC-U-17, TC-U-18, TC-U-19, TC-U-20, TC-U-21, TC-U-22, TC-U-111, TC-U-112, TC-U-113, TC-U-116, TC-I-59, TC-I-61, TC-I-62, TC-S-01, TC-S-03, TC-I-55, TC-N-17, TC-A-01 |
+| FR-01 | 33 | TC-I-01, TC-I-02, TC-I-03, TC-I-04, TC-I-05, TC-I-06, TC-I-07, TC-I-08, TC-I-09, TC-I-10, TC-I-11, TC-I-12, TC-I-13, TC-I-14, TC-U-17, TC-U-18, TC-U-19, TC-U-20, TC-U-21, TC-U-22, TC-U-111, TC-U-112, TC-U-113, TC-U-116, TC-I-59, TC-I-61, TC-I-62, TC-S-01, TC-S-03, TC-S-20, TC-I-55, TC-N-17, TC-A-01 |
 | FR-02 | 6 | TC-I-65, TC-S-01, TC-S-02, TC-N-08, TC-N-09, TC-N-27 |
-| FR-03 | 15 | TC-U-09, TC-U-23, TC-U-24, TC-U-25, TC-U-26, TC-U-27, TC-U-28, TC-I-16, TC-I-17, TC-I-18, TC-I-36, TC-S-04, TC-I-55, TC-N-01, TC-A-01 |
+| FR-03 | 17 | TC-U-09, TC-U-23, TC-U-24, TC-U-25, TC-U-26, TC-U-27, TC-U-28, TC-I-16, TC-I-17, TC-I-18, TC-I-36, TC-I-67, TC-S-04, TC-S-20, TC-I-55, TC-N-01, TC-A-01 |
 | FR-04 | 17 | TC-U-65, TC-U-66, TC-U-67, TC-U-69, TC-U-72, TC-U-73, TC-U-74, TC-I-30, TC-I-31, TC-I-32, TC-I-33, TC-I-35, TC-I-36, TC-S-05, TC-I-58, TC-N-02, TC-A-02 |
-| FR-05 | 5 | TC-I-22, TC-I-23, TC-S-04, TC-N-12, TC-A-01 |
-| FR-06 | 13 | TC-U-29, TC-U-30, TC-U-31, TC-U-32, TC-U-33, TC-U-34, TC-U-35, TC-U-36, TC-U-37, TC-I-22, TC-S-06, TC-N-12, TC-A-03 |
-| FR-07 | 15 | TC-U-10, TC-U-11, TC-U-12, TC-U-13, TC-U-38, TC-U-39, TC-U-40, TC-U-41, TC-U-42, TC-U-43, TC-I-22, TC-S-03, TC-S-07, TC-N-12, TC-A-03 |
+| FR-05 | 7 | TC-I-22, TC-I-23, TC-I-67, TC-S-04, TC-S-20, TC-N-12, TC-A-01 |
+| FR-06 | 15 | TC-U-29, TC-U-30, TC-U-31, TC-U-32, TC-U-33, TC-U-34, TC-U-35, TC-U-36, TC-U-37, TC-I-22, TC-I-67, TC-S-06, TC-S-20, TC-N-12, TC-A-03 |
+| FR-07 | 17 | TC-U-10, TC-U-11, TC-U-12, TC-U-13, TC-U-38, TC-U-39, TC-U-40, TC-U-41, TC-U-42, TC-U-43, TC-I-22, TC-I-67, TC-S-03, TC-S-07, TC-S-20, TC-N-12, TC-A-03 |
 | FR-08 | 5 | TC-U-14, TC-U-15, TC-S-07, TC-U-107, TC-A-03 |
 | FR-09 | 24 | TC-I-02, TC-I-14, TC-U-01, TC-U-02, TC-U-03, TC-I-15, TC-U-47, TC-U-55, TC-U-58, TC-U-78, TC-U-79, TC-U-80, TC-U-81, TC-U-82, TC-U-83, TC-U-116, TC-I-60, TC-I-61, TC-I-48, TC-I-51, TC-I-52, TC-S-08, TC-I-58, TC-A-04 |
 | FR-10 | 12 | TC-U-84, TC-U-85, TC-U-86, TC-I-49, TC-I-50, TC-U-96, TC-U-97, TC-S-08, TC-S-18, TC-N-10, TC-N-11, TC-A-04 |
@@ -298,13 +311,14 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | FR-17 | 14 | TC-U-04, TC-U-05, TC-U-06, TC-U-110, TC-U-59, TC-U-60, TC-S-12, TC-S-13, TC-S-14, TC-I-54, TC-I-58, TC-N-01, TC-N-16, TC-A-07 |
 | FR-18 | 3 | TC-S-12, TC-S-14, TC-A-07 |
 | FR-19 | 9 | TC-U-07, TC-U-08, TC-U-62, TC-U-63, TC-U-64, TC-S-12, TC-I-54, TC-I-56, TC-A-07 |
-| FR-20 | 13 | TC-U-114, TC-U-115, TC-U-116, TC-I-59, TC-I-60, TC-I-61, TC-I-62, TC-I-63, TC-I-64, TC-I-65, TC-I-66, TC-N-26, TC-N-27 |
+| FR-20 | 15 | TC-U-114, TC-U-115, TC-U-116, TC-I-59, TC-I-60, TC-I-61, TC-I-62, TC-I-63, TC-I-64, TC-I-65, TC-I-66, TC-U-120, TC-I-72, TC-N-26, TC-N-27 |
+| FR-21 | 11 | TC-U-117, TC-U-118, TC-U-119, TC-I-67, TC-I-68, TC-I-69, TC-I-70, TC-I-71, TC-S-20, TC-N-28, TC-N-29 |
 | NFR-01 | 1 | TC-N-01 |
 | NFR-02 | 3 | TC-I-32, TC-N-02, TC-N-03 |
 | NFR-03 | 2 | TC-N-04, TC-N-05 |
 | NFR-04 | 5 | TC-I-01, TC-I-59, TC-I-63, TC-N-06, TC-N-07 |
-| NFR-05 | 18 | TC-I-12, TC-I-37, TC-I-38, TC-I-66, TC-I-53, TC-N-08, TC-N-09, TC-N-10, TC-N-11, TC-N-12, TC-N-13, TC-N-14, TC-N-15, TC-N-16, TC-N-17, TC-N-26, TC-N-27, TC-A-08 |
-| NFR-06 | 40 | TC-I-03, TC-I-04, TC-I-06, TC-I-07, TC-I-08, TC-I-09, TC-I-10, TC-I-11, TC-I-12, TC-I-13, TC-U-02, TC-U-03, TC-U-05, TC-U-06, TC-U-08, TC-U-20, TC-U-21, TC-U-22, TC-U-111, TC-U-112, TC-U-113, TC-U-23, TC-U-31, TC-U-32, TC-U-34, TC-U-38, TC-U-41, TC-U-43, TC-U-74, TC-U-78, TC-U-80, TC-U-81, TC-U-83, TC-I-30, TC-U-116, TC-S-17, TC-I-54, TC-I-55, TC-I-58, TC-N-18 |
+| NFR-05 | 23 | TC-I-12, TC-I-37, TC-I-38, TC-I-66, TC-I-72, TC-I-69, TC-I-71, TC-I-53, TC-S-20, TC-N-08, TC-N-09, TC-N-10, TC-N-11, TC-N-12, TC-N-13, TC-N-14, TC-N-15, TC-N-16, TC-N-17, TC-N-26, TC-N-27, TC-N-28, TC-A-08 |
+| NFR-06 | 44 | TC-I-03, TC-I-04, TC-I-06, TC-I-07, TC-I-08, TC-I-09, TC-I-10, TC-I-11, TC-I-12, TC-I-13, TC-U-02, TC-U-03, TC-U-05, TC-U-06, TC-U-08, TC-U-20, TC-U-21, TC-U-22, TC-U-111, TC-U-112, TC-U-113, TC-U-23, TC-U-31, TC-U-32, TC-U-34, TC-U-38, TC-U-41, TC-U-43, TC-U-74, TC-U-78, TC-U-80, TC-U-81, TC-U-83, TC-I-30, TC-U-116, TC-U-118, TC-I-70, TC-I-71, TC-S-17, TC-I-54, TC-I-55, TC-I-58, TC-N-18, TC-N-29 |
 | NFR-07 | 2 | TC-N-19, TC-A-01 |
 | NFR-08 | 4 | TC-I-65, TC-I-57, TC-N-20, TC-N-21 |
 | NFR-09 | 4 | TC-I-33, TC-I-55, TC-N-22, TC-N-23 |
@@ -316,9 +330,9 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 | BR-05 | 7 | TC-I-64, TC-U-94, TC-U-95, TC-I-44, TC-I-46, TC-I-47, TC-S-11 |
 | BR-06 | 7 | TC-U-44, TC-U-45, TC-U-46, TC-I-42, TC-S-11, TC-U-109, TC-A-06 |
 | BR-07 | 7 | TC-U-87, TC-U-88, TC-U-89, TC-U-90, TC-U-91, TC-U-92, TC-U-93 |
-| BR-08 | 10 | TC-U-48, TC-U-49, TC-U-50, TC-U-51, TC-I-22, TC-I-23, TC-U-99, TC-U-101, TC-U-102, TC-U-107 |
+| BR-08 | 12 | TC-U-48, TC-U-49, TC-U-50, TC-U-51, TC-I-22, TC-I-23, TC-U-119, TC-I-67, TC-U-99, TC-U-101, TC-U-102, TC-U-107 |
 | BR-09 | 11 | TC-U-01, TC-U-02, TC-U-03, TC-U-52, TC-U-53, TC-U-54, TC-U-55, TC-U-56, TC-U-57, TC-U-58, TC-I-58 |
 | BR-10 | 11 | TC-U-04, TC-U-05, TC-U-06, TC-U-07, TC-U-08, TC-U-59, TC-U-60, TC-U-61, TC-U-62, TC-U-63, TC-U-64 |
 | BR-11 | 10 | TC-U-65, TC-U-66, TC-U-67, TC-U-68, TC-U-70, TC-U-71, TC-I-34, TC-I-35, TC-S-05, TC-A-02 |
-| BR-12 | 12 | TC-U-09, TC-U-10, TC-U-11, TC-U-12, TC-U-13, TC-U-14, TC-U-15, TC-U-16, TC-U-24, TC-S-03, TC-U-105, TC-U-106 |
+| BR-12 | 14 | TC-U-09, TC-U-10, TC-U-11, TC-U-12, TC-U-13, TC-U-14, TC-U-15, TC-U-16, TC-U-24, TC-U-117, TC-I-67, TC-S-03, TC-U-105, TC-U-106 |
 | BR-13 | 5 | TC-I-37, TC-I-38, TC-I-39, TC-I-40, TC-I-41 |

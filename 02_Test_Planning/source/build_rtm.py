@@ -32,7 +32,7 @@ TARGET = HERE.parent / "Traceability_Matrix.xlsx"
 TEST_CASES = HERE.parent / "Test_Cases.xlsx"
 RESULTS = ["Not Run", "Pass", "Fail", "Kısmi"]
 # Test kaydında Bug ID'si olmayan, ancak gereksinime bağlı açık bilinen hatalar (GitHub Issue).
-KNOWN_OPEN_BUGS = {"FR-20": "#22 (20.1, açık – bilinen hata)"}
+KNOWN_OPEN_BUGS = {"FR-20": "BUG-010 (#22, Resolved – düzeltme 4bb2450, v1.1; retest Hülya Cerit)"}
 
 
 def latest_runs() -> dict[str, list[dict[str, str]]]:
@@ -68,7 +68,7 @@ def req_bugs(req: str, ids: list[str], runs: dict[str, list[dict[str, str]]]) ->
                 retests.append(f"{tc}: {later[-1]['Durum']}" if later else f"{tc}: bekliyor")
     if req in KNOWN_OPEN_BUGS:
         bugs.append(KNOWN_OPEN_BUGS[req])
-        retests.append("bekliyor (Issue açık)")
+        retests.append("bekliyor (Issue açık, retest yapılmadı)")
     return "; ".join(dict.fromkeys(bugs)) or None, "; ".join(dict.fromkeys(retests)) or None
 
 

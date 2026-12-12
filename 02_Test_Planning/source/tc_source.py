@@ -190,6 +190,8 @@ SECTIONS = {
     "3.5": ("Karar tablosu (FR-20)", "admin kullanıcı yönetimi doğrulaması",
             "GET|POST /admin/users, GET|PUT|DELETE /admin/users/{id}, PUT /admin/users/{id}/password",
             "fr20_admin_kullanici", "Admin seed hesabıyla oturum açık; belirtilen hesaplar ve abonelikler"),
+    "3.6": ("Karar tablosu (FR-21)", "veri indirme (CSV) servis fonksiyonları", "GET /me/data-export",
+            "fr21_veri_indir", "Kullanıcı rolüyle oturum açık; belirtilen öğün, su ve egzersiz kayıtları"),
     "4.1": ("Durum geçişi (abonelik)", "abonelik zamanlayıcısı", "POST /subscriptions/{id}/cancel, POST /rooms/{id}/messages",
             "durum_abonelik", "Abonelik belirtilen durumda"),
     "4.2": ("Durum geçişi (uzman başvurusu)", "başvuru durum makinesi",
@@ -232,7 +234,42 @@ _UZMAN = _I + "test_fr09_fr10_uzman_basvurusu.py::"
 _ABONE = _I + "test_fr11_fr12_abonelik.py::"
 _FR20U = _U + "test_fr20_admin_kullanici.py::"
 _FR20I = _I + "test_fr20_admin_kullanici.py::"
+_FR21U = _U + "test_fr21_veri_indir.py::"
+_FR21I = _I + "test_fr21_veri_indir.py::"
+_FR21UI = _I + "test_ui_veri_indir.py::"
+_ISSUE22 = _I + "test_issue22_turkce_arama.py::"
 ACTUAL_TESTS: dict[str, list[str]] = {
+    # Issue #22 (BUG-010, V-55): regresyon testleri FR-20 dosyalarında / ayrı dosyada.
+    "TC-U-120": [_FR20U + "test_v55_issue22_arama_anahtari_turkce_kucultme"],
+    "TC-I-72": [_ISSUE22 + "test_fr20_issue22_buyuk_turkce_harfli_ad_bulunur",
+                _ISSUE22 + "test_fr20_issue22_diger_turkce_harfler_katlanmaz",
+                _ISSUE22 + "test_fr20_issue22_http_aramasi"],
+    # FR-21 (CR-01, V-56..V-60): testler girdi özetinden farklı adla yazıldı.
+    "TC-U-117": [_FR21U + "test_tc_u_117_hucre_bicimi_tarih_saat_ondalik_virgul",
+                 _FR21U + "test_tc_u_117_csv_bom_noktali_virgul_crlf_baslik_ve_tirnak",
+                 _FR21U + "test_tc_u_117_dosya_adi_bugunun_tarihi"],
+    "TC-U-118": [_FR21U + "test_tc_u_118_formul_ile_baslayan_metin_kacislanir",
+                 _FR21U + "test_tc_u_118_kacis_yalniz_metin_sutunlarinda"],
+    "TC-U-119": [_FR21U + "test_tc_u_119_gecerli_aralik",
+                 _FR21U + "test_tc_u_119_baslangic_bitisten_sonra_400"],
+    "TC-I-67": [_FR21I + "test_tc_i_67_tum_kayitlar_tek_csv_sirali_eski_kayit_dahil"],
+    "TC-I-68": [_FR21I + "test_tc_i_68_tarih_araligi_sinirlar_dahil"],
+    "TC-I-69": [_FR21I + "test_tc_i_69_yalniz_kendi_verisi_kimlik_parametresi_yok_sayilir"],
+    "TC-I-70": [_FR21I + "test_tc_i_70_kayit_yoksa_404_no_records",
+                _FR21I + "test_tc_i_70_aralikta_kayit_yoksa_404",
+                _FR21I + "test_tc_i_70_gecersiz_aralik_veya_tarih_400"],
+    "TC-I-71": [_FR21UI + "test_tc_i_71_profil_sayfasinda_bolum_ve_betik_kimlikleri",
+                _FR21UI + "test_tc_i_71_nfr06_betik_html_islemez",
+                _FR21UI + "test_tc_i_71_danisan_tum_verisini_indirir",
+                _FR21UI + "test_tc_i_71_v56_tarih_araligi_sorguya_eklenir",
+                _FR21UI + "test_tc_i_71_ui04_gecersiz_aralik_alanin_yaninda",
+                _FR21UI + "test_tc_i_71_v60_kayit_yoksa_bos_durum_mesaji",
+                _FR21UI + "test_tc_i_71_nfr05_oturum_bitince_girise_yonlenir",
+                _FR21UI + "test_tc_i_71_uzman_profilinde_bolum_gorunmez"],
+    "TC-S-20": ["tests/system/test_akis_fr21.py::test_tc_s_20_kayit_takip_ve_veri_indirme"],
+    "TC-N-28": ["tests/nfr/test_nfr05.py::test_tc_n_28_veri_indirme_oturumsuz_401",
+                "tests/nfr/test_nfr05.py::test_tc_n_28_kullanici_disi_roller_403"],
+    "TC-N-29": ["tests/nfr/test_nfr06.py::test_tc_n_29_csv_injection_formul_hucreleri_kacislanir"],
     # FR-20 (V-49, V-50): testler girdi özetinden farklı adla yazıldı.
     "TC-U-114": [_FR20U + "test_tc_u_114_arama_rol_durum_filtresi_admin_listede_yok"],
     "TC-U-115": [_FR20U + "test_tc_u_115_imlecli_sayfalama_20_20_5_tekrar_yok"],

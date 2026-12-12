@@ -1,4 +1,4 @@
-"""Markdown belgelerinden PDF üretir: STP, Test Design ve SRS eki (FR-20).
+"""Markdown belgelerinden PDF üretir: STP, Test Design, SRS ekleri (FR-20, FR-21), test raporları, CR.
 
 Yöntem: markdown → HTML (tablolar, kod blokları, A4 CSS, sayfa numarası) → yüklü
 Google Chrome veya Microsoft Edge ile headless --print-to-pdf. Mermaid diyagramları
@@ -36,6 +36,13 @@ DOCS = [
      "../05_Dynamic_Testing/Integration_Test_Report.pdf", "FitDenge – Entegrasyon Testi Raporu"),
     ("../../05_Dynamic_Testing/System_Test_Report.md",
      "../05_Dynamic_Testing/System_Test_Report.pdf", "FitDenge – Sistem Testi Raporu"),
+    # v1.1 (CR-01): SRS eki FR-21, Change Request ve regresyon raporu.
+    ("../../01_Requirements/SRS_Ek_FR-21.md", "../01_Requirements/SRS_Ek_FR-21.pdf",
+     "FitDenge – SRS v1.0 Eki: FR-21"),
+    ("../../07_Defect_Management/Change_Request.md", "../07_Defect_Management/Change_Request.pdf",
+     "FitDenge – Change Request CR-01"),
+    ("../../07_Defect_Management/Regression_Test_Report.md",
+     "../07_Defect_Management/Regression_Test_Report.pdf", "FitDenge – v1.1 Regresyon Testi Raporu"),
 ]
 # Chrome önce: bu makinede Edge headless modda PDF yazmadan çıkıyor (03.12.2026 denemesi).
 BROWSERS = [
@@ -142,7 +149,12 @@ def main() -> int:
     browser = find_browser()
     with tempfile.TemporaryDirectory(prefix="fitdenge_pdf_", ignore_cleanup_errors=True) as tmp:
         work = Path(tmp)
+        # İsteğe bağlı bağımsız değişkenler: yalnızca adında bu parçalardan biri geçen PDF'ler
+        # üretilir (ör. "Change_Request"); verilmezse hepsi.
+        only = sys.argv[1:]
         for src, dst, title in DOCS:
+            if only and not any(part in dst for part in only):
+                continue
             status = build(browser, src, dst, title, work)
             print(f"{dst} yazıldı ({Path(browser).name}); {status}")
     return 0
