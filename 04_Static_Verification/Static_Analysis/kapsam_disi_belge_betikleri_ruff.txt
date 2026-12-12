@@ -1,0 +1,9 @@
+# Bilgi amaçlı, KAPSAM DIŞI (CI'da koşmaz): 03_Application/pyproject.toml ayarlarıyla belge üretici betikler
+# Komut (depo kökü): ruff check --config 03_Application/pyproject.toml 02_Test_Planning/source --no-cache --statistics
+173	E501	[ ] line-too-long
+  3	I001	[*] unsorted-imports
+  3	B905	[ ] zip-without-explicit-strict
+  1	C901	[ ] complex-structure
+  1	F541	[*] f-string-missing-placeholders
+Found 181 errors.
+[*] 4 fixable with `--fix` (3 unsafe fixes available with `--fix --unsafe-fixes`).

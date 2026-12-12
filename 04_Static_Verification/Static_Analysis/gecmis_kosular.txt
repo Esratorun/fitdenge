@@ -1,0 +1,136 @@
+# Geçmiş anlık görüntülerde Ruff/Radon koşusu (12.12.2026, salt okunur)
+# Yöntem: git archive <commit> 03_Application | tar -x (scratch klasörü); 03_Application içinde, o commit'in pyproject.toml ayarlarıyla:
+#   ruff check . --no-cache ; ruff format --check . --no-cache ; radon cc -s -a src/fitdenge ; radon cc -s -n C src/fitdenge ; python scripts/check_complexity.py
+# Araç sürümleri: ruff 0.17.6, radon 6.0.1; Python 3.12.9
+
+== 1977538 2026-12-03 ci: GitHub Actions iş akışı – ruff, radon, migration, pytest + kapsam (NFR-10, CO-01)
+-- ruff check
+All checks passed!
+-- ruff format --check
+44 files already formatted
+-- radon cc -a (son 2 satır)
+103 blocks (classes, functions, methods) analyzed.
+Average complexity: A (1.6699029126213591)
+-- radon cc -n C (CC>=11 bloklar)
+(boş = yok)
+-- check_complexity.py
+Ölçülen fonksiyon/metot: 53
+Ortalama CC: 1.94 (A)
+En yüksek CC: 6 – decimal_type.py:22 to_decimal
+Tamam: hiçbir fonksiyonun CC'si 10'u aşmıyor (NFR-10).
+
+== 9755b3e 2026-12-06 fix(m4): BUG-003 (#10) – eşzamanlı yeniden başvuruda ikinci istek 500 yerine 409 alır; yazma ki
+-- ruff check
+All checks passed!
+-- ruff format --check
+unformatted: File would be reformatted
+   --> tests\integration\test_ui_uzman_sayfalari.py:208:6
+207 |     ("case", "hidden", "target"),
+    -     [("bekleyen", True, "/basvuru-durumu"), ("onayli", True, "/basvuru-durumu"),
+    -      ("reddedilenUygun", False, None)],
+208 +     [
+209 +         ("bekleyen", True, "/basvuru-durumu"),
+210 +         ("onayli", True, "/basvuru-durumu"),
+211 +         ("reddedilenUygun", False, None),
+212 +     ],
+213 | )
+--------------------------------------------------------------------------------
+226 |     """PR #9 notu 4: form betik engel olmadığını görene kadar gizlidir."""
+    -     assert '<form id="yeniden-basvuru-formu" novalidate hidden>' in client.get(
+    -         "/yeniden-basvuru"
+    -     ).text
+227 +     assert (
+228 +         '<form id="yeniden-basvuru-formu" novalidate hidden>' in client.get("/yeniden-basvuru").text
+229 +     )
+
+1 file would be reformatted, 137 files already formatted
+-- radon cc -a (son 2 satır)
+353 blocks (classes, functions, methods) analyzed.
+Average complexity: A (1.7790368271954675)
+-- radon cc -n C (CC>=11 bloklar)
+(boş = yok)
+-- check_complexity.py
+Ölçülen fonksiyon/metot: 248
+Ortalama CC: 2.00 (A)
+En yüksek CC: 9 – experts.py:251 reapply_block
+Tamam: hiçbir fonksiyonun CC'si 10'u aşmıyor (NFR-10).
+
+== 40dccd2 2026-12-06 test(m4): PR #9 notu 4 arayüz testinin Ruff biçimi (BR-07)
+-- ruff check
+All checks passed!
+-- ruff format --check
+138 files already formatted
+-- radon cc -a (son 2 satır)
+353 blocks (classes, functions, methods) analyzed.
+Average complexity: A (1.7790368271954675)
+-- radon cc -n C (CC>=11 bloklar)
+(boş = yok)
+-- check_complexity.py
+Ölçülen fonksiyon/metot: 248
+Ortalama CC: 2.00 (A)
+En yüksek CC: 9 – experts.py:251 reapply_block
+Tamam: hiçbir fonksiyonun CC'si 10'u aşmıyor (NFR-10).
+
+== 626ffea 2026-12-12 Merge pull request #24 from Esratorun/test/adim8-sistem
+-- ruff check
+All checks passed!
+-- ruff format --check
+200 files already formatted
+-- radon cc -a (son 2 satır)
+549 blocks (classes, functions, methods) analyzed.
+Average complexity: A (1.837887067395264)
+-- radon cc -n C (CC>=11 bloklar)
+(boş = yok)
+-- check_complexity.py
+Ölçülen fonksiyon/metot: 396
+Ortalama CC: 2.08 (A)
+En yüksek CC: 9 – experts.py:252 reapply_block
+Tamam: hiçbir fonksiyonun CC'si 10'u aşmıyor (NFR-10).
+
+== 1f5abe0 2026-12-12 Merge pull request #25 from Esratorun/feat/v1.1-cr-veri-indir
+-- ruff check
+All checks passed!
+-- ruff format --check
+208 files already formatted
+-- radon cc -a (son 2 satır)
+564 blocks (classes, functions, methods) analyzed.
+Average complexity: A (1.849290780141844)
+-- radon cc -n C (CC>=11 bloklar)
+(boş = yok)
+-- check_complexity.py
+Ölçülen fonksiyon/metot: 410
+Ortalama CC: 2.09 (A)
+En yüksek CC: 9 – experts.py:252 reapply_block
+Tamam: hiçbir fonksiyonun CC'si 10'u aşmıyor (NFR-10).
+
+== efb4df5 2026-12-12 Merge pull request #26 from Esratorun/test/adim8b-ai-olcum
+-- ruff check
+All checks passed!
+-- ruff format --check
+208 files already formatted
+-- radon cc -a (son 2 satır)
+564 blocks (classes, functions, methods) analyzed.
+Average complexity: A (1.849290780141844)
+-- radon cc -n C (CC>=11 bloklar)
+(boş = yok)
+-- check_complexity.py
+Ölçülen fonksiyon/metot: 410
+Ortalama CC: 2.09 (A)
+En yüksek CC: 9 – experts.py:252 reapply_block
+Tamam: hiçbir fonksiyonun CC'si 10'u aşmıyor (NFR-10).
+
+== 018f2c2 2026-12-12 Merge pull request #29 from Esratorun/test/adim8b-duzeltme-olcum
+-- ruff check
+All checks passed!
+-- ruff format --check
+209 files already formatted
+-- radon cc -a (son 2 satır)
+571 blocks (classes, functions, methods) analyzed.
+Average complexity: A (1.8581436077057794)
+-- radon cc -n C (CC>=11 bloklar)
+(boş = yok)
+-- check_complexity.py
+Ölçülen fonksiyon/metot: 416
+Ortalama CC: 2.09 (A)
+En yüksek CC: 9 – experts.py:252 reapply_block
+Tamam: hiçbir fonksiyonun CC'si 10'u aşmıyor (NFR-10).

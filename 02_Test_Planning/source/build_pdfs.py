@@ -1,4 +1,5 @@
-"""Markdown belgelerinden PDF üretir: STP, Test Design, SRS ekleri (FR-20, FR-21), test raporları, CR.
+"""Markdown belgelerinden PDF üretir: STP, Test Design, SRS ekleri (FR-20, FR-21), test raporları, CR,
+kod inceleme ve statik analiz raporları, bireysel katkılar ve yapay zekâ kullanım beyanı.
 
 Yöntem: markdown → HTML (tablolar, kod blokları, A4 CSS, sayfa numarası) → yüklü
 Google Chrome veya Microsoft Edge ile headless --print-to-pdf. Mermaid diyagramları
@@ -43,6 +44,15 @@ DOCS = [
      "FitDenge – Change Request CR-01"),
     ("../../07_Defect_Management/Regression_Test_Report.md",
      "../07_Defect_Management/Regression_Test_Report.pdf", "FitDenge – v1.1 Regresyon Testi Raporu"),
+    # Statik doğrulama (yönerge 4.3) ve final değerlendirme belgeleri.
+    ("../../04_Static_Verification/Code_Review_Report.md",
+     "../04_Static_Verification/Code_Review_Report.pdf", "FitDenge – Kod İnceleme Raporu"),
+    ("../../04_Static_Verification/Static_Analysis_Report.md",
+     "../04_Static_Verification/Static_Analysis_Report.pdf", "FitDenge – Statik Analiz Raporu"),
+    ("../../08_Final_Assessment/Individual_Contributions.md",
+     "../08_Final_Assessment/Individual_Contributions.pdf", "FitDenge – Bireysel Katkılar"),
+    ("../../08_Final_Assessment/AI_Usage_Declaration.md",
+     "../08_Final_Assessment/AI_Usage_Declaration.pdf", "FitDenge – Yapay Zekâ Kullanım Beyanı"),
 ]
 # Chrome önce: bu makinede Edge headless modda PDF yazmadan çıkıyor (03.12.2026 denemesi).
 BROWSERS = [

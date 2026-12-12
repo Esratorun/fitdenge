@@ -1,0 +1,4 @@
+Ölçülen fonksiyon/metot: 416
+Ortalama CC: 2.09 (A)
+En yüksek CC: 9 – experts.py:252 reapply_block
+Tamam: hiçbir fonksiyonun CC'si 10'u aşmıyor (NFR-10).
