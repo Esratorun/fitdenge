@@ -6,7 +6,7 @@
 |---|---|
 | Proje | FitDenge – "Yazılım Doğrulama ve Geçerleme" dersi final projesi |
 | Depo | https://github.com/Esratorun/fitdenge |
-| Sürüm | v1.0 – 12.12.2026 (ilk sürüm) |
+| Sürüm | v1.1 – 12.12.2026 (§5.3 CI özeti: startup_failure ve cancelled koşular eklendi, PR #30 incelemesi 30.8; ölçülen kod ve araç sonuçları değişmedi); v1.0 – 12.12.2026 (ilk sürüm) |
 | Ölçülen kod | `main` 018f2c2 (PR #29 merge'ü; v1.1 etiketi 1f5abe0 + BUG-011 düzeltmesi PR #28 ve ölçüm belgeleri PR #29) |
 | Hazırlayan | Esra Torun (araç koşuları ve rapor metni Claude Code ile; sayıların tamamı aşağıdaki araç çıktılarından kopyalanmıştır) |
 | Klasör | `04_Static_Verification/` (yönerge 4.3); ham çıktılar `04_Static_Verification/Static_Analysis/` |
@@ -105,7 +105,13 @@ Ortalamalar Radon çıktısındaki değerin iki basamağa yuvarlanmış hâlidir
 
 ### 5.3 CI geçmişi
 
-GitHub Actions'ta listelenen 112 iş akışı koşusundan 2'si başarısız (`gh run list`, 12.12.2026): 47400221705 ve 47400207393, ikisi de `feat/altyapi` a09e2a6 (PR #2) ve başarısız adım **"Testler ve kapsam (pytest + pytest-cov, branch açık)"**. Ruff lint, Ruff format veya Radon karmaşıklık adımında başarısız koşu yoktur.
+GitHub Actions'ta listelenen 114 iş akışı koşusu (`gh run list --limit 200`, 12.12.2026, PR #30'un `c02d563` koşuları dahil; döküm `Static_Analysis/ci_kosulari.txt`): **95 success, 2 failure, 1 startup_failure, 16 cancelled** (v1.0'da 112 koşu ve yalnızca 2 başarısız yazılmıştı; startup_failure ve cancelled sayıları [PR #30 incelemesi 30.8](https://github.com/Esratorun/fitdenge/pull/30#pullrequestreview-6314447828) üzerine eklendi).
+
+- **failure (2):** 47400221705 ve 47400207393, ikisi de `feat/altyapi` a09e2a6 (PR #2) ve başarısız adım **"Testler ve kapsam (pytest + pytest-cov, branch açık)"**.
+- **startup_failure (1):** 47900661741, `docs/raporlar-hulya` 39450a6 (PR #11, pull_request olayı, 07.12.2026 22:28). Hiçbir iş (job) başlamadı (`jobs` toplamı 0); `gh run view` çıktısı "workflow file issue" olasılığını belirtiyor, kesin neden kayıtta yok. Aynı dalda sonraki koşu yok (dal 07.12.2026'da silindi).
+- **cancelled (16):** 8 commit'in push + pull_request koşu çiftleri (`5a2304c`; `c276ea0`, `411eeed`, `45a6127`; `32b071a`, `12c14c7`; `95b4d13`; `53e70e2`). İş akışındaki `concurrency` ayarı (`cancel-in-progress: true`, grup `ci-<workflow>-<ref>`) nedeniyle aynı dala yeni commit gelince önceki koşu iptal edildi: her iptal, aynı dalda yeni koşu başladıktan 12–20 sn sonradır. `5a2304c` koşuları PR #11'deki force push'la (00:09) iptal edildi (Individual_Contributions §1).
+
+Ruff lint, Ruff format veya Radon karmaşıklık adımında başarısız koşu yoktur.
 
 ## 6. Bulgular
 
@@ -145,4 +151,5 @@ Yok – **temiz** (Bölüm 4).
 | `radon_raw.txt` | `radon raw -s src/fitdenge` (018f2c2) |
 | `check_complexity.txt` | `python scripts/check_complexity.py` (018f2c2) |
 | `gecmis_kosular.txt` | Bölüm 5.1'deki yedi anlık görüntünün koşuları |
+| `ci_kosulari.txt` | Bölüm 5.3: `gh run list --limit 200` dökümü (114 koşu, sonuç özeti) |
 | `kapsam_disi_belge_betikleri_ruff.txt` | Bölüm 6.3 bilgi amaçlı koşu |
