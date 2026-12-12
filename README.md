@@ -434,6 +434,10 @@ edilmez; CI'da artifact olarak yüklenir. Sürüm koşularının çıktıları i
 | v1.1 (`2aa8350`; kod `v1.1` = 1f5abe0 ile aynı) | `05_Dynamic_Testing/Coverage_Report/v1.1/` | `Test_Results/junit_v1.1.xml` |
 | v1.2-aday (`main` bdd0cbf; uygulama kodu 1a32241 ile aynı) | `05_Dynamic_Testing/Coverage_Report/v1.2/` | `Test_Results/junit_v1.2-aday.xml` |
 
+v1.2-aday koşusundaki `ruff format --check` (209 dosya) ve `scripts/check_coverage.py` çıktıları ayrı dosya
+olarak kaydedilmedi; sonuçlar `08_Final_Assessment/Quality_Metrics_Report` içinde özetlenmiştir. `v1.2/` altındaki XML ve
+txt çıktılarında koşunun yapıldığı bilgisayarın yerel kullanıcı klasörü yolu geçer (gizli bilgi değildir).
+
 `Coverage_Report/` kökündeki `ruff.txt` ve `radon_cc.txt` v1.0-aday koşusuna aittir (System_Test_Report
 TC-N-25 bu yolları kanıt gösterdiği için taşınmadı). Güncel statik analiz ham çıktıları
 `04_Static_Verification/Static_Analysis/` altındadır.
@@ -476,7 +480,7 @@ yüklenir. Çalışmalar: <https://github.com/Esratorun/fitdenge/actions/workflo
 | `05_Dynamic_Testing/` | Dinamik test sonuçları |
 | `05_Dynamic_Testing/Coverage_Report/` | Kod kapsam raporları (HTML, XML) ve sürüm koşularının pytest/Ruff/Radon çıktıları (kök: v1.0-aday; `v1.1/`, `v1.2/`) |
 | `05_Dynamic_Testing/Test_Results/` | JUnit XML test sonuçları |
-| `06_Validation/` | Geçerleme: NFR-07 görev testi; kabul testi (UAT) özeti `08_Final_Assessment/VV_Summary_Report.pdf` içinde |
+| `06_Validation/` | Geçerleme: işveren ekibin kabul testi raporu [UAT_Report_FitDenge.pdf](06_Validation/UAT_Report_FitDenge.pdf) (12.12.2026, karar KABUL; işveren belgesi), NFR-07 görev testi; UAT özeti `08_Final_Assessment/VV_Summary_Report.pdf` içinde |
 | `07_Defect_Management/` | Hata kayıtları ve değişiklik talepleri (CR) |
 | `08_Final_Assessment/` | Final değerlendirme: kalite metrikleri, V&V özeti, bireysel katkılar, yapay zekâ kullanım beyanı |
 | `.github/workflows/` | GitHub Actions CI tanımı (`ci.yml`) |

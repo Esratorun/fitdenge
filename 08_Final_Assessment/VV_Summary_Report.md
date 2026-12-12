@@ -6,10 +6,10 @@
 |---|---|
 | Proje | FitDenge – "Yazılım Doğrulama ve Geçerleme" dersi final projesi |
 | Depo | https://github.com/Esratorun/fitdenge |
-| Sürüm | v1.0 – 12.12.2026 (ilk sürüm; NFR-07 ve UAT teyit sonucu bekleniyor – Bölüm 10) |
+| Sürüm | v1.1 – 12.12.2026 ([PR #34 incelemesi](https://github.com/Esratorun/fitdenge/pull/34#pullrequestreview-6314791232): UAT bölümleri depodaki işveren raporuna (`06_Validation/UAT_Report_FitDenge.pdf`, PR #32) göre güncellendi; kod incelemesinde 24.1 ve 25.2 için kapanış kanıtı notu); v1.0 – 12.12.2026 ilk sürüm. NFR-07 ve UAT teyit sonucu bekleniyor – Bölüm 10 |
 | Kapsanan sürümler | v1.0 (`626ffea`), v1.1 (`1f5abe0`), v1.2-aday (`main` bdd0cbf; uygulama kodu `1a32241`) |
 | Hazırlayan | Esra Torun (rapor metni Claude Code ile; sayılar Quality_Metrics_Report ve oradaki araç çıktılarından) |
-| Dayanak | SRS v1.0 (+ FR-20, FR-21 ekleri), STP v1.29, Test_Design, Risk_Analysis.xlsx, Test_Cases.xlsx, Traceability_Matrix.xlsx, Bug_Report.xlsx |
+| Dayanak | SRS v1.0 (+ FR-20, FR-21 ekleri), STP v1.30, Test_Design, Risk_Analysis.xlsx, Test_Cases.xlsx, Traceability_Matrix.xlsx, Bug_Report.xlsx |
 | Klasör | `08_Final_Assessment/` |
 | Tarih/saat | Europe/Istanbul |
 
@@ -17,14 +17,17 @@
 
 - **Doğrulama:** Üç sürümün tam otomatik koşularında başarısız test yok (v1.0-aday 1311, v1.1 1389, v1.2-aday 1406 geçti;
   her birinde 1 atlandı). Statement kapsamı her sürümde %100, branch %99,79–%99,80; Ruff temiz; en yüksek CC 9 (hedef ≤ 10).
-  12 PR'da 52 kod inceleme bulgusu çıktı, hepsi kapandı; 8'i hataya dönüştü.
+  12 PR'da 52 kod inceleme bulgusu çıktı; hepsi Kod İnceleme Raporu'nda "Kapandı" (24.1 ve 25.2 için inceleyenin ayrı
+  kapanış kanıtı kayıtlı değil); 8'i hataya dönüştü.
 - **Hatalar:** 12 kayıt (BUG-001..012). 11'i Closed; tek açık kayıt **BUG-012** (Low/P3, kozmetik, kalan hata). Açık Critical,
   High veya Medium hata yok. Defect Closure Rate: v1.0 %90,00, v1.1 %100,00, v1.2-aday %91,67.
 - **NFR:** NFR-02 ve NFR-03 v1.1 ilk resmi ölçümünde **Fail** oldu (BUG-011); düzeltmeden sonra aynı setle yapılan **tek koşuda
   Pass** (NFR-03 %60,00 → %82,00; NFR-02 %43,33 → %93,33). Tek koşu olduğu ve Gemini servis hataları sürdüğü için kalan
   risk R-28 izlenir. NFR-07 sonucu bekleniyor.
-- **Geçerleme (UAT):** İşveren raporu v2 (kod `1a32241`): 41 kabul kriterinden 39 Pass, 2 Partial, 0 Fail. Raporun koşulu
-  olan ekip teyidi bekleniyor (Bölüm 10).
+- **Geçerleme (UAT):** İşveren UAT raporu (`06_Validation/UAT_Report_FitDenge.pdf`, 12.12.2026, kod `1a32241`): 41 kabul
+  kriterinden 39 Pass, 2 Partial (AC-08.3, AC-09.1), 0 Fail; karar **KABUL**. Adımların bir kısmını Claude tarayıcı
+  otomasyonuyla yürüttü, kalanını değerlendiriciler elle denedi; elle denenen maddeler geliştirici ekip tarafından izlenmedi
+  ve ayrıca teyit edilmedi (raporun notu). Ekip teyidi bekleniyor (Bölüm 10).
 
 ## 3. Sürümler ve test edilen kod
 
@@ -40,7 +43,7 @@
 
 | Etkinlik | Sonuç | Kaynak |
 |---|---|---|
-| Kod incelemesi | 12 PR, 52 bulgu (13'ü birleştirme öncesi düzeltme istendi); kabul 48/52 = %92,3; açık bulgu 0; 8 bulgu hataya dönüştü | `04_Static_Verification/Code_Review_Report.md` |
+| Kod incelemesi | 12 PR, 52 bulgu (13'ü birleştirme öncesi düzeltme istendi); kabul 48/52 = %92,3; açık bulgu 0 (24.1 ve 25.2: kapanış kanıtı kayıtlı değil – CRR Bölüm 8); 8 bulgu hataya dönüştü | `04_Static_Verification/Code_Review_Report.md` |
 | Ruff lint / biçim | Her üç sürümde `All checks passed!`; v1.2-aday 209 dosya biçimli | Static_Analysis_Report §4–§5, `Coverage_Report/v1.2/ruff_v1.2.txt` |
 | Radon karmaşıklık | v1.2-aday 571 blok, ortalama 1.86; fonksiyon/metot ortalaması 2.09, en yüksek 9 (`reapply_block`), CC > 10 yok | `Coverage_Report/v1.2/radon_cc_v1.2.txt`, `scripts/check_complexity.py` |
 | NFR-04 şifre saklama kod incelemesi (TC-N-07) | Bulgu yok (bcrypt cost 12, SHA-256 ön özet, log'da şifre/token yok) | `04_Static_Verification/NFR-04_Sifre_Kod_Incelemesi.pdf` |
@@ -132,22 +135,26 @@ GitHub Actions'ta 114 iş akışı koşusu (Static_Analysis_Report v1.1 §5.3, 1
 
 ## 9. Geçerleme (validation)
 
-### 9.1 UAT özeti (işveren raporu v2)
+### 9.1 UAT özeti (işveren UAT raporu)
 
 | Alan | Değer |
 |---|---|
 | Değerlendiriciler | Alper Serin, Rabia Kayıkcı (işveren ekip) |
 | Tarih | 12.12.2026 |
-| Uygulama kodu | `1a32241` (BUG-011 düzeltmesi; v1.2-aday) |
+| Uygulama kodu | `1a32241` (BUG-011 düzeltmesi; v1.2-aday). Raporda: geliştirici ekip tarafından sunucu başlangıç saati ve git geçmişine göre belirlendi |
 | Dayanak | User Stories ve Acceptance Criteria v1.0 (41 AC), Project Vision (BG-08) |
-| Yöntem | Tarayıcıdan manuel senaryo yürütme; uygulama demo veriyle geçici tünel üzerinden erişime açıldı |
-| Sonuç | 41 AC: **39 Pass, 2 Partial, 0 Fail** |
-| Partial | AC-08.3 (ikinci diyetisyen kontenjan dolu olduğu için "tek diyetisyen" mesajına ulaşılamadı; eşdeğer koç kuralı Pass) ve AC-09.1 (hazır program gözlendi, yeni program ataması yapılmadı) `[DOĞRULA: v2'de Partial AC'ler aynı mı]` |
+| Yöntem | Raporda: tarayıcıdan manuel senaryo yürütme; bu turun adımlarını Claude (yapay zekâ asistanı) tarayıcı otomasyonuyla yürüttü, giriş şifrelerini değerlendiriciler kendileri yazdı. Claude ile koşulamayan maddeler değerlendiriciler tarafından elle denendi: kayıt/giriş (US-01), fotoğraftan tanıma (US-03), uzman kaydı ve belge yükleme (US-06), API yetki testleri (403/409), süresi dolmuş / 48 saatlik abonelik senaryoları ve görsel yükleme (AC-11.1). Uygulama demo veriyle geçici Cloudflare tüneli üzerinden erişime açıldı |
+| Sonuç | 41 AC: **39 Pass, 2 Partial, 0 Fail**, 0 Yapılamadı |
+| Karar | **KABUL** (raporun 4. bölümü; değerlendirici onayı Alper Serin ve Rabia Kayıkcı, 12.12.2026) |
+| Partial | AC-08.3: diyetisyen için kriter doğrudan denenemedi; ikinci diyetisyen (Can Örnek) kontenjan dolu olduğu için "tek diyetisyen" mesajına ulaşılamadı; koç için eşdeğer kural ("Aynı anda tek spor koçu aboneliğiniz olabilir") görüldü. AC-09.1: 7 günlük diyet programı (09.12–15.12.2026) danışan odasında gün gün görüldü; hazır demo verisi bozulmasın diye yeni program ataması yapılmadı, "Programı güncelle" denenmedi |
 | Gözlemler | Çift hata mesajı (→ BUG-012), geçici "Sunucuya ulaşılamadı" kesintisi, 750/500 TL ücret farkı, tarih alanının geç dolması (Bölüm 8) |
 
-- UAT raporu depoda değildir (işveren belgesi); TC-A-01..08 yürütme kaydında hâlâ Not Run'dır.
-- **UAT teyit sonucu – bekliyor:** Raporun kabul koşulu olan "elle denenen senaryoların geliştirici ekip tarafından kendi
-  kayıtlarıyla teyidi" henüz sonuçlanmadı. Sonuç, Hülya'nın PR'ı merge olunca eklenecek.
+- UAT raporu `06_Validation/UAT_Report_FitDenge.pdf`'tedir (işveren belgesi; PR #32 ile main'e girdi, `3cf5a6a`). Bu
+  bölüm main'deki son sürüme göre yazılmıştır (raporda sürüm numarası yoktur). TC-A-01..08 yürütme kaydında hâlâ Not Run'dır.
+- Raporun notu: Claude ile yürütülen maddeler dışında, değerlendiricilerin elle denediği maddeler geliştirici ekip tarafından
+  izlenmemiş ve ayrıca teyit edilmemiştir; bu maddeler değerlendiricilerin kendi sonucu olarak raporlanmıştır.
+- **UAT teyit sonucu – bekliyor:** Elle denenen senaryoların geliştirici ekip tarafından kendi kayıtlarıyla teyidi henüz
+  sonuçlanmadı. Sonuç, Hülya'nın PR'ı merge olunca eklenecek.
 
 ### 9.2 NFR-07 kullanılabilirlik görev testi
 
@@ -182,7 +189,7 @@ yürütme kaydında ve RTM'de TC-N-19 / NFR-07 şu an **Not Run**'dır.
 | 2 | Açık Critical hata yok | Karşılandı (açık tek hata BUG-012, Low) |
 | 3 | Yürütülen testlerin ≥ %95'i Pass | Karşılandı: v1.0-aday %100,00, v1.1 %99,13 (2 Fail sonradan v1.2-aday'da Pass) |
 | 4 | Statement ≥ %80, branch ≥ %70, CC ≤ 10 | Karşılandı (v1.2-aday %100,00 / %99,80 / en yüksek 9) |
-| 5 | UAT en az "koşullu kabul" | İşveren raporunun ilk sürümünde taslak öneri "Koşullu kabul"; koşullar (ekip teyidi, gözlemlerin değerlendirilmesi, sürüm/commit) v2 ve ekip teyidiyle tamamlanacak `[DOĞRULA: v2'deki nihai kabul kararı]` |
+| 5 | UAT en az "koşullu kabul" | Karşılandı: işveren UAT raporunun kararı **KABUL** (12.12.2026, kod `1a32241`; 39 Pass, 2 Partial, 0 Fail). Elle denenen maddelerin ekip teyidi ayrıca bekleniyor (Bölüm 10) |
 
 ## 13. Kaynaklar
 
@@ -191,8 +198,8 @@ yürütme kaydında ve RTM'de TC-N-19 / NFR-07 şu an **Not Run**'dır.
 | `08_Final_Assessment/Quality_Metrics_Report.md` | Sayısal metrikler ve hesaplama yöntemleri |
 | `05_Dynamic_Testing/System_Test_Report.md` (+ Unit, Integration) | TC-S/TC-N sonuçları, Adım 8-B ve düzeltme sonrası ölçüm |
 | `05_Dynamic_Testing/Coverage_Report/v1.2/` | v1.2-aday tam koşu: pytest çıktısı, kapsam, Ruff, Radon |
-| `04_Static_Verification/` | Code_Review_Report v1.6, Static_Analysis_Report v1.1, NFR-04 kod incelemesi |
+| `04_Static_Verification/` | Code_Review_Report v1.7, Static_Analysis_Report v1.1, NFR-04 kod incelemesi |
 | `07_Defect_Management/Bug_Report.xlsx`, Issue #4–#33 | Hata kayıtları |
 | `02_Test_Planning/Risk_Analysis.xlsx` | R-27 Kapandı, R-28 Açık (28 risk) |
 | `02_Test_Planning/Traceability_Matrix.xlsx` | Gereksinim bazında sonuç, Bug ID, Retest |
-| İşveren UAT raporu v2 (12.12.2026; depoda değil) | 41 AC sonucu ve gözlemler |
+| `06_Validation/UAT_Report_FitDenge.pdf` (işveren UAT raporu, 12.12.2026) | 41 AC sonucu, gözlemler ve kabul kararı (KABUL) |

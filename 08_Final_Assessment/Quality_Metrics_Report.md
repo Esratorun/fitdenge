@@ -83,11 +83,16 @@ Blocked: tüm sürümlerde 0.
 | Sürüm | Statement (kapsanan / toplam) | Branch (kapsanan / toplam) | Hedef | Kanıt |
 |---|---|---|---|---|
 | v1.0-aday | 3589 / 3589 = **%100,00** | 473 / 474 = **%99,79** | Karşılandı | `05_Dynamic_Testing/Coverage_Report/coverage.xml`, `html/` |
-| v1.1 | 3700 / 3700 = **%100,00** | 495 / 496 = **%99,80** | Karşılandı | `05_Dynamic_Testing/Coverage_Report/v1.1/coverage.xml` |
+| v1.1 | 3700 / 3700 = **%100,00** | 495 / 496 = **%99,80** | Karşılandı | `05_Dynamic_Testing/Coverage_Report/v1.1/coverage.xml`, `html/` |
 | v1.2-aday | 3753 / 3753 = **%100,00** | 505 / 506 = **%99,80** | Karşılandı (`scripts/check_coverage.py` exit 0) | `05_Dynamic_Testing/Coverage_Report/v1.2/coverage.xml`, `html/` |
 
 Kapsam yalnızca `src/fitdenge` üzerinden ölçülür, branch açık; dışlanan dosya yoktur (`pyproject.toml` `[tool.coverage]`).
 Hedef: statement ≥ %80, branch ≥ %70 (ayrı ayrı, `scripts/check_coverage.py`).
+
+**v1.2-aday kanıt notu:** Koşudaki `ruff format --check` (209 dosya biçimli) ve `scripts/check_coverage.py` (exit 0)
+çıktıları ayrı dosya olarak kaydedilmedi; sonuçları bu raporda (Bölüm 5 ve 6) özetlenmiştir. `Coverage_Report/v1.2/`
+altındaki `coverage.xml`, `pytest_cikti_v1.2.txt`, `radon_cc_v1.2.txt` ve `Test_Results/junit_v1.2-aday.xml` koşunun
+yapıldığı bilgisayardaki yerel kullanıcı klasörü yolunu içerir (gizli bilgi değildir).
 
 ## 6. Statik analiz (Ruff, Radon; NFR-10, TC-N-25)
 
@@ -145,7 +150,7 @@ uygulama kodu aynı) = **2,14 hata / KSLOC**. Kapalı olmayan: 1 / 5,619 = 0,18 
 
 ## 8. Süreç metrikleri
 
-### 8.1 Kod incelemesi (Code_Review_Report v1.6)
+### 8.1 Kod incelemesi (Code_Review_Report v1.7)
 
 | Gösterge | Değer |
 |---|---|
@@ -153,7 +158,7 @@ uygulama kodu aynı) = **2,14 hata / KSLOC**. Kapalı olmayan: 1 / 5,619 = 0,18 
 | Bulgu | 52 (Birleştirme öncesi düzeltme istendi 13, Düşük 6, Öneri 15, Nit 10, Soru 5, diğer 3) |
 | Kabul oranı | 48/52 = %92,3; kısmen kabul dahil 49/52 = %94,2 |
 | Hataya dönüşen bulgu | 8 (BUG-002..007, BUG-010, BUG-011) |
-| Açık bulgu | 0 |
+| Açık bulgu | 0 (24.1 ve 25.2: kapanış kanıtı kayıtlı değil – Code_Review_Report Bölüm 8) |
 
 ### 8.2 CI geçmişi (Static_Analysis_Report v1.1 §5.3)
 

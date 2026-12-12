@@ -44,7 +44,7 @@ Depo: github.com/Esratorun/fitdenge. Sürümler: v1.0 etiketi (commit 626ffea, P
 **Rol:** Pull Request kod incelemeleri, hata doğrulama ve yeniden test, kullanılabilirlik/UAT çalışmalarının yönetimi, NFR-02/NFR-03 fotoğraf setinin (ai_50) hazırlanması ve ölçüm sonuçlarının bağımsız kontrolü.
 
 **Doküman katkıları**
-- Code_Review_Report (v1.0–v1.3; PR #2, #3, #5, #7, #9, #12, #13 bulguları). v1.4'te eklenen PR #18, #20, #24, #25, #26 bulguları (18.1–26.4) Hülya'nın PR incelemelerinden alınmıştır; rapora aktarımı Esra yapmıştır `[DOĞRULA: v1.4 eklemelerini Hülya kontrol etti mi?]`.
+- Code_Review_Report (v1.0–v1.3; PR #2, #3, #5, #7, #9, #12, #13 bulguları). v1.4'te eklenen PR #18, #20, #24, #25, #26 bulguları (18.1–26.4) Hülya'nın PR incelemelerinden alınmıştır; rapora aktarımı Esra yapmıştır. Hülya, v1.4 eklemelerinin tamamını kontrol ettiğini hatırlamıyor ([PR #34 incelemesi](https://github.com/Esratorun/fitdenge/pull/34#pullrequestreview-6314791232)).
 - Bug_Report.xlsx: BUG-001..006 satırları (PR #11 ve #17); BUG-007..011 için yeniden test sonuçları ve Issue kanıtları.
 - NFR-07 görev testi planı ve kâğıdı (06_Validation/NFR-07_Gorev_Testi).
 - UAT ve NFR-07 oturumlarının yürütülmesi ve kaydı `[tamamlanınca]`.
@@ -52,7 +52,7 @@ Depo: github.com/Esratorun/fitdenge. Sürümler: v1.0 etiketi (commit 626ffea, P
 
 **Test ve inceleme katkıları**
 - Her PR'ın tarayıcı ve belge incelemesi; bulgular kendisi tarafından doğrulanmıştır (uydurma bulgu yazılmamıştır).
-- BUG-001..010 için yeniden test: Pass. BUG-011 için Issue #27'de 12.12.2026 tarihli "Retest Pass" yorumu ve PR #29 onayı var; Bug_Report'ta durum henüz Retest (Closed güncellemesi ayrı yapılacak) `[DOĞRULA: BUG-011 kapanış kararı]`.
+- BUG-001..010 için yeniden test: Pass. BUG-011 için retest Pass ([Issue #27 yorumu](https://github.com/Esratorun/fitdenge/issues/27), 12.12.2026 19:37) ve PR #29 onayı; Bug_Report'ta **Closed**.
 - PR #18 (M7): Request changes → BUG-007 (Issue #19), retest Pass; 18.2 ve 18.3 notları.
 - PR #20: görsel iyileştirme, BUG-008 retest (Issue #21) ve FR-20 /yonetim tarayıcı incelemesi; 20.1 bulgusu (/yonetim aramasında büyük Türkçe harfler) → Issue #22 (BUG-010).
 - PR #24: BUG-009 retest Pass ([Issue #23](https://github.com/Esratorun/fitdenge/issues/23)) ve 24.1 bulgusu (Test_Cases Ozet sayımı; özgün metin bulunamadı; bulgu geliştiricinin yanıtından aktarıldı. Önem etiketi Düşük, inceleyen onayladı – [PR #30 incelemesi](https://github.com/Esratorun/fitdenge/pull/30#pullrequestreview-6314447828)).
@@ -68,6 +68,6 @@ Depo: github.com/Esratorun/fitdenge. Sürümler: v1.0 etiketi (commit 626ffea, P
 
 ## 3. Ortak çalışmalar
 - Çapraz inceleme: Esra'nın 16 PR'ı Hülya tarafından, Hülya'nın 2 PR'ı (#11, #17; doküman ve rapor) Esra tarafından incelenmiştir.
-- İşveren testi: uygulama, işveren ekibinin denemesi için demo veriyle geçici olarak dışarıya açılmıştır (Cloudflare Tunnel; bkz. AI_Usage_Declaration §1) `[DOĞRULA: işveren testinin sonucu ve tarihi]`.
+- İşveren testi: uygulama, işveren ekibinin denemesi için demo veriyle geçici olarak dışarıya açılmıştır (Cloudflare Tunnel; bkz. AI_Usage_Declaration §1). Sonuç: işveren UAT raporu ([06_Validation/UAT_Report_FitDenge.pdf](../06_Validation/UAT_Report_FitDenge.pdf)) kararı **KABUL** (12.12.2026, sürüm `1a32241`; 39 Pass, 2 Partial, 0 Fail).
 - UAT (başka grup) ve NFR-07 (5 katılımcı): `[tamamlanınca eklenecek]`.
 - Sunuma her iki öğrenci de hazırlanır; her öğrenci kendi alanındaki soruları yanıtlar.
