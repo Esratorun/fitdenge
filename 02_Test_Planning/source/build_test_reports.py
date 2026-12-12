@@ -429,6 +429,9 @@ def ai_bolumu() -> list[str]:
 
 
 def kalan_risk_bolumu() -> list[str]:
+    uzun = ai_istatistik()["en_uzun"]
+    if "WriteTimeout" not in uzun["servis_hatasi"]:  # risk metni betik çıktısıyla uyuşmalı (PR #26, 26.3)
+        raise ValueError("En uzun NFR-02 isteğinin servis hatası WriteTimeout değil; risk metnini güncelleyin")
     return ["## Kalan riskler ve önerilen aksiyonlar (Adım 8-B)", "",
             "* **R-27 (Risk_Analysis.xlsx; R-13 gerçekleşti):** NFR-02 ve NFR-03 hedefleri v1.1'de "
             "gerçek serviste karşılanmadı (yukarıdaki tablo). Kullanıcı etkisi: aday listesi geç "
@@ -449,6 +452,9 @@ def kalan_risk_bolumu() -> list[str]:
             "* **Önerilen aksiyon 3 – yeniden ölçüm:** bir düzeltme yapılırsa TC-N-02 ve TC-N-05 "
             "aynı setle (ai_50) ve aynı kuralla (§7.1) yeniden koşulur; bu koşunun sonuçları "
             "yürütme kaydında ayrı satır olarak kalır.",
+            f"* **Uzun süren istek (NFR-02, `{uzun['dosya']}`):** Bir istek 10 sn zaman aşımına "
+            f"rağmen {_sayi(Decimal(uzun['sure_sn']))} sn sürdü (WriteTimeout ile biten 504); nedeni "
+            "doğrulanamadı; önerilen aksiyon: kök neden incelemesi ve istemci tarafı toplam süre sınırı.",
             "* **Ölçüm sınırı:** ölçüm tek bilgisayardan, ücretsiz katmanda, tek seferde yapıldı; "
             "servis tarafı yük ve ağ koşulları sonuçları etkileyebilir. NFR-02 süresi tanıyıcı "
             "çağrısının süresidir (HTTP yükleme süresi dahil değildir).", ""]
