@@ -43,6 +43,7 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | v1.23 | 12.12.2026 | Adım 8-A (sistem/NFR testleri, fotoğrafsız kısım): V-51..V-54 (NFR-01 yük testi bekleme süresi, ayrı oda yoklaması koşusu, istek içerikleri, 285 besin) eklendi (§15); §8 ve §9'a Adım 8-A rol notu; test yürütme kaydı `build_yurutme_kaydi.py` ile araç çıktısından üretilir | Esra Torun |
 | v1.24 | 12.12.2026 | PR #24 inceleme bulgusu 24.1: §8 takvim (sistem/NFR satırı, çalışma sırası) ve §9 rol tablosu gerçek dağılıma uyarlandı (sistem/NFR test kodu, yürütme ve ölçümler Esra Torun; inceleme ve bağımsız doğrulama Hülya Cerit). Test_Cases Ozet sayımı her TC'nin en son yürütmesini sayar | Esra Torun |
 | v1.25 | 12.12.2026 | v1.1: Change Request CR-01 – FR-21 "Verilerimi indir" (SRS eki `01_Requirements/SRS_Ek_FR-21.md`, `07_Defect_Management/Change_Request.pdf`): §2, §3.1, §3.3, §4 (Unit 120, Integration 72, System 20, NFR 29), §11.2, §13.1, §13.3 (v1.1 regresyon tablosu), §14; Issue #22 düzeltmesi (BUG-010); V-55..V-61 eklendi (§15) | Esra Torun |
+| v1.26 | 12.12.2026 | Adım 8-B (NFR-02/NFR-03 resmi ölçümü, v1.1 kodu 2aa8350, set `Test_Data/ai_50`): §10'a R-27 ve "kalan risk / önerilen aksiyon" notu; ölçüm kuralı (Test_Design §7.1) değişmedi. TC-N-02 ve TC-N-05 Fail, TC-N-04 v1.1'de Not Run (son yürütme 05.12.2026 ön deneme) | Esra Torun |
 
 ## 2. Amaçlar
 
@@ -331,6 +332,27 @@ Yüksek 5, Orta 13, Düşük 3 – v1.0 değerlendirmesi).
 v1.10 (05.12.2026, görev dağılımı güncellendi): R-17 (M3 sonrası devirde bilgi kaybı) **Kapandı –
 devir yapılmadı**; yerine R-22 eklendi. Toplam 22 risk: Yüksek 6, Orta 13 (biri kapalı: R-17),
 Düşük 3. Risk sorumluları yeni dağılıma göre güncellendi (Sorumlu sütunu).
+
+v1.26 (12.12.2026, Adım 8-B): NFR-02/NFR-03 resmi ölçümü v1.1 kodunda (`2aa8350`) gerçek AI
+servisiyle, `02_Test_Planning/Test_Data/ai_50/` setiyle ve Test_Design §7.1 kuralıyla yapıldı.
+Hedefler **karşılanmadı**: NFR-03 ilk 3 aday isabeti 30/50 = %60,00 (hedef ≥ %70; 19 servis
+hatası isabetsiz sayıldı: 17 × 504, 2 × 503), NFR-02'de ≤ 5 sn ve servis hatasız istek 13/30 =
+%43,33 (hedef ≥ %90; p90 10,03 sn). Kanıt: `05_Dynamic_Testing/NFR03_Olcum/`,
+`05_Dynamic_Testing/NFR02_Olcum/`; ayrıntı System_Test_Report "Adım 8-B". R-13 gerçekleşti;
+yeni risk **R-27** eklendi (O 5 × E 3 = 15, Yüksek). Toplam 27 risk.
+
+**Kalan risk / önerilen aksiyon (Adım 8-B):**
+
+- Kalan risk: v1.1'de fotoğraftan tanıma (FR-04) NFR-02 ve NFR-03 hedeflerinin altında çalışır;
+  aday listesi geç gelebilir veya hiç gelmeyebilir. Kullanıcı onayı olmadan kayıt yapılmaz, metinle
+  arama her zaman kullanılabilir (V-05).
+- Önerilen aksiyon 1: SRS NFR-03 hedef tutmazsa Change Request öngörür (§13.1). Nasıl işleneceği
+  ekip kararıdır; bu sürümde karar verilmedi.
+- Önerilen aksiyon 2: inceleme bulgusu (kod değiştirilmedi) – fotoğraf servise küçültülmeden
+  gönderiliyor; zaman aşımı sunucuda 10 sn (`AI_TIMEOUT_SECONDS`) ve SDK isteğinde 10 000 ms;
+  model `gemini-3.5-flash-lite`, düşünme düzeyi `minimal`. Issue açılıp açılmayacağı ekip kararıdır.
+- Önerilen aksiyon 3: düzeltme yapılırsa TC-N-02 ve TC-N-05 aynı setle ve aynı kuralla yeniden
+  koşulur; sonuçlar yürütme kaydında ayrı satır olarak kalır. Başarısız sonuçlar gizlenmez (§11.2).
 
 En yüksek skorlu 6 risk (tümü Yüksek seviye):
 

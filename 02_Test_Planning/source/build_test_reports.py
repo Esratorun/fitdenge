@@ -8,6 +8,8 @@ dosyalardan okunur; elle sayı yazılmaz (CLAUDE.md kural 12):
 * ``Coverage_Report/coverage.xml`` ve ``Coverage_Report/html/`` – pytest-cov (statement/branch),
 * ``Coverage_Report/radon_cc.txt`` – ``radon cc -s -a src``; ``Coverage_Report/ruff.txt``,
 * ``NFR01_Yuk_Testi/ozet.json``, ``NFR08_Yeniden_Baslatma/kanit.json``,
+* ``NFR02_Olcum/sonuclar.csv``, ``NFR03_Olcum/sonuclar.csv`` (Adım 8-B AI ölçümü, v1.1) ve
+  ``02_Test_Planning/Test_Data/ai_50/etiketler.csv`` (set, görsel kaynak ve lisansları),
 * ``02_Test_Planning/source/yurutme_kaydi.csv`` – TC bazında sonuç (build_yurutme_kaydi.py).
 
 Kontrol: rapor sayımları her TC'nin en son yürütmesiyle (Test_Cases Ozet, RTM) aynı olmalı;
@@ -20,11 +22,14 @@ Kullanım (depo kökünden): ``.venv\\Scripts\\python 02_Test_Planning/source/bu
 from __future__ import annotations
 
 import argparse
+import csv
 import json
+import math
 import re
 import sys
 import xml.etree.ElementTree as ET
 from collections import Counter
+from decimal import Decimal
 from pathlib import Path
 
 import build_yurutme_kaydi
@@ -269,8 +274,8 @@ def radon_bolumu() -> list[str]:
 
 NFR_SATIRLARI = [
     ("NFR-01", ["TC-N-01"], "Yük testi (Locust)", "nfr01"),
-    ("NFR-02", ["TC-N-02", "TC-N-03"], "Performans ölçümü + zaman aşımı mock", None),
-    ("NFR-03", ["TC-N-04", "TC-N-05"], "Doğruluk ölçümü", None),
+    ("NFR-02", ["TC-N-02", "TC-N-03"], "Performans ölçümü + zaman aşımı mock", "ai_ref"),
+    ("NFR-03", ["TC-N-04", "TC-N-05"], "Doğruluk ölçümü", "ai_ref"),
     ("NFR-04", ["TC-N-06", "TC-N-07"], "Veritabanı kaydı + kod incelemesi", None),
     ("NFR-05", ["TC-N-08", "TC-N-09", "TC-N-10", "TC-N-11", "TC-N-12", "TC-N-13", "TC-N-14",
                 "TC-N-15", "TC-N-16", "TC-N-17", "TC-N-26", "TC-N-27"], "Yetkisiz erişim", None),
@@ -280,6 +285,193 @@ NFR_SATIRLARI = [
     ("NFR-09", ["TC-N-22", "TC-N-23"], "Hata enjeksiyonu, AI kapalı, log", None),
     ("NFR-10", ["TC-N-24", "TC-N-25"], "Kapsam + karmaşıklık", "radon"),
 ]
+
+
+# Adım 8-B – NFR-02 / NFR-03 resmi ölçümü (gerçek AI servisi). Ölçüm v1.1 kodunda yapıldı;
+# sonuçlar yürütme kaydının v1.1 satırlarından ve betik çıktılarından okunur.
+AI_SURUM = "v1.1"
+AI_TC = ("TC-N-02", "TC-N-04", "TC-N-05")
+AI_SET = REPO / "02_Test_Planning" / "Test_Data" / "ai_50"
+NFR02_CSV = DYN / "NFR02_Olcum" / "sonuclar.csv"
+NFR03_CSV = DYN / "NFR03_Olcum" / "sonuclar.csv"
+
+
+def _csv_oku(yol: Path) -> list[dict[str, str]]:
+    with yol.open(encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def _sayi(deger: Decimal) -> str:
+    return str(deger).replace(".", ",")
+
+
+def _oran(pay: int, payda: int) -> str:
+    return _sayi((Decimal(pay) * 100 / payda).quantize(Decimal("0.01")))
+
+
+def _hata_sayimi(satirlar: list[dict[str, str]]) -> dict[str, int]:
+    return {kod: sum(r["hata"].startswith(kod) for r in satirlar) for kod in ("504", "503")}
+
+
+def ai_gorsel_boyutu() -> tuple[int, int, int]:
+    """(fotoğraf sayısı, uzun kenarı 1600 px'ten büyük olan, uzun kenar medyanı) – Pillow ile."""
+    from PIL import Image  # yalnızca rapor üretiminde (03_Application bağımlılığı)
+
+    kenarlar = []
+    for yol in sorted(AI_SET.glob("*.jpg")):
+        with Image.open(yol) as resim:
+            kenarlar.append(max(resim.size))
+    kenarlar.sort()
+    return len(kenarlar), sum(k > 1600 for k in kenarlar), kenarlar[len(kenarlar) // 2]
+
+
+def ai_istatistik() -> dict[str, object]:
+    """Set doğrulaması ve NFR-02/NFR-03 sayıları – yalnızca betik çıktılarından (kural 12)."""
+    etiket = _csv_oku(AI_SET / "etiketler.csv")
+    n3, n2 = _csv_oku(NFR03_CSV), _csv_oku(NFR02_CSV)
+    secili = {r["dosya"] for r in etiket if r["nfr02_secili"] == "evet"}
+    if {r["dosya"] for r in n3} != {r["dosya"] for r in etiket} or {r["dosya"] for r in n2} != secili:
+        raise ValueError("NFR-02/NFR-03 çıktısındaki fotoğraflar etiketler.csv ile aynı değil")
+    sureler = sorted(Decimal(r["sure_sn"]) for r in n2)
+
+    def yuzdelik(p: int) -> Decimal:  # nearest-rank (betikle aynı yöntem)
+        return sureler[math.ceil(p * len(sureler) / 100) - 1]
+
+    basarili3 = [r for r in n3 if not r["hata"]]
+    en_uzun = max(n2, key=lambda r: Decimal(r["sure_sn"]))
+    return {
+        "foto": len(etiket), "besin": len({r["beklenen_besin"] for r in etiket}),
+        "secili": len(secili),
+        "n3_isabet": sum(r["isabet"] == "evet" for r in n3), "n3_toplam": len(n3),
+        "n3_hata": _hata_sayimi(n3), "n3_basarili": len(basarili3),
+        "n3_basarili_isabet": sum(r["isabet"] == "evet" for r in basarili3),
+        "n2_toplam": len(n2),
+        "n2_hedef": sum(Decimal(r["sure_sn"]) <= 5 and not r["hata"] for r in n2),
+        "p50": yuzdelik(50), "p90": yuzdelik(90), "maks": sureler[-1], "min": sureler[0],
+        "n2_hata": _hata_sayimi(n2), "en_uzun": en_uzun,
+    }
+
+
+def ai_satirlari() -> dict[str, dict[str, str]]:
+    satirlar = {r["TC ID"]: r for r in tum_kayit(AI_SURUM) if r["TC ID"] in AI_TC}
+    eksik = [tc for tc in AI_TC if tc not in satirlar]
+    if eksik:
+        raise ValueError(f"Yürütme kaydında {AI_SURUM} satırı yok: {eksik}")
+    return satirlar
+
+
+def ai_tutarlilik(st: dict[str, object], satir: dict[str, dict[str, str]]) -> list[str]:
+    """Yürütme kaydındaki gerçek sonuç metni ile betik çıktısından hesaplanan değerler aynı mı."""
+    beklenen = {
+        "TC-N-02": [f"{st['n2_hedef']}/{st['n2_toplam']} = %{_oran(st['n2_hedef'], st['n2_toplam'])}",
+                    f"p90 {_sayi(st['p90'])} sn", f"en yüksek {_sayi(st['maks'])} sn"],
+        "TC-N-05": [f"{st['n3_isabet']}/{st['n3_toplam']} = %{_oran(st['n3_isabet'], st['n3_toplam'])}",
+                    f"504: {st['n3_hata']['504']}, 503: {st['n3_hata']['503']}"],
+    }
+    hatalar = [f"{tc}: '{parca}' yürütme kaydında yok" for tc, parcalar in beklenen.items()
+               for parca in parcalar if parca not in satir[tc]["Gerçek sonuç"]]
+    durum = {"TC-N-02": st["n2_hedef"] * 10 >= st["n2_toplam"] * 9,
+             "TC-N-05": st["n3_isabet"] * 10 >= st["n3_toplam"] * 7}
+    hatalar += [f"{tc}: durum {satir[tc]['Durum']} hesaplanan sonuçla uyuşmuyor"
+                for tc, tuttu in durum.items() if satir[tc]["Durum"] != ("Pass" if tuttu else "Fail")]
+    return hatalar
+
+
+def _karar(tuttu: bool) -> str:
+    return "Karşılandı" if tuttu else "**Karşılanmadı**"
+
+
+def ai_ref() -> list[str]:
+    satir = ai_satirlari()
+    return [f"- {AI_SURUM} resmi ölçüm (Adım 8-B): " + "; ".join(
+        f"{tc} **{satir[tc]['Durum']}**" for tc in AI_TC) + " – ayrıntı \"Adım 8-B\" bölümünde.", ""]
+
+
+def ai_bolumu() -> list[str]:
+    st, satir = ai_istatistik(), ai_satirlari()
+    h3, h2 = st["n3_hata"], st["n2_hata"]
+    uzun = st["en_uzun"]
+    tuttu3 = st["n3_isabet"] * 10 >= st["n3_toplam"] * 7
+    tuttu2 = st["n2_hedef"] * 10 >= st["n2_toplam"] * 9
+    adet, buyuk, medyan = ai_gorsel_boyutu()
+    md = ["## Adım 8-B – AI ölçümleri (NFR-02, NFR-03; v1.1 kodu)", "",
+          f"Yukarıdaki tablolar v1.0-aday koşusudur ve değişmedi. NFR-02/NFR-03 resmi ölçümü v1.1 "
+          f"kodunda (`{satir['TC-N-05']['Commit SHA']}`) gerçek AI servisiyle yapıldı; ölçüm kuralı "
+          "Test_Design §7.1 (her fotoğraf bir kez gönderilir, 503/504 tekrar denenmez; NFR-03'te "
+          "isabetsiz, NFR-02'de hedefi karşılamayan sayılır). Sonuçlar seçilmeden, betik çıktısı "
+          "olduğu gibi raporlanır.", "",
+          f"- Set: `02_Test_Planning/Test_Data/ai_50/` – {st['foto']} fotoğraf, {st['besin']} farklı "
+          f"besin, NFR-02 için seçili {st['secili']} fotoğraf (`etiketler.csv`, `nfr02_secili`); "
+          "`scripts/nfr_etiket_dogrula.py` ile doğrulandı. Hazırlayan: Hülya Cerit. Fotoğraf "
+          f"boyutları: {adet} fotoğrafın {buyuk} tanesinde uzun kenar 1600 px'ten büyük, uzun "
+          f"kenar medyanı {medyan} px (Pillow ile okundu).", "",
+          "| Ölçüm | Değer | Hedef | Sonuç |", "|---|---|---|---|",
+          f"| NFR-03 – doğru besin ilk 3 aday arasında (TC-N-05) | {st['n3_isabet']}/{st['n3_toplam']} = "
+          f"%{_oran(st['n3_isabet'], st['n3_toplam'])} | ≥ %70 | {_karar(tuttu3)} |",
+          f"| NFR-03 – servis hatası (isabetsiz sayıldı) | {h3['504'] + h3['503']} (504: {h3['504']}, "
+          f"503: {h3['503']}) | – | – |",
+          f"| NFR-03 – servis hatası almayan fotoğraflarda isabet | {st['n3_basarili_isabet']}/"
+          f"{st['n3_basarili']} | – (bilgi) | – |",
+          f"| NFR-02 – ≤ 5 sn ve servis hatasız istek (TC-N-02) | {st['n2_hedef']}/{st['n2_toplam']} = "
+          f"%{_oran(st['n2_hedef'], st['n2_toplam'])} | ≥ %90 | {_karar(tuttu2)} |",
+          f"| NFR-02 – süre p50 / p90 / en yüksek (nearest-rank) | {_sayi(st['p50'])} / "
+          f"{_sayi(st['p90'])} / {_sayi(st['maks'])} sn | p90 ≤ 5 sn | {_karar(st['p90'] <= 5)} |",
+          f"| NFR-02 – servis hatası | {h2['504'] + h2['503']} (504: {h2['504']}, 503: {h2['503']}) "
+          "| – | – |", ""]
+    md += [f"- **{tc}** – {satir[tc]['Durum']}: {satir[tc]['Gerçek sonuç']}. Kanıt: `{satir[tc]['Kanıt']}`."
+           for tc in AI_TC]
+    md += ["",
+           f"- En yüksek süre ({_sayi(st['maks'])} sn, `{uzun['dosya']}`) uygulamanın 504 yanıtıdır; "
+           f"betik çıktısındaki servis hatası: `{uzun['servis_hatasi'] or '-'}`. Uygulama 10 sn'de "
+           "yanıt beklemeyi bırakmasına rağmen ölçülen sürenin bu kadar uzun olmasının nedeni "
+           "doğrulanmadı (kalan risk listesinde).", ""]
+    return md
+
+
+def kalan_risk_bolumu() -> list[str]:
+    return ["## Kalan riskler ve önerilen aksiyonlar (Adım 8-B)", "",
+            "* **R-27 (Risk_Analysis.xlsx; R-13 gerçekleşti):** NFR-02 ve NFR-03 hedefleri v1.1'de "
+            "gerçek serviste karşılanmadı (yukarıdaki tablo). Kullanıcı etkisi: aday listesi geç "
+            "gelir veya hiç gelmez; kullanıcı onayı olmadan kayıt yapılmaz ve metinle arama her zaman "
+            "kullanılabilir (V-05), veri bütünlüğü etkilenmez.",
+            "* **Önerilen aksiyon 1 – Change Request:** SRS NFR-03 hedef tutmazsa Change Request "
+            "öngörür (Test_Design TC-N-04, risk R-13). Nasıl işleneceği ekip kararıdır; bu raporda "
+            "karar verilmedi.",
+            "* **Önerilen aksiyon 2 – inceleme bulgusu (kod değiştirilmedi):** fotoğraf servise "
+            "küçültülmeden, olduğu gibi gönderiliyor (`services/food_recognition.py` `read_photo` → "
+            "`gemini_recognizer.py` `Part.from_bytes`); ai_50 fotoğraflarının çoğu yüksek çözünürlüklüdür (yukarıdaki "
+            "set satırı), ön deneme seti ise 1600 px / JPEG 85'e küçültülmüştü (STP §6). Zaman "
+            "aşımı iki katmanlı: sunucuda `AI_TIMEOUT_SECONDS` = 10 sn (`config.py`, "
+            "`recognize_with_timeout` iş parçacığı beklemesi, 504) ve SDK isteğinde 10 000 ms "
+            "(`HttpOptions(timeout=…)`, yeniden deneme kapalı). Model `gemini-3.5-flash-lite`, "
+            "sıcaklık 0, düşünme düzeyi `minimal`, yönergede veritabanındaki tüm besin adları. "
+            "Görsel küçültme ve ayar değişikliği için Issue açılıp açılmayacağı ekip kararıdır.",
+            "* **Önerilen aksiyon 3 – yeniden ölçüm:** bir düzeltme yapılırsa TC-N-02 ve TC-N-05 "
+            "aynı setle (ai_50) ve aynı kuralla (§7.1) yeniden koşulur; bu koşunun sonuçları "
+            "yürütme kaydında ayrı satır olarak kalır.",
+            "* **Ölçüm sınırı:** ölçüm tek bilgisayardan, ücretsiz katmanda, tek seferde yapıldı; "
+            "servis tarafı yük ve ağ koşulları sonuçları etkileyebilir. NFR-02 süresi tanıyıcı "
+            "çağrısının süresidir (HTTP yükleme süresi dahil değildir).", ""]
+
+
+def kaynaklar_bolumu() -> list[str]:
+    etiket = _csv_oku(AI_SET / "etiketler.csv")
+    wiki = [r for r in etiket if r["kaynak_turu"] == "Wikimedia Commons"]
+    pexels = [r for r in etiket if r["kaynak_turu"] == "Pexels"]
+    md = ["## Kaynaklar – AI test seti görselleri (ai_50)", "",
+          f"Set `02_Test_Planning/Test_Data/ai_50/` ({len(etiket)} fotoğraf); dosya başına kaynak ve "
+          "lisans `etiketler.csv` ve `kaynaklar.txt` dosyalarındadır.", "",
+          "| Dosya | Yazar | Lisans | Kaynak |", "|---|---|---|---|"]
+    for r in wiki:
+        lisans, _, yazar = r["lisans"].partition(" (")
+        md.append(f"| {r['dosya']} | {yazar.rstrip(')')} | {lisans} | {r['kaynak_url']} |")
+    lisanslar = sorted({r["lisans"] for r in pexels})
+    md += ["", f"- Diğer {len(pexels)} fotoğraf Pexels'tendir; lisans: {', '.join(lisanslar)} "
+           "(https://www.pexels.com/license/). Her fotoğrafın Pexels sayfası `etiketler.csv` "
+           "`kaynak_url` sütunundadır.", ""]
+    if len(wiki) + len(pexels) != len(etiket):
+        raise ValueError("etiketler.csv'de Wikimedia/Pexels dışında kaynak türü var")
+    return md
 
 
 def sistem(surum: str, junit: Path, notlar: str) -> str:
@@ -305,16 +497,18 @@ def sistem(surum: str, junit: Path, notlar: str) -> str:
         md.append(f"| {nfr} | {teknik} | " + ", ".join(tcler) + " | "
                   + ", ".join(f"{tc}: {durum[tc]['Durum']}" for tc in tcler) + " |")
     md += [""]
-    bolumler = {"nfr01": nfr01, "nfr08": nfr08, "radon": radon_bolumu}
+    bolumler = {"nfr01": nfr01, "nfr08": nfr08, "radon": radon_bolumu, "ai_ref": ai_ref}
     for nfr, tcler, teknik, ek in NFR_SATIRLARI:
         md += [f"### {nfr} – {teknik}", ""]
         md += [f"- **{tc}** – {durum[tc]['Durum']}: {durum[tc]['Gerçek sonuç']}"
                + (f" Kanıt: `{durum[tc]['Kanıt']}`." if durum[tc]["Kanıt"] else "")
                for tc in tcler]
         md += [""] + (bolumler[ek]() if ek else [])
+    md += ai_bolumu() + kalan_risk_bolumu()
     md += kapsam_bolumu()
     md += ["## TC-N sonuçları (tam tablo)", "", *tc_tablosu(satirlar, "N"), ""]
     md += onceki_kosular(surum)
+    md += kaynaklar_bolumu()
     return "\n".join(md)
 
 
@@ -326,7 +520,7 @@ def main() -> int:
                         help="sistem raporuna aynen eklenen gözlem metni (bulgular, sınırlar)")
     args = parser.parse_args()
     junit = DYN / "Test_Results" / f"junit_{args.surum}.xml"
-    hatalar = sayim_tutarliligi(args.surum)
+    hatalar = sayim_tutarliligi(args.surum) + ai_tutarlilik(ai_istatistik(), ai_satirlari())
     if hatalar:
         print("Kontrol hatası:\n- " + "\n- ".join(hatalar), file=sys.stderr)
         return 1
