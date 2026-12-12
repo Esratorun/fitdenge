@@ -480,7 +480,7 @@ yüklenir. Çalışmalar: <https://github.com/Esratorun/fitdenge/actions/workflo
 | `05_Dynamic_Testing/` | Dinamik test sonuçları |
 | `05_Dynamic_Testing/Coverage_Report/` | Kod kapsam raporları (HTML, XML) ve sürüm koşularının pytest/Ruff/Radon çıktıları (kök: v1.0-aday; `v1.1/`, `v1.2/`) |
 | `05_Dynamic_Testing/Test_Results/` | JUnit XML test sonuçları |
-| `06_Validation/` | Geçerleme: işveren ekibin kabul testi raporu [UAT_Report_FitDenge.pdf](06_Validation/UAT_Report_FitDenge.pdf) (12.12.2026, karar KABUL; işveren belgesi), NFR-07 görev testi; UAT özeti `08_Final_Assessment/VV_Summary_Report.pdf` içinde |
+| `06_Validation/` | Geçerleme: işveren ekibin kabul testi raporu [UAT_Report_FitDenge.pdf](06_Validation/UAT_Report_FitDenge.pdf) (12.12.2026, karar KABUL; işveren belgesi), NFR-07 görev testi planı ve sonuç raporu (TC-N-19); ekibin UAT eki `UAT_Report_Ek` (test edilen sürüm, kayıt karşılaştırması, gözlem kararları); UAT özeti `08_Final_Assessment/VV_Summary_Report.pdf` içinde |
 | `07_Defect_Management/` | Hata kayıtları ve değişiklik talepleri (CR) |
 | `08_Final_Assessment/` | Final değerlendirme: kalite metrikleri, V&V özeti, bireysel katkılar, yapay zekâ kullanım beyanı |
 | `.github/workflows/` | GitHub Actions CI tanımı (`ci.yml`) |
@@ -512,6 +512,8 @@ yüklenir. Çalışmalar: <https://github.com/Esratorun/fitdenge/actions/workflo
 | Kapsam raporu | `05_Dynamic_Testing/Coverage_Report/` – sürüm koşuları kök (v1.0-aday), `v1.1/`, `v1.2/` (`html/index.html`, `coverage.xml`, `pytest_cikti_*.txt`); yerel koşuda varsayılan konuma üretilir; CI artifact'ı |
 | Test sonuçları (JUnit XML) | `05_Dynamic_Testing/Test_Results/` (`junit_v1.0-aday.xml`, `junit_v1.1.xml`, `junit_v1.2-aday.xml`) |
 | NFR-07 kullanılabilirlik görev testi | [06_Validation/NFR-07_Gorev_Testi.pdf](06_Validation/NFR-07_Gorev_Testi.pdf) (kaynak: [NFR-07_Gorev_Testi.md](06_Validation/NFR-07_Gorev_Testi.md)) |
+| NFR-07 görev testi sonucu (TC-N-19; v1.1 `1f5abe0`, 4/5 Pass) | [06_Validation/NFR-07_Sonuc_Raporu.pdf](06_Validation/NFR-07_Sonuc_Raporu.pdf) (kaynak: [NFR-07_Sonuc_Raporu.md](06_Validation/NFR-07_Sonuc_Raporu.md)) |
+| İşveren UAT raporu ve ekip eki | [06_Validation/UAT_Report_FitDenge.pdf](06_Validation/UAT_Report_FitDenge.pdf) (işveren belgesi, karar KABUL); ek: [06_Validation/UAT_Report_Ek.pdf](06_Validation/UAT_Report_Ek.pdf) (kaynak: [UAT_Report_Ek.md](06_Validation/UAT_Report_Ek.md)) |
 | Hata yönetimi kayıtları | [07_Defect_Management/Bug_Report.xlsx](07_Defect_Management/Bug_Report.xlsx), [Change_Request.pdf](07_Defect_Management/Change_Request.pdf) (CR-01), [Regression_Test_Report.pdf](07_Defect_Management/Regression_Test_Report.pdf) (v1.1) |
 | Kalite metrikleri raporu | [08_Final_Assessment/Quality_Metrics_Report.pdf](08_Final_Assessment/Quality_Metrics_Report.pdf) (kaynak: [Quality_Metrics_Report.md](08_Final_Assessment/Quality_Metrics_Report.md)) |
 | V&V özet raporu (UAT özeti dahil) | [08_Final_Assessment/VV_Summary_Report.pdf](08_Final_Assessment/VV_Summary_Report.pdf) (kaynak: [VV_Summary_Report.md](08_Final_Assessment/VV_Summary_Report.md)) |
