@@ -7,6 +7,8 @@ yeniden başvuru, aylık ücret, onay/ret), M5 (uzman listesi, abone olma, iptal
 eksik alan, fazladan alan ve bozuk JSON; her biri R-400 ({code, message, fieldErrors}), hiçbiri
 500 değil ve kayıt oluşmaz. M7 (``M7_CASES``): gönderi, akış sorgusu, yorum, beğeni ve takip
 (gövdesiz uç noktalarda yol parametresi türü).
+TC-N-29 (FR-21, CR-01, V-59): indirilen CSV'de formül gibi başlayan metin hücreleri kaçışlanır
+(CSV injection).
 """
 
 from datetime import timedelta
@@ -521,3 +523,49 @@ def test_tc_n_18_m7_topluluk_girdileri(
     assert payload["code"] == "VALIDATION_ERROR"
     assert field in payload["fieldErrors"]
     assert community_rows(db_session) == before
+
+
+# --- FR-21 (CR-01): CSV injection (TC-N-29, V-59) --------------------------------------------
+@pytest.mark.usefixtures("foods")
+def test_tc_n_29_csv_injection_formul_hucreleri_kacislanir(
+    client: TestClient, db_session: Session
+) -> None:
+    """FR-21, NFR-06, V-59: veritabanındaki metin ``=``, ``+``, ``-`` veya ``@`` ile başlasa da
+    indirilen CSV'de hücre ``'`` ile başlar (Excel formül çalıştırmaz); ``;`` ve ``"`` içeren metin
+    tırnaklanıp tek hücre kalır; sayı hücreleri değişmez."""
+    import csv
+    import io
+    from decimal import Decimal
+
+    from fitdenge.models import Food
+    from tests.factories import add_meal, login_client
+
+    names = ['=HYPERLINK("http://x","tıkla")', "+90 cmd", "-2+3", "@SUM(A1)", 'Ayran; "ev"']
+    for name in names:
+        db_session.add(
+            Food(
+                name=name,
+                kcal_per_100g=Decimal("10.0"),
+                protein_per_100g=Decimal("1.0"),
+                carb_per_100g=Decimal("1.0"),
+                fat_per_100g=Decimal("1.0"),
+            )
+        )
+    db_session.commit()
+    login_client(client, db_session)
+    for name in names:
+        assert add_meal(client, db_session, name=name, quantityG=100).status_code == 201
+    response = client.get("/me/data-export")
+    assert response.status_code == 200
+    rows = list(csv.reader(io.StringIO(response.content.decode("utf-8-sig")), delimiter=";"))
+    cells = [row[4] for row in rows[1:]]
+    assert cells == [
+        """'=HYPERLINK("http://x","tıkla")""",
+        "'+90 cmd",
+        "'-2+3",
+        "'@SUM(A1)",
+        'Ayran; "ev"',
+    ]
+    assert all(len(row) == 12 and row[8] == "10,0" for row in rows[1:])
+    raw = response.content.decode("utf-8-sig")
+    assert '\r\nÖğün;08.12.2026;08.12.2026 10:00;Öğle;"Ayran; ""ev""";100;' in raw
