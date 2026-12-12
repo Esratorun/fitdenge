@@ -129,7 +129,7 @@ def _shrink(image: Image.Image) -> bytes:
 
 
 def prepare_image(image_bytes: bytes) -> tuple[bytes, str]:
-    """V-62 (BUG-011, TC-U-121): Gemini'ye gönderilecek baytlar ve MIME türü.
+    """V-62 (BUG-011): Gemini'ye gönderilecek baytlar ve MIME türü.
 
     Uzun kenarı ``MAX_IMAGE_EDGE``'den büyük görsel küçültülür (EXIF yönü uygulanır, en-boy
     oranı korunur, JPEG kalite 85). Küçük görsel ve Pillow'un açamadığı içerik değişmeden

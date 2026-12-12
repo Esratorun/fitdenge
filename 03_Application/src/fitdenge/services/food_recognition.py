@@ -87,7 +87,7 @@ def read_photo(stream: BinaryIO) -> bytes:
 
 
 class _RecognitionJob:
-    """Tek tanıma isteğinin arka plan işi – NFR-02, V-05, BUG-011 (TC-U-122).
+    """Tek tanıma isteğinin arka plan işi – NFR-02, V-05, BUG-011.
 
     Süre dolunca iş iptal edilir: henüz başlamadıysa servis çağrılmaz; çağrı sürüyorsa (Python
     iş parçacığı dışarıdan durdurulamaz) geç gelen sonuç veya hata yok sayılır ve yalnızca

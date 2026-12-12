@@ -1,9 +1,9 @@
 """BUG-011 (Issue #27) regresyon testleri – FR-04, NFR-02, NFR-03, V-05, V-62.
 
-TC-U-121: Gemini'ye gitmeden önce uzun kenarı 1600 px'ten büyük görsel 1600 px'e küçültülür
+Görsel (V-62): Gemini'ye gitmeden önce uzun kenarı 1600 px'ten büyük görsel 1600 px'e küçültülür
 (EXIF yönü korunur, JPEG kalitesi makul, küçük görsel büyütülmez ve olduğu gibi gider).
-TC-U-122: toplam süre sınırı aşılınca 504 (mesaj aynı); arka plandaki işin sonucu yok sayılır,
-sonraki isteği etkilemez.
+Süre (NFR-02, V-05): toplam süre sınırı aşılınca 504 (mesaj aynı); arka plandaki işin
+sonucu yok sayılır, sonraki isteği etkilemez.
 
 Gemini çağrılmaz: SDK istemcisinin yerine ``generate_content`` çağrısını kaydeden sahte istemci
 verilir; zaman aşımı testlerinde ``MockFoodRecognizer`` kullanılır (CO-04).
@@ -82,14 +82,14 @@ def _close(pixel: tuple[int, ...], color: tuple[int, int, int]) -> bool:
     return all(abs(a - b) <= 40 for a, b in zip(pixel[:3], color, strict=True))
 
 
-# --- TC-U-121: görsel küçültme (FR-04, NFR-02, NFR-03, V-62) ----------------------------
+# --- Görsel küçültme (FR-04, NFR-02, NFR-03, V-62) ---------------------------------------
 
 
 @pytest.mark.parametrize(
     ("size", "expected"),
     [((3200, 2400), (1600, 1200)), ((2400, 3600), (1067, 1600)), ((1601, 900), (1600, 899))],
 )
-def test_bug011_tc_u_121_buyuk_jpeg_uzun_kenari_1600_px_e_kuculur(
+def test_bug011_v62_buyuk_jpeg_uzun_kenari_1600_px_e_kuculur(
     size: tuple[int, int], expected: tuple[int, int]
 ) -> None:
     data, mime = _sent(_image(size))
@@ -99,13 +99,13 @@ def test_bug011_tc_u_121_buyuk_jpeg_uzun_kenari_1600_px_e_kuculur(
     assert sent.size == expected  # en-boy oranı korunur, uzun kenar 1600 px
 
 
-def test_bug011_tc_u_121_buyuk_png_kucultulur_jpeg_gider() -> None:
+def test_bug011_v62_buyuk_png_kucultulur_jpeg_gider() -> None:
     data, mime = _sent(_image((3000, 2000), "PNG"))
     assert mime == "image/jpeg"
     assert _open(data).size == (1600, 1067)
 
 
-def test_bug011_tc_u_121_exif_yonu_korunur() -> None:
+def test_bug011_v62_exif_yonu_korunur() -> None:
     # Yön 6: görüntüleyici 90° saat yönünde döndürür; sol (kırmızı) yarı üstte görünür.
     data, _ = _sent(_image((3200, 2400), orientation=6))
     sent = _open(data)
@@ -116,7 +116,7 @@ def test_bug011_tc_u_121_exif_yonu_korunur() -> None:
     assert sent.getexif().get(ORIENTATION, 1) == 1
 
 
-def test_bug011_tc_u_121_jpeg_kalitesi_makul() -> None:
+def test_bug011_v62_jpeg_kalitesi_makul() -> None:
     original = _image((3200, 2400))
     data, _ = _sent(original)
     sent = _open(data)
@@ -134,7 +134,7 @@ def test_bug011_tc_u_121_jpeg_kalitesi_makul() -> None:
 @pytest.mark.parametrize(
     ("size", "fmt"), [((800, 600), "JPEG"), ((1600, 1200), "JPEG"), ((1200, 1600), "PNG")]
 )
-def test_bug011_tc_u_121_kucuk_gorsel_buyutulmez_oldugu_gibi_gider(
+def test_bug011_v62_kucuk_gorsel_buyutulmez_oldugu_gibi_gider(
     size: tuple[int, int], fmt: str
 ) -> None:
     original = _image(size, fmt)
@@ -143,14 +143,14 @@ def test_bug011_tc_u_121_kucuk_gorsel_buyutulmez_oldugu_gibi_gider(
     assert mime == ("image/png" if fmt == "PNG" else "image/jpeg")
 
 
-def test_bug011_tc_u_121_kucuk_gorselde_exif_yonu_baytlarla_korunur() -> None:
+def test_bug011_v62_kucuk_gorselde_exif_yonu_baytlarla_korunur() -> None:
     original = _image((1200, 900), orientation=6)
     data, _ = _sent(original)
     assert data == original
     assert _open(data).getexif()[ORIENTATION] == 6
 
 
-# --- TC-U-122: toplam süre sınırı ve arka plan işi (NFR-02, V-05) -----------------------
+# --- Toplam süre sınırı ve arka plan işi (NFR-02, V-05) ----------------------------------
 
 
 def _wait_workers() -> None:
@@ -159,7 +159,7 @@ def _wait_workers() -> None:
             thread.join(2)
 
 
-def test_bug011_tc_u_122_sure_asiminda_504_gec_gelen_sonuc_yok_sayilir(
+def test_bug011_nfr02_sure_asiminda_504_gec_gelen_sonuc_yok_sayilir(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     release = threading.Event()
@@ -178,7 +178,7 @@ def test_bug011_tc_u_122_sure_asiminda_504_gec_gelen_sonuc_yok_sayilir(
     assert late[0].levelno == logging.INFO
 
 
-def test_bug011_tc_u_122_gec_gelen_hata_servis_hatasi_olarak_loglanmaz(
+def test_bug011_nfr02_gec_gelen_hata_servis_hatasi_olarak_loglanmaz(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     release = threading.Event()
@@ -196,7 +196,7 @@ def test_bug011_tc_u_122_gec_gelen_hata_servis_hatasi_olarak_loglanmaz(
     assert "RecognizerError" in late[0].getMessage()
 
 
-def test_bug011_tc_u_122_takilan_istek_sonraki_istegi_etkilemez() -> None:
+def test_bug011_nfr02_takilan_istek_sonraki_istegi_etkilemez() -> None:
     release = threading.Event()
     slow = MockFoodRecognizer(candidates=[("Muz", "0.8")], delay_seconds=30, sleep=release.wait)
     fast = MockFoodRecognizer(candidates=[("Elma", "0.9")])
@@ -228,7 +228,7 @@ class SteppedRecognizer:
         return [FoodCandidate("Elma", Decimal("0.9"))]
 
 
-def test_bug011_tc_u_122_sure_siniri_adim_basina_degil_toplamdir() -> None:
+def test_bug011_nfr02_sure_siniri_adim_basina_degil_toplamdir() -> None:
     started = time.monotonic()
     with pytest.raises(GatewayTimeoutError):
         recognize_with_timeout(SteppedRecognizer(steps=6, step_seconds=0.05), b"\xff\xd8\xff", 0.12)
