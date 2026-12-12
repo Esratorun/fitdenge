@@ -17,6 +17,14 @@ Kullanım (depo kökünden, tam koşudan sonra)::
 
     .venv\\Scripts\\python 02_Test_Planning/source/build_yurutme_kaydi.py --surum v1.0-aday \\
         --commit <sha> --tarih 12.12.2026 --junit 05_Dynamic_Testing/Test_Results/junit_v1.0-aday.xml
+
+Kısmi yeniden yürütme (``--kismi``, BUG-011 düzeltmesi sonrası ölçüm gibi): yalnızca
+``yurutme_manuel.csv``'de o sürüm ve commit için satırı olan TC'ler yazılır; JUnit gerekmez.
+Kısmi sürüm Test_Cases Ozet'ine girmez (Ozet son tam koşunun sürümünü sayar, ``ozet_surumu``);
+RTM sonucu her TC'nin en son yürütmesinden okunduğu için kısmi satırlar RTM'ye yansır::
+
+    .venv\\Scripts\\python 02_Test_Planning/source/build_yurutme_kaydi.py --kismi \\
+        --surum "v1.2-aday (1a32241, BUG-011 düzeltmesi)" --commit 1a32241 --tarih 12.12.2026
 """
 
 from __future__ import annotations
@@ -132,6 +140,30 @@ def son_yurutmeler(surum: str) -> dict[str, dict[str, str]]:
     return {r["TC ID"]: r for r in kayit_oku() if r["Sürüm"] == surum}
 
 
+def ozet_surumu() -> str | None:
+    """Ozet'in saydığı sürüm: kayıttaki tüm TC'leri içeren (tam koşu) en son sürüm."""
+    tum = {c["id"] for c in tc_source.test_cases()}
+    surumler: dict[str, set[str]] = {}
+    for r in kayit_oku():
+        surumler.setdefault(r["Sürüm"], set()).add(r["TC ID"])
+    tam = [s for s, tcler in surumler.items() if tcler >= tum]
+    return tam[-1] if tam else None
+
+
+def kismi_yurutmeler() -> list[dict[str, str]]:
+    """Ozet sürümünden sonra kaydedilen kısmi yeniden yürütme satırları (kayıt sırasıyla)."""
+    satirlar = kayit_oku()
+    surum = ozet_surumu()
+    sonra = False
+    cikti = []
+    for r in satirlar:
+        if r["Sürüm"] == surum:
+            sonra = True
+        elif sonra:
+            cikti.append(r)
+    return cikti
+
+
 def seviye_sayimi(surum: str) -> dict[str, dict[str, int]]:
     """Seviye öneki (U/I/S/N/A) → durum → TC sayısı (her TC bir kez, en son yürütmesiyle)."""
     sayim = {p: dict.fromkeys(DURUMLAR, 0) for p in tc_source.LEVEL_NAMES}
@@ -141,11 +173,15 @@ def seviye_sayimi(surum: str) -> dict[str, dict[str, int]]:
 
 
 def uret(args: argparse.Namespace) -> list[dict[str, str]]:
-    junit = junit_sonuclari(REPO / args.junit)
     manuel = manuel_satirlar(args.surum, args.commit)
+    if args.kismi and not manuel:
+        raise ValueError(f"--kismi: yurutme_manuel.csv'de {args.surum} / {args.commit} satırı yok")
+    junit = {} if args.kismi else junit_sonuclari(REPO / args.junit)
     yeni = []
     for case in tc_source.test_cases():
         tc = case["id"]
+        if args.kismi and tc not in manuel:
+            continue
         satir = {"TC ID": tc, "Sürüm": args.surum, "Commit SHA": args.commit, "Tarih": args.tarih,
                  "Yürüten": args.yuruten, "Bug ID": "", "Not": case["note"] or ""}
         if tc in manuel:
@@ -174,9 +210,13 @@ def main() -> int:
     parser.add_argument("--surum", required=True)
     parser.add_argument("--commit", required=True)
     parser.add_argument("--tarih", required=True)
-    parser.add_argument("--junit", required=True, help="depo köküne göre JUnit XML yolu")
+    parser.add_argument("--junit", help="depo köküne göre JUnit XML yolu (tam koşuda zorunlu)")
+    parser.add_argument("--kismi", action="store_true",
+                        help="yalnızca yurutme_manuel.csv'deki TC'ler (kısmi yeniden yürütme)")
     parser.add_argument("--yuruten", default="Esra Torun (Claude Code)")
     args = parser.parse_args()
+    if not args.kismi and not args.junit:
+        parser.error("--junit tam koşuda zorunludur (kısmi yeniden yürütme için --kismi)")
     satirlar = uret(args)
     with KAYIT.open("w", encoding="utf-8", newline="") as f:
         yazici = csv.DictWriter(f, fieldnames=SUTUNLAR, lineterminator="\n")

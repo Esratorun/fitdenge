@@ -105,6 +105,7 @@ Araç: Locust 2.48.0, `scripts/nfr01_yuk_testi.py` (commit eae05ea); 2026-12-12T
 - **TC-N-03** – Pass: 1 test fonksiyonu, 1 örnek: 1 geçti Kanıt: `05_Dynamic_Testing/Test_Results/junit_v1.0-aday.xml (test_tc_n_03_mock_15_sn)`.
 
 - v1.1 resmi ölçüm (Adım 8-B): TC-N-02 **Fail**; TC-N-04 **Not Run**; TC-N-05 **Fail** – ayrıntı "Adım 8-B" bölümünde.
+- Düzeltme sonrası ölçüm (v1.2-aday (1a32241, BUG-011 düzeltmesi)): TC-N-02 **Pass**; TC-N-05 **Pass** – ayrıntı "Düzeltme sonrası ölçüm" bölümünde.
 
 ### NFR-03 – Doğruluk ölçümü
 
@@ -112,6 +113,7 @@ Araç: Locust 2.48.0, `scripts/nfr01_yuk_testi.py` (commit eae05ea); 2026-12-12T
 - **TC-N-05** – Not Run: Fotoğraf seti (ai_50) bekleniyor; ölçüm script'i hazır, çalıştırılmadı
 
 - v1.1 resmi ölçüm (Adım 8-B): TC-N-02 **Fail**; TC-N-04 **Not Run**; TC-N-05 **Fail** – ayrıntı "Adım 8-B" bölümünde.
+- Düzeltme sonrası ölçüm (v1.2-aday (1a32241, BUG-011 düzeltmesi)): TC-N-02 **Pass**; TC-N-05 **Pass** – ayrıntı "Düzeltme sonrası ölçüm" bölümünde.
 
 ### NFR-04 – Veritabanı kaydı + kod incelemesi
 
@@ -210,14 +212,48 @@ Yukarıdaki tablolar v1.0-aday koşusudur ve değişmedi. NFR-02/NFR-03 resmi ö
 
 - En yüksek süre (291,72 sn, `pexels-garley-gibson-447183984-15481458.jpg`) uygulamanın 504 yanıtıdır; betik çıktısındaki servis hatası: `Gemini isteği başarısız: WriteTimeout (None)`. Uygulama 10 sn'de yanıt beklemeyi bırakmasına rağmen ölçülen sürenin bu kadar uzun olmasının nedeni doğrulanmadı (kalan risk listesinde).
 
-## Kalan riskler ve önerilen aksiyonlar (Adım 8-B)
+## Düzeltme sonrası ölçüm (BUG-011, Issue #27)
 
-* **R-27 (Risk_Analysis.xlsx; R-13 gerçekleşti):** NFR-02 ve NFR-03 hedefleri v1.1'de gerçek serviste karşılanmadı (yukarıdaki tablo). Kullanıcı etkisi: aday listesi geç gelir veya hiç gelmez; kullanıcı onayı olmadan kayıt yapılmaz ve metinle arama her zaman kullanılabilir (V-05), veri bütünlüğü etkilenmez.
-* **Önerilen aksiyon 1 – Change Request:** SRS NFR-03 hedef tutmazsa Change Request öngörür (Test_Design TC-N-04, risk R-13). Nasıl işleneceği ekip kararıdır; bu raporda karar verilmedi.
-* **Önerilen aksiyon 2 – inceleme bulgusu (kod değiştirilmedi):** fotoğraf servise küçültülmeden, olduğu gibi gönderiliyor (`services/food_recognition.py` `read_photo` → `gemini_recognizer.py` `Part.from_bytes`); ai_50 fotoğraflarının çoğu yüksek çözünürlüklüdür (yukarıdaki set satırı), ön deneme seti ise 1600 px / JPEG 85'e küçültülmüştü (STP §6). Zaman aşımı iki katmanlı: sunucuda `AI_TIMEOUT_SECONDS` = 10 sn (`config.py`, `recognize_with_timeout` iş parçacığı beklemesi, 504) ve SDK isteğinde 10 000 ms (`HttpOptions(timeout=…)`, yeniden deneme kapalı). Model `gemini-3.5-flash-lite`, sıcaklık 0, düşünme düzeyi `minimal`, yönergede veritabanındaki tüm besin adları. Görsel küçültme ve ayar değişikliği için Issue açılıp açılmayacağı ekip kararıdır.
-* **Önerilen aksiyon 3 – yeniden ölçüm:** bir düzeltme yapılırsa TC-N-02 ve TC-N-05 aynı setle (ai_50) ve aynı kuralla (§7.1) yeniden koşulur; bu koşunun sonuçları yürütme kaydında ayrı satır olarak kalır.
-* **Uzun süren istek (NFR-02, `pexels-garley-gibson-447183984-15481458.jpg`):** Bir istek 10 sn zaman aşımına rağmen 291,72 sn sürdü (WriteTimeout ile biten 504); nedeni doğrulanamadı; önerilen aksiyon: kök neden incelemesi ve istemci tarafı toplam süre sınırı.
-* **Ölçüm sınırı:** ölçüm tek bilgisayardan, ücretsiz katmanda, tek seferde yapıldı; servis tarafı yük ve ağ koşulları sonuçları etkileyebilir. NFR-02 süresi tanıyıcı çağrısının süresidir (HTTP yükleme süresi dahil değildir).
+NFR-02 ve NFR-03, BUG-011 düzeltmesinden sonra (`main` `1a32241`, PR #28) aynı setle (`ai_50`), aynı betiklerle ve aynı kuralla (Test_Design §7.1: her fotoğraf bir kez, 503/504 tekrar denenmez ve başarısız sayılır) yeniden ölçüldü. Her ölçüm **tek koşudur**; koşu seçilmedi, tekrar edilmedi. İlk koşunun klasörleri ve yürütme kaydı satırları değiştirilmedi; düzeltme sonrası satırlar yürütme kaydında `v1.2-aday (1a32241, BUG-011 düzeltmesi)` sürümüyle ayrıca durur (kısmi yeniden yürütme; Test_Cases Ozet'i son tam koşuyu, v1.1'i sayar).
+
+| Ölçüm | İlk koşu (v1.1, `2aa8350`) | Düzeltme sonrası (`1a32241`) | Hedef | Sonuç (düzeltme sonrası) |
+|---|---|---|---|---|
+| NFR-03 – doğru besin ilk 3 aday arasında (TC-N-05) | 30/50 = %60,00 | 41/50 = %82,00 | ≥ %70 | Karşılandı |
+| NFR-03 – servis hatası (isabetsiz sayıldı) | 19 (504: 17, 503: 2) | 8 (504: 5, 503: 3) | – | – |
+| NFR-03 – servis hatası almayan fotoğraflarda isabet | 30/31 | 41/42 | – (bilgi) | – |
+| NFR-03 – en yüksek istek süresi | 10,03 sn | 10,02 sn | – (bilgi) | – |
+| NFR-02 – ≤ 5 sn ve servis hatasız istek (TC-N-02) | 13/30 = %43,33 | 28/30 = %93,33 | ≥ %90 | Karşılandı |
+| NFR-02 – süre p50 / p90 (nearest-rank) | 5,44 / 10,03 sn | 2,23 / 4,30 sn | p90 ≤ 5 sn | Karşılandı |
+| NFR-02 – en düşük / en yüksek süre | 2,40 / 291,72 sn | 1,42 / 7,44 sn | – (bilgi) | – |
+| NFR-02 – servis hatası | 6 (504: 5, 503: 1) | 0 (504: 0, 503: 0) | – | – |
+
+- **TC-N-02** (v1.2-aday (1a32241, BUG-011 düzeltmesi)) – Pass: 30 istek (etiketler.csv nfr02_secili = evet), tek deneme (§7.1): ≤ 5 sn ve servis hatasız 28/30 = %93,33 (hedef ≥ %90: karşılandı); p50 2,23 sn, p90 4,30 sn (nearest-rank), en düşük 1,42 sn, en yüksek 7,44 sn; servis hatası 0 (504: 0, 503: 0). Kanıt: `05_Dynamic_Testing/NFR02_Olcum_v1_1_duzeltme/rapor.md; 05_Dynamic_Testing/NFR02_Olcum_v1_1_duzeltme/sonuclar.csv`.
+- **TC-N-05** (v1.2-aday (1a32241, BUG-011 düzeltmesi)) – Pass: 50 fotoğraf (ai_50), tek deneme (§7.1): doğru besin ilk 3 aday arasında 41/50 = %82,00 (hedef ≥ %70: karşılandı); servis hatası 8 (504: 5, 503: 3) isabetsiz sayıldı; servis hatası almayan 42 fotoğrafın 41'inde isabet. Kanıt: `05_Dynamic_Testing/NFR03_Olcum_v1_1_duzeltme/rapor.md; 05_Dynamic_Testing/NFR03_Olcum_v1_1_duzeltme/sonuclar.csv`.
+
+**Düzeltmede değişenler (BUG-011, PR #28):**
+
+- Görsel küçültme (V-62): uzun kenarı 1600 px'ten büyük fotoğraf Gemini'ye gitmeden önce 1600 px'e küçültülür (EXIF yönü uygulanır, JPEG kalite 85). Sette 50 fotoğrafın 49 tanesi 1600 px'ten büyük (uzun kenar medyanı 5184 px); ilk koşuda bunlar olduğu gibi gönderiliyordu.
+- Süre aşımında arka plan işinin iptali: 10 sn toplam süre dolunca 504 döner (değer ve mesaj aynı), arka plandaki işin geç gelen sonucu yok sayılır ve sonraki isteği etkilemez.
+- İyileşmenin bu iki değişiklikten hangisinden ne kadar geldiği ayrı ayrı ölçülmedi.
+
+**Dürüst uyarılar:**
+
+- Her ölçüm tek koşudur; servis tarafı yük ve ağ koşulları farklı bir koşuda sonucu değiştirebilir. Ölçüm Esra Torun'un bilgisayarında, ücretsiz katmanda yapıldı.
+- Gemini servis dalgalanması sürüyor: NFR-03 koşusunda 8 (504: 5, 503: 3) servis hatası oldu ve isabetsiz sayıldı; 504'ler 10 sn sınırında kesildi.
+- İlk koşudaki 291,72 sn'lik isteğin (`pexels-garley-gibson-447183984-15481458.jpg`) kesin nedeni doğrulanamadı; yeni koşularda en yüksek süre NFR-02'de 7,44 sn, NFR-03'te 10,02 sn (504 sınırı).
+- Kapsam ve set aynı (`ai_50`, 50 fotoğraf / NFR-02 için 30 seçili fotoğraf); set dışı fotoğraflar için genelleme yapılmaz. NFR-03'ün ikinci testi TC-N-04 (ön deneme) bu sürümde yeniden koşulmadı; RTM'de NFR-03 bu yüzden "Kısmi" görünür.
+- BUG-011 yeniden testi (Hülya Cerit) ve kapanış koşulları değerlendirmesi bekleniyor (Bug_Report BUG-011, durum Retest).
+
+**SRS NFR-03 notu:** SRS, NFR-03 hedefi tutmazsa Change Request öngörür. Düzeltme sonrası ölçümde hedef karşılandığı için Change Request açılmadı; ilk koşunun Fail sonucu yürütme kaydında ve bu raporda kalır.
+
+## Kalan riskler ve önerilen aksiyonlar (Adım 8-B, düzeltme sonrası güncel)
+
+* **R-27 (Risk_Analysis.xlsx; R-13 gerçekleşti) – azaldı:** NFR-02 ve NFR-03 hedefleri v1.1 ilk koşusunda karşılanmadı; BUG-011 düzeltmesinden sonra aynı setle yapılan tek koşuda karşılandı ("Düzeltme sonrası ölçüm" bölümü). Hülya Cerit'in yeniden testinden sonra kapatılabilir. Kullanıcı etkisi değişmedi: kullanıcı onayı olmadan kayıt yapılmaz, metinle arama her zaman kullanılabilir (V-05).
+* **R-28 – Gemini kota / servis dalgalanması (503/504):** düzeltme sonrası NFR-03 koşusunda 8 (504: 5, 503: 3) servis hatası oldu (NFR-02 koşusunda 0 (504: 0, 503: 0)). Ücretsiz katman kotası ve servis yükü sonucu koşudan koşuya değiştirebilir; NFR-03 marjı (hedef %70) bu hatalara duyarlıdır. Önerilen aksiyon: teslim öncesi ölçüm koşullarının (katman, saat) kayda geçirilmesi; hatalar §7.1 gereği tekrar denenmez.
+* **Önerilen aksiyon – Change Request:** gerekmedi; NFR-03 hedefi düzeltme sonrası ölçümde karşılandı (SRS NFR-03 notu yukarıda).
+* **İnceleme bulgusu (Adım 8-B) – düzeltildi:** fotoğrafın küçültülmeden gönderilmesi ve süre aşımı sonrası arka plan işi BUG-011 (Issue #27, PR #28) ile düzeltildi; 10 sn değeri ve 504 mesajı değişmedi. Yeniden test Hülya Cerit'te.
+* **Uzun süren istek (NFR-02, ilk koşu, `pexels-garley-gibson-447183984-15481458.jpg`):** Bir istek 10 sn zaman aşımına rağmen 291,72 sn sürdü (WriteTimeout ile biten 504); nedeni doğrulanamadı. Düzeltme sonrası koşularda tekrarlanmadı (en yüksek 7,44 sn NFR-02, 10,02 sn NFR-03); tek koşuya dayandığı için risk listesinde izlenir.
+* **Ölçüm sınırı:** her ölçüm tek bilgisayardan, ücretsiz katmanda, tek seferde yapıldı; NFR-02 süresi tanıyıcı çağrısının süresidir (HTTP yükleme süresi dahil değildir).
 
 ## Kapsam (NFR-10, TC-N-24)
 

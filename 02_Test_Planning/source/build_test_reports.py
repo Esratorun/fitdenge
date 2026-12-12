@@ -8,7 +8,8 @@ dosyalardan okunur; elle sayı yazılmaz (CLAUDE.md kural 12):
 * ``Coverage_Report/coverage.xml`` ve ``Coverage_Report/html/`` – pytest-cov (statement/branch),
 * ``Coverage_Report/radon_cc.txt`` – ``radon cc -s -a src``; ``Coverage_Report/ruff.txt``,
 * ``NFR01_Yuk_Testi/ozet.json``, ``NFR08_Yeniden_Baslatma/kanit.json``,
-* ``NFR02_Olcum/sonuclar.csv``, ``NFR03_Olcum/sonuclar.csv`` (Adım 8-B AI ölçümü, v1.1) ve
+* ``NFR02_Olcum/sonuclar.csv``, ``NFR03_Olcum/sonuclar.csv`` (Adım 8-B AI ölçümü, v1.1),
+  ``NFR02_Olcum_v1_1_duzeltme/``, ``NFR03_Olcum_v1_1_duzeltme/`` (BUG-011 düzeltmesi sonrası) ve
   ``02_Test_Planning/Test_Data/ai_50/etiketler.csv`` (set, görsel kaynak ve lisansları),
 * ``02_Test_Planning/source/yurutme_kaydi.csv`` – TC bazında sonuç (build_yurutme_kaydi.py).
 
@@ -294,6 +295,12 @@ AI_TC = ("TC-N-02", "TC-N-04", "TC-N-05")
 AI_SET = REPO / "02_Test_Planning" / "Test_Data" / "ai_50"
 NFR02_CSV = DYN / "NFR02_Olcum" / "sonuclar.csv"
 NFR03_CSV = DYN / "NFR03_Olcum" / "sonuclar.csv"
+# BUG-011 (Issue #27) düzeltmesi sonrası yeniden ölçüm (kısmi yeniden yürütme; ilk koşu klasörleri
+# değişmez). Sonuçlar yürütme kaydının bu sürüm satırlarından ve betik çıktılarından okunur.
+DUZ_SURUM = "v1.2-aday (1a32241, BUG-011 düzeltmesi)"
+DUZ_TC = ("TC-N-02", "TC-N-05")
+NFR02_DUZ_CSV = DYN / "NFR02_Olcum_v1_1_duzeltme" / "sonuclar.csv"
+NFR03_DUZ_CSV = DYN / "NFR03_Olcum_v1_1_duzeltme" / "sonuclar.csv"
 
 
 def _csv_oku(yol: Path) -> list[dict[str, str]]:
@@ -325,10 +332,10 @@ def ai_gorsel_boyutu() -> tuple[int, int, int]:
     return len(kenarlar), sum(k > 1600 for k in kenarlar), kenarlar[len(kenarlar) // 2]
 
 
-def ai_istatistik() -> dict[str, object]:
+def ai_istatistik(n3_yol: Path = NFR03_CSV, n2_yol: Path = NFR02_CSV) -> dict[str, object]:
     """Set doğrulaması ve NFR-02/NFR-03 sayıları – yalnızca betik çıktılarından (kural 12)."""
     etiket = _csv_oku(AI_SET / "etiketler.csv")
-    n3, n2 = _csv_oku(NFR03_CSV), _csv_oku(NFR02_CSV)
+    n3, n2 = _csv_oku(n3_yol), _csv_oku(n2_yol)
     secili = {r["dosya"] for r in etiket if r["nfr02_secili"] == "evet"}
     if {r["dosya"] for r in n3} != {r["dosya"] for r in etiket} or {r["dosya"] for r in n2} != secili:
         raise ValueError("NFR-02/NFR-03 çıktısındaki fotoğraflar etiketler.csv ile aynı değil")
@@ -349,14 +356,15 @@ def ai_istatistik() -> dict[str, object]:
         "n2_hedef": sum(Decimal(r["sure_sn"]) <= 5 and not r["hata"] for r in n2),
         "p50": yuzdelik(50), "p90": yuzdelik(90), "maks": sureler[-1], "min": sureler[0],
         "n2_hata": _hata_sayimi(n2), "en_uzun": en_uzun,
+        "n3_maks": max(Decimal(r["sure_sn"]) for r in n3),
     }
 
 
-def ai_satirlari() -> dict[str, dict[str, str]]:
-    satirlar = {r["TC ID"]: r for r in tum_kayit(AI_SURUM) if r["TC ID"] in AI_TC}
-    eksik = [tc for tc in AI_TC if tc not in satirlar]
+def ai_satirlari(surum: str = AI_SURUM, tcler: tuple[str, ...] = AI_TC) -> dict[str, dict[str, str]]:
+    satirlar = {r["TC ID"]: r for r in tum_kayit(surum) if r["TC ID"] in tcler}
+    eksik = [tc for tc in tcler if tc not in satirlar]
     if eksik:
-        raise ValueError(f"Yürütme kaydında {AI_SURUM} satırı yok: {eksik}")
+        raise ValueError(f"Yürütme kaydında {surum} satırı yok: {eksik}")
     return satirlar
 
 
@@ -382,9 +390,12 @@ def _karar(tuttu: bool) -> str:
 
 
 def ai_ref() -> list[str]:
-    satir = ai_satirlari()
+    satir, duz = ai_satirlari(), ai_satirlari(DUZ_SURUM, DUZ_TC)
     return [f"- {AI_SURUM} resmi ölçüm (Adım 8-B): " + "; ".join(
-        f"{tc} **{satir[tc]['Durum']}**" for tc in AI_TC) + " – ayrıntı \"Adım 8-B\" bölümünde.", ""]
+        f"{tc} **{satir[tc]['Durum']}**" for tc in AI_TC) + " – ayrıntı \"Adım 8-B\" bölümünde.",
+        f"- Düzeltme sonrası ölçüm ({DUZ_SURUM}): " + "; ".join(
+        f"{tc} **{duz[tc]['Durum']}**" for tc in DUZ_TC) + " – ayrıntı \"Düzeltme sonrası ölçüm\" bölümünde.",
+        ""]
 
 
 def ai_bolumu() -> list[str]:
@@ -428,36 +439,102 @@ def ai_bolumu() -> list[str]:
     return md
 
 
+def _hata(h: dict[str, int]) -> str:
+    return f"{h['504'] + h['503']} (504: {h['504']}, 503: {h['503']})"
+
+
+def ai_duzeltme_bolumu() -> list[str]:
+    """BUG-011 düzeltmesi sonrası NFR-02/NFR-03 ölçümü, ilk koşuyla yan yana (Issue #27)."""
+    ilk, son = ai_istatistik(), ai_istatistik(NFR03_DUZ_CSV, NFR02_DUZ_CSV)
+    s_ilk, s_son = ai_satirlari(), ai_satirlari(DUZ_SURUM, DUZ_TC)
+    tuttu3 = son["n3_isabet"] * 10 >= son["n3_toplam"] * 7
+    tuttu2 = son["n2_hedef"] * 10 >= son["n2_toplam"] * 9
+    adet, buyuk, medyan = ai_gorsel_boyutu()
+
+    def oran(st: dict[str, object], pay: str, payda: str) -> str:
+        return f"{st[pay]}/{st[payda]} = %{_oran(st[pay], st[payda])}"
+
+    ilk_c, son_c = s_ilk["TC-N-05"]["Commit SHA"], s_son["TC-N-05"]["Commit SHA"]
+    md = ["## Düzeltme sonrası ölçüm (BUG-011, Issue #27)", "",
+          f"NFR-02 ve NFR-03, BUG-011 düzeltmesinden sonra (`main` `{son_c}`, PR #28) aynı setle "
+          "(`ai_50`), aynı betiklerle ve aynı kuralla (Test_Design §7.1: her fotoğraf bir kez, "
+          "503/504 tekrar denenmez ve başarısız sayılır) yeniden ölçüldü. Her ölçüm **tek koşudur**; "
+          "koşu seçilmedi, tekrar edilmedi. İlk koşunun klasörleri ve yürütme kaydı satırları "
+          f"değiştirilmedi; düzeltme sonrası satırlar yürütme kaydında `{DUZ_SURUM}` sürümüyle ayrıca "
+          "durur (kısmi yeniden yürütme; Test_Cases Ozet'i son tam koşuyu, v1.1'i sayar).", "",
+          f"| Ölçüm | İlk koşu (v1.1, `{ilk_c}`) | Düzeltme sonrası (`{son_c}`) | Hedef | Sonuç (düzeltme sonrası) |",
+          "|---|---|---|---|---|",
+          f"| NFR-03 – doğru besin ilk 3 aday arasında (TC-N-05) | {oran(ilk, 'n3_isabet', 'n3_toplam')} | "
+          f"{oran(son, 'n3_isabet', 'n3_toplam')} | ≥ %70 | {_karar(tuttu3)} |",
+          f"| NFR-03 – servis hatası (isabetsiz sayıldı) | {_hata(ilk['n3_hata'])} | {_hata(son['n3_hata'])} | – | – |",
+          f"| NFR-03 – servis hatası almayan fotoğraflarda isabet | {ilk['n3_basarili_isabet']}/{ilk['n3_basarili']} | "
+          f"{son['n3_basarili_isabet']}/{son['n3_basarili']} | – (bilgi) | – |",
+          f"| NFR-03 – en yüksek istek süresi | {_sayi(ilk['n3_maks'])} sn | {_sayi(son['n3_maks'])} sn | – (bilgi) | – |",
+          f"| NFR-02 – ≤ 5 sn ve servis hatasız istek (TC-N-02) | {oran(ilk, 'n2_hedef', 'n2_toplam')} | "
+          f"{oran(son, 'n2_hedef', 'n2_toplam')} | ≥ %90 | {_karar(tuttu2)} |",
+          f"| NFR-02 – süre p50 / p90 (nearest-rank) | {_sayi(ilk['p50'])} / {_sayi(ilk['p90'])} sn | "
+          f"{_sayi(son['p50'])} / {_sayi(son['p90'])} sn | p90 ≤ 5 sn | {_karar(son['p90'] <= 5)} |",
+          f"| NFR-02 – en düşük / en yüksek süre | {_sayi(ilk['min'])} / {_sayi(ilk['maks'])} sn | "
+          f"{_sayi(son['min'])} / {_sayi(son['maks'])} sn | – (bilgi) | – |",
+          f"| NFR-02 – servis hatası | {_hata(ilk['n2_hata'])} | {_hata(son['n2_hata'])} | – | – |", ""]
+    md += [f"- **{tc}** ({DUZ_SURUM}) – {s_son[tc]['Durum']}: {s_son[tc]['Gerçek sonuç']}. "
+           f"Kanıt: `{s_son[tc]['Kanıt']}`." for tc in DUZ_TC]
+    md += ["", "**Düzeltmede değişenler (BUG-011, PR #28):**", "",
+           f"- Görsel küçültme (V-62): uzun kenarı 1600 px'ten büyük fotoğraf Gemini'ye gitmeden önce "
+           f"1600 px'e küçültülür (EXIF yönü uygulanır, JPEG kalite 85). Sette {adet} fotoğrafın "
+           f"{buyuk} tanesi 1600 px'ten büyük (uzun kenar medyanı {medyan} px); ilk koşuda bunlar "
+           "olduğu gibi gönderiliyordu.",
+           "- Süre aşımında arka plan işinin iptali: 10 sn toplam süre dolunca 504 döner (değer ve mesaj "
+           "aynı), arka plandaki işin geç gelen sonucu yok sayılır ve sonraki isteği etkilemez.",
+           "- İyileşmenin bu iki değişiklikten hangisinden ne kadar geldiği ayrı ayrı ölçülmedi.", "",
+           "**Dürüst uyarılar:**", "",
+           "- Her ölçüm tek koşudur; servis tarafı yük ve ağ koşulları farklı bir koşuda sonucu "
+           "değiştirebilir. Ölçüm Esra Torun'un bilgisayarında, ücretsiz katmanda yapıldı.",
+           f"- Gemini servis dalgalanması sürüyor: NFR-03 koşusunda {_hata(son['n3_hata'])} servis "
+           "hatası oldu ve isabetsiz sayıldı; 504'ler 10 sn sınırında kesildi.",
+           f"- İlk koşudaki {_sayi(ilk['maks'])} sn'lik isteğin (`{ilk['en_uzun']['dosya']}`) kesin "
+           f"nedeni doğrulanamadı; yeni koşularda en yüksek süre NFR-02'de {_sayi(son['maks'])} sn, "
+           f"NFR-03'te {_sayi(son['n3_maks'])} sn (504 sınırı).",
+           "- Kapsam ve set aynı (`ai_50`, 50 fotoğraf / NFR-02 için 30 seçili fotoğraf); set dışı "
+           "fotoğraflar için genelleme yapılmaz. NFR-03'ün ikinci testi TC-N-04 (ön deneme) bu sürümde "
+           "yeniden koşulmadı; RTM'de NFR-03 bu yüzden \"Kısmi\" görünür.",
+           "- BUG-011 yeniden testi (Hülya Cerit) ve kapanış koşulları değerlendirmesi bekleniyor "
+           "(Bug_Report BUG-011, durum Retest).", "",
+           "**SRS NFR-03 notu:** SRS, NFR-03 hedefi tutmazsa Change Request öngörür. Düzeltme sonrası "
+           "ölçümde hedef karşılandığı için Change Request açılmadı; ilk koşunun Fail sonucu yürütme "
+           "kaydında ve bu raporda kalır.", ""]
+    return md
+
+
 def kalan_risk_bolumu() -> list[str]:
     uzun = ai_istatistik()["en_uzun"]
     if "WriteTimeout" not in uzun["servis_hatasi"]:  # risk metni betik çıktısıyla uyuşmalı (PR #26, 26.3)
         raise ValueError("En uzun NFR-02 isteğinin servis hatası WriteTimeout değil; risk metnini güncelleyin")
-    return ["## Kalan riskler ve önerilen aksiyonlar (Adım 8-B)", "",
-            "* **R-27 (Risk_Analysis.xlsx; R-13 gerçekleşti):** NFR-02 ve NFR-03 hedefleri v1.1'de "
-            "gerçek serviste karşılanmadı (yukarıdaki tablo). Kullanıcı etkisi: aday listesi geç "
-            "gelir veya hiç gelmez; kullanıcı onayı olmadan kayıt yapılmaz ve metinle arama her zaman "
-            "kullanılabilir (V-05), veri bütünlüğü etkilenmez.",
-            "* **Önerilen aksiyon 1 – Change Request:** SRS NFR-03 hedef tutmazsa Change Request "
-            "öngörür (Test_Design TC-N-04, risk R-13). Nasıl işleneceği ekip kararıdır; bu raporda "
-            "karar verilmedi.",
-            "* **Önerilen aksiyon 2 – inceleme bulgusu (kod değiştirilmedi):** fotoğraf servise "
-            "küçültülmeden, olduğu gibi gönderiliyor (`services/food_recognition.py` `read_photo` → "
-            "`gemini_recognizer.py` `Part.from_bytes`); ai_50 fotoğraflarının çoğu yüksek çözünürlüklüdür (yukarıdaki "
-            "set satırı), ön deneme seti ise 1600 px / JPEG 85'e küçültülmüştü (STP §6). Zaman "
-            "aşımı iki katmanlı: sunucuda `AI_TIMEOUT_SECONDS` = 10 sn (`config.py`, "
-            "`recognize_with_timeout` iş parçacığı beklemesi, 504) ve SDK isteğinde 10 000 ms "
-            "(`HttpOptions(timeout=…)`, yeniden deneme kapalı). Model `gemini-3.5-flash-lite`, "
-            "sıcaklık 0, düşünme düzeyi `minimal`, yönergede veritabanındaki tüm besin adları. "
-            "Görsel küçültme ve ayar değişikliği için Issue açılıp açılmayacağı ekip kararıdır.",
-            "* **Önerilen aksiyon 3 – yeniden ölçüm:** bir düzeltme yapılırsa TC-N-02 ve TC-N-05 "
-            "aynı setle (ai_50) ve aynı kuralla (§7.1) yeniden koşulur; bu koşunun sonuçları "
-            "yürütme kaydında ayrı satır olarak kalır.",
-            f"* **Uzun süren istek (NFR-02, `{uzun['dosya']}`):** Bir istek 10 sn zaman aşımına "
-            f"rağmen {_sayi(Decimal(uzun['sure_sn']))} sn sürdü (WriteTimeout ile biten 504); nedeni "
-            "doğrulanamadı; önerilen aksiyon: kök neden incelemesi ve istemci tarafı toplam süre sınırı.",
-            "* **Ölçüm sınırı:** ölçüm tek bilgisayardan, ücretsiz katmanda, tek seferde yapıldı; "
-            "servis tarafı yük ve ağ koşulları sonuçları etkileyebilir. NFR-02 süresi tanıyıcı "
-            "çağrısının süresidir (HTTP yükleme süresi dahil değildir).", ""]
+    son = ai_istatistik(NFR03_DUZ_CSV, NFR02_DUZ_CSV)
+    return ["## Kalan riskler ve önerilen aksiyonlar (Adım 8-B, düzeltme sonrası güncel)", "",
+            "* **R-27 (Risk_Analysis.xlsx; R-13 gerçekleşti) – azaldı:** NFR-02 ve NFR-03 hedefleri "
+            "v1.1 ilk koşusunda karşılanmadı; BUG-011 düzeltmesinden sonra aynı setle yapılan tek "
+            "koşuda karşılandı (\"Düzeltme sonrası ölçüm\" bölümü). Hülya Cerit'in yeniden testinden "
+            "sonra kapatılabilir. Kullanıcı etkisi değişmedi: kullanıcı onayı olmadan kayıt yapılmaz, "
+            "metinle arama her zaman kullanılabilir (V-05).",
+            f"* **R-28 – Gemini kota / servis dalgalanması (503/504):** düzeltme sonrası NFR-03 "
+            f"koşusunda {_hata(son['n3_hata'])} servis hatası oldu (NFR-02 koşusunda "
+            f"{_hata(son['n2_hata'])}). Ücretsiz katman kotası ve servis yükü sonucu koşudan koşuya "
+            "değiştirebilir; NFR-03 marjı (hedef %70) bu hatalara duyarlıdır. Önerilen aksiyon: "
+            "teslim öncesi ölçüm koşullarının (katman, saat) kayda geçirilmesi; hatalar §7.1 gereği "
+            "tekrar denenmez.",
+            "* **Önerilen aksiyon – Change Request:** gerekmedi; NFR-03 hedefi düzeltme sonrası "
+            "ölçümde karşılandı (SRS NFR-03 notu yukarıda).",
+            "* **İnceleme bulgusu (Adım 8-B) – düzeltildi:** fotoğrafın küçültülmeden gönderilmesi ve "
+            "süre aşımı sonrası arka plan işi BUG-011 (Issue #27, PR #28) ile düzeltildi; 10 sn değeri "
+            "ve 504 mesajı değişmedi. Yeniden test Hülya Cerit'te.",
+            f"* **Uzun süren istek (NFR-02, ilk koşu, `{uzun['dosya']}`):** Bir istek 10 sn zaman "
+            f"aşımına rağmen {_sayi(Decimal(uzun['sure_sn']))} sn sürdü (WriteTimeout ile biten 504); "
+            "nedeni doğrulanamadı. Düzeltme sonrası koşularda tekrarlanmadı (en yüksek "
+            f"{_sayi(son['maks'])} sn NFR-02, {_sayi(son['n3_maks'])} sn NFR-03); tek koşuya "
+            "dayandığı için risk listesinde izlenir.",
+            "* **Ölçüm sınırı:** her ölçüm tek bilgisayardan, ücretsiz katmanda, tek seferde yapıldı; "
+            "NFR-02 süresi tanıyıcı çağrısının süresidir (HTTP yükleme süresi dahil değildir).", ""]
 
 
 def kaynaklar_bolumu() -> list[str]:
@@ -510,7 +587,7 @@ def sistem(surum: str, junit: Path, notlar: str) -> str:
                + (f" Kanıt: `{durum[tc]['Kanıt']}`." if durum[tc]["Kanıt"] else "")
                for tc in tcler]
         md += [""] + (bolumler[ek]() if ek else [])
-    md += ai_bolumu() + kalan_risk_bolumu()
+    md += ai_bolumu() + ai_duzeltme_bolumu() + kalan_risk_bolumu()
     md += kapsam_bolumu()
     md += ["## TC-N sonuçları (tam tablo)", "", *tc_tablosu(satirlar, "N"), ""]
     md += onceki_kosular(surum)
@@ -527,6 +604,7 @@ def main() -> int:
     args = parser.parse_args()
     junit = DYN / "Test_Results" / f"junit_{args.surum}.xml"
     hatalar = sayim_tutarliligi(args.surum) + ai_tutarlilik(ai_istatistik(), ai_satirlari())
+    hatalar += ai_tutarlilik(ai_istatistik(NFR03_DUZ_CSV, NFR02_DUZ_CSV), ai_satirlari(DUZ_SURUM, DUZ_TC))
     if hatalar:
         print("Kontrol hatası:\n- " + "\n- ".join(hatalar), file=sys.stderr)
         return 1

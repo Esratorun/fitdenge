@@ -1,0 +1,51 @@
+dosya,beklenen_besin,aday_1,aday_2,aday_3,isabet,sure_sn,hata,servis_hatasi,ham_adaylar
+hamsi_tava_01.jpg,Hamsi tava,Hamsi tava (0.98),,,evet,4.30,,,Hamsi tava (0.98)
+hamsi_tava_02.jpg,Hamsi tava,Hamsi tava (0.98),,,evet,2.84,,,Hamsi tava (0.98)
+pexels-adri-ana-423950603-15872992.jpg,Çilek,Çilek (0.99),,,evet,5.57,,,Çilek (0.99)
+pexels-aibek-skakov-418917601-25244620.jpg,Avokado,Avokado (1.0),,,evet,3.94,,,Avokado (1.0)
+pexels-ali-dashti-506667798-25856528.jpg,Tavuk şiş,Tavuk şiş (0.95),,,evet,2.90,,,Tavuk şiş (0.95); Fırında patates (0.15)
+pexels-amar-19786235.jpg,Pizza (peynirli),Pizza (peynirli) (0.95),,,evet,2.80,,,Pizza (peynirli) (0.95); Kaşarlı pide (0.30); Kıymalı pide (0.20); Lahmacun (0.10)
+pexels-anna-nekrashevich-7214904.jpg,Portakal,Portakal (0.99),,,evet,3.15,,,Portakal (0.99)
+pexels-annevandervalk-27254746.jpg,Karpuz,Karpuz (0.99),,,evet,3.71,,,Karpuz (0.99)
+pexels-borishamer-23884205.jpg,Omlet,Omlet (0.95),,,evet,4.12,,,Omlet (0.95)
+pexels-boryslav-19870147.jpg,Kuru fasulye yemeği,Kuru fasulye yemeği (0.95),Etli kuru fasulye (0.85),,evet,7.24,,,Kuru fasulye yemeği (0.95); Etli kuru fasulye (0.85)
+pexels-buselliyy-33144665.jpg,Adana kebap,Adana kebap (0.95),Urfa kebap (0.85),Köfte (ızgara) (0.4),evet,3.11,,,Adana kebap (0.95); Urfa kebap (0.85); Köfte (ızgara) (0.4)
+pexels-enesbeydilli-30674034.jpg,Ispanaklı börek,Ispanaklı börek (0.85),,,evet,3.33,,,Ispanaklı börek (0.85); Kıymalı börek (0.1); Bazlama (0.03); Su böreği (0.02)
+pexels-enginakyurt-8272622.jpg,Patates kızartması,Patates kızartması (0.99),,,evet,2.92,,,Patates kızartması (0.99)
+pexels-entero-29713372.jpg,Sütlaç,,,,hayır,2.65,503 Besin tanıma servisi şu anda kullanılamıyor. Lütfen metinle arama yapın.,Gemini isteği başarısız: ServerError (503),
+pexels-furkan-tumer-1560109-7439809.jpg,Adana kebap,Adana kebap (0.95),Urfa kebap (0.85),Lavaş (0.8),evet,3.31,,,Adana kebap (0.95); Urfa kebap (0.85); Lavaş (0.8); Bulgur pilavı (0.75); Şiş kebap (0.65)
+pexels-garley-gibson-447183984-15481449.jpg,Humus,Humus (0.99),,,evet,4.00,,,Humus (0.99)
+pexels-garley-gibson-447183984-15481458.jpg,Omlet,Omlet (0.99),,,evet,9.93,,,Omlet (0.99)
+pexels-gian-larracas-1673439708-27793841.jpg,Pizza (peynirli),Pizza (peynirli) (0.99),,,evet,4.88,,,Pizza (peynirli) (0.99)
+pexels-golboo-33683679.jpg,Çoban salatası,Çoban salatası (0.95),,,evet,4.03,,,Çoban salatası (0.95); Acılı ezme (0.35); Gavurdağı salatası (0.25); Mevsim salata (0.15)
+pexels-hilalbulbul-31928140.jpg,Zeytinyağlı yaprak sarma,Zeytinyağlı yaprak sarma (0.95),Etli yaprak sarma (0.85),,evet,2.86,,,Zeytinyağlı yaprak sarma (0.95); Etli yaprak sarma (0.85)
+pexels-i-own-my-food-art-76108785-8992844.jpg,Mevsim salata,Mevsim salata (0.95),Çoban salatası (0.85),Gavurdağı salatası (0.70),evet,7.51,,,Mevsim salata (0.95); Çoban salatası (0.85); Gavurdağı salatası (0.70)
+pexels-jadesandra-26844255.jpg,Karpuz,Karpuz (0.99),,,evet,5.89,,,Karpuz (0.99)
+pexels-jahratreza-39034202.jpg,Patates kızartması,Patates kızartması (0.99),Ketçap (0.95),,evet,5.98,,,Patates kızartması (0.99); Ketçap (0.95)
+pexels-jx588-14518996.jpg,Pirinç pilavı,Pirinç pilavı (0.95),Şehriyeli pilav (0.70),,evet,3.57,,,Pirinç pilavı (0.95); Şehriyeli pilav (0.70); Bulgur pilavı (0.20); İç pilav (0.10)
+pexels-klaus-nielsen-6294466.jpg,Yumurta (sahanda),Yumurta (sahanda) (0.95),,,evet,2.36,,,Yumurta (sahanda) (0.95); Omlet (0.2); Sucuklu yumurta (0.1)
+pexels-kubra-dogu-80605500-8881989.jpg,Kısır,,,,hayır,10.01,504 Besin tanıma servisi 10 saniye içinde yanıt vermedi. Lütfen metinle arama yapın.,,
+pexels-mehmetography-2153058108-35589639.jpg,Etli kuru fasulye,,,,hayır,10.01,504 Besin tanıma servisi 10 saniye içinde yanıt vermedi. Lütfen metinle arama yapın.,,
+pexels-mikegz-400576129-14941252.jpg,Kaşarlı tost,,,,hayır,10.01,504 Besin tanıma servisi 10 saniye içinde yanıt vermedi. Lütfen metinle arama yapın.,,
+pexels-mikegz-400576129-15110223.jpg,Kaşarlı tost,,,,hayır,10.02,504 Besin tanıma servisi 10 saniye içinde yanıt vermedi. Lütfen metinle arama yapın.,,
+pexels-mirlind-krasniqi-2164735296-40223135.jpg,Hamburger,Hamburger (0.99),,,evet,3.43,,,Hamburger (0.99)
+pexels-mithulvarshan-5092568.jpg,Yumurta (sahanda),,,,hayır,4.31,503 Besin tanıma servisi şu anda kullanılamıyor. Lütfen metinle arama yapın.,Gemini isteği başarısız: ServerError (503),
+pexels-mohamed9380-36543155.jpg,Künefe,Künefe (0.99),,,evet,6.87,,,Künefe (0.99)
+pexels-mohamed9380-36720642.jpg,İskender kebap,İskender kebap (0.98),,,evet,5.24,,,İskender kebap (0.98); Et döner (0.02)
+pexels-obenkural-18062060.jpg,İskender kebap,,,,hayır,10.01,504 Besin tanıma servisi 10 saniye içinde yanıt vermedi. Lütfen metinle arama yapın.,,
+pexels-pixabay-262947.jpg,Domates çorbası,Domates çorbası (0.95),,,evet,9.77,,,Domates çorbası (0.95)
+pexels-pixamd-19227811.jpg,Sardalya (konserve),,,,hayır,4.71,,,Alabalık (ızgara) (0.35); Hamsi tava (0.25); Sardalya (konserve) (0.2); Uskumru (ızgara) (0.1); Levrek (ızgara) (0.1)
+pexels-polina-tankilevitch-6419389.jpg,Humus,Humus (0.99),,,evet,3.18,,,Humus (0.99)
+pexels-readymade-3850652.jpg,Avokado,Avokado (1.0),,,evet,2.64,,,Avokado (1.0)
+pexels-sametkaplan-37825034.jpg,Sütlaç,Sütlaç (0.98),Muhallebi (0.45),,evet,3.29,,,Sütlaç (0.98); Muhallebi (0.45); Keşkül (0.25); Kazandibi (0.15); Aşure (0.05)
+pexels-shameel-mukkath-3421394-14774697.jpg,Domates çorbası,Domates çorbası (0.95),Galeta (0.65),,evet,3.66,,,Domates çorbası (0.95); Galeta (0.65); Sebze çorbası (0.25); Limon (0.1)
+pexels-sura-faris-1023767795-37268943.jpg,Künefe,Künefe (0.99),,,evet,5.49,,,Künefe (0.99)
+pexels-talha-kugu-2160759144-37006561.jpg,Nohutlu pilav,Nohutlu pilav (0.95),Pirinç pilavı (0.60),,evet,3.00,,,Nohutlu pilav (0.95); Pirinç pilavı (0.60)
+pexels-thomas-mertens-222328544-15007048.jpg,Hamburger,Hamburger (0.99),,,evet,2.55,,,Hamburger (0.99)
+pexels-tina-laksmi-widayati-59232657-7960508.jpg,Portakal,Portakal (0.99),Greyfurt (0.45),,evet,3.47,,,Portakal (0.99); Greyfurt (0.45); Mandalina (0.35)
+pexels-zehra-yilmaz-407275500-18109100.jpg,Karnıyarık,Karnıyarık (0.98),İmam bayıldı (0.75),,evet,3.41,,,Karnıyarık (0.98); İmam bayıldı (0.75); Musakka (0.35); Patlıcan (0.25); Patlıcan kızartması (0.15)
+pexels-zehra-yilmaz-407275500-18109101.jpg,Karnıyarık,Karnıyarık (0.98),Musakka (0.45),,evet,3.11,,,Karnıyarık (0.98); Musakka (0.45); İmam bayıldı (0.35)
+pexels-zeynep-gul-ceylan-753067026-18746749.jpg,Hamsi tava,Hamsi tava (0.95),Roka (0.85),Beyaz ekmek (0.8),evet,3.02,,,Hamsi tava (0.95); Roka (0.85); Beyaz ekmek (0.8); Limon (0.75); Ayran (0.5)
+pexels-zeynep-zisan-774848903-30158499.jpg,Zeytinyağlı yaprak sarma,Zeytinyağlı yaprak sarma (0.98),Etli yaprak sarma (0.85),,evet,4.32,,,Zeytinyağlı yaprak sarma (0.98); Etli yaprak sarma (0.85)
+pirinc_pilavi_01.jpg,Şehriyeli pilav,,,,hayır,5.35,503 Besin tanıma servisi şu anda kullanılamıyor. Lütfen metinle arama yapın.,Gemini isteği başarısız: ServerError (503),
+su_boregi_01.jpg,Su böreği,Su böreği (0.98),,,evet,3.55,,,Su böreği (0.98)

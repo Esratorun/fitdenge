@@ -45,6 +45,7 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | v1.25 | 12.12.2026 | v1.1: Change Request CR-01 – FR-21 "Verilerimi indir" (SRS eki `01_Requirements/SRS_Ek_FR-21.md`, `07_Defect_Management/Change_Request.pdf`): §2, §3.1, §3.3, §4 (Unit 120, Integration 72, System 20, NFR 29), §11.2, §13.1, §13.3 (v1.1 regresyon tablosu), §14; Issue #22 düzeltmesi (BUG-010); V-55..V-61 eklendi (§15) | Esra Torun |
 | v1.26 | 12.12.2026 | Adım 8-B (NFR-02/NFR-03 resmi ölçümü, v1.1 kodu 2aa8350, set `Test_Data/ai_50`): §10'a R-27 ve "kalan risk / önerilen aksiyon" notu; ölçüm kuralı (Test_Design §7.1) değişmedi. TC-N-02 ve TC-N-05 Fail, TC-N-04 v1.1'de Not Run (son yürütme 05.12.2026 ön deneme) | Esra Torun |
 | v1.27 | 12.12.2026 | BUG-011 (Issue #27) düzeltmesi: V-62 eklendi (§15: Gemini'ye giden görsel uzun kenar 1600 px'e küçültülür, 10 sn toplam süre, geç gelen sonuç yok sayılır). NFR-02/NFR-03 resmi ölçümü bu sürümde yeniden koşulmadı; ilk koşu sonuçları korunur. Regresyon testleri `test_bug011_*` (Test_Design §3.2 notu); TC sayıları değişmedi | Esra Torun |
+| v1.28 | 12.12.2026 | BUG-011 düzeltmesi sonrası NFR-02/NFR-03 yeniden ölçümü (`main` 1a32241, aynı set `Test_Data/ai_50`, aynı kural Test_Design §7.1, tek koşu): §10'a düzeltme sonrası not; R-27 azaldı / kapatılabilir, R-28 (Gemini kota / servis dalgalanması) eklendi, toplam 28 risk; Change Request gerekmedi. Yürütme kaydında kısmi yeniden yürütme sürümü `v1.2-aday (1a32241, BUG-011 düzeltmesi)`; ilk koşu (v1.1) satırları korunur | Esra Torun |
 
 ## 2. Amaçlar
 
@@ -354,6 +355,17 @@ yeni risk **R-27** eklendi (O 5 × E 3 = 15, Yüksek). Toplam 27 risk.
   model `gemini-3.5-flash-lite`, düşünme düzeyi `minimal`. Issue açılıp açılmayacağı ekip kararıdır.
 - Önerilen aksiyon 3: düzeltme yapılırsa TC-N-02 ve TC-N-05 aynı setle ve aynı kuralla yeniden
   koşulur; sonuçlar yürütme kaydında ayrı satır olarak kalır. Başarısız sonuçlar gizlenmez (§11.2).
+
+v1.28 (12.12.2026, BUG-011 düzeltmesi sonrası): önerilen aksiyon 2 BUG-011 (Issue #27, PR #28, V-62)
+ile uygulandı; aksiyon 3 gereği TC-N-02 ve TC-N-05 `main` `1a32241` üzerinde aynı setle ve aynı kuralla
+birer kez yeniden koşuldu. Sonuç: NFR-03 41/50 = %82,00 (hedef ≥ %70; servis hatası 8: 5 × 504,
+3 × 503), NFR-02'de ≤ 5 sn ve servis hatasız istek 28/30 = %93,33 (hedef ≥ %90; p90 4,30 sn, en
+yüksek 7,44 sn, servis hatası 0) – iki hedef de **karşılandı**. Kanıt:
+`05_Dynamic_Testing/NFR03_Olcum_v1_1_duzeltme/`, `05_Dynamic_Testing/NFR02_Olcum_v1_1_duzeltme/`;
+yan yana tablo System_Test_Report "Düzeltme sonrası ölçüm". İlk koşunun klasörleri ve Fail satırları
+değişmedi. Change Request (aksiyon 1) gerekmedi. R-27 **azaldı / kapatılabilir** (kapanış BUG-011
+retestinden sonra); kalan servis dalgalanması için **R-28** eklendi (O 3 × E 2 = 6, Düşük). Toplam
+28 risk. Sınırlar: her ölçüm tek koşu; ilk koşudaki 291,72 sn'lik isteğin nedeni doğrulanamadı.
 
 En yüksek skorlu 6 risk (tümü Yüksek seviye):
 
