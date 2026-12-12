@@ -30,7 +30,7 @@ UAT raporu (Bölüm 1 ve 4), 18 kriterin değerlendiriciler tarafından elle den
 | Veritabanı kopyası | Son yazma 20:41:34 (log'daki son istekle aynı an) |
 | Tünel (cloudflared) çıktısı | **Elde yok** (bkz. 2.3) |
 
-Ham log ve veritabanı dosyaları kişisel test verisi içerdiği için depoya konmamıştır; bu bölümdeki sayılar o dosyaların incelemesinden aktarılmıştır.
+Ham log ve veritabanı dosyaları IP adresleri ve test hesabı verisi içerdiği için depoya konmamıştır; bu bölümdeki sayılar o dosyaların incelemesinden aktarılmıştır.
 
 ### 2.2 Sonuç tablosu
 

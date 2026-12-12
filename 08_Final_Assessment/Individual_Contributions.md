@@ -3,7 +3,7 @@
 Grup: Esra Torun, Hülya Cerit. Ders: Yazılım Doğrulama ve Geçerleme, 2026–2027 Güz.
 Depo: github.com/Esratorun/fitdenge. Sürümler: v1.0 etiketi (commit 626ffea, PR #24 merge'ü) ve v1.1 etiketi (commit 1f5abe0, PR #25 merge'ü). Bu belgedeki durum: main 4f37a44 (PR #31 merge'ü) ve docs/final-raporlar-3 dalı, 12.12.2026.
 
-> Not: Commit sayısı tek başına katkı ölçütü değildir. Aşağıda her öğrencinin rolü, ürettiği çıktılar ve bağlantıları verilmiştir. Köşeli parantezli `[DOĞRULA]` satırları teslimden önce öğrenciler tarafından kontrol edilip tamamlanacaktır.
+> Not: Commit sayısı tek başına katkı ölçütü değildir. Aşağıda her öğrencinin rolü, ürettiği çıktılar ve bağlantıları verilmiştir.
 
 ## 0. Girdi belgeleri (işveren ekibi)
 İlk aşama belgeleri (Project Vision, SRS, User Stories ve Acceptance Criteria, Use Case Specifications, Requirements Review) işveren ekibi olarak Rabia Kayıkçı ve Alper Serin tarafından hazırlanıp grubumuza gönderilmiştir. Bu belgeler grubumuzun geliştirme ve test çalışmalarının girdisidir; yazarlığı bize ait değildir. Belgelerde net olmayan noktalar için işverene soru sorulmamış, varsayım olarak kaydedilmiştir (V-01..V-62, STP §15). Tek Change Request (CR-01, FR-21 "Verilerimi indir") v1.1'de uygulanmıştır (`07_Defect_Management/Change_Request.pdf`).
@@ -60,7 +60,7 @@ Depo: github.com/Esratorun/fitdenge. Sürümler: v1.0 etiketi (commit 626ffea, P
 - PR #25: BUG-010 retest Pass, FR-21 tarayıcı ve Excel kontrolleri, V-55 sorusu (25.1), merge öncesi belge güncellemesi isteği (25.2).
 - PR #26: NFR-02/03 sayılarının CSV'lerden yeniden hesaplanması; 26.1–26.3 düzeltme istekleri ve 26.4 sorusu (291,72 sn) → BUG-011 (Issue #27).
 - PR #28: BUG-011 1. aşama kontrolleri (kod) ve "Closes #27" yerine "Refs #27" önerisi; PR #29: iki ölçüm koşusunun CSV ve rapor sayılarının kontrolü, BUG-011 retest Pass.
-- NFR-02/NFR-03 test seti ai_50 (50 fotoğraf, 31 farklı besin, NFR-02 için seçili 30 fotoğraf; `02_Test_Planning/Test_Data/ai_50/`, hazırlayan Hülya Cerit – System_Test_Report). Fotoğrafların kaynağı ve lisansı (kendi çekimi / serbest lisanslı) `[tamamlanınca doğrula]`.
+- NFR-02/NFR-03 test seti ai_50 (50 fotoğraf, 31 farklı besin, NFR-02 için seçili 30 fotoğraf; `02_Test_Planning/Test_Data/ai_50/`, hazırlayan Hülya Cerit – System_Test_Report). Fotoğrafların 46'sı Pexels (Pexels License), 4'ü Wikimedia Commons (CC BY / CC BY-SA); ayrıntı `ai_50/kaynaklar.txt` ve `etiketler.csv`'de.
 
 **Bağlantılar**
 - İncelediği PR'lar: https://github.com/Esratorun/fitdenge/pulls?q=is%3Apr+reviewed-by%3AHulyacerit

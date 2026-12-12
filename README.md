@@ -526,7 +526,7 @@ yüklenir. Çalışmalar: <https://github.com/Esratorun/fitdenge/actions/workflo
 |---|---|---|
 | v1.0 | Gereksinimleri karşılayan ilk sürüm (sistem ve NFR testleri sonrası; BUG-009 düzeltmesi) | Etiket `v1.0` = `626ffea` (PR #24 merge'ü, 12.12.2026) |
 | v1.1 | Issue #22 düzeltmesi (BUG-010) ve CR-01 FR-21 "Verilerimi indir" | Etiket `v1.1` = `1f5abe0` (PR #25 merge'ü, 12.12.2026) |
-| v1.2 (plan) | BUG-011 düzeltmesi (görsel küçültme ve toplam zaman aşımı, V-62) ve sonrası; aday `main` (uygulama kodu `1a32241`) | Etiketlenmedi; v1.2-aday olarak test edildi (Quality_Metrics_Report, VV_Summary_Report). Açık: BUG-012 (Low, kalan hata), NFR-07 ve UAT teyit sonucu |
+| v1.2 (plan) | BUG-011 düzeltmesi (görsel küçültme ve toplam zaman aşımı, V-62) ve sonrası; aday `main` (uygulama kodu `1a32241`) | Etiketlenmedi; v1.2-aday olarak test edildi (Quality_Metrics_Report, VV_Summary_Report). Açık: yalnızca BUG-012 (Issue #33, Low, kalan hata) |
 
 ## Çalışma akışı
 
