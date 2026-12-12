@@ -34,10 +34,15 @@ RESULTS = ["Not Run", "Pass", "Fail", "Kısmi"]
 # Test kaydında Bug ID'si olmayan, ancak gereksinime bağlı bilinen hatalar (GitHub Issue):
 # gereksinim → (Bug ID metni, Retest metni). Değerler Bug_Report.xlsx satırıyla aynı tutulur.
 # Retest None: yeniden test metni yürütme kaydından üretilir (ilk Fail → en son yürütme).
-_BUG011 = "BUG-011 (#27, Retest – düzeltme 5fd15af, main 1a32241, PR #28; Hülya Cerit retesti bekleniyor)"
+_BUG011 = ("BUG-011 (#27, Closed – düzeltme 5fd15af, main 1a32241, PR #28; retest Pass Hülya Cerit "
+           "12.12.2026, kapanış PR #29)")
 KNOWN_BUGS = {"FR-20": ("BUG-010 (#22, Closed – düzeltme 4bb2450, v1.1; kapanış PR #25)",
                         "Pass (BUG-010 retest, Hülya Cerit, 12.12.2026, PR #25)"),
               "FR-04": (_BUG011, None), "NFR-02": (_BUG011, None), "NFR-03": (_BUG011, None)}
+# BUG-012 (#33): işveren UAT gözlemi (12.12.2026, kod 1a32241) – alan hatası iki kez; açık, kalan hata.
+_BUG012 = ("BUG-012 (#33, New – Low/P3, işveren UAT 12.12.2026, kod 1a32241; kalan hata)",
+           "Bekliyor – düzeltme yapılmadı")
+KNOWN_BUGS.update({"FR-03": _BUG012, "FR-07": _BUG012, "UI-04": _BUG012})
 
 
 def latest_runs() -> dict[str, list[dict[str, str]]]:

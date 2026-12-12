@@ -512,10 +512,11 @@ def kalan_risk_bolumu() -> list[str]:
         raise ValueError("En uzun NFR-02 isteğinin servis hatası WriteTimeout değil; risk metnini güncelleyin")
     son = ai_istatistik(NFR03_DUZ_CSV, NFR02_DUZ_CSV)
     return ["## Kalan riskler ve önerilen aksiyonlar (Adım 8-B, düzeltme sonrası güncel)", "",
-            "* **R-27 (Risk_Analysis.xlsx; R-13 gerçekleşti) – azaldı:** NFR-02 ve NFR-03 hedefleri "
+            "* **R-27 (Risk_Analysis.xlsx; R-13 gerçekleşti) – kapandı:** NFR-02 ve NFR-03 hedefleri "
             "v1.1 ilk koşusunda karşılanmadı; BUG-011 düzeltmesinden sonra aynı setle yapılan tek "
-            "koşuda karşılandı (\"Düzeltme sonrası ölçüm\" bölümü). Hülya Cerit'in yeniden testinden "
-            "sonra kapatılabilir. Kullanıcı etkisi değişmedi: kullanıcı onayı olmadan kayıt yapılmaz, "
+            "koşuda karşılandı (\"Düzeltme sonrası ölçüm\" bölümü). Hülya Cerit BUG-011 retestini "
+            "yaptı (Issue #27 yorumu, 12.12.2026 19:37: Retest Pass; PR #29 onayı); BUG-011 Closed, "
+            "R-27 Kapandı. Kullanıcı etkisi değişmedi: kullanıcı onayı olmadan kayıt yapılmaz, "
             "metinle arama her zaman kullanılabilir (V-05).",
             f"* **R-28 – Gemini kota / servis dalgalanması (503/504):** düzeltme sonrası NFR-03 "
             f"koşusunda {_hata(son['n3_hata'])} servis hatası oldu (NFR-02 koşusunda "
@@ -527,7 +528,7 @@ def kalan_risk_bolumu() -> list[str]:
             "ölçümde karşılandı (SRS NFR-03 notu yukarıda).",
             "* **İnceleme bulgusu (Adım 8-B) – düzeltildi:** fotoğrafın küçültülmeden gönderilmesi ve "
             "süre aşımı sonrası arka plan işi BUG-011 (Issue #27, PR #28) ile düzeltildi; 10 sn değeri "
-            "ve 504 mesajı değişmedi. Yeniden test Hülya Cerit'te.",
+            "ve 504 mesajı değişmedi. Retest Pass (Hülya Cerit, 12.12.2026); BUG-011 Closed.",
             f"* **Uzun süren istek (NFR-02, ilk koşu, `{uzun['dosya']}`):** Bir istek 10 sn zaman "
             f"aşımına rağmen {_sayi(Decimal(uzun['sure_sn']))} sn sürdü (WriteTimeout ile biten 504); "
             "nedeni doğrulanamadı. Düzeltme sonrası koşularda tekrarlanmadı (en yüksek "

@@ -184,10 +184,11 @@ STATUS = {
     "R-17": "Kapandı – devir yapılmadı (05.12.2026 görev dağılımı; yerine R-22)",
     "R-13": "Gerçekleşti – Adım 8-B ölçümü (12.12.2026); izleme R-27. Düzeltme sonrası ölçümde "
             "(BUG-011, 1a32241) hedefler karşılandı; Change Request gerekmedi",
-    "R-27": "Azaldı / kapatılabilir – BUG-011 düzeltmesi (PR #28, main 1a32241) sonrası tek koşuda NFR-03 "
+    "R-27": "Kapandı – BUG-011 düzeltmesi (PR #28, main 1a32241) sonrası tek koşuda NFR-03 "
             "41/50 = %82,00, NFR-02 28/30 = %93,33 (p90 4,30 sn); kanıt 05_Dynamic_Testing/"
-            "NFR03_Olcum_v1_1_duzeltme/, NFR02_Olcum_v1_1_duzeltme/. Kapanış Hülya Cerit'in BUG-011 "
-            "retestinden sonra; kalan dalgalanma R-28",
+            "NFR03_Olcum_v1_1_duzeltme/, NFR02_Olcum_v1_1_duzeltme/. BUG-011 retest Pass (Hülya Cerit, "
+            "Issue #27 yorumu 12.12.2026 19:37; PR #29 onayı), BUG-011 Closed (12.12.2026); kalan "
+            "dalgalanma R-28",
 }
 
 # (ID, kısa başlık, SRS önceliği, ilgili risk ID'leri)
