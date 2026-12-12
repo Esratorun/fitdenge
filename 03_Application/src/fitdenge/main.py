@@ -24,6 +24,7 @@ from fitdenge.api import (
     admin_users,
     auth,
     community,
+    data_export,
     energy,
     experts,
     foods,
@@ -107,6 +108,7 @@ def create_app(
     # M1 Hesap ve kimlik: FR-01, FR-02, NFR-05, UI-02.
     app.include_router(auth.router)
     app.include_router(profile.router)
+    app.include_router(data_export.router)  # FR-21 (CR-01)
     app.include_router(pages.router)
     # M2 Kalori hesaplama: FR-03, FR-04, FR-05, BR-08, BR-11, BR-12.
     app.include_router(foods.router)
