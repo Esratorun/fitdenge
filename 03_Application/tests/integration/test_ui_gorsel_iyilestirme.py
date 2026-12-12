@@ -88,11 +88,12 @@ def test_ui02_tanitim_sayfasi_giris_kayit_ve_destek_adresi(client: TestClient) -
         assert title in html, title
 
 
-def test_ui03_fotograf_dugmesi_her_yerde_fotografla_besin_ekle(client: TestClient) -> None:
+def test_ui03_fotograf_dugmesi_her_yerde_fotografi_tara(client: TestClient) -> None:
+    """UI-03 / UC-01 adı "Fotoğrafı Tara" (BUG-009, Issue #23; eski ad SRS'ten sapmaydı)."""
     for path in ("/bugun", "/fotograf-tara"):
         text = client.get(path).text
-        assert "Fotoğrafla Besin Ekle" in text
-        assert "Fotoğrafı Tara" not in text
+        assert "Fotoğrafı Tara" in text
+        assert "Fotoğrafla Besin Ekle" not in text
 
 
 def test_gorsel_besin_ekle_ogun_secimi_ustte_ve_ogune_ekle_adaylarin_ustunde(
