@@ -17,5 +17,7 @@ bcrypt==5.1.0
 tzdata==2026.6
 # FR-04: Gemini görüntü tanıma istemcisi (GeminiFoodRecognizer, STP §6).
 google-genai==3.7.0
+# V-62 (BUG-011): Gemini'ye gitmeden önce görseli uzun kenar 1600 px'e küçültme.
+pillow==13.0.0
 # Uygulama paketinin kendisi (src/fitdenge), düzenlenebilir kurulum.
 -e .

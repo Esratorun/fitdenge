@@ -8,5 +8,4 @@ ruff==0.17.6
 radon==6.0.1
 # NFR-01 yük testi (TC-N-01)
 locust==2.48.0
-# NFR-03 ön denemesi: fotoğrafları 1600 px / JPEG kalite 85'e küçültme (TC-N-04)
-pillow==13.0.0
+# pillow: requirements.txt'te (V-62, uygulama bağımlılığı); NFR-03 ön denemesi de onu kullanır (TC-N-04).
