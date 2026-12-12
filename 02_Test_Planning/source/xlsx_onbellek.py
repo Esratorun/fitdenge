@@ -26,14 +26,16 @@ def _sayfa_dosyalari(zf: zipfile.ZipFile) -> dict[str, str]:
 
 
 def _hucre_yaz(xml: str, ref: str, deger: object) -> str:
-    desen = re.compile(rf'<c r="{ref}"([^>]*)><f>(.*?)</f><v ?/></c>')
+    # Boş (<v />) veya daha önce yazılmış önbellek; tekrar çalıştırmada değer yenilenir.
+    desen = re.compile(rf'<c r="{ref}"([^>]*)><f>(.*?)</f>(?:<v ?/>|<v>[^<]*</v>)</c>')
     m = desen.search(xml)
     if m is None:
-        raise ValueError(f"{ref}: önbelleği boş formül hücresi bulunamadı")
+        raise ValueError(f"{ref}: formül hücresi bulunamadı")
+    nitelik = re.sub(r' t="[^"]*"', "", m.group(1))
     if isinstance(deger, str):
-        yeni = f'<c r="{ref}"{m.group(1)} t="str"><f>{m.group(2)}</f><v>{escape(deger)}</v></c>'
+        yeni = f'<c r="{ref}"{nitelik} t="str"><f>{m.group(2)}</f><v>{escape(deger)}</v></c>'
     else:
-        yeni = f'<c r="{ref}"{m.group(1)}><f>{m.group(2)}</f><v>{deger!r}</v></c>'
+        yeni = f'<c r="{ref}"{nitelik}><f>{m.group(2)}</f><v>{deger!r}</v></c>'
     return xml[:m.start()] + yeni + xml[m.end():]
 
 
