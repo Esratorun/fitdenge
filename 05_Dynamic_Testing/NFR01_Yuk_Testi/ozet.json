@@ -1,0 +1,104 @@
+{
+  "baslangic": "2026-12-12T03:10:50+03:00",
+  "ortam": {
+    "commit": "eae05ea",
+    "dal": "test/adim8-sistem",
+    "degisiklik_var": "hayır",
+    "python": "3.12.9",
+    "locust": "2.48.0",
+    "sqlite": "3.45.3",
+    "isletim_sistemi": "Windows-11-10.0.26300-SP0",
+    "islemci": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD"
+  },
+  "kosular": {
+    "ana": {
+      "baslangic": "2026-12-12T03:10:57+03:00",
+      "bitis": "2026-12-12T03:15:58+03:00",
+      "locust_cikis_kodu": 0,
+      "komut": "-m locust -f tests/nfr/locustfile.py --headless -u 20 -r 5 -t 5m --host <host> --csv <cikti>\\ana --only-summary --stop-timeout 15 AnaYuk",
+      "sonuc": [
+        {
+          "uc_nokta": "akis_listeleme",
+          "istek": 1956,
+          "hatali": 0,
+          "hata_orani_yuzde": 0.0,
+          "ortalama_ms": 8.3,
+          "p50_ms": 7.4,
+          "p95_ms": 11.8,
+          "maks_ms": 85.0,
+          "locust_p95_ms": "12",
+          "p95_hedef_tuttu": true,
+          "hata_hedef_tuttu": true
+        },
+        {
+          "uc_nokta": "uzman_listeleme",
+          "istek": 995,
+          "hatali": 0,
+          "hata_orani_yuzde": 0.0,
+          "ortalama_ms": 21.0,
+          "p50_ms": 17.1,
+          "p95_ms": 32.7,
+          "maks_ms": 145.0,
+          "locust_p95_ms": "33",
+          "p95_hedef_tuttu": true,
+          "hata_hedef_tuttu": true
+        },
+        {
+          "uc_nokta": "besin_arama",
+          "istek": 1002,
+          "hatali": 0,
+          "hata_orani_yuzde": 0.0,
+          "ortalama_ms": 8.4,
+          "p50_ms": 6.7,
+          "p95_ms": 11.7,
+          "maks_ms": 143.2,
+          "locust_p95_ms": "12",
+          "p95_hedef_tuttu": true,
+          "hata_hedef_tuttu": true
+        }
+      ]
+    },
+    "oda": {
+      "baslangic": "2026-12-12T03:15:58+03:00",
+      "bitis": "2026-12-12T03:21:00+03:00",
+      "locust_cikis_kodu": 0,
+      "komut": "-m locust -f tests/nfr/locustfile.py --headless -u 20 -r 5 -t 5m --host <host> --csv <cikti>\\oda --only-summary --stop-timeout 15 OdaYoklama",
+      "sonuc": [
+        {
+          "uc_nokta": "oda_yoklama",
+          "istek": 600,
+          "hatali": 0,
+          "hata_orani_yuzde": 0.0,
+          "ortalama_ms": 17.3,
+          "p50_ms": 17.4,
+          "p95_ms": 22.1,
+          "maks_ms": 63.8,
+          "locust_p95_ms": "22",
+          "p95_hedef_tuttu": true,
+          "hata_hedef_tuttu": true
+        }
+      ]
+    }
+  },
+  "veri": {
+    "gonderi": 1000,
+    "onayli_uzman": 50,
+    "besin": 285,
+    "yuk_kullanicisi": 20,
+    "takip": 200,
+    "aktif_abonelik": 20,
+    "mesaj": 120
+  },
+  "sunucu_acilis_sn": 3.1,
+  "sunucu_log": {
+    "satir": 0,
+    "ERROR": 0,
+    "Traceback": 0
+  },
+  "bitis": "2026-12-12T03:21:00+03:00",
+  "parametreler": {
+    "kullanici": 20,
+    "hiz": 5,
+    "sure": "5m"
+  }
+}

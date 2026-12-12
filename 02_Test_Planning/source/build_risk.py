@@ -215,6 +215,25 @@ def level_of(score: int) -> str:
     return "Orta" if score >= 8 else "Düşük"
 
 
+def priority_of(level: str) -> str:
+    return {"Yüksek": "P1", "Orta": "P2"}.get(level, "P3")
+
+
+def cached_values(risk_rows: dict[str, int]) -> dict[str, dict[str, object]]:
+    """Formül hücrelerinin hesaplanmış değeri (Riskler G/H/J, Gereksinim_Önceliği E/F); formüllerle
+    aynı kural (level_of, priority_of). Hücre içeriği/biçimi değişmez, yalnızca önbellek yazılır."""
+    scores = {rid: p * i for rid, _, _, _, p, i, _, _ in RISKS}
+    risks: dict[str, object] = {}
+    for rid, r in risk_rows.items():
+        level = level_of(scores[rid])
+        risks.update({f"G{r}": scores[rid], f"H{r}": level, f"J{r}": priority_of(level)})
+    reqs: dict[str, object] = {}
+    for n, (_req, _t, _p, rids) in enumerate(REQUIREMENTS, start=2):
+        top = max(scores[x] for x in rids)
+        reqs.update({f"E{n}": top, f"F{n}": level_of(top)})
+    return {"Riskler": risks, "Gereksinim_Önceliği": reqs}
+
+
 def build_risks(wb: Workbook) -> dict[str, int]:
     ws = wb.active
     ws.title = "Riskler"
@@ -302,8 +321,12 @@ def main() -> None:
     build_requirements(wb, risk_rows)
     wb.calculation.fullCalcOnLoad = True
     wb.save(TARGET)
+    import xlsx_onbellek
+
+    xlsx_onbellek.onbellek_yaz(TARGET, cached_values(risk_rows))
     highs = [rid for rid, *_, p, i, _a, _o in RISKS if p * i >= 15]
-    print(f"{TARGET.name} yazıldı: {len(RISKS)} risk, Yüksek: {', '.join(highs)}")
+    print(f"{TARGET.name} yazıldı: {len(RISKS)} risk, Yüksek: {', '.join(highs)}; "
+          "formül önbelleği dolu")
 
 
 if __name__ == "__main__":

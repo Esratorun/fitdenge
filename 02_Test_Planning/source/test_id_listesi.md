@@ -234,7 +234,7 @@ Aynı ID'ler `Test_Cases.xlsx` içinde aynen kullanılır.
 
 | Test ID | Girdi / koşul | +/− | İzlenen ID | Test_Design bölümü |
 |---|---|---|---|---|
-| TC-N-01 | Locust, 20 eşzamanlı sanal kullanıcı, 5 dk; akış, uzman listesi, besin arama; veri: 1000 gönderi, 50 uzman, 200 besin | + | NFR-01, FR-17, FR-11, FR-03 | 7. Fonksiyonel olmayan testler (NFR) |
+| TC-N-01 | Locust, 20 eşzamanlı sanal kullanıcı, 5 dk; akış, uzman listesi, besin arama; veri: 1000 gönderi, 50 uzman, 200 besin | + | NFR-01, FR-17, FR-11, FR-03, V-35, V-51, V-52, V-53, V-54 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-02 | 30 fotoğrafla ardışık yükleme (seçilen gerçek servis) | + | NFR-02, FR-04 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-03 | Mock servis 15 sn bekletir | − | NFR-02, V-05 | 7. Fonksiyonel olmayan testler (NFR) |
 | TC-N-04 | 10 fotoğraflık ön deneme (geliştirmenin ilk haftası) | + | NFR-03 | 7. Fonksiyonel olmayan testler (NFR) |

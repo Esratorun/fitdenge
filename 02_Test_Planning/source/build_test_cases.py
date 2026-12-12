@@ -8,6 +8,10 @@ Kontroller (biri başarısızsa dosya yazılmaz, çıkış kodu 1):
 - tc_source.validate() (gereksinim/AC/BR kapsamı, ID geçerliliği)
 - Test case kümesi = test_id_listesi.md'deki ID kümesi
 - Regresyon seti = STP §13.3 tablosundaki ID'ler, en az 5 test
+- Ozet (24.1): her TC güncel sürümde tam bir kez, en son yürütme satırıyla sayılır; seviye
+  toplamları = seviyedeki TC sayısı ve sayımlar ``build_yurutme_kaydi.seviye_sayimi`` ile aynı
+  (raporlar ve RTM de bu sayımı kullanır). Formül hücrelerinin hesaplanmış değeri dosyaya yazılır
+  (``xlsx_onbellek``); önbelleği boş formül kalırsa hata.
 """
 
 from __future__ import annotations
@@ -20,13 +24,16 @@ from openpyxl import Workbook
 from openpyxl.styles import Font
 from openpyxl.worksheet.datavalidation import DataValidation
 
+import build_yurutme_kaydi
 import tc_source
+import xlsx_onbellek
 from build_risk import style_sheet
 
 HERE = Path(__file__).resolve().parent
 TARGET = HERE.parent / "Test_Cases.xlsx"
 STATUSES = ["Pass", "Fail", "Blocked", "Not Run"]
 FIRST_VERSION = "v1.0"
+COUNTED = ("Evet", "Hayır")
 
 
 def stp_regression_ids() -> list[str]:
@@ -69,23 +76,56 @@ def sheet_definitions(wb: Workbook, cases: list[dict]) -> None:
     style_sheet(ws, [10, 20, 18, 45, 13, 20, 12, 13, 40, 35, 55, 40, 10, 11, 50])
 
 
-def sheet_execution(wb: Workbook, cases: list[dict]) -> None:
+def not_run_rows(cases: list[dict]) -> list[list]:
+    """Yürütme kaydı yokken her TC için tek "Not Run" satırı (özette sayılır)."""
+    return [[c["id"], FIRST_VERSION, None, None, None, None, "Not Run", None, None,
+             c["note"] or None, COUNTED[0]] for c in cases]
+
+
+def execution_rows(cases: list[dict]) -> list[list]:
+    """Yürütme satırları: ``yurutme_kaydi.csv`` (build_yurutme_kaydi.py) varsa ondan, yoksa her TC
+    için tek "Not Run" satırı. Aynı TC'nin her sürümdeki yürütmesi ayrı satırdır. Son sütun
+    "Özette sayılır": (TC, sürüm) için en son satır "Evet", önceki commit'lerdeki satırlar "Hayır"."""
+    order = {c["id"]: i for i, c in enumerate(cases)}
+    record = build_yurutme_kaydi.kayit_oku()
+    if not record:
+        return not_run_rows(cases)
+    unknown = sorted({r["TC ID"] for r in record} - set(order))
+    if unknown:
+        raise ValueError(f"yurutme_kaydi.csv'de bilinmeyen TC: {unknown}")
+    latest = build_yurutme_kaydi.son_satir_indisleri(record)
+    rows = sorted(enumerate(record), key=lambda item: (order[item[1]["TC ID"]], item[0]))
+    return [[r[k] or None for k in build_yurutme_kaydi.SUTUNLAR]
+            + [COUNTED[0] if i in latest else COUNTED[1]] for i, r in rows]
+
+
+def current_version() -> str:
+    record = build_yurutme_kaydi.kayit_oku()
+    return record[-1]["Sürüm"] if record else FIRST_VERSION
+
+
+def sheet_execution(wb: Workbook, cases: list[dict]) -> list[list]:
     ws = wb.create_sheet("Yurutme_Kaydi")
     ws.append(["TC ID", "Sürüm", "Commit SHA", "Tarih", "Yürüten", "Gerçek sonuç",
-               "Durum", "Kanıt", "Bug ID", "Not"])
-    for c in cases:
-        ws.append([c["id"], FIRST_VERSION, None, None, None, None, "Not Run", None, None, c["note"] or None])
+               "Durum", "Kanıt", "Bug ID", "Not", "Özette sayılır"])
+    rows = execution_rows(cases)
+    for row in rows:
+        ws.append(row)
     last = ws.max_row
     dv = DataValidation(type="list", formula1='"' + ",".join(STATUSES) + '"', allow_blank=False,
                         showErrorMessage=True, errorTitle="Geçersiz durum",
                         error="Pass, Fail, Blocked veya Not Run seçin.")
     dv.add("G2:G2000")
     ws.add_data_validation(dv)
-    style_sheet(ws, [10, 8, 14, 12, 16, 45, 10, 30, 10, 35])
-    note = ws.cell(last + 2, 1, "Aynı testin her sürümdeki yürütmesi ayrı satırdır (yönerge 3.3); "
-                                "yeni satırı tabloya ekleyin, eski satırı değiştirmeyin.")
+    style_sheet(ws, [10, 11, 14, 12, 16, 45, 10, 30, 10, 35, 12])
+    note = ws.cell(last + 2, 1, "Aynı testin her sürümdeki yürütmesi ayrı satırdır (yönerge 3.3). "
+                                "Satırlar build_yurutme_kaydi.py ile araç çıktısından (JUnit XML, "
+                                "ölçüm script'leri, yurutme_manuel.csv) üretilir; elle düzenlenmez. "
+                                "'Özette sayılır' = Evet: TC'nin o sürümdeki en son yürütmesi "
+                                "(önceki commit'teki satır yeniden testle geçersizleşir).")
     note.font = Font(italic=True)
-    ws.auto_filter.ref = f"A1:J{last}"
+    ws.auto_filter.ref = f"A1:K{last}"
+    return rows
 
 
 def sheet_regression(wb: Workbook, cases: list[dict]) -> None:
@@ -99,31 +139,71 @@ def sheet_regression(wb: Workbook, cases: list[dict]) -> None:
     style_sheet(ws, [10, 14, 24, 13, 80])
 
 
-def sheet_summary(wb: Workbook) -> None:
+def pass_rate(passed: int, failed: int) -> object:
+    return "N/A" if passed + failed == 0 else passed / (passed + failed)
+
+
+def summary_counts(rows: list[list], version: str) -> dict[str, dict[str, int]]:
+    """Ozet formülünün Python karşılığı: L1 sürümünde "Özette sayılır" = Evet satırlar."""
+    counts = {p: dict.fromkeys(STATUSES, 0) for p in tc_source.LEVEL_NAMES}
+    for row in rows:
+        if row[1] == version and row[-1] == COUNTED[0]:
+            counts[row[0].split("-")[1]][row[6]] += 1
+    return counts
+
+
+def summary_checks(cases: list[dict], counts: dict[str, dict[str, int]], version: str) -> list[str]:
+    """24.1: her TC bir kez sayılır ve sayım raporların/RTM'nin kaynağıyla aynıdır."""
+    errors = []
+    record = build_yurutme_kaydi.kayit_oku()
+    expected = build_yurutme_kaydi.seviye_sayimi(version) if record else None
+    for prefix, name in tc_source.LEVEL_NAMES.items():
+        n_cases = sum(c["level"] == prefix for c in cases)
+        if sum(counts[prefix].values()) != n_cases:
+            errors.append(f"Ozet {name}: toplam {sum(counts[prefix].values())} != TC sayısı {n_cases} "
+                          "(bir TC birden fazla kez veya hiç sayılmamış)")
+        if expected is not None and counts[prefix] != expected[prefix]:
+            errors.append(f"Ozet {name}: {counts[prefix]} != son yürütme sayımı {expected[prefix]}")
+    return errors
+
+
+def sheet_summary(wb: Workbook, counts: dict[str, dict[str, int]]) -> dict[str, object]:
+    """Ozet sayfası; dönüş: formül hücresi → hesaplanmış değer (önbellek için)."""
     ws = wb.create_sheet("Ozet")
     ws.append(["Seviye", "Önek", *STATUSES, "Toplam", "Pass Rate"])
     ws["K1"] = "Sürüm"
-    ws["L1"] = FIRST_VERSION
+    ws["L1"] = current_version()
     rng_id, rng_ver, rng_st = "Yurutme_Kaydi!$A:$A", "Yurutme_Kaydi!$B:$B", "Yurutme_Kaydi!$G:$G"
+    rng_cnt = "Yurutme_Kaydi!$K:$K"
+    values: dict[str, object] = {}
     for prefix, name in tc_source.LEVEL_NAMES.items():
         r = ws.max_row + 1
         row = [name, f"TC-{prefix}"]
-        for st in STATUSES:
-            row.append(f'=COUNTIFS({rng_id},$B{r}&"-*",{rng_ver},$L$1,{rng_st},"{st}")')
+        for col, st in zip("CDEF", STATUSES):
+            row.append(f'=COUNTIFS({rng_id},$B{r}&"-*",{rng_ver},$L$1,{rng_st},"{st}",'
+                       f'{rng_cnt},"{COUNTED[0]}")')
+            values[f"{col}{r}"] = counts[prefix][st]
         row.append(f"=SUM(C{r}:F{r})")
         row.append(f'=IF(C{r}+D{r}=0,"N/A",C{r}/(C{r}+D{r}))')
+        values[f"G{r}"] = sum(counts[prefix].values())
+        values[f"H{r}"] = pass_rate(counts[prefix]["Pass"], counts[prefix]["Fail"])
         ws.append(row)
     first, last = 2, ws.max_row
     t = last + 1
     ws.append(["Toplam", "", *[f"=SUM({col}{first}:{col}{last})" for col in "CDEFG"],
                f'=IF(C{t}+D{t}=0,"N/A",C{t}/(C{t}+D{t}))'])
+    for col in "CDEFG":
+        values[f"{col}{t}"] = sum(values[f"{col}{r}"] for r in range(first, last + 1))
+    values[f"H{t}"] = pass_rate(values[f"C{t}"], values[f"D{t}"])
     for r in range(first, t + 1):
         ws.cell(r, 8).number_format = "0.0%"
     ws.cell(t, 1).font = Font(bold=True)
     style_sheet(ws, [20, 8, 8, 8, 9, 9, 9, 11, 2, 2, 8, 8])
     ws.auto_filter.ref = f"A1:H{t}"
-    ws.cell(t + 2, 1, "Sayılar L1'deki sürüm için Yurutme_Kaydi'ndan COUNTIFS ile hesaplanır. "
+    ws.cell(t + 2, 1, "Sayılar L1'deki sürüm için Yurutme_Kaydi'ndan COUNTIFS ile hesaplanır; "
+                      "her TC yalnızca en son yürütmesiyle ('Özette sayılır' = Evet) bir kez sayılır. "
                       "Pass Rate = Pass / (Pass + Fail); payda 0 ise N/A.")
+    return values
 
 
 def main() -> int:
@@ -136,15 +216,25 @@ def main() -> int:
         return 1
     wb = Workbook()
     sheet_definitions(wb, cases)
-    sheet_execution(wb, cases)
+    rows = sheet_execution(wb, cases)
     sheet_regression(wb, cases)
-    sheet_summary(wb)
+    version = current_version()
+    counts = summary_counts(rows, version)
+    errors = summary_checks(cases, counts, version)
+    if errors:
+        print("Kontrol hatası:\n- " + "\n- ".join(errors), file=sys.stderr)
+        return 1
+    values = sheet_summary(wb, counts)
     wb.calculation.fullCalcOnLoad = True
     wb.save(TARGET)
-    counts = {p: sum(c["level"] == p for c in cases) for p in tc_source.LEVEL_NAMES}
+    xlsx_onbellek.onbellek_yaz(TARGET, {"Ozet": values})
+    per_level = {p: sum(c["level"] == p for c in cases) for p in tc_source.LEVEL_NAMES}
     auto = sum(c["automation"] == "Otomatik" for c in cases)
-    print(f"{TARGET.name} yazıldı: {len(cases)} test case {counts}; otomatik {auto}, "
-          f"manuel {len(cases) - auto}; regresyon {len(tc_source.REGRESSION)}; kontroller geçti")
+    total = {st: sum(c[st] for c in counts.values()) for st in STATUSES}
+    print(f"{TARGET.name} yazıldı: {len(cases)} test case {per_level}; otomatik {auto}, "
+          f"manuel {len(cases) - auto}; regresyon {len(tc_source.REGRESSION)}; Ozet ({version}): "
+          f"S {counts['S']}, toplam {total} = {sum(total.values())}; kontroller geçti, "
+          "formül önbelleği dolu")
     return 0
 
 

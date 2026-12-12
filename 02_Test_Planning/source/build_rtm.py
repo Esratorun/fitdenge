@@ -8,6 +8,9 @@ Kontroller (biri başarısızsa dosya yazılmaz, çıkış kodu 1):
 - her FR ve NFR en az bir testte; her AC en az bir testte; her BR en az bir testte
 - her TC var olan bir ID'ye bağlı
 - Test_Cases.xlsx'teki TC kümesi = RTM'deki TC kümesi
+- Test_Cases.xlsx Ozet sayfasının hesaplanmış değerleri = her TC'nin en son yürütmesinden seviye
+  sayımı (RTM "Sonuç" da en son yürütmeyi kullanır; 24.1)
+- Kapsam_Ozeti formüllerinin hesaplanmış değeri dosyaya yazılır (``xlsx_onbellek``)
 """
 
 from __future__ import annotations
@@ -19,13 +22,54 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font
 from openpyxl.worksheet.datavalidation import DataValidation
 
+import build_yurutme_kaydi
 import tc_source
+import xlsx_onbellek
 from build_risk import style_sheet
 
 HERE = Path(__file__).resolve().parent
 TARGET = HERE.parent / "Traceability_Matrix.xlsx"
 TEST_CASES = HERE.parent / "Test_Cases.xlsx"
 RESULTS = ["Not Run", "Pass", "Fail", "Kısmi"]
+# Test kaydında Bug ID'si olmayan, ancak gereksinime bağlı açık bilinen hatalar (GitHub Issue).
+KNOWN_OPEN_BUGS = {"FR-20": "#22 (20.1, açık – bilinen hata)"}
+
+
+def latest_runs() -> dict[str, list[dict[str, str]]]:
+    """TC → kayıttaki tüm yürütme satırları (eskiden yeniye)."""
+    runs: dict[str, list[dict[str, str]]] = {}
+    for row in build_yurutme_kaydi.kayit_oku():
+        runs.setdefault(row["TC ID"], []).append(row)
+    return runs
+
+
+def req_result(ids: list[str], runs: dict[str, list[dict[str, str]]]) -> str:
+    """Kullanıcı kararı (Adım 8-A): Fail > Kısmi > Pass; hiçbiri koşmadıysa Not Run.
+
+    Her TC'nin en son yürütmesi kullanılır; Blocked ve Not Run "koşmadı" sayılır."""
+    states = [runs[tc][-1]["Durum"] if tc in runs else "Not Run" for tc in ids]
+    if "Fail" in states:
+        return "Fail"
+    passed = states.count("Pass")
+    if passed == len(states):
+        return "Pass"
+    return "Kısmi" if passed else "Not Run"
+
+
+def req_bugs(req: str, ids: list[str], runs: dict[str, list[dict[str, str]]]) -> tuple[str, str]:
+    """(Bug ID, Retest): Bug ID'li yürütmeden sonra aynı TC yeniden koştuysa son durumu."""
+    bugs, retests = [], []
+    for tc in ids:
+        rows = runs.get(tc, [])
+        for i, row in enumerate(rows):
+            if row["Bug ID"]:
+                bugs.append(f"{row['Bug ID']} ({tc})")
+                later = rows[i + 1:]
+                retests.append(f"{tc}: {later[-1]['Durum']}" if later else f"{tc}: bekliyor")
+    if req in KNOWN_OPEN_BUGS:
+        bugs.append(KNOWN_OPEN_BUGS[req])
+        retests.append("bekliyor (Issue açık)")
+    return "; ".join(dict.fromkeys(bugs)) or None, "; ".join(dict.fromkeys(retests)) or None
 
 
 def story_for(req: str) -> str:
@@ -43,25 +87,32 @@ def levels_of(ids: list[str], by_id: dict[str, dict]) -> str:
     return ", ".join(tc_source.LEVEL_NAMES[x] for x in found)
 
 
-def sheet_rtm(wb: Workbook, by_id: dict[str, dict]) -> set[str]:
+def sheet_rtm(wb: Workbook, by_id: dict[str, dict]) -> tuple[set[str], list[tuple[str, str, str]]]:
     ws = wb.active
     ws.title = "RTM"
     ws.append(["Req ID", "Tür", "Kısa açıklama", "Öncelik", "Risk seviyesi", "Story/AC",
                "Test ID'leri (doğrudan + ilgili BR üzerinden)", "Test seviyeleri", "Sürüm",
                "Sonuç", "Bug ID", "Retest", "Kanıt"])
     levels = tc_source.requirement_levels()
+    runs = latest_runs()
+    version = next(reversed(build_yurutme_kaydi.kayit_oku()), {"Sürüm": "v1.0"})["Sürüm"]
     used: set[str] = set()
+    summary_rows: list[tuple[str, str, str]] = []  # (tür, test ID'leri, sonuç) – Kapsam_Ozeti için
     for req, kind, title, prio in tc_source.all_reqs():
         ids = tc_source.tests_for_req(req)
         used.update(ids)
         risk = f"{levels[req][1]} ({levels[req][0]})" if req in levels else "-"
+        bug, retest = req_bugs(req, ids, runs)
+        evidence = (f"Test_Cases.xlsx › Yurutme_Kaydi ({version})" if runs else None)
+        result = req_result(ids, runs)
+        summary_rows.append((kind, ", ".join(ids), result))
         ws.append([req, kind, title, prio, risk, story_for(req), ", ".join(ids),
-                   levels_of(ids, by_id), "v1.0", "Not Run", None, None, None])
+                   levels_of(ids, by_id), version, result, bug, retest, evidence])
     dv = DataValidation(type="list", formula1='"' + ",".join(RESULTS) + '"', allow_blank=False)
     dv.add(f"J2:J{ws.max_row}")
     ws.add_data_validation(dv)
     style_sheet(ws, [9, 6, 34, 9, 13, 26, 60, 26, 7, 10, 10, 10, 20])
-    return used
+    return used, summary_rows
 
 
 def sheet_backward(wb: Workbook) -> set[str]:
@@ -88,6 +139,39 @@ def sheet_br(wb: Workbook) -> set[str]:
         ws.append([br, tc_source.BR_TEXT[br], ", ".join(frs), ", ".join(ids), len(ids)])
     style_sheet(ws, [8, 55, 26, 70, 10])
     return used
+
+
+def coverage_values(rows: list[tuple[str, str, str]]) -> dict[str, object]:
+    """Kapsam_Ozeti formüllerinin Python karşılığı (formül önbelleği için)."""
+    values: dict[str, object] = {}
+    for r, kind in ((2, "FR"), (3, "NFR")):
+        mine = [x for x in rows if x[0] == kind]
+        values.update({f"B{r}": len(mine), f"C{r}": sum(bool(x[1]) for x in mine),
+                       f"E{r}": sum(x[2] in RESULTS[1:] for x in mine)})
+    for col in "BCE":
+        values[f"{col}4"] = values[f"{col}2"] + values[f"{col}3"]
+    for r in (2, 3, 4):
+        b = values[f"B{r}"]
+        values[f"D{r}"] = 0 if b == 0 else values[f"C{r}"] / b
+        values[f"F{r}"] = 0 if b == 0 else values[f"E{r}"] / b
+    return values
+
+
+def ozet_check() -> list[str]:
+    """Test_Cases Ozet (hesaplanmış değerler) = en son yürütme sayımı (24.1)."""
+    if not TEST_CASES.exists():
+        return []
+    ws = load_workbook(TEST_CASES, data_only=True)["Ozet"]
+    version = ws["L1"].value
+    expected = build_yurutme_kaydi.seviye_sayimi(version)
+    errors = []
+    for row in ws.iter_rows(min_row=2, max_row=1 + len(tc_source.LEVEL_NAMES), values_only=True):
+        prefix = row[1].split("-")[1]
+        found = dict(zip(build_yurutme_kaydi.DURUMLAR, row[2:6]))
+        if found != expected[prefix]:
+            errors.append(f"Test_Cases Ozet {row[0]} ({version}): {found} != en son yürütme "
+                          f"sayımı {expected[prefix]} (build_test_cases.py yeniden çalıştırılmalı)")
+    return errors
 
 
 def sheet_summary(wb: Workbook) -> None:
@@ -125,9 +209,10 @@ def main() -> int:
     sys.stderr.reconfigure(encoding="utf-8")
     cases = tc_source.test_cases()
     by_id = {c["id"]: c for c in cases}
-    errors = tc_source.validate()
+    errors = tc_source.validate() + ozet_check()
     wb = Workbook()
-    used = sheet_rtm(wb, by_id) | sheet_backward(wb) | sheet_br(wb)
+    used, summary_rows = sheet_rtm(wb, by_id)
+    used |= sheet_backward(wb) | sheet_br(wb)
     sheet_summary(wb)
     tc_ids = test_cases_ids()
     if not tc_ids:
@@ -140,10 +225,12 @@ def main() -> int:
         return 1
     wb.calculation.fullCalcOnLoad = True
     wb.save(TARGET)
+    xlsx_onbellek.onbellek_yaz(TARGET, {"Kapsam_Ozeti": coverage_values(summary_rows)})
     n_req = sum(1 for r in tc_source.all_reqs() if r[1] in ("FR", "NFR"))
     print(f"{TARGET.name} yazıldı. Kontroller geçti: {n_req} FR/NFR'nin tamamı testli, "
           f"{len(tc_source.ACS)} AC'nin tamamı testli, {len(tc_source.BR_TO_FR)} BR'nin tamamı testli, "
-          f"tüm TC'ler geçerli ID'lere bağlı, Test_Cases ve RTM TC kümesi aynı ({len(used)}).")
+          f"tüm TC'ler geçerli ID'lere bağlı, Test_Cases ve RTM TC kümesi aynı ({len(used)}); "
+          "Test_Cases Ozet = en son yürütme sayımı; formül önbelleği dolu.")
     return 0
 
 
