@@ -6,7 +6,7 @@
 |---|---|
 | Proje | FitDenge – "Yazılım Doğrulama ve Geçerleme" dersi final projesi |
 | Depo | https://github.com/Esratorun/fitdenge |
-| Sürüm | v1.0 – 12.12.2026 (ilk sürüm) |
+| Sürüm | v1.1 – 12.12.2026 (NFR-07 görev testi – TC-N-19, v1.1 `1f5abe0` – ve işveren UAT'si – TC-A-01..08, kod `1a32241` – kısmi yürütme olarak eklendi: §2, §3.1, §3.2, §9); v1.0 – 12.12.2026 ilk sürüm |
 | Ölçülen sürümler | v1.0 (etiket `626ffea`), v1.1 (etiket `1f5abe0`), v1.2-aday (`main` bdd0cbf; uygulama kodu BUG-011 düzeltmesi `1a32241` ile aynı) |
 | Hazırlayan | Esra Torun (araç koşuları ve rapor metni Claude Code ile; sayıların tamamı Bölüm 9'daki araç çıktılarından ve kayıtlardan alınmıştır) |
 | Klasör | `08_Final_Assessment/` |
@@ -22,7 +22,8 @@ kalan riskler ve öneriler `VV_Summary_Report.md` içindedir.
 |---|---|---|---|---|
 | v1.0 | `v1.0` = `626ffea` (PR #24 merge'ü, 12.12.2026 11:47) | `aa14c2c` (tam koşu), `eae05ea` (NFR-01, NFR-08, TC-S-15..19) | `git diff aa14c2c 626ffea -- 03_Application` boş | Yürütme kaydı sürümü `v1.0-aday` |
 | v1.1 | `v1.1` = `1f5abe0` (PR #25 merge'ü, 12.12.2026 14:44) | `2aa8350` (tam koşu), Adım 8-B ölçümü aynı kod | `git diff 2aa8350 1f5abe0 -- 03_Application` boş | Yürütme kaydı sürümü `v1.1` |
-| v1.2-aday | Etiket yok; `main` bdd0cbf | `1a32241` (TC-N-02/TC-N-05 kısmi yeniden yürütme), bdd0cbf (tam otomatik koşu, 12.12.2026) | `git diff 1a32241 bdd0cbf -- 03_Application` boş | Yürütme kaydı sürümü `v1.2-aday (1a32241, BUG-011 düzeltmesi)` |
+| v1.2-aday | Etiket yok; `main` bdd0cbf | `1a32241` (TC-N-02/TC-N-05 kısmi yeniden yürütme; işveren UAT'si), bdd0cbf (tam otomatik koşu, 12.12.2026) | `git diff 1a32241 bdd0cbf -- 03_Application` boş | Yürütme kaydı sürümleri `v1.2-aday (1a32241, BUG-011 düzeltmesi)`, `v1.2-aday (1a32241, işveren UAT)` |
+| v1.1 (NFR-07) | `1f5abe0` | `1f5abe0` (TC-N-19 görev testi, ayrı test veritabanı) | – | Yürütme kaydı sürümü `v1.1 (1f5abe0, NFR-07 görev testi)` |
 
 - **TC sayıları** `02_Test_Planning/source/yurutme_kaydi.csv`'den (Test_Cases.xlsx › Yurutme_Kaydi) sayıldı: her TC'nin o
   sürümdeki **en son** yürütmesi sayılır (Test_Cases Ozet kuralı, STP v1.24). Durum değerleri: Pass, Fail, Blocked, Not Run.
@@ -37,7 +38,10 @@ kalan riskler ve öneriler `VV_Summary_Report.md` içindedir.
 |---|---|---|---|---|---|---|---|
 | v1.0-aday | 236 | 224 | 0 | 0 | 12 | 224 | %100,00 |
 | v1.1 | 249 | 228 | 2 | 0 | 19 | 230 | %99,13 |
-| v1.2-aday (kısmi yeniden yürütme) | 2 | 2 | 0 | 0 | 0 | 2 | %100,00 |
+| v1.2-aday (kısmi yeniden yürütme, BUG-011) | 2 | 2 | 0 | 0 | 0 | 2 | %100,00 |
+| v1.1 (1f5abe0, NFR-07 görev testi; kısmi) | 1 | 1 | 0 | 0 | 0 | 1 | %100,00 |
+| v1.2-aday (1a32241, işveren UAT; kısmi) | 8 | 7 | 0 | 1 | 0 | 8 | %87,50 |
+| **Tüm sürümler – her TC'nin son yürütmesi** | 249 | 238 | 0 | 1 | 10 | 239 | %99,58 |
 
 - **v1.0-aday:** TC-S-16 ilk koşuda (`eae05ea`) **Fail** (BUG-009, Issue #23); düzeltme `d761c95` sonrası aynı sürümde
   yeniden koşuldu, **Pass**. Kayıtta iki satır da durur; tabloda son yürütme sayılır. Not Run (12): TC-A-01..08 (UAT),
@@ -47,22 +51,30 @@ kalan riskler ve öneriler `VV_Summary_Report.md` içindedir.
   TC-S-16..19 (yük testi, gerçek yeniden başlatma, manuel tarayıcı ve UAT testleri v1.1'de yeniden koşulmadı).
 - **v1.2-aday:** Kısmi yeniden yürütme – yalnızca BUG-011'in etkilediği TC-N-02 (28/30 = %93,33) ve TC-N-05
   (41/50 = %82,00) **Pass**; diğer TC'lerin kayıtlı son sonucu v1.1'dir. v1.1'deki Fail satırları korunur.
+- **NFR-07 (kısmi):** TC-N-19 **Pass** – 5 gönüllü katılımcının 4'ü başarılı (ölçüt en az 4/5); test edilen sürüm **v1.1
+  (`1f5abe0`)**, v1.2-aday değil (`06_Validation/NFR-07_Sonuc_Raporu.md`). Sapmalar VV_Summary_Report §9.2'de.
+- **İşveren UAT (kısmi):** 41 AC (Pass 39, Partial 2, Fail 0) kullanıcı kararıyla hikâye/FR üzerinden TC-A'lara eşlendi
+  (AC-01.4 hiçbir TC-A'ya eşlenmedi; AC-07.3 → TC-A-04, AC-09.5 → TC-A-08). TC-A-01..04, 06..08 **Pass**; TC-A-05 **Blocked**
+  (AC-08.3 ve AC-09.1 Partial; Partial Pass sayılmadı, Fail görülmedi). Kaynak: işveren UAT raporu 12.12.2026, kod `1a32241`.
+- **Son yürütme (tüm sürümler):** 249 TC'nin son yürütmesi 238 Pass, 0 Fail, 1 Blocked (TC-A-05), 10 Not Run (TC-N-01,
+  TC-N-04, TC-N-07, TC-N-20, TC-N-24, TC-N-25, TC-S-16..19); pass oranı yürütülenlerin 238/239'u = %99,58. Test_Cases Ozet
+  sayfası tam koşu sürümünü (v1.1) sayar; kısmi satırlar orada "Özette sayılır: Hayır" olarak görünür.
 - v1.2-aday tam otomatik test koşusu (Bölüm 4) **yürütme kaydına işlenmedi**; JUnit çıktısı
   `05_Dynamic_Testing/Test_Results/junit_v1.2-aday.xml` olarak saklandı. Bu koşuda Test_Cases'teki otomatik TC'lerin
   planlanan testleri şöyle eşlendi (`build_yurutme_kaydi.otomatik_satir` ile bellekte; kayıt yazılmadı): pytest testi olan **227 otomatik TC'nin 227'si Pass** (0 Fail, 0 Blocked). JUnit'te testi olmayan 7 otomatik TC (TC-N-01, TC-N-02, TC-N-04, TC-N-05, TC-N-20, TC-N-24, TC-N-25) komut/betikle yürütülür; bu koşuda yürütme kaydı satırı yoktur (TC-N-24 ve TC-N-25'in ölçtüğü kapsam ve CC Bölüm 5 ve 6'da bu koşudan verilmiştir). Aynı eşleme v1.1 JUnit'inde de 227 Pass / 7 yok sonucunu verir.
 
 ### 3.2 Seviye dağılımı (son yürütme)
 
-| Seviye | v1.0-aday (Pass / Fail / Not Run) | v1.1 (Pass / Fail / Not Run) |
-|---|---|---|
-| Unit (TC-U) | 116 / 0 / 0 | 120 / 0 / 0 |
-| Integration (TC-I) | 66 / 0 / 0 | 72 / 0 / 0 |
-| System (TC-S) | 19 / 0 / 0 | 16 / 0 / 4 |
-| NFR (TC-N) | 23 / 0 / 4 | 20 / 2 / 7 |
-| UAT (TC-A) | 0 / 0 / 8 | 0 / 0 / 8 |
-| **Toplam** | **224 / 0 / 12** | **228 / 2 / 19** |
+| Seviye | v1.0-aday (Pass / Fail / Not Run) | v1.1 (Pass / Fail / Not Run) | Tüm sürümler, son yürütme (Pass / Fail / Blocked / Not Run) |
+|---|---|---|---|
+| Unit (TC-U) | 116 / 0 / 0 | 120 / 0 / 0 | 120 / 0 / 0 / 0 |
+| Integration (TC-I) | 66 / 0 / 0 | 72 / 0 / 0 | 72 / 0 / 0 / 0 |
+| System (TC-S) | 19 / 0 / 0 | 16 / 0 / 4 | 16 / 0 / 0 / 4 |
+| NFR (TC-N) | 23 / 0 / 4 | 20 / 2 / 7 | 23 / 0 / 0 / 6 |
+| UAT (TC-A) | 0 / 0 / 8 | 0 / 0 / 8 | 7 / 0 / 1 / 0 |
+| **Toplam** | **224 / 0 / 12** | **228 / 2 / 19** | **238 / 0 / 1 / 10** |
 
-Blocked: tüm sürümlerde 0.
+Blocked: tam koşu sürümlerinde (v1.0-aday, v1.1) 0; işveren UAT kısmi yürütmesinde 1 (TC-A-05).
 
 ## 4. Otomatik test koşuları (pytest, tam koşu)
 
@@ -180,9 +192,10 @@ uygulama kodu aynı) = **2,14 hata / KSLOC**. Kapalı olmayan: 1 / 5,619 = 0,18 
 
 | Kaynak | İçerik |
 |---|---|
-| `02_Test_Planning/source/yurutme_kaydi.csv` (Test_Cases.xlsx › Yurutme_Kaydi) | TC yürütme satırları (488 satır: v1.0-aday 237, v1.1 249, v1.2-aday 2) |
+| `02_Test_Planning/source/yurutme_kaydi.csv` (Test_Cases.xlsx › Yurutme_Kaydi) | TC yürütme satırları (497 satır: v1.0-aday 237, v1.1 249, v1.2-aday BUG-011 2, v1.1 NFR-07 görev testi 1, v1.2-aday işveren UAT 8) |
 | `05_Dynamic_Testing/Test_Results/junit_v1.0-aday.xml`, `junit_v1.1.xml`, `junit_v1.2-aday.xml` | Tam otomatik koşuların JUnit çıktıları |
 | `05_Dynamic_Testing/Coverage_Report/` (kök: v1.0-aday), `v1.1/`, `v1.2/` | Kapsam XML/HTML, pytest çıktısı, Ruff ve Radon çıktıları |
 | `04_Static_Verification/Static_Analysis_Report.md` ve `Static_Analysis/` | Ruff/Radon anlık görüntüleri (§5.1), CI geçmişi (§5.3, `ci_kosulari.txt`) |
 | `04_Static_Verification/Code_Review_Report.md` | Kod inceleme bulguları ve karar dağılımı |
 | `07_Defect_Management/Bug_Report.xlsx` | Hata kayıtları (BUG-001..012) |
+| `06_Validation/NFR-07_Sonuc_Raporu.md`, `06_Validation/UAT_Report_FitDenge.pdf`, `06_Validation/UAT_Report_Ek.md` | NFR-07 görev testi sonucu (TC-N-19); işveren UAT raporu ve ekibin eki (TC-A-01..08) |

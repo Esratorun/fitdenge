@@ -6,10 +6,10 @@
 |---|---|
 | Proje | FitDenge – "Yazılım Doğrulama ve Geçerleme" dersi final projesi |
 | Depo | https://github.com/Esratorun/fitdenge |
-| Sürüm | v1.1 – 12.12.2026 ([PR #34 incelemesi](https://github.com/Esratorun/fitdenge/pull/34#pullrequestreview-6314791232): UAT bölümleri depodaki işveren raporuna (`06_Validation/UAT_Report_FitDenge.pdf`, PR #32) göre güncellendi; kod incelemesinde 24.1 ve 25.2 için kapanış kanıtı notu); v1.0 – 12.12.2026 ilk sürüm. NFR-07 ve UAT teyit sonucu bekleniyor – Bölüm 10 |
+| Sürüm | v1.2 – 12.12.2026: NFR-07 görev testi sonucu (TC-N-19, v1.1 `1f5abe0`) ve işveren UAT sonuçlarının TC-A eşlemesi yürütme kaydına ve RTM'ye işlendi; UAT eki (`06_Validation/UAT_Report_Ek.md`) ile elle denenen kriterlerin kayıt karşılaştırması, gözlem kararları ve tünel bilgisi eklendi (Bölüm 2, 4.2, 5, 8, 9, 10, 12); v1.1 – 12.12.2026 ([PR #34 incelemesi](https://github.com/Esratorun/fitdenge/pull/34#pullrequestreview-6314791232): UAT bölümleri depodaki işveren raporuna (`06_Validation/UAT_Report_FitDenge.pdf`, PR #32) göre güncellendi; kod incelemesinde 24.1 ve 25.2 için kapanış kanıtı notu); v1.0 – 12.12.2026 ilk sürüm. |
 | Kapsanan sürümler | v1.0 (`626ffea`), v1.1 (`1f5abe0`), v1.2-aday (`main` bdd0cbf; uygulama kodu `1a32241`) |
 | Hazırlayan | Esra Torun (rapor metni Claude Code ile; sayılar Quality_Metrics_Report ve oradaki araç çıktılarından) |
-| Dayanak | SRS v1.0 (+ FR-20, FR-21 ekleri), STP v1.30, Test_Design, Risk_Analysis.xlsx, Test_Cases.xlsx, Traceability_Matrix.xlsx, Bug_Report.xlsx |
+| Dayanak | SRS v1.0 (+ FR-20, FR-21 ekleri), STP v1.31, Test_Design, Risk_Analysis.xlsx, Test_Cases.xlsx, Traceability_Matrix.xlsx, Bug_Report.xlsx |
 | Klasör | `08_Final_Assessment/` |
 | Tarih/saat | Europe/Istanbul |
 
@@ -23,11 +23,15 @@
   High veya Medium hata yok. Defect Closure Rate: v1.0 %90,00, v1.1 %100,00, v1.2-aday %91,67.
 - **NFR:** NFR-02 ve NFR-03 v1.1 ilk resmi ölçümünde **Fail** oldu (BUG-011); düzeltmeden sonra aynı setle yapılan **tek koşuda
   Pass** (NFR-03 %60,00 → %82,00; NFR-02 %43,33 → %93,33). Tek koşu olduğu ve Gemini servis hataları sürdüğü için kalan
-  risk R-28 izlenir. NFR-07 sonucu bekleniyor.
+  risk R-28 izlenir. **NFR-07** görev testi (TC-N-19, test edilen sürüm **v1.1 `1f5abe0`**, v1.2-aday değil): 5 gönüllünün
+  4'ü başarılı, **Pass**; sapmalarla birlikte okunmalıdır (Bölüm 9.2).
 - **Geçerleme (UAT):** İşveren UAT raporu (`06_Validation/UAT_Report_FitDenge.pdf`, 12.12.2026, kod `1a32241`): 41 kabul
   kriterinden 39 Pass, 2 Partial (AC-08.3, AC-09.1), 0 Fail; karar **KABUL**. Adımların bir kısmını Claude tarayıcı
   otomasyonuyla yürüttü, kalanını değerlendiriciler elle denedi; elle denenen maddeler geliştirici ekip tarafından izlenmedi
-  ve ayrıca teyit edilmedi (raporun notu). Ekip teyidi bekleniyor (Bölüm 10).
+  ve ayrıca teyit edilmedi (raporun notu). Ekip, elle denenen 18 kriteri UAT sunucusunun erişim log'u ve veritabanı
+  kopyasıyla karşılaştırdı: 2'si kayıtta var, 1'i kısmen, 15'i yok. Kayıtlar bu maddeleri ne doğruluyor ne çürütüyor;
+  işverenin önerdiği geliştirici teyidi **karşılanamadı** (`06_Validation/UAT_Report_FitDenge.pdf` eki
+  `06_Validation/UAT_Report_Ek.md`). Yürütme kaydında TC-A-01..04, 06..08 Pass, TC-A-05 Blocked (Partial Pass sayılmadı).
 
 ## 3. Sürümler ve test edilen kod
 
@@ -54,6 +58,8 @@
 |---|---|---|---|
 | v1.0-aday | 224 / 0 / 0 / 12 (236 TC) | 1311 geçti, 1 atlandı, 0 başarısız | %100,00 / %99,79 |
 | v1.1 | 228 / 2 / 0 / 19 (249 TC) | 1389 geçti, 1 atlandı, 0 başarısız | %100,00 / %99,80 |
+| v1.1 (NFR-07 görev testi, `1f5abe0`) | Kısmi yürütme: TC-N-19 Pass (1 TC) | – | – |
+| v1.2-aday (işveren UAT, `1a32241`) | Kısmi yürütme: TC-A 7 Pass, 1 Blocked (TC-A-05) | – | – |
 | v1.2-aday | Kısmi yeniden yürütme: TC-N-02, TC-N-05 Pass (2 TC) | 1406 geçti, 1 atlandı, 0 başarısız (589,3 sn); 227 pytest tabanlı otomatik TC'nin 227'si Pass | %100,00 (3753/3753) / %99,80 (505/506) |
 
 - **İlk koşu Fail → düzeltme sonrası Pass:** TC-S-16 (v1.0-aday, BUG-009: düğme adı); TC-N-02 ve TC-N-05 (v1.1 → v1.2-aday,
@@ -71,7 +77,7 @@
 | NFR-04 Şifre saklama | TC-N-06, TC-N-07 | Pass, Pass | TC-N-06 Pass; TC-N-07 Not Run (yeniden yapılmadı) | – | Karşılandı |
 | NFR-05 Erişim kontrolü | TC-N-08..17, 26..28 | Pass (12/12) | Pass (13/13, TC-N-28 dahil) | – | Karşılandı |
 | NFR-06 Girdi doğrulama | TC-N-18, TC-N-29 | Pass | Pass (TC-N-29 dahil) | – | Karşılandı |
-| NFR-07 Kullanılabilirlik | TC-N-19 | Not Run | Not Run | – | **Bekliyor:** Sonuç, Hülya'nın PR'ı merge olunca eklenecek |
+| NFR-07 Kullanılabilirlik | TC-N-19 | Not Run | **Pass** (kısmi yürütme, `1f5abe0`): 4/5 katılımcı başarılı (ölçüt ≥ 4/5) | – | Karşılandı, sapmalarla (Bölüm 9.2); test edilen sürüm v1.1 |
 | NFR-08 Kalıcılık | TC-N-20, TC-N-21 | Pass (gerçek yeniden başlatma 10/10), Pass | TC-N-20 Not Run; TC-N-21 Pass | – | v1.0-aday'da karşılandı |
 | NFR-09 Hata yönetimi | TC-N-22, TC-N-23 | Pass | Pass | – | Karşılandı (gözlem: AI anahtarı yokken 503 log'a yazılmıyor – Bölüm 8) |
 | NFR-10 Bakım yapılabilirlik | TC-N-24, TC-N-25 | Pass | Not Run (koşu çıktısında statement %100, branch %99,80, CC ≤ 9) | Ölçüldü: statement %100, branch %99,80, en yüksek CC 9 | Karşılandı |
@@ -126,9 +132,9 @@ GitHub Actions'ta 114 iş akışı koşusu (Static_Analysis_Report v1.1 §5.3, 1
 | 1 | **BUG-003 busy_timeout riski** (BR-07, NFR-08): SQLite yazma kilidi `busy_timeout` 5000 ms. Ölçümde kilit kısa (Code_Review_Report §8: en uzun kilit tutma 42,9 ms; `scripts/bug003_olcum.py`), ancak kilit yaklaşık 5 sn'yi aşarsa (çok yavaş disk, çok büyük belge) eşzamanlı ikinci istek 409 yerine 500 alabilir | Düşük olasılık; tek istek etkilenir, veri bozulmaz | Hata değil, SQLite'ın genel sınırı; kalan risk olarak izlenir |
 | 2 | **R-28 – Gemini 503/504 dalgalanması:** düzeltme sonrası NFR-03 koşusunda 8 servis hatası (504: 5, 503: 3); ücretsiz katman kotası ve servis yükü sonucu koşudan koşuya değiştirebilir | NFR-03 marjı hatalara duyarlı | Açık (Risk_Analysis R-28, 3 × 2). Öneri: teslim öncesi ölçüm koşullarının (katman, saat) kaydı; birden çok koşu |
 | 3 | **AI anahtarı yokken 503 log'a yazılmıyor** (NFR-09): kullanıcıya doğru 503 + `{code, message, fieldErrors}` dönüyor, ancak yapılandırma eksikliği log'a düşmüyor; log yalnızca servis çağrısı başarısız olunca yazılıyor | Yapılandırma hatası sunucu log'undan fark edilmeyebilir | Gözlem (System_Test_Report Adım 8-A); hata kaydı açılmadı |
-| 4 | **Tünel kaynaklı kesinti hipotezi:** UAT sırasında Besin Ekle'de "Sunucuya ulaşılamadı" uyarısı görüldü; sunucu yaklaşık 2 dakika "Beklenmeyen bir hata oluştu" döndü ve kendiliğinden düzeldi. Uygulama geçici Cloudflare tüneliyle erişime açılmıştı | Tek seferlik erişim kesintisi | **Hipotez, doğrulanmadı.** Issue açılmadı. Neden (tünel / yerel sunucu) kayıtlarla teyit edilmeli |
+| 4 | **Tünel kaynaklı kesinti hipotezi:** UAT sırasında Besin Ekle'de "Sunucuya ulaşılamadı" uyarısı görüldü; yaklaşık 2 dakika "Beklenmeyen bir hata oluştu" görüldü ve kendiliğinden düzeldi. Uygulama geçici Cloudflare tüneliyle erişime açılmıştı | Tek seferlik erişim kesintisi | **Olası tünel kaynaklı; kayıtla doğrulanamadı.** Sunucu erişim log'unda 5xx ve Traceback yok; 20:08–20:09'da veritabanı yazması yok (önceki 20:02:42, sonraki 20:12:42); tünel (cloudflared) çıktısı elde yok (UAT_Report_Ek §2–§3). Issue açılmadı |
 | 5 | **750 / 500 TL ücret farkı (gözlem):** UAT'de Selin Örnek aboneliğinde "Ödenen ücret 750 TL", uzman profilinde aylık ücret 500 TL görüldü. Seed'de bu uzmanın ücreti 750,00 TL'dir ve demo abonelik o ücretle oluşturulur (`seed/run.py`); abonelik başlangıçtaki ücreti saklar (FR-12, RR-08), uzman ücretini sonradan değiştirebilir (`api/experts.py` `update_monthly_fee`) | Beklenen davranış olabilir | Issue açılmadı. Test sırasında ücretin değiştirilip değiştirilmediği doğrulanmadı |
-| 6 | **Tarih alanının geç dolması (gözlem):** Besin/Egzersiz sayfalarında tarih alanı ilk yüklemede boş görünüp sonra doluyor | Kısa görsel gecikme; işlev etkilenmiyor | Issue açılmadı; UAT raporunda da "kesin kusur değil" notuyla |
+| 6 | **Tarih alanının geç dolması (gözlem):** Besin/Egzersiz sayfalarında tarih alanı ilk yüklemede boş görünüp sonra doluyor | Kısa görsel gecikme; işlev etkilenmiyor | Tasarım gereği: tarih sunucudan alınan Europe/Istanbul "bugün" değeriyle doldurulur (V-08). Issue açılmadı; UAT raporunda da "kesin kusur değil" notuyla |
 | 7 | **BUG-012** (Issue #33, Low/P3): alan hatası iki kez görünüyor | Kozmetik | Açık – kalan hata; düzeltme sonraki sürüme önerilir (Bölüm 11) |
 | 8 | **Yeniden koşulmayan NFR testleri:** NFR-01 (TC-N-01), NFR-08 gerçek yeniden başlatma (TC-N-20) ve manuel tarayıcı testleri (TC-S-16..19) yalnızca v1.0-aday'da yürütüldü | v1.1 / v1.2-aday değişikliklerinin bu NFR'lere etkisi ölçülmedi | v1.1 ve v1.2'deki değişiklikler (FR-21, arama, görsel küçültme) yük profilinde değil; kalan risk |
 | 9 | **TC-N-04 (NFR-03 ön deneme)** yürütme kaydında Not Run; NFR-03 RTM'de "Kısmi" | – | Son yürütme 05.12.2026 koşu 2 (Pass) kayda alınmadı |
@@ -150,24 +156,52 @@ GitHub Actions'ta 114 iş akışı koşusu (Static_Analysis_Report v1.1 §5.3, 1
 | Gözlemler | Çift hata mesajı (→ BUG-012), geçici "Sunucuya ulaşılamadı" kesintisi, 750/500 TL ücret farkı, tarih alanının geç dolması (Bölüm 8) |
 
 - UAT raporu `06_Validation/UAT_Report_FitDenge.pdf`'tedir (işveren belgesi; PR #32 ile main'e girdi, `3cf5a6a`). Bu
-  bölüm main'deki son sürüme göre yazılmıştır (raporda sürüm numarası yoktur). TC-A-01..08 yürütme kaydında hâlâ Not Run'dır.
+  bölüm main'deki son sürüme göre yazılmıştır (raporda sürüm numarası yoktur). Test edilen kodun `1a32241` olduğu doğrudan bir
+  kayıt değil, sunucu başlangıç saati (19:36:50) ve git geçmişinden çıkarımdır (UAT_Report_Ek §1).
+- **TC-A eşlemesi (yürütme kaydı, sürüm "v1.2-aday (1a32241, işveren UAT)"):** Test_Design §10'da AC → TC-A eşlemesi
+  olmadığından 41 AC, kullanıcı kararıyla hikâye/FR üzerinden eşlendi: TC-A-01 (AC-01.1..01.3, 02.1..02.4), TC-A-02 (AC-03.x),
+  TC-A-03 (AC-04.x, 05.x), TC-A-04 (AC-06.x, 07.1..07.3), TC-A-05 (AC-08.x, 09.1..09.4), TC-A-06 (AC-10.x), TC-A-07 (AC-11.x),
+  TC-A-08 (AC-09.5). AC-01.4 (giriş, FR-02) hiçbir TC-A'ya eşlenmedi. Sonuç: TC-A-01..04, 06..08 **Pass**; TC-A-05 **Blocked**
+  (AC-08.3, AC-09.1 Partial; Partial Pass sayılmadı, Fail görülmedi). TC-A-01'in "≤ 2 dk, yardımsız" kısmı UAT'ta ölçülmedi
+  (NFR-07'de ölçüldü). RTM'de FR-12..FR-16 TC-A-05 nedeniyle "Kısmi"; FR-04, NFR-05 ve NFR-07 Pass.
 - Raporun notu: Claude ile yürütülen maddeler dışında, değerlendiricilerin elle denediği maddeler geliştirici ekip tarafından
   izlenmemiş ve ayrıca teyit edilmemiştir; bu maddeler değerlendiricilerin kendi sonucu olarak raporlanmıştır.
-- **UAT teyit sonucu – bekliyor:** Elle denenen senaryoların geliştirici ekip tarafından kendi kayıtlarıyla teyidi henüz
-  sonuçlanmadı. Sonuç, Hülya'nın PR'ı merge olunca eklenecek.
+- **UAT teyit sonucu:** Elle denenen 18 kriter UAT sunucusunun erişim log'u (425 istek; 5xx ve Traceback yok) ve veritabanı
+  kopyasıyla karşılaştırıldı: **Var 2** (AC-01.1, AC-01.4), **Kısmen 1** (AC-10.1), **Yok 15**. Kayıtlar bu maddeleri ne
+  doğruluyor ne çürütüyor; elle denemeler başka bir sunucu/veritabanı oturumunda yapılmış olabilir. İşverenin önerdiği
+  "geliştirici teyidi" koşulu **karşılanamadı**; maddeler değerlendiricilerin kendi sonucu olarak geçerlidir. Ham log ve
+  veritabanı depoda yoktur. Ayrıntı ve gözlem kararları: `06_Validation/UAT_Report_Ek.md`.
 
 ### 9.2 NFR-07 kullanılabilirlik görev testi
 
-**Bekliyor.** Görev testi planı `06_Validation/NFR-07_Gorev_Testi.md` (TC-N-19). Sonuç, Hülya'nın PR'ı merge olunca eklenecek;
-yürütme kaydında ve RTM'de TC-N-19 / NFR-07 şu an **Not Run**'dır.
+**Pass – sapmalarla.** Plan `06_Validation/NFR-07_Gorev_Testi.md`, sonuç `06_Validation/NFR-07_Sonuc_Raporu.md` (+ PDF;
+gözlemci Hülya Cerit, 12.12.2026 18:36–19:02). Test edilen sürüm **v1.1 (`1f5abe0`)**, ayrı test veritabanı (seed --demo);
+v1.2-aday üzerinde koşulmadı.
+
+| Alan | Sonuç |
+|---|---|
+| Karar kuralı (V-34) | Katılımcı üç görevi (G1 metinle öğün, G2 diyetisyene abonelik, G3 gönderi) tamamlar, yardımsız yapar ve her birini ≤ 3:00'te bitirirse başarılı; en az 4/5 başarılıysa Pass |
+| Sonuç | **4/5 katılımcı başarılı**; G1 4/5, G2 5/5, G3 5/5. K5 G1'de öğünü 11.12.2026'ya kaydetti, görev tamamlanmadı sayıldı |
+| Süreler (üst sınır) | En kısa ≤ 0:10, en uzun ≤ 2:18; hata 0, yardım gerekmedi; kolaylık puanı ortalaması 4,6 |
+| Yürütme kaydı / RTM | TC-N-19 Pass (sürüm "v1.1 (1f5abe0, NFR-07 görev testi)"); RTM NFR-07 Pass, Kanıt sütununda sapma notu |
+
+Sapmalar (sonuç raporu §6, aynen özet):
+
+1. Planda iki katılımcının UAT grubundan olması öngörülmüştü; **UAT grubundan katılımcı yok**, beşi de ekip dışı gönüllü.
+2. Süreler kronometre ölçümü değildir; elle yazılan saatler veritabanıyla uyuşmadığı için **kayıt saatlerinden üst sınır**
+   olarak hesaplandı; görevin başlama anı kayıtlı değil. Süreler ilk kez kullanan biri için kısadır (10 sn – 2:18).
+3. **Tamamlanma koşullarının içeriği** (200 g pirinç pilavı, diyetisyen aboneliği) **veritabanından ayrıca kontrol edilmedi**,
+   gözlemci işaretine dayanır; K5'in öğün tarihi kayıtlardan görüldü.
+4. Ekran genişliği kaydedilmedi.
+5. **K5 başarısız** (G1: öğün dünün tarihine kaydedildi).
 
 ## 10. Bekleyen maddeler
 
 | Madde | Durum | Sorumlu |
 |---|---|---|
-| NFR-07 sonucu (TC-N-19) | Sonuç, Hülya'nın PR'ı merge olunca eklenecek | Hülya Cerit |
-| UAT teyit sonucu (elle denenen senaryolar) | Sonuç, Hülya'nın PR'ı merge olunca eklenecek | Hülya Cerit |
-| TC-A-01..08 ve TC-N-19 yürütme kaydı, RTM NFR-07 | NFR-07 ve UAT teyidi gelince üretici betiklerle | Ekip |
+| NFR-07 sonucu (TC-N-19) | **Tamamlandı:** Pass (4/5, v1.1 `1f5abe0`), sapmalarla – Bölüm 9.2 | Hülya Cerit |
+| UAT teyit sonucu (elle denenen senaryolar) | **Tamamlandı:** Var 2, Kısmen 1, Yok 15; geliştirici teyidi karşılanamadı – Bölüm 9.1, UAT_Report_Ek | Ekip |
+| TC-A-01..08 ve TC-N-19 yürütme kaydı, RTM NFR-07 | **Tamamlandı:** üretici betiklerle (`build_yurutme_kaydi.py --kismi`, `build_test_cases.py`, `build_rtm.py`) | Ekip |
 | v1.2 etiketi | Etiketlenmedi; aday `main` | Ekip kararı |
 
 ## 11. Gelecek sürüm önerileri
@@ -177,7 +211,8 @@ yürütme kaydında ve RTM'de TC-N-19 / NFR-07 şu an **Not Run**'dır.
 2. **NFR-02/NFR-03 ölçümünün tekrarı:** birden çok koşu ve farklı saatlerde; servis katmanı ve kota bilgisinin kaydı (R-28).
 3. **Yapılandırma hatalarının loglanması:** AI anahtarı yokken 503'ün log'a yazılması (NFR-09 gözlemi).
 4. **v1.1/v1.2 değişiklikleri sonrası NFR-01 yük testi ve NFR-08 gerçek yeniden başlatmanın yeniden koşulması.**
-5. **Erişim kesintisinin incelenmesi:** UAT'deki geçici kesintinin tünel mi uygulama mı kaynaklı olduğunun kayıtlarla teyidi.
+5. **Erişim kesintisinin incelenmesi:** UAT'deki geçici kesinti sunucu kaydıyla doğrulanamadı (5xx yok, tünel çıktısı yok).
+   Sonraki dış erişimli testte tünel çıktısının saklanması ve elle denemelerin aynı sunucu oturumunda yapılması.
 6. STP §3.3'te FR-20 ve FR-21 için bilinçli olarak yapılmayanlar (profil fotoğrafı, toplu işlem, e-postayla şifre sıfırlama,
    pasife alınan hesabın geri alınması; abonelik, mesaj ve gönderilerin indirilmesi, başka biçimler, KVKK md. 11'in diğer hakları).
 
@@ -185,11 +220,11 @@ yürütme kaydında ve RTM'de TC-N-19 / NFR-07 şu an **Not Run**'dır.
 
 | # | Kriter | Durum |
 |---|---|---|
-| 1 | Tüm gereksinimler en az bir testle yürütülmüş | **Karşılanmadı (bekliyor):** NFR-07 (TC-N-19) yürütülmedi. RTM'de son yürütmeye göre Not Run görünen NFR-01 ve UI-03 v1.0-aday'da Pass'ti (v1.1'de yeniden koşulmadı) |
+| 1 | Tüm gereksinimler en az bir testle yürütülmüş | **Karşılandı:** NFR-07 TC-N-19 ile v1.1'de yürütüldü (Pass, sapmalarla). RTM'de son yürütmeye göre Not Run görünen NFR-01 ve UI-03 v1.0-aday'da Pass'ti (v1.1'de yeniden koşulmadı); RTM Kapsam_Ozeti: değerlendirilen FR 21/21, NFR 9/10 (NFR-01 son yürütmede Not Run) |
 | 2 | Açık Critical hata yok | Karşılandı (açık tek hata BUG-012, Low) |
 | 3 | Yürütülen testlerin ≥ %95'i Pass | Karşılandı: v1.0-aday %100,00, v1.1 %99,13 (2 Fail sonradan v1.2-aday'da Pass) |
 | 4 | Statement ≥ %80, branch ≥ %70, CC ≤ 10 | Karşılandı (v1.2-aday %100,00 / %99,80 / en yüksek 9) |
-| 5 | UAT en az "koşullu kabul" | Karşılandı: işveren UAT raporunun kararı **KABUL** (12.12.2026, kod `1a32241`; 39 Pass, 2 Partial, 0 Fail). Elle denenen maddelerin ekip teyidi ayrıca bekleniyor (Bölüm 10) |
+| 5 | UAT en az "koşullu kabul" | Karşılandı: işveren UAT raporunun kararı **KABUL** (12.12.2026, kod `1a32241`; 39 Pass, 2 Partial, 0 Fail). Elle denenen 18 maddenin geliştirici kayıtlarıyla teyidi karşılanamadı (Var 2, Kısmen 1, Yok 15; Bölüm 9.1); bu maddeler değerlendiricilerin sonucudur |
 
 ## 13. Kaynaklar
 
