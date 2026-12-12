@@ -234,3 +234,42 @@ def test_bug011_tc_u_122_sure_siniri_adim_basina_degil_toplamdir() -> None:
         recognize_with_timeout(SteppedRecognizer(steps=6, step_seconds=0.05), b"\xff\xd8\xff", 0.12)
     assert time.monotonic() - started < 0.25
     _wait_workers()
+
+
+# --- Düzeltmenin iç dalları (BUG-011, V-62) -----------------------------------------------
+
+
+def test_bug011_v62_saydam_png_beyaz_zeminle_jpeg_olur() -> None:
+    image = Image.new("RGBA", (3200, 1600), (0, 0, 0, 0))
+    image.paste((*RED, 255), (0, 0, 1600, 1600))
+    out = io.BytesIO()
+    image.save(out, "PNG")
+    data, mime = _sent(out.getvalue())
+    sent = _open(data)
+    assert (mime, sent.mode, sent.size) == ("image/jpeg", "RGB", (1600, 800))
+    assert _close(sent.getpixel((400, 400)), RED)
+    assert _close(sent.getpixel((1200, 400)), (255, 255, 255))
+
+
+def test_bug011_nfr02_iptal_edilen_is_baslamadiysa_servis_cagrilmaz(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    from fitdenge.services.food_recognition import _RecognitionJob
+
+    mock = MockFoodRecognizer(candidates=[("Elma", "0.9")])
+    job = _RecognitionJob(mock, b"\xff\xd8\xff")
+    assert job.finish() is False  # süre doldu, iş henüz başlamadı → iptal
+    with caplog.at_level(logging.INFO, logger="fitdenge.recognition"):
+        job.run()
+    assert mock.calls == []
+    assert job.outcome == {}
+    assert "servis çağrılmadı" in caplog.text
+
+
+def test_bug011_nfr02_sonuc_suresinde_geldiyse_kullanilir() -> None:
+    from fitdenge.services.food_recognition import _RecognitionJob
+
+    job = _RecognitionJob(MockFoodRecognizer(candidates=[("Elma", "0.9")]), b"\xff\xd8\xff")
+    job.run()
+    assert job.finish() is True
+    assert job.outcome == {"candidates": [FoodCandidate("Elma", Decimal("0.9"))]}
