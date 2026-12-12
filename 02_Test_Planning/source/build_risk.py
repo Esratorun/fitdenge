@@ -140,7 +140,7 @@ RISKS = [
     ("R-24", "Ürün", "CSV injection: indirilen dosyada formülle başlayan metnin Excel'de "
      "çalışması (ör. =HYPERLINK ile veri sızdırma).",
      "FR-21, NFR-06", 2, 4,
-     "= + - @ ile başlayan metin hücresine ' öneki (V-59); TC-U-118, TC-N-29. Kalan: sekme/CR ile "
+     "Metin hücresi = + - @ ile başlıyorsa başına ' öneki eklenir (V-59); TC-U-118, TC-N-29. Kalan: sekme/CR ile "
      "başlayan hücre kaçışlanmaz (talepte yok); metin hücreleri bugün seed ve sabit etiketlerden gelir.",
      ESRA),
     ("R-25", "Ürün", "CSV'nin Excel'de yanlış açılması: Türkçe karakter bozulması, sütunların "
