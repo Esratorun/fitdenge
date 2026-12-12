@@ -43,6 +43,12 @@ KNOWN_BUGS = {"FR-20": ("BUG-010 (#22, Closed – düzeltme 4bb2450, v1.1; kapan
 _BUG012 = ("BUG-012 (#33, New – Low/P3, işveren UAT 12.12.2026, kod 1a32241; kalan hata)",
            "Bekliyor – düzeltme yapılmadı")
 KNOWN_BUGS.update({"FR-03": _BUG012, "FR-07": _BUG012, "UI-04": _BUG012})
+# Gereksinim sonucunun sınırlamaları (RTM "Kanıt" sütununa "Not:" olarak eklenir).
+REQ_NOTES = {
+    "NFR-07": ("TC-N-19 v1.1 (1f5abe0) üzerinde, 4/5 katılımcı. Sapmalar (06_Validation/NFR-07_Sonuc_Raporu.md "
+               "§6): UAT grubundan katılımcı yok (5 ekip dışı gönüllü); süreler kayıt saatlerinden üst sınır; "
+               "tamamlanma koşulunun içeriği veritabanından ayrıca kontrol edilmedi; K5 başarısız"),
+}
 
 
 def latest_runs() -> dict[str, list[dict[str, str]]]:
@@ -133,6 +139,8 @@ def sheet_rtm(wb: Workbook, by_id: dict[str, dict]) -> tuple[set[str], list[tupl
         bug, retest = req_bugs(req, ids, runs)
         req_version = req_versions(ids, runs, version)
         evidence = (f"Test_Cases.xlsx › Yurutme_Kaydi ({req_version})" if runs else None)
+        if evidence and req in REQ_NOTES:
+            evidence += f"; Not: {REQ_NOTES[req]}"
         result = req_result(ids, runs)
         summary_rows.append((kind, ", ".join(ids), result))
         ws.append([req, kind, title, prio, risk, story_for(req), ", ".join(ids),

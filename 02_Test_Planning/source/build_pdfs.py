@@ -61,6 +61,11 @@ DOCS = [
      "../08_Final_Assessment/Quality_Metrics_Report.pdf", "FitDenge – Kalite Metrikleri Raporu"),
     ("../../08_Final_Assessment/VV_Summary_Report.md",
      "../08_Final_Assessment/VV_Summary_Report.pdf", "FitDenge – V&V Özet Raporu"),
+    # Geçerleme: NFR-07 görev testi sonucu (TC-N-19, Hülya Cerit) ve işveren UAT raporunun ekip eki.
+    ("../../06_Validation/NFR-07_Sonuc_Raporu.md", "../06_Validation/NFR-07_Sonuc_Raporu.pdf",
+     "FitDenge – NFR-07 Görev Testi Sonuç Raporu"),
+    ("../../06_Validation/UAT_Report_Ek.md", "../06_Validation/UAT_Report_Ek.pdf",
+     "FitDenge – UAT Raporu Eki (geliştirici ekip)"),
 ]
 # Chrome önce: bu makinede Edge headless modda PDF yazmadan çıkıyor (03.12.2026 denemesi).
 BROWSERS = [
@@ -140,8 +145,20 @@ def rendered_svgs(browser: str, html_file: Path, profile: Path) -> int:
     return len(re.findall(r'<pre class="mermaid"[^>]*data-processed="true"[^>]*>\s*<svg', res.stdout))
 
 
+FRONT_MATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
+
+
+def strip_front_matter(md_text: str) -> str:
+    """YAML ön bilgisi (NFR-07_Sonuc_Raporu.md) PDF'e ham metin olarak girmesin: title → H1."""
+    m = FRONT_MATTER.match(md_text)
+    if not m:
+        return md_text
+    title = re.search(r'^title:\s*"?(.*?)"?\s*$', m.group(1), re.M)
+    return (f"# {title.group(1)}\n\n" if title else "") + md_text[m.end():]
+
+
 def build(browser: str, src: str, dst: str, title: str, work: Path) -> str:
-    md_text = (HERE / src).read_text(encoding="utf-8")
+    md_text = strip_front_matter((HERE / src).read_text(encoding="utf-8").replace("\r\n", "\n"))
     page, count = to_html(md_text, title, with_mermaid=True)
     html_file = work / (Path(src).stem + ".html")
     html_file.write_text(page, encoding="utf-8")
