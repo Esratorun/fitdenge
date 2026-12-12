@@ -1,0 +1,211 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.9, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\esrat\Desktop\fitdenge-vv\03_Application
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, locust-2.48.0, cov-7.1.0
+collected 1408 items / 1 deselected / 1407 selected
+
+tests\integration\test_br01_yas.py ...                                   [  0%]
+tests\integration\test_br04_kontenjan.py ...                             [  0%]
+tests\integration\test_br08_tarih.py ...                                 [  0%]
+tests\integration\test_br13_erisim.py ........                           [  1%]
+tests\integration\test_bug002_form_hatalari.py ..                        [  1%]
+tests\integration\test_bug003_eszamanli_yeniden_basvuru.py ..            [  1%]
+tests\integration\test_bug004_program_ara_sonrasi.py ....                [  1%]
+tests\integration\test_bug005_madde_kimligi.py ...                       [  1%]
+tests\integration\test_bug009_fotografi_tara_adi.py ..                   [  2%]
+tests\integration\test_db_types_and_constraints.py ..................... [  3%]
+                                                                         [  3%]
+tests\integration\test_durum_abonelik.py .........                       [  4%]
+tests\integration\test_durum_basvuru.py ..                               [  4%]
+tests\integration\test_durum_program_maddesi.py ........                 [  4%]
+tests\integration\test_error_responses.py .........                      [  5%]
+tests\integration\test_fr01_kayit.py .......................             [  7%]
+tests\integration\test_fr01_profil.py ...........                        [  8%]
+tests\integration\test_fr02_giris_cikis.py ..............                [  9%]
+tests\integration\test_fr03_arama_miktar.py ............                 [  9%]
+tests\integration\test_fr05_ogun.py ..........                           [ 10%]
+tests\integration\test_fr06_su.py .....                                  [ 10%]
+tests\integration\test_fr07_egzersiz.py ......                           [ 11%]
+tests\integration\test_fr08_enerji.py ..                                 [ 11%]
+tests\integration\test_fr09_fr10_uzman_basvurusu.py .................... [ 12%]
+..................                                                       [ 14%]
+tests\integration\test_fr11_fr12_abonelik.py ........................... [ 16%]
+                                                                         [ 16%]
+tests\integration\test_fr13_fr16_oda.py ................................ [ 18%]
+....                                                                     [ 18%]
+tests\integration\test_fr17_fr19_topluluk.py ........................... [ 20%]
+......                                                                   [ 21%]
+tests\integration\test_fr20_admin_kullanici.py ...................       [ 22%]
+tests\integration\test_fr21_veri_indir.py ...........                    [ 23%]
+tests\integration\test_hata_tahmini_br04.py .                            [ 23%]
+tests\integration\test_hata_tahmini_fr19.py ..                           [ 23%]
+tests\integration\test_hata_tahmini_nfr06.py .....                       [ 23%]
+tests\integration\test_health_and_static.py .......                      [ 24%]
+tests\integration\test_issue22_turkce_arama.py ..................        [ 25%]
+tests\integration\test_migration_foreign_keys.py ....                    [ 25%]
+tests\integration\test_migrations.py .......                             [ 26%]
+tests\integration\test_nfr05_yetki_bagimliliklari.py ...........         [ 27%]
+tests\integration\test_seed.py .....................                     [ 28%]
+tests\integration\test_srs61_abonelik.py ........                        [ 29%]
+tests\integration\test_srs62_fotograf.py ...........                     [ 29%]
+tests\integration\test_tanima_kurulum.py ..                              [ 30%]
+tests\integration\test_ui02_yonlendirme.py ......                        [ 30%]
+tests\integration\test_ui_abonelik_sayfalari.py ........................ [ 32%]
+..                                                                       [ 32%]
+tests\integration\test_ui_gorsel_iyilestirme.py .................        [ 33%]
+tests\integration\test_ui_hesap_sayfalari.py ........................... [ 35%]
+..                                                                       [ 35%]
+tests\integration\test_ui_kalori_sayfalari.py .....                      [ 35%]
+tests\integration\test_ui_oda_sayfasi.py ..............................  [ 38%]
+tests\integration\test_ui_takip_sayfalari.py .....                       [ 38%]
+tests\integration\test_ui_topluluk_sayfasi.py ...............            [ 39%]
+tests\integration\test_ui_uzman_sayfalari.py ........................... [ 41%]
+........                                                                 [ 42%]
+tests\integration\test_ui_veri_indir.py ........                         [ 42%]
+tests\integration\test_ui_yonetim_sayfasi.py ..........                  [ 43%]
+tests\integration\test_v25_yeniden_basvuru.py ..............             [ 44%]
+tests\integration\test_v30_abone_olmada_suresi_dolan.py ....             [ 44%]
+tests\nfr\test_complexity.py .....                                       [ 44%]
+tests\nfr\test_constraints_lock.py .......                               [ 45%]
+tests\nfr\test_coverage_gate.py ..........                               [ 46%]
+tests\nfr\test_nfr02_zaman_asimi.py .                                    [ 46%]
+tests\nfr\test_nfr04_sifre.py .                                          [ 46%]
+tests\nfr\test_nfr05.py ................................................ [ 49%]
+........................................................................ [ 54%]
+.............................                                            [ 56%]
+tests\nfr\test_nfr06.py ................................................ [ 60%]
+........................................................................ [ 65%]
+......                                                                   [ 65%]
+tests\nfr\test_nfr08.py ..                                               [ 65%]
+tests\nfr\test_nfr09.py ...                                              [ 66%]
+tests\nfr\test_nfr_ai_set_dogrulama.py .........                         [ 66%]
+tests\nfr\test_tc_konumlari.py ...                                       [ 67%]
+tests\nfr\test_traceability_refs.py ........                             [ 67%]
+tests\system\test_akis_fr01.py ..                                        [ 67%]
+tests\system\test_akis_fr02.py .                                         [ 67%]
+tests\system\test_akis_fr03.py .                                         [ 67%]
+tests\system\test_akis_fr04.py .                                         [ 67%]
+tests\system\test_akis_fr06.py .                                         [ 68%]
+tests\system\test_akis_fr07.py .                                         [ 68%]
+tests\system\test_akis_fr09.py .                                         [ 68%]
+tests\system\test_akis_fr12.py ..                                        [ 68%]
+tests\system\test_akis_fr14.py .                                         [ 68%]
+tests\system\test_akis_fr17.py ....                                      [ 68%]
+tests\system\test_akis_fr18.py .                                         [ 68%]
+tests\system\test_akis_fr21.py .                                         [ 68%]
+tests\unit\test_br01_yas.py ........                                     [ 69%]
+tests\unit\test_br06_iade.py .....                                       [ 69%]
+tests\unit\test_br07_yeniden_basvuru.py ................                 [ 70%]
+tests\unit\test_br08_tarih.py ....                                       [ 71%]
+tests\unit\test_br09_belge.py ....................                       [ 72%]
+tests\unit\test_br09_belge_boyut.py .......                              [ 73%]
+tests\unit\test_br10_metin.py ......                                     [ 73%]
+tests\unit\test_br10_uzunluk.py ......                                   [ 73%]
+tests\unit\test_br11_aday.py ........                                    [ 74%]
+tests\unit\test_br12_hesaplama.py ..........                             [ 75%]
+tests\unit\test_bug011_gorsel_kucultme_zaman_asimi.py .................  [ 76%]
+tests\unit\test_clock.py ...........s                                    [ 77%]
+tests\unit\test_decimal_rounding.py ..................................   [ 79%]
+tests\unit\test_durum_abonelik.py ....                                   [ 79%]
+tests\unit\test_durum_program_maddesi.py ..............                  [ 80%]
+tests\unit\test_errors.py ...............                                [ 82%]
+tests\unit\test_food_recognizer.py ..................                    [ 83%]
+tests\unit\test_fr01_alan_sinirlari.py ................................. [ 85%]
+........................                                                 [ 87%]
+tests\unit\test_fr03_arama_miktar.py ...........                         [ 88%]
+tests\unit\test_fr04_fotograf_boyut.py ...........                       [ 88%]
+tests\unit\test_fr06_su.py ..................                            [ 90%]
+tests\unit\test_fr07_egzersiz.py ...............                         [ 91%]
+tests\unit\test_fr09_uzman_alanlari.py ..............................    [ 93%]
+tests\unit\test_fr13_mesaj.py ...................                        [ 94%]
+tests\unit\test_fr20_admin_kullanici.py ................                 [ 95%]
+tests\unit\test_fr21_veri_indir.py ........................              [ 97%]
+tests\unit\test_gemini_recognizer.py ..............                      [ 98%]
+tests\unit\test_hata_tahmini_br01.py .                                   [ 98%]
+tests\unit\test_hata_tahmini_br06.py ...                                 [ 98%]
+tests\unit\test_hata_tahmini_br08.py .                                   [ 98%]
+tests\unit\test_hata_tahmini_br12.py ..                                  [ 99%]
+tests\unit\test_security_logging_config.py .......                       [ 99%]
+tests\unit\test_tanima_zaman_asimi.py ......                             [100%]
+
+- generated xml file: C:\Users\esrat\Desktop\fitdenge-vv\05_Dynamic_Testing\Test_Results\junit_v1.2-aday.xml -
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.12.9-final-0 _______________
+
+Name                                         Stmts   Miss Branch BrPart  Cover   Missing
+----------------------------------------------------------------------------------------
+src\fitdenge\__init__.py                         1      0      0      0   100%
+src\fitdenge\api\admin.py                       37      0      2      0   100%
+src\fitdenge\api\admin_user_schemas.py          29      0      0      0   100%
+src\fitdenge\api\admin_users.py                 43      0      0      0   100%
+src\fitdenge\api\auth.py                        81      0      8      0   100%
+src\fitdenge\api\community.py                   99      0     12      0   100%
+src\fitdenge\api\community_schemas.py           36      0      0      0   100%
+src\fitdenge\api\data_export.py                 15      0      0      0   100%
+src\fitdenge\api\deps.py                        28      0      8      0   100%
+src\fitdenge\api\energy.py                      15      0      0      0   100%
+src\fitdenge\api\expert_schemas.py              62      0      0      0   100%
+src\fitdenge\api\experts.py                     66      0      6      0   100%
+src\fitdenge\api\foods.py                       18      0      0      0   100%
+src\fitdenge\api\health.py                      16      0      0      0   100%
+src\fitdenge\api\meals.py                       41      0      0      0   100%
+src\fitdenge\api\nutrition_schemas.py           73      0      0      0   100%
+src\fitdenge\api\pages.py                       20      0      4      0   100%
+src\fitdenge\api\profile.py                     17      0      0      0   100%
+src\fitdenge\api\recognition.py                 17      0      2      0   100%
+src\fitdenge\api\room_schemas.py               102      0     10      0   100%
+src\fitdenge\api\rooms.py                       78      0      4      0   100%
+src\fitdenge\api\schemas.py                     27      0      0      0   100%
+src\fitdenge\api\subscription_schemas.py        58      0      0      0   100%
+src\fitdenge\api\subscriptions.py               37      0      0      0   100%
+src\fitdenge\api\tracking_schemas.py            75      0      0      0   100%
+src\fitdenge\api\water.py                       40      0      0      0   100%
+src\fitdenge\api\workouts.py                    41      0      0      0   100%
+src\fitdenge\config.py                          26      0      0      0   100%
+src\fitdenge\core\clock.py                      39      0      4      0   100%
+src\fitdenge\core\datetime_type.py              17      0      6      0   100%
+src\fitdenge\core\decimal_type.py               50      0     16      0   100%
+src\fitdenge\core\errors.py                     95      0     12      0   100%
+src\fitdenge\core\logging.py                    30      0      6      0   100%
+src\fitdenge\core\security.py                   10      0      0      0   100%
+src\fitdenge\core\text.py                        5      0      2      0   100%
+src\fitdenge\db.py                              47      0      6      1    98%   43->45
+src\fitdenge\main.py                            71      0      2      0   100%
+src\fitdenge\models\__init__.py                  9      0      0      0   100%
+src\fitdenge\models\account.py                  34      0      0      0   100%
+src\fitdenge\models\base.py                     12      0      0      0   100%
+src\fitdenge\models\community.py                37      0      0      0   100%
+src\fitdenge\models\expert.py                   37      0      0      0   100%
+src\fitdenge\models\nutrition.py                34      0      0      0   100%
+src\fitdenge\models\room.py                     61      0      0      0   100%
+src\fitdenge\models\subscription.py             26      0      0      0   100%
+src\fitdenge\models\tracking.py                 46      0      0      0   100%
+src\fitdenge\services\admin_users.py           162      0     28      0   100%
+src\fitdenge\services\auth.py                   52      0     10      0   100%
+src\fitdenge\services\calculation.py            34      0      2      0   100%
+src\fitdenge\services\community.py             247      0     54      0   100%
+src\fitdenge\services\data_export.py            87      0     20      0   100%
+src\fitdenge\services\energy.py                 21      0      0      0   100%
+src\fitdenge\services\experts.py               227      0     52      0   100%
+src\fitdenge\services\food_recognition.py      100      0     26      0   100%
+src\fitdenge\services\food_recognizer.py        67      0     14      0   100%
+src\fitdenge\services\foods.py                  47      0     10      0   100%
+src\fitdenge\services\gemini_recognizer.py      91      0     16      0   100%
+src\fitdenge\services\meals.py                  63      0      8      0   100%
+src\fitdenge\services\registration.py          130      0     30      0   100%
+src\fitdenge\services\rooms.py                 235      0     68      0   100%
+src\fitdenge\services\subscriptions.py         151      0     26      0   100%
+src\fitdenge\services\tracking_date.py          24      0      6      0   100%
+src\fitdenge\services\water.py                  77      0     14      0   100%
+src\fitdenge\services\workouts.py               80      0     12      0   100%
+----------------------------------------------------------------------------------------
+TOTAL                                         3753      0    506      1    99%
+
+3 empty files skipped.
+Coverage HTML written to dir ../05_Dynamic_Testing/Coverage_Report/v1.2/html
+Coverage XML written to file ../05_Dynamic_Testing/Coverage_Report/v1.2/coverage.xml
+=========================== short test summary info ===========================
+SKIPPED [1] tests\unit\test_clock.py:110: time.tzset yalnızca POSIX'te (CI Linux)
+========== 1406 passed, 1 skipped, 1 deselected in 589.29s (0:09:49) ==========

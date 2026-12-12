@@ -248,10 +248,10 @@ NFR-02 ve NFR-03, BUG-011 düzeltmesinden sonra (`main` `1a32241`, PR #28) aynı
 
 ## Kalan riskler ve önerilen aksiyonlar (Adım 8-B, düzeltme sonrası güncel)
 
-* **R-27 (Risk_Analysis.xlsx; R-13 gerçekleşti) – azaldı:** NFR-02 ve NFR-03 hedefleri v1.1 ilk koşusunda karşılanmadı; BUG-011 düzeltmesinden sonra aynı setle yapılan tek koşuda karşılandı ("Düzeltme sonrası ölçüm" bölümü). Hülya Cerit'in yeniden testinden sonra kapatılabilir. Kullanıcı etkisi değişmedi: kullanıcı onayı olmadan kayıt yapılmaz, metinle arama her zaman kullanılabilir (V-05).
+* **R-27 (Risk_Analysis.xlsx; R-13 gerçekleşti) – kapandı:** NFR-02 ve NFR-03 hedefleri v1.1 ilk koşusunda karşılanmadı; BUG-011 düzeltmesinden sonra aynı setle yapılan tek koşuda karşılandı ("Düzeltme sonrası ölçüm" bölümü). Hülya Cerit BUG-011 retestini yaptı (Issue #27 yorumu, 12.12.2026 19:37: Retest Pass; PR #29 onayı); BUG-011 Closed, R-27 Kapandı. Kullanıcı etkisi değişmedi: kullanıcı onayı olmadan kayıt yapılmaz, metinle arama her zaman kullanılabilir (V-05).
 * **R-28 – Gemini kota / servis dalgalanması (503/504):** düzeltme sonrası NFR-03 koşusunda 8 (504: 5, 503: 3) servis hatası oldu (NFR-02 koşusunda 0 (504: 0, 503: 0)). Ücretsiz katman kotası ve servis yükü sonucu koşudan koşuya değiştirebilir; NFR-03 marjı (hedef %70) bu hatalara duyarlıdır. Önerilen aksiyon: teslim öncesi ölçüm koşullarının (katman, saat) kayda geçirilmesi; hatalar §7.1 gereği tekrar denenmez.
 * **Önerilen aksiyon – Change Request:** gerekmedi; NFR-03 hedefi düzeltme sonrası ölçümde karşılandı (SRS NFR-03 notu yukarıda).
-* **İnceleme bulgusu (Adım 8-B) – düzeltildi:** fotoğrafın küçültülmeden gönderilmesi ve süre aşımı sonrası arka plan işi BUG-011 (Issue #27, PR #28) ile düzeltildi; 10 sn değeri ve 504 mesajı değişmedi. Yeniden test Hülya Cerit'te.
+* **İnceleme bulgusu (Adım 8-B) – düzeltildi:** fotoğrafın küçültülmeden gönderilmesi ve süre aşımı sonrası arka plan işi BUG-011 (Issue #27, PR #28) ile düzeltildi; 10 sn değeri ve 504 mesajı değişmedi. Retest Pass (Hülya Cerit, 12.12.2026); BUG-011 Closed.
 * **Uzun süren istek (NFR-02, ilk koşu, `pexels-garley-gibson-447183984-15481458.jpg`):** Bir istek 10 sn zaman aşımına rağmen 291,72 sn sürdü (WriteTimeout ile biten 504); nedeni doğrulanamadı. Düzeltme sonrası koşularda tekrarlanmadı (en yüksek 7,44 sn NFR-02, 10,02 sn NFR-03); tek koşuya dayandığı için risk listesinde izlenir.
 * **Ölçüm sınırı:** her ölçüm tek bilgisayardan, ücretsiz katmanda, tek seferde yapıldı; NFR-02 süresi tanıyıcı çağrısının süresidir (HTTP yükleme süresi dahil değildir).
 

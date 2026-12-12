@@ -36,7 +36,7 @@ yapılır (STP §6).
 | Statik analiz | Ruff, Radon | 0.17.6, 6.0.1 |
 | Yük testi | Locust | 2.48.0 |
 | AI görüntü tanıma | Google Gemini (`gemini-3.5-flash-lite`), google-genai | 3.7.0 |
-| Fotoğraf hazırlama (geliştirme) | Pillow | 13.0.0 |
+| Görsel küçültme (FR-04, V-62; uygulama bağımlılığı, `requirements.txt`) | Pillow | 13.0.0 |
 | CI | GitHub Actions (`ubuntu-latest`, Python 3.12) | – |
 
 [![CI](https://github.com/Esratorun/fitdenge/actions/workflows/ci.yml/badge.svg)](https://github.com/Esratorun/fitdenge/actions/workflows/ci.yml)
@@ -159,6 +159,21 @@ veritabanı dosyası commit edilmez.
   görselli (küçük düz renk PNG), biri paylaşım günündeki değerlerle ilerleme kartlı; 9 beğeni, 5 yorum
   ve 3 takip (`demo.kullanici1` → diyetisyen ve koç, `demo.kullanici2` → `demo.kullanici1`).
 
+**Demo hesapları (`python -m seed --demo`):** Tüm demo hesapların şifresi `.env` dosyasındaki
+`DEMO_PASSWORD` değeridir (depoda yazılmaz). Admin hesabı `.env`'deki `ADMIN_EMAIL` /
+`ADMIN_PASSWORD` ile oluşturulur. Tüm adlar ve adresler uydurmadır.
+
+| E-posta | Ad | Rol | Durum / not |
+|---|---|---|---|
+| `demo.kullanici1@ornek.com` | Deniz Örnek | Kullanıcı (danışan) | Diyetisyen (Selin Örnek) ve spor koçu (Ada Örnek) aboneliği; aktif oda, program, topluluk gönderileri |
+| `demo.kullanici2@ornek.com` | Ege Örnek | Kullanıcı (danışan) | Diyetisyen aboneliği; spor koçu aboneliği EXPIRED (salt okunur oda) |
+| `demo.diyetisyen1@ornek.com` | Selin Örnek | Diyetisyen | Onaylı (APPROVED), aylık ücret 750,00 TL |
+| `demo.diyetisyen2@ornek.com` | Can Örnek | Diyetisyen | Onaylı, kontenjanı dolu (20 danışan, AC-08.2) |
+| `demo.koc1@ornek.com` | Ada Örnek | Spor koçu | Onaylı |
+| `demo.koc2@ornek.com` | Mert Örnek | Spor koçu | Başvurusu bekliyor (PENDING) |
+| `demo.diyetisyen3@ornek.com` | Ece Örnek | Diyetisyen | Başvurusu reddedildi (REJECTED) |
+| `demo.kontenjan01@ornek.com` … `demo.kontenjan20@ornek.com` | Kontenjan Örnek 01–20 | Kullanıcı (danışan) | `demo.diyetisyen2`'nin kontenjanını dolduran danışanlar |
+
 > **Yaklaşık değerler notu:** Besin değerleri yaklaşıktır. `seed/foods.py` içinde
 > `USDA` ile işaretli kayıtlar USDA FoodData Central genel kayıtlarındaki yaklaşık
 > değerlerdir (tek tek FDC kimliği verilmemiştir); `TARIF` ile işaretli Türk yemekleri
@@ -207,6 +222,13 @@ tarihi bugün..bugün-7 (BR-08, V-08). Fotoğraf JPG/PNG, en fazla 10 MB; tür i
 belirlenir. Tanıma 10 sn'de yanıt vermezse 504, servis hatasında 503 döner. Skoru 0.40'ın
 altındaki aday gösterilmez, en fazla 3 aday gösterilir (BR-11). Kullanıcı onaylamadan
 kayıt oluşmaz.
+
+**BUG-011 / V-62 (Issue #27, PR #28, `main` 1a32241):** Gemini'ye gönderilen fotoğrafın uzun kenarı
+1600 px'ten büyükse EXIF yönü uygulanarak 1600 px'e küçültülür ve JPEG (kalite 85) olarak gönderilir;
+küçük görsel olduğu gibi gider (`GeminiFoodRecognizer`, Pillow). 10 sn sınırı toplam süredir: süre
+dolunca 504 döner, arka plandaki iş iptal edilir ve geç gelen sonuç yok sayılır. Düzeltme sonrası
+NFR-03 41/50 = %82,00, NFR-02 28/30 = %93,33 (tek koşu; `05_Dynamic_Testing/NFR03_Olcum_v1_1_duzeltme/`,
+`NFR02_Olcum_v1_1_duzeltme/`). BUG-011 Closed (retest Pass, Hülya Cerit, 12.12.2026).
 
 NFR-03 ön denemesi (TC-N-04; gerçek Gemini, 10 fotoğraf, bir kez çalıştırılır):
 
@@ -401,8 +423,24 @@ python scripts/check_coverage.py    # statement < %80 veya branch < %70 ise baş
 Kapsam yalnızca `src/fitdenge` üzerinden ölçülür; dışlamalar `pyproject.toml`
 `[tool.coverage]` bölümünde gerekçesiyle yazılır (NFR-10: statement ≥ %80,
 branch ≥ %70; iki hedef `scripts/check_coverage.py` ile ayrı ayrı denetlenir, CI'da
-karşılanmazsa iş başarısız olur). Üretilen raporlar dallarda commit edilmez; CI'da artifact olarak
-yüklenir.
+karşılanmazsa iş başarısız olur). Varsayılan konuma (`Coverage_Report/html/`, `coverage.xml`,
+`Test_Results/junit.xml`) her koşuda yazılan raporlar `.gitignore`'dadır ve geliştirme dallarında commit
+edilmez; CI'da artifact olarak yüklenir. Sürüm koşularının çıktıları ise kanıt olarak bilerek
+(`git add -f`) commit edilmiştir:
+
+| Sürüm koşusu | Kapsam (HTML/XML), pytest, Ruff, Radon | JUnit XML |
+|---|---|---|
+| v1.0-aday (`aa14c2c`; kod `v1.0` = 626ffea ile aynı) | `05_Dynamic_Testing/Coverage_Report/` kökü: `html/`, `coverage.xml`, `ruff.txt`, `radon_cc.txt` | `Test_Results/junit_v1.0-aday.xml` |
+| v1.1 (`2aa8350`; kod `v1.1` = 1f5abe0 ile aynı) | `05_Dynamic_Testing/Coverage_Report/v1.1/` | `Test_Results/junit_v1.1.xml` |
+| v1.2-aday (`main` bdd0cbf; uygulama kodu 1a32241 ile aynı) | `05_Dynamic_Testing/Coverage_Report/v1.2/` | `Test_Results/junit_v1.2-aday.xml` |
+
+v1.2-aday koşusundaki `ruff format --check` (209 dosya) ve `scripts/check_coverage.py` çıktıları ayrı dosya
+olarak kaydedilmedi; sonuçlar `08_Final_Assessment/Quality_Metrics_Report` içinde özetlenmiştir. `v1.2/` altındaki XML ve
+txt çıktılarında koşunun yapıldığı bilgisayarın yerel kullanıcı klasörü yolu geçer (gizli bilgi değildir).
+
+`Coverage_Report/` kökündeki `ruff.txt` ve `radon_cc.txt` v1.0-aday koşusuna aittir (System_Test_Report
+TC-N-25 bu yolları kanıt gösterdiği için taşınmadı). Güncel statik analiz ham çıktıları
+`04_Static_Verification/Static_Analysis/` altındadır.
 
 Test klasörleri: `tests/unit` (TC-U), `tests/integration` (TC-I), `tests/system`
 (TC-S), `tests/nfr` (TC-N). Testlerde saat sabittir (T0 = 08.12.2026 10:00
@@ -438,13 +476,13 @@ yüklenir. Çalışmalar: <https://github.com/Esratorun/fitdenge/actions/workflo
 | `03_Application/alembic/` | Veritabanı migration'ları |
 | `03_Application/seed/` | Seed verisi ve komutu |
 | `03_Application/scripts/` | Yardımcı script'ler (karmaşıklık, kapsam, kilit denetimi; NFR-03 ön denemesi; BUG-003 kilit ölçümü `bug003_olcum.py`) |
-| `04_Static_Verification/` | Statik doğrulama: kod gözden geçirme, lint ve karmaşıklık raporları |
+| `04_Static_Verification/` | Statik doğrulama: kod inceleme raporu, statik analiz raporu (ham çıktılar `Static_Analysis/`), NFR-04 şifre kod incelemesi |
 | `05_Dynamic_Testing/` | Dinamik test sonuçları |
-| `05_Dynamic_Testing/Coverage_Report/` | Kod kapsam raporu (HTML, XML) |
+| `05_Dynamic_Testing/Coverage_Report/` | Kod kapsam raporları (HTML, XML) ve sürüm koşularının pytest/Ruff/Radon çıktıları (kök: v1.0-aday; `v1.1/`, `v1.2/`) |
 | `05_Dynamic_Testing/Test_Results/` | JUnit XML test sonuçları |
-| `06_Validation/` | Geçerleme: kabul testleri (UAT) |
+| `06_Validation/` | Geçerleme: işveren ekibin kabul testi raporu [UAT_Report_FitDenge.pdf](06_Validation/UAT_Report_FitDenge.pdf) (12.12.2026, karar KABUL; işveren belgesi), NFR-07 görev testi; UAT özeti `08_Final_Assessment/VV_Summary_Report.pdf` içinde |
 | `07_Defect_Management/` | Hata kayıtları ve değişiklik talepleri (CR) |
-| `08_Final_Assessment/` | Final değerlendirme raporu |
+| `08_Final_Assessment/` | Final değerlendirme: kalite metrikleri, V&V özeti, bireysel katkılar, yapay zekâ kullanım beyanı |
 | `.github/workflows/` | GitHub Actions CI tanımı (`ci.yml`) |
 
 ## Doküman bağlantıları
@@ -464,20 +502,29 @@ yüklenir. Çalışmalar: <https://github.com/Esratorun/fitdenge/actions/workflo
 | Risk analizi | [02_Test_Planning/Risk_Analysis.xlsx](02_Test_Planning/Risk_Analysis.xlsx) |
 | Test durumları | [02_Test_Planning/Test_Cases.xlsx](02_Test_Planning/Test_Cases.xlsx) |
 | İzlenebilirlik matrisi (RTM) | [02_Test_Planning/Traceability_Matrix.xlsx](02_Test_Planning/Traceability_Matrix.xlsx) |
-| Test verileri | `02_Test_Planning/Test_Data/` – hazırlanıyor |
-| Statik doğrulama raporu | `04_Static_Verification/` – hazırlanıyor |
-| Dinamik test raporu | `05_Dynamic_Testing/` – hazırlanıyor |
-| Kapsam raporu | `05_Dynamic_Testing/Coverage_Report/` – test çalıştırınca üretilir; CI artifact'ı |
-| Geçerleme / UAT raporu | `06_Validation/` – hazırlanıyor |
+| Test verileri | `02_Test_Planning/Test_Data/` (NFR-03 ön deneme fotoğrafları, `ai_50` AI test seti ve etiketleri) |
+| Kod inceleme raporu | [04_Static_Verification/Code_Review_Report.pdf](04_Static_Verification/Code_Review_Report.pdf) (kaynak: [Code_Review_Report.md](04_Static_Verification/Code_Review_Report.md)) |
+| Statik analiz raporu (Ruff, Radon) | [04_Static_Verification/Static_Analysis_Report.pdf](04_Static_Verification/Static_Analysis_Report.pdf) (kaynak: [Static_Analysis_Report.md](04_Static_Verification/Static_Analysis_Report.md)); ham çıktılar `04_Static_Verification/Static_Analysis/` |
+| NFR-04 şifre saklama kod incelemesi (TC-N-07) | [04_Static_Verification/NFR-04_Sifre_Kod_Incelemesi.pdf](04_Static_Verification/NFR-04_Sifre_Kod_Incelemesi.pdf) (kaynak: [NFR-04_Sifre_Kod_Incelemesi.md](04_Static_Verification/NFR-04_Sifre_Kod_Incelemesi.md)) |
+| Birim testi raporu | [05_Dynamic_Testing/Unit_Test_Report.pdf](05_Dynamic_Testing/Unit_Test_Report.pdf) |
+| Entegrasyon testi raporu | [05_Dynamic_Testing/Integration_Test_Report.pdf](05_Dynamic_Testing/Integration_Test_Report.pdf) |
+| Sistem testi raporu (NFR dahil) | [05_Dynamic_Testing/System_Test_Report.pdf](05_Dynamic_Testing/System_Test_Report.pdf) |
+| Kapsam raporu | `05_Dynamic_Testing/Coverage_Report/` – sürüm koşuları kök (v1.0-aday), `v1.1/`, `v1.2/` (`html/index.html`, `coverage.xml`, `pytest_cikti_*.txt`); yerel koşuda varsayılan konuma üretilir; CI artifact'ı |
+| Test sonuçları (JUnit XML) | `05_Dynamic_Testing/Test_Results/` (`junit_v1.0-aday.xml`, `junit_v1.1.xml`, `junit_v1.2-aday.xml`) |
+| NFR-07 kullanılabilirlik görev testi | [06_Validation/NFR-07_Gorev_Testi.pdf](06_Validation/NFR-07_Gorev_Testi.pdf) (kaynak: [NFR-07_Gorev_Testi.md](06_Validation/NFR-07_Gorev_Testi.md)) |
 | Hata yönetimi kayıtları | [07_Defect_Management/Bug_Report.xlsx](07_Defect_Management/Bug_Report.xlsx), [Change_Request.pdf](07_Defect_Management/Change_Request.pdf) (CR-01), [Regression_Test_Report.pdf](07_Defect_Management/Regression_Test_Report.pdf) (v1.1) |
-| Final değerlendirme raporu | `08_Final_Assessment/` – hazırlanıyor |
+| Kalite metrikleri raporu | [08_Final_Assessment/Quality_Metrics_Report.pdf](08_Final_Assessment/Quality_Metrics_Report.pdf) (kaynak: [Quality_Metrics_Report.md](08_Final_Assessment/Quality_Metrics_Report.md)) |
+| V&V özet raporu (UAT özeti dahil) | [08_Final_Assessment/VV_Summary_Report.pdf](08_Final_Assessment/VV_Summary_Report.pdf) (kaynak: [VV_Summary_Report.md](08_Final_Assessment/VV_Summary_Report.md)) |
+| Bireysel katkılar | [08_Final_Assessment/Individual_Contributions.pdf](08_Final_Assessment/Individual_Contributions.pdf) (kaynak: [Individual_Contributions.md](08_Final_Assessment/Individual_Contributions.md)) |
+| Yapay zekâ kullanım beyanı | [08_Final_Assessment/AI_Usage_Declaration.pdf](08_Final_Assessment/AI_Usage_Declaration.pdf) (kaynak: [AI_Usage_Declaration.md](08_Final_Assessment/AI_Usage_Declaration.md)) |
 
 ## Sürümler
 
 | Sürüm | Açıklama | Durum |
 |---|---|---|
-| v1.0 | Gereksinimleri karşılayan ilk sürüm (sistem ve NFR testleri sonrası) | Hazırlanıyor |
-| v1.1 | UAT bulguları, hata düzeltmeleri ve değişiklik talepleri sonrası sürüm | Hazırlanıyor |
+| v1.0 | Gereksinimleri karşılayan ilk sürüm (sistem ve NFR testleri sonrası; BUG-009 düzeltmesi) | Etiket `v1.0` = `626ffea` (PR #24 merge'ü, 12.12.2026) |
+| v1.1 | Issue #22 düzeltmesi (BUG-010) ve CR-01 FR-21 "Verilerimi indir" | Etiket `v1.1` = `1f5abe0` (PR #25 merge'ü, 12.12.2026) |
+| v1.2 (plan) | BUG-011 düzeltmesi (görsel küçültme ve toplam zaman aşımı, V-62) ve sonrası; aday `main` (uygulama kodu `1a32241`) | Etiketlenmedi; v1.2-aday olarak test edildi (Quality_Metrics_Report, VV_Summary_Report). Açık: BUG-012 (Low, kalan hata), NFR-07 ve UAT teyit sonucu |
 
 ## Çalışma akışı
 

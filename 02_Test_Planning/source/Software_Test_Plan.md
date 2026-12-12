@@ -46,6 +46,8 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | v1.26 | 12.12.2026 | Adım 8-B (NFR-02/NFR-03 resmi ölçümü, v1.1 kodu 2aa8350, set `Test_Data/ai_50`): §10'a R-27 ve "kalan risk / önerilen aksiyon" notu; ölçüm kuralı (Test_Design §7.1) değişmedi. TC-N-02 ve TC-N-05 Fail, TC-N-04 v1.1'de Not Run (son yürütme 05.12.2026 ön deneme) | Esra Torun |
 | v1.27 | 12.12.2026 | BUG-011 (Issue #27) düzeltmesi: V-62 eklendi (§15: Gemini'ye giden görsel uzun kenar 1600 px'e küçültülür, 10 sn toplam süre, geç gelen sonuç yok sayılır). NFR-02/NFR-03 resmi ölçümü bu sürümde yeniden koşulmadı; ilk koşu sonuçları korunur. Regresyon testleri `test_bug011_*` (Test_Design §3.2 notu); TC sayıları değişmedi | Esra Torun |
 | v1.28 | 12.12.2026 | BUG-011 düzeltmesi sonrası NFR-02/NFR-03 yeniden ölçümü (`main` 1a32241, aynı set `Test_Data/ai_50`, aynı kural Test_Design §7.1, tek koşu): §10'a düzeltme sonrası not; R-27 azaldı / kapatılabilir, R-28 (Gemini kota / servis dalgalanması) eklendi, toplam 28 risk; Change Request gerekmedi. Yürütme kaydında kısmi yeniden yürütme sürümü `v1.2-aday (1a32241, BUG-011 düzeltmesi)`; ilk koşu (v1.1) satırları korunur | Esra Torun |
+| v1.29 | 12.12.2026 | BUG-011 (Issue #27) Closed: Hülya Cerit Issue #27'de Retest Pass yazdı (12.12.2026 19:37) ve PR #29'u onayladı; Issue PR #29 merge'üyle (018f2c2) kapandı. §10'da R-27 **Kapandı**; RTM'de BUG-011 Closed. İşveren UAT gözleminden BUG-012 (Issue #33, Low/P3, açık – kalan hata) açıldı; RTM FR-03, FR-07, UI-04. §14'e `08_Final_Assessment/` Quality_Metrics_Report ve VV_Summary_Report, `05_Dynamic_Testing/Coverage_Report/v1.2/` (v1.2-aday tam test koşusu) eklendi | Esra Torun |
+| v1.30 | 12.12.2026 | §14 `06_Validation/` satırı: işveren UAT raporu `UAT_Report_FitDenge.pdf` (PR #32; karar KABUL) işveren belgesi olarak yazıldı; "UAT planı, senaryo sonuçları" ifadesi TC-A senaryolarının yeri (`Test_Design.md` §10) ve VV_Summary_Report UAT özetiyle değiştirildi ([PR #34 incelemesi](https://github.com/Esratorun/fitdenge/pull/34#pullrequestreview-6314791232) madde 5) | Esra Torun |
 
 ## 2. Amaçlar
 
@@ -367,6 +369,8 @@ değişmedi. Change Request (aksiyon 1) gerekmedi. R-27 **azaldı / kapatılabil
 retestinden sonra); kalan servis dalgalanması için **R-28** eklendi (O 3 × E 2 = 6, Düşük). Toplam
 28 risk. Sınırlar: her ölçüm tek koşu; ilk koşudaki 291,72 sn'lik isteğin nedeni doğrulanamadı.
 
+v1.29 (12.12.2026, BUG-011 kapanışı): Hülya Cerit BUG-011 retestini yaptı (Issue #27 yorumu, 12.12.2026 19:37: kapanış ölçütleri (a)–(c) Pass, NFR-02 ve NFR-03 hedefleri Pass; sayılar `sonuclar.csv`'den yeniden hesaplandı) ve PR #29'u onayladı; BUG-011 **Closed**, R-27 **Kapandı**. Kalan servis dalgalanması R-28 ile izlenmeye devam eder (her ölçüm tek koşu).
+
 En yüksek skorlu 6 risk (tümü Yüksek seviye):
 
 | Risk | Tür | Özet | O × E = Skor | Önlem özeti |
@@ -556,11 +560,11 @@ ve v1.1 sonuçları yan yana.
 | `.github/workflows/` | CI (pytest, kapsam, Ruff, Radon) | Altyapı |
 | `04_Static_Verification/` | Kod inceleme kayıtları, Ruff ve Radon raporları | v1.0 |
 | `05_Dynamic_Testing/` | Test yürütme sonuçları, NFR ölçümleri, regresyon tablosu | v1.0 / v1.1 |
-| `05_Dynamic_Testing/Coverage_Report/` | Kapsam raporu | v1.0 / v1.1 |
-| `06_Validation/` | UAT planı, senaryo sonuçları, NFR-07 görev testi, kabul kararı | UAT |
+| `05_Dynamic_Testing/Coverage_Report/` | Kapsam raporu (kök: v1.0-aday anlık görüntüsü; `v1.1/`, `v1.2/` sürüm koşuları; pytest, Ruff, Radon çıktıları) | v1.0 / v1.1 / v1.2-aday |
+| `06_Validation/` | `UAT_Report_FitDenge.pdf`: işveren ekibin kabul testi raporu (41 AC sonucu, gözlemler, kabul kararı; işveren belgesi, ekip değiştirmez); NFR-07 görev testi (`NFR-07_Gorev_Testi.md` + PDF). UAT senaryoları (TC-A) `Test_Design.md` §10'da; UAT özeti `08_Final_Assessment/VV_Summary_Report` | UAT |
 | `07_Defect_Management/` | Hata kayıtları özeti (`Bug_Report.xlsx`), Change Request (`Change_Request.pdf`), v1.1 regresyon raporu (`Regression_Test_Report.pdf`) | v1.0–v1.1 |
 | `01_Requirements/SRS_Ek_FR-20.md`, `SRS_Ek_FR-21.md` (+ PDF) | SRS v1.0 ekleri (FR-20; FR-21 CR-01) | v1.0 / v1.1 |
-| `08_Final_Assessment/` | Final değerlendirme raporu | Teslim |
+| `08_Final_Assessment/` | Final değerlendirme: Quality_Metrics_Report, VV_Summary_Report, Individual_Contributions, AI_Usage_Declaration (md + pdf) | Teslim |
 | Git etiketleri `v1.0`, `v1.1` | Sürümler (CO-01) | v1.0 / v1.1 |
 
 ## 15. Varsayımlar
