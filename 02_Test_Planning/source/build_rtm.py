@@ -31,8 +31,10 @@ HERE = Path(__file__).resolve().parent
 TARGET = HERE.parent / "Traceability_Matrix.xlsx"
 TEST_CASES = HERE.parent / "Test_Cases.xlsx"
 RESULTS = ["Not Run", "Pass", "Fail", "Kısmi"]
-# Test kaydında Bug ID'si olmayan, ancak gereksinime bağlı açık bilinen hatalar (GitHub Issue).
-KNOWN_OPEN_BUGS = {"FR-20": "BUG-010 (#22, Resolved – düzeltme 4bb2450, v1.1; retest Hülya Cerit)"}
+# Test kaydında Bug ID'si olmayan, ancak gereksinime bağlı bilinen hatalar (GitHub Issue):
+# gereksinim → (Bug ID metni, Retest metni). Değerler Bug_Report.xlsx satırıyla aynı tutulur.
+KNOWN_BUGS = {"FR-20": ("BUG-010 (#22, Closed – düzeltme 4bb2450, v1.1; kapanış PR #25)",
+                        "Pass (BUG-010 retest, Hülya Cerit, 12.12.2026, PR #25)")}
 
 
 def latest_runs() -> dict[str, list[dict[str, str]]]:
@@ -66,9 +68,10 @@ def req_bugs(req: str, ids: list[str], runs: dict[str, list[dict[str, str]]]) ->
                 bugs.append(f"{row['Bug ID']} ({tc})")
                 later = rows[i + 1:]
                 retests.append(f"{tc}: {later[-1]['Durum']}" if later else f"{tc}: bekliyor")
-    if req in KNOWN_OPEN_BUGS:
-        bugs.append(KNOWN_OPEN_BUGS[req])
-        retests.append("bekliyor (Issue açık, retest yapılmadı)")
+    if req in KNOWN_BUGS:
+        bug, retest = KNOWN_BUGS[req]
+        bugs.append(bug)
+        retests.append(retest)
     return "; ".join(dict.fromkeys(bugs)) or None, "; ".join(dict.fromkeys(retests)) or None
 
 

@@ -95,7 +95,7 @@ seti. Sonuçlar v1.0-aday ile yan yana: `07_Defect_Management/Regression_Test_Re
 |---|---|---|---|
 | Talep eden | Esra Torun | Talep | 12.12.2026 |
 | Onaylayan | Ders sorumlusu rolünde işveren (kayıtlı varsayım V-61) | Kabul | 12.12.2026 |
-| Kod incelemesi | Hülya Cerit | PR incelemesi (bekliyor) | – |
+| İnceleme (PR #25) | Hülya Cerit | Onaylandı – testler Pass, yeni hata yok ([PR #25 incelemesi](https://github.com/Esratorun/fitdenge/pull/25#pullrequestreview-6312575745); ayrıntı `07_Defect_Management/Regression_Test_Report.pdf` §1.1) | 12.12.2026 |
 
 İşveren farklı karar verirse FR-21 yeni bir CR ile değiştirilir veya geri alınır; etkilenen testler
 retest edilir, regresyon yürütülür (STP §13.1, §13.2).

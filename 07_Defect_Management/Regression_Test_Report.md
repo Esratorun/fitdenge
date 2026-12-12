@@ -5,7 +5,7 @@
 | Kapsam | Issue #22 (BUG-010) düzeltmesinin retest'i; CR-01 / FR-21 "Verilerimi indir" ve #22 düzeltmesinden sonra regresyon |
 | Karşılaştırılan sürümler | **v1.0-aday** – commit `aa14c2c` (tam koşu, `05_Dynamic_Testing/Test_Results/junit_v1.0-aday.xml`) · **v1.1** – commit `2aa8350`, dal `feat/v1.1-cr-veri-indir` (tam koşu, `05_Dynamic_Testing/Test_Results/junit_v1.1.xml`) |
 | Tarih | 12.12.2026 |
-| Yürüten | Esra Torun (Claude Code); #22 bağımsız retest'i Hülya Cerit (bekliyor) |
+| Yürüten | Esra Torun (Claude Code); #22 bağımsız retest'i ve PR #25 incelemesi Hülya Cerit (12.12.2026, Pass – §1.1) |
 | Plan | STP §13.3 (regresyon seti), §12.3 (hata yaşam döngüsü) |
 | Kaynak | Bu rapordaki her sayı pytest JUnit XML, pytest-cov `coverage.xml`, `radon`, `ruff` ve `02_Test_Planning/source/yurutme_kaydi.csv` çıktılarından alınmıştır; elle sayı yazılmamıştır |
 
@@ -53,9 +53,42 @@ Tarayıcı kanıtı (v1.1 sunucusu, geçici demo veritabanı, admin oturumu): "�
 aramalarının üçü de aynı ilk sayfayı (20 kayıt) getirdi; "DENİZ", "DENIZ", "deniz" üçü de 1 kayıt
 getirdi.
 
-**Durum:** BUG-010 **Resolved** (düzeltme `4bb2450`; yeniden test bekliyor). STP §12.3'e göre
-Closed'a geçiş, bağımsız retest'i Hülya Cerit yaptıktan sonradır; PR açıklamasında "Closes #22"
-vardır.
+**Durum:** BUG-010 **Closed** – bağımsız retest Pass (Hülya Cerit, 12.12.2026; §1.1). STP §12.3
+akışı: Resolved (düzeltme `4bb2450`) → Retest (Pass) → Closed. Kapanış PR #25'tir; PR açıklamasında
+"Closes #22" vardır, GitHub Issue #22 PR #25 merge'üyle kapanır.
+
+### 1.1 Bağımsız retest ve PR #25 incelemesi (Hülya Cerit, 12.12.2026)
+
+Kaynak: [PR #25 incelemesi](https://github.com/Esratorun/fitdenge/pull/25#pullrequestreview-6312575745) (Approved; inceleme anında PR'ın baş commit'i `0065c85`).
+Sonuç: **Pass, yeni hata yok.**
+
+| Kontrol | Sonuç |
+|---|---|
+| Issue #22 / BUG-010 retest (Issue'daki retest koşulu) | Pass |
+| FR-21 "Verilerimi indir" – boş durum | Pass |
+| FR-21 – CSV içeriği | Pass |
+| FR-21 – başka kullanıcının verisi gelmiyor | Pass |
+| FR-21 – oturumsuz istek 401 | Pass |
+| FR-21 – admin ve diyetisyen 403 | Pass |
+| Belgeler ve gerileme (regresyon) kontrolü | Pass |
+
+**Denenmeyenler (açıkça):**
+
+- `=1+1` kaçışı (CSV injection, V-59) arayüzden **denenmedi**: arayüzde serbest metin girilebilen
+  bir alan yok. Kaçış yalnızca otomatik testlerle doğrulanmıştır (TC-U-118, TC-N-29; v1.1 Pass).
+- Spor koçu hesabı tarayıcıda **denenmedi**. Otomatik TC-N-28'in `COACH` örneği (403) v1.1'de
+  Pass'tir; elle yapılan kontrol yalnızca admin ve diyetisyen hesaplarıyla yapıldı.
+
+**Excel notu (Hülya Cerit):**
+
+> 12.12.2026'da fitdenge_verilerim_20261212.csv dosyasını Microsoft Office Professional Plus 2024,
+> Excel Sürüm 2611 (Derleme 20625.20206) ile çift tıklayarak açtım. Sütunlar ayrı geldi, Türkçe
+> karakterler (Kayıt türü, Öğün, Kahvaltı, Şehriye çorbası, Egzersiz, Koşu) bozulmadı, sayılar
+> okunuyordu. Tarih ve Kayıt zamanı sütunları dar oldukları için ilk açılışta ######## göründü;
+> sütunlar genişletilince tarihler doğru okundu (12.12.2026, 12.12.2026 14:04).
+
+İlk açılıştaki `########` görünümü sütun genişliğinden kaynaklanır (CSV sütun genişliği taşımaz);
+genişletilince değerler doğru okunduğu için hata kaydı açılmadı.
 
 ## 2. Regresyon – v1.0-aday ve v1.1 yan yana
 
@@ -103,9 +136,10 @@ indirme ve "Verileriniz indirildi."; dosya UTF-8 BOM ile başlar, `text/csv; cha
 
 ## 3. Yeni hatalar
 
-v1.1 retest ve regresyonu sırasında **yeni hata bulunmadı**; yeni Issue açılmadı, Bug_Report'a
-yeni satır eklenmedi. Bug_Report'a bu sürümde yalnızca Issue #22 **BUG-010** olarak eklendi
-(Resolved, retest bekliyor).
+v1.1 retest ve regresyonu sırasında ve Hülya Cerit'in PR #25 incelemesinde (§1.1) **yeni hata
+bulunmadı**; yeni Issue açılmadı, Bug_Report'a yeni satır eklenmedi. Bug_Report'a bu sürümde
+yalnızca Issue #22 **BUG-010** olarak eklendi (Closed, retest Pass – Hülya Cerit, 12.12.2026;
+kapanış PR #25).
 
 Not: Issue #19 (BUG-007) Bug_Report.xlsx'te yer almıyor (numara boşluğu v1.0 döneminden kalma).
 Bu oturumda bilerek değiştirilmedi; ayrı bir düzeltme olarak ele alınmalıdır.
@@ -114,10 +148,11 @@ Bu oturumda bilerek değiştirilmedi; ayrı bir düzeltme olarak ele alınmalıd
 
 | Risk | Açıklama | Durum / önlem |
 |---|---|---|
-| #22 bağımsız retest | Düzeltme ekip içinde doğrulandı; Hülya Cerit'in retest'i yapılmadı | BUG-010 Resolved; Closed retest'ten sonra |
-| R-24 CSV injection kalıntısı | Yalnızca `=`, `+`, `-`, `@` ile başlayan metin hücreleri kaçışlanır (V-59); sekme/CR ile başlayan hücre kaçışlanmaz | Orta (2×4); metin hücreleri bugün seed besin adlarından ve sabit etiketlerden gelir |
-| R-25 Excel yerel ayarı | `;` ayırıcı ve ondalık virgül Türkçe Excel için seçildi (V-57); Türkçe dışı yerel ayarda sütunlar/ondalıklar farklı yorumlanabilir | Düşük (3×2); Excel'de elle açma testi yapılmadı, yalnızca bayt ve başlık düzeyinde doğrulandı |
+| #22 bağımsız retest | Hülya Cerit 12.12.2026'da retest etti: Pass (§1.1) | Kapandı – BUG-010 Closed; GitHub Issue #22 PR #25 merge'üyle kapanır |
+| R-24 CSV injection kalıntısı | Yalnızca `=`, `+`, `-`, `@` ile başlayan metin hücreleri kaçışlanır (V-59); sekme/CR ile başlayan hücre kaçışlanmaz. `=1+1` kaçışı arayüzden denenmedi (serbest metin alanı yok), yalnızca otomatik testlerle doğrulandı | Orta (2×4); metin hücreleri bugün seed besin adlarından ve sabit etiketlerden gelir |
+| R-25 Excel yerel ayarı | `;` ayırıcı ve ondalık virgül Türkçe Excel için seçildi (V-57); Türkçe dışı yerel ayarda sütunlar/ondalıklar farklı yorumlanabilir | Düşük (3×2); Hülya Cerit dosyayı Excel 2024 (Sürüm 2611) ile açtı: sütunlar ayrı, Türkçe karakterler ve sayılar doğru, dar Tarih/Kayıt zamanı sütunları ilk açılışta `########` (§1.1). Türkçe dışı yerel ayarlı Excel'de denenmedi |
 | R-26 Büyük veri performansı | İndirme tüm kayıtları belleğe alır; uzun süreli kullanıcıda süre/bellek ölçülmedi | Düşük (2×2); NFR-01 yük testi v1.1'de yeniden koşulmadı |
 | R-23 Başkasının verisi | Uç noktada kimlik parametresi yok, sorgular oturum sahibine sabit; TC-I-69 ve TC-N-28 ile doğrulandı | Önlem uygulandı |
 | Yeniden yürütülmeyen TC'ler | v1.1'de 21 TC Not Run (yük, AI doğruluk, tarayıcı TC-S-16..19, UAT); dokundukları kod değişmedi | v1.0-aday sonuçları geçerli kabul edildi; v1.1 etiketi öncesi gerekirse yeniden koşulur |
 | Sınırlı TC-S-15 | v1.1'de yalnızca değişen Profil ekranı 360/1280 px ölçüldü | Diğer ekranların HTML/CSS'i değişmedi |
+| Spor koçu hesabı | FR-21 403 kontrolü tarayıcıda spor koçu hesabıyla denenmedi | Otomatik TC-N-28 `COACH` örneği v1.1'de Pass |
