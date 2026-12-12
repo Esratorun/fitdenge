@@ -1,0 +1,641 @@
+{
+  "url": "yerel geçici demo sunucusu (seed --demo)",
+  "tarayici": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "baglam": {
+    "oda": 1,
+    "uzman": 6,
+    "dolu": 5
+  },
+  "TC-S-15": [
+    {
+      "rol": "oturumsuz",
+      "istenen": "/",
+      "genislik": 360,
+      "path": "/",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_oturumsuz_tanitim_360.png"
+    },
+    {
+      "rol": "oturumsuz",
+      "istenen": "/",
+      "genislik": 1280,
+      "path": "/",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_oturumsuz_tanitim_1280.png"
+    },
+    {
+      "rol": "oturumsuz",
+      "istenen": "/giris",
+      "genislik": 360,
+      "path": "/giris",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_oturumsuz_giris_360.png"
+    },
+    {
+      "rol": "oturumsuz",
+      "istenen": "/giris",
+      "genislik": 1280,
+      "path": "/giris",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_oturumsuz_giris_1280.png"
+    },
+    {
+      "rol": "oturumsuz",
+      "istenen": "/kayit",
+      "genislik": 360,
+      "path": "/kayit",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_oturumsuz_kayit_360.png"
+    },
+    {
+      "rol": "oturumsuz",
+      "istenen": "/kayit",
+      "genislik": 1280,
+      "path": "/kayit",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_oturumsuz_kayit_1280.png"
+    },
+    {
+      "rol": "oturumsuz",
+      "istenen": "/kvkk-aydinlatma",
+      "genislik": 360,
+      "path": "/kvkk-aydinlatma",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_oturumsuz_kvkk-aydinlatma_360.png"
+    },
+    {
+      "rol": "oturumsuz",
+      "istenen": "/kvkk-aydinlatma",
+      "genislik": 1280,
+      "path": "/kvkk-aydinlatma",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_oturumsuz_kvkk-aydinlatma_1280.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/bugun",
+      "genislik": 360,
+      "path": "/bugun",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_bugun_360.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/bugun",
+      "genislik": 1280,
+      "path": "/bugun",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_bugun_1280.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/besin-ekle",
+      "genislik": 360,
+      "path": "/besin-ekle",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_besin-ekle_360.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/besin-ekle",
+      "genislik": 1280,
+      "path": "/besin-ekle",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_besin-ekle_1280.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/fotograf-tara",
+      "genislik": 360,
+      "path": "/fotograf-tara",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_fotograf-tara_360.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/fotograf-tara",
+      "genislik": 1280,
+      "path": "/fotograf-tara",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_fotograf-tara_1280.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/su-hedefi",
+      "genislik": 360,
+      "path": "/su-hedefi",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_su-hedefi_360.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/su-hedefi",
+      "genislik": 1280,
+      "path": "/su-hedefi",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_su-hedefi_1280.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/egzersiz",
+      "genislik": 360,
+      "path": "/egzersiz",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_egzersiz_360.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/egzersiz",
+      "genislik": 1280,
+      "path": "/egzersiz",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_egzersiz_1280.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/son-7-gun",
+      "genislik": 360,
+      "path": "/son-7-gun",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_son-7-gun_360.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/son-7-gun",
+      "genislik": 1280,
+      "path": "/son-7-gun",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_son-7-gun_1280.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/profil",
+      "genislik": 360,
+      "path": "/profil",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_profil_360.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/profil",
+      "genislik": 1280,
+      "path": "/profil",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_profil_1280.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/uzmanlar",
+      "genislik": 360,
+      "path": "/uzmanlar",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_uzmanlar_360.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/uzmanlar",
+      "genislik": 1280,
+      "path": "/uzmanlar",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_uzmanlar_1280.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/uzmanlar/6",
+      "genislik": 360,
+      "path": "/uzmanlar/6",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_uzmanlar_6_360.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/uzmanlar/6",
+      "genislik": 1280,
+      "path": "/uzmanlar/6",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_uzmanlar_6_1280.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/aboneliklerim",
+      "genislik": 360,
+      "path": "/aboneliklerim",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_aboneliklerim_360.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/aboneliklerim",
+      "genislik": 1280,
+      "path": "/aboneliklerim",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_aboneliklerim_1280.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/oda/1",
+      "genislik": 360,
+      "path": "/oda/1",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_oda_1_360.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/oda/1",
+      "genislik": 1280,
+      "path": "/oda/1",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_oda_1_1280.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/topluluk",
+      "genislik": 360,
+      "path": "/topluluk",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_topluluk_360.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/topluluk",
+      "genislik": 1280,
+      "path": "/topluluk",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_topluluk_1280.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/nasil-kullanilir",
+      "genislik": 360,
+      "path": "/nasil-kullanilir",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_nasil-kullanilir_360.png"
+    },
+    {
+      "rol": "demo.kullanici1@ornek.com",
+      "istenen": "/nasil-kullanilir",
+      "genislik": 1280,
+      "path": "/nasil-kullanilir",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.kullanici1_nasil-kullanilir_1280.png"
+    },
+    {
+      "rol": "demo.diyetisyen1@ornek.com",
+      "istenen": "/danisanlarim",
+      "genislik": 360,
+      "path": "/danisanlarim",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.diyetisyen1_danisanlarim_360.png"
+    },
+    {
+      "rol": "demo.diyetisyen1@ornek.com",
+      "istenen": "/danisanlarim",
+      "genislik": 1280,
+      "path": "/danisanlarim",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.diyetisyen1_danisanlarim_1280.png"
+    },
+    {
+      "rol": "demo.diyetisyen1@ornek.com",
+      "istenen": "/profil",
+      "genislik": 360,
+      "path": "/profil",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.diyetisyen1_profil_360.png"
+    },
+    {
+      "rol": "demo.diyetisyen1@ornek.com",
+      "istenen": "/profil",
+      "genislik": 1280,
+      "path": "/profil",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.diyetisyen1_profil_1280.png"
+    },
+    {
+      "rol": "demo.diyetisyen1@ornek.com",
+      "istenen": "/oda/1",
+      "genislik": 360,
+      "path": "/oda/1",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.diyetisyen1_oda_1_360.png"
+    },
+    {
+      "rol": "demo.diyetisyen1@ornek.com",
+      "istenen": "/oda/1",
+      "genislik": 1280,
+      "path": "/oda/1",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.diyetisyen1_oda_1_1280.png"
+    },
+    {
+      "rol": "demo.diyetisyen1@ornek.com",
+      "istenen": "/topluluk",
+      "genislik": 360,
+      "path": "/topluluk",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.diyetisyen1_topluluk_360.png"
+    },
+    {
+      "rol": "demo.diyetisyen1@ornek.com",
+      "istenen": "/topluluk",
+      "genislik": 1280,
+      "path": "/topluluk",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.diyetisyen1_topluluk_1280.png"
+    },
+    {
+      "rol": "demo.diyetisyen1@ornek.com",
+      "istenen": "/nasil-kullanilir",
+      "genislik": 360,
+      "path": "/nasil-kullanilir",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.diyetisyen1_nasil-kullanilir_360.png"
+    },
+    {
+      "rol": "demo.diyetisyen1@ornek.com",
+      "istenen": "/nasil-kullanilir",
+      "genislik": 1280,
+      "path": "/nasil-kullanilir",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_demo.diyetisyen1_nasil-kullanilir_1280.png"
+    },
+    {
+      "rol": "olcum.admin@ornek.com",
+      "istenen": "/bekleyen-basvurular",
+      "genislik": 360,
+      "path": "/bekleyen-basvurular",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_olcum.admin_bekleyen-basvurular_360.png"
+    },
+    {
+      "rol": "olcum.admin@ornek.com",
+      "istenen": "/bekleyen-basvurular",
+      "genislik": 1280,
+      "path": "/bekleyen-basvurular",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_olcum.admin_bekleyen-basvurular_1280.png"
+    },
+    {
+      "rol": "olcum.admin@ornek.com",
+      "istenen": "/yonetim",
+      "genislik": 360,
+      "path": "/yonetim",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_olcum.admin_yonetim_360.png"
+    },
+    {
+      "rol": "olcum.admin@ornek.com",
+      "istenen": "/yonetim",
+      "genislik": 1280,
+      "path": "/yonetim",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_olcum.admin_yonetim_1280.png"
+    },
+    {
+      "rol": "olcum.admin@ornek.com",
+      "istenen": "/nasil-kullanilir",
+      "genislik": 360,
+      "path": "/nasil-kullanilir",
+      "sw": 360,
+      "cw": 360,
+      "gecti": true,
+      "goruntu": "tc_s_15_olcum.admin_nasil-kullanilir_360.png"
+    },
+    {
+      "rol": "olcum.admin@ornek.com",
+      "istenen": "/nasil-kullanilir",
+      "genislik": 1280,
+      "path": "/nasil-kullanilir",
+      "sw": 1280,
+      "cw": 1280,
+      "gecti": true,
+      "goruntu": "tc_s_15_olcum.admin_nasil-kullanilir_1280.png"
+    }
+  ],
+  "TC-S-16": {
+    "gorunum": "360x640",
+    "dugmeler": [
+      {
+        "id": "su-ekle",
+        "metin": "+ Su (250 ml)",
+        "top": 81,
+        "bottom": 125,
+        "gorunur": true,
+        "ekranda": true
+      },
+      {
+        "id": "fotografi-tara",
+        "metin": "Fotoğrafı Tara",
+        "top": 81,
+        "bottom": 125,
+        "gorunur": true,
+        "ekranda": true
+      }
+    ],
+    "scrollY": 0,
+    "gecti": true,
+    "goruntu": "tc_s_16_bugun_360x640.png"
+  },
+  "TC-S-17": {
+    "kayit": {
+      "hatalar": [
+        {
+          "alan": "fullName",
+          "mesaj": "Bu alan zorunludur.",
+          "yaninda": true,
+          "aria": true
+        },
+        {
+          "alan": "email",
+          "mesaj": "Geçerli bir e-posta adresi girin",
+          "yaninda": true,
+          "aria": true
+        },
+        {
+          "alan": "password",
+          "mesaj": "Şifre 8-64 karakter olmalı",
+          "yaninda": true,
+          "aria": true
+        },
+        {
+          "alan": "birthDate",
+          "mesaj": "18 yaşından küçükler kayıt olamaz",
+          "yaninda": true,
+          "aria": true
+        },
+        {
+          "alan": "heightCm",
+          "mesaj": "Boy 100-250 cm arasında olmalı",
+          "yaninda": true,
+          "aria": true
+        },
+        {
+          "alan": "weightKg",
+          "mesaj": "Kilo 30-300 kg arasında olmalı",
+          "yaninda": true,
+          "aria": true
+        },
+        {
+          "alan": "kvkkConsent",
+          "mesaj": "KVKK aydınlatma metnini okuduğunuzu ve sağlık verilerinizin işlenmesine açık rıza verdiğinizi onaylamalısınız",
+          "yaninda": true,
+          "aria": true
+        }
+      ],
+      "goruntu": "tc_s_17_kayit_360.png"
+    },
+    "profil": {
+      "hatalar": [
+        {
+          "alan": "heightCm",
+          "mesaj": "Boy 100-250 cm arasında olmalı",
+          "yaninda": true,
+          "aria": true
+        },
+        {
+          "alan": "weightKg",
+          "mesaj": "Kilo 30-300 kg arasında olmalı",
+          "yaninda": true,
+          "aria": true
+        }
+      ],
+      "goruntu": "tc_s_17_profil_360.png"
+    },
+    "gecti": true
+  },
+  "TC-S-18": {
+    "homePath": "/bekleyen-basvurular",
+    "path": "/bekleyen-basvurular",
+    "baslik": "Bekleyen Başvurular",
+    "belge": "/admin/applications/4/documents/4",
+    "belge_kod": 200,
+    "belge_tur": "application/pdf",
+    "goruntu": "tc_s_18_admin_1280.png",
+    "gecti": true
+  },
+  "TC-S-19": {
+    "uzman_id": 5,
+    "abonelik_once": 2,
+    "abonelik_sonra": 2,
+    "360": {
+      "abone_pasif": true,
+      "abone_gorunur": true,
+      "kontenjan": "Kontenjan dolu",
+      "kontenjan_gorunur": true,
+      "odeme_acildi": false,
+      "goruntu": "tc_s_19_kontenjan_dolu_360.png"
+    },
+    "1280": {
+      "abone_pasif": true,
+      "abone_gorunur": true,
+      "kontenjan": "Kontenjan dolu",
+      "kontenjan_gorunur": true,
+      "odeme_acildi": false,
+      "goruntu": "tc_s_19_kontenjan_dolu_1280.png"
+    },
+    "gecti": true
+  },
+  "ozet": {
+    "TC-S-15": "50/50 ölçüm yatay kaydırmasız",
+    "TC-S-16": true,
+    "TC-S-17": true,
+    "TC-S-18": true,
+    "TC-S-19": true
+  }
+}

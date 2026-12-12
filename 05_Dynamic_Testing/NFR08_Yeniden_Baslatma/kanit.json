@@ -1,0 +1,713 @@
+{
+  "baslangic": "2026-12-12T04:32:01+03:00",
+  "ortam": {
+    "commit": "eae05ea",
+    "dal": "test/adim8-sistem",
+    "degisiklik_var": "hayır"
+  },
+  "a_acilis_sn": 1.86,
+  "once": {
+    "kullanici": {
+      "id": 3,
+      "fullName": "Ölçüm Kişi",
+      "email": "olcum.danisan@ornek.com",
+      "role": "USER",
+      "birthDate": "1995-03-03",
+      "heightCm": 170,
+      "weightKg": "65.0",
+      "homePath": "/bugun",
+      "approvedExpert": false
+    },
+    "ogun": {
+      "date": "2026-12-12",
+      "meals": [
+        {
+          "mealType": "BREAKFAST",
+          "label": "Kahvaltı",
+          "items": [],
+          "totals": {
+            "kcal": "0.0",
+            "proteinG": "0.0",
+            "carbG": "0.0",
+            "fatG": "0.0"
+          }
+        },
+        {
+          "mealType": "LUNCH",
+          "label": "Öğle",
+          "items": [
+            {
+              "kcal": "260.0",
+              "proteinG": "5.4",
+              "carbG": "56.0",
+              "fatG": "0.6",
+              "id": 1,
+              "foodId": 1,
+              "foodName": "Pirinç pilavı",
+              "mealType": "LUNCH",
+              "entryDate": "2026-12-12",
+              "quantityG": 200
+            }
+          ],
+          "totals": {
+            "kcal": "260.0",
+            "proteinG": "5.4",
+            "carbG": "56.0",
+            "fatG": "0.6"
+          }
+        },
+        {
+          "mealType": "DINNER",
+          "label": "Akşam",
+          "items": [],
+          "totals": {
+            "kcal": "0.0",
+            "proteinG": "0.0",
+            "carbG": "0.0",
+            "fatG": "0.0"
+          }
+        },
+        {
+          "mealType": "SNACK",
+          "label": "Ara öğün",
+          "items": [],
+          "totals": {
+            "kcal": "0.0",
+            "proteinG": "0.0",
+            "carbG": "0.0",
+            "fatG": "0.0"
+          }
+        }
+      ],
+      "totals": {
+        "kcal": "260.0",
+        "proteinG": "5.4",
+        "carbG": "56.0",
+        "fatG": "0.6"
+      }
+    },
+    "su": {
+      "date": "2026-12-12",
+      "dailyGoalMl": 2000,
+      "glassSizeMl": 250,
+      "consumedMl": 250,
+      "progressPercent": 13,
+      "logs": [
+        {
+          "id": 1,
+          "entryDate": "2026-12-12",
+          "amountMl": 250
+        }
+      ]
+    },
+    "egzersiz": {
+      "date": "2026-12-12",
+      "items": [
+        {
+          "id": 1,
+          "entryDate": "2026-12-12",
+          "workoutType": "RUNNING",
+          "label": "Koşu",
+          "durationMin": 30,
+          "weightKgAtEntry": "65.0",
+          "metAtEntry": "8.0",
+          "estimatedKcal": 260,
+          "burnedKcal": 260
+        }
+      ],
+      "burnedKcal": 260
+    },
+    "abonelik": {
+      "subscriptions": [
+        {
+          "id": 1,
+          "status": "ACTIVE",
+          "expert": {
+            "id": 2,
+            "fullName": "Ölçüm Kişi",
+            "role": "DIETITIAN"
+          },
+          "client": {
+            "id": 3,
+            "fullName": "Ölçüm Kişi",
+            "role": "USER"
+          },
+          "monthlyFee": "750.00",
+          "startedAt": "2026-12-12T04:32:05.130358+03:00",
+          "endsAt": "2027-01-11T04:32:05.130358+03:00",
+          "cancelledAt": null,
+          "refundAmount": null,
+          "roomId": 1,
+          "readOnly": false
+        }
+      ]
+    },
+    "oda": {
+      "id": 1,
+      "subscription": {
+        "id": 1,
+        "status": "ACTIVE",
+        "expert": {
+          "id": 2,
+          "fullName": "Ölçüm Kişi",
+          "role": "DIETITIAN"
+        },
+        "client": {
+          "id": 3,
+          "fullName": "Ölçüm Kişi",
+          "role": "USER"
+        },
+        "monthlyFee": "750.00",
+        "startedAt": "2026-12-12T04:32:05.130358+03:00",
+        "endsAt": "2027-01-11T04:32:05.130358+03:00",
+        "cancelledAt": null,
+        "refundAmount": null,
+        "roomId": 1,
+        "readOnly": false
+      },
+      "notice": null,
+      "viewerRole": "CLIENT",
+      "today": "2026-12-12",
+      "subscriptionEndDate": "2027-01-11"
+    },
+    "mesajlar": {
+      "messages": [
+        {
+          "id": 1,
+          "sender": {
+            "id": 3,
+            "fullName": "Ölçüm Kişi",
+            "role": "USER"
+          },
+          "body": "Merhaba",
+          "replyToCardId": null,
+          "createdAt": "2026-12-12T04:32:05.156567+03:00"
+        }
+      ],
+      "cards": []
+    },
+    "gonderiler": {
+      "posts": [
+        {
+          "id": 1,
+          "author": {
+            "id": 3,
+            "fullName": "Ölçüm Kişi",
+            "role": "USER"
+          },
+          "body": "Yeniden başlatma öncesi gönderi",
+          "imageUrl": null,
+          "progressCard": null,
+          "likeCount": 0,
+          "liked": false,
+          "comments": [],
+          "own": true,
+          "authorFollowed": false,
+          "createdAt": "2026-12-12T04:32:05.173325+03:00"
+        }
+      ],
+      "nextBefore": null
+    }
+  },
+  "a_pid": 24152,
+  "durdurma": {
+    "yontem": "Popen.terminate (Windows TerminateProcess / POSIX SIGTERM)",
+    "cikis_kodu": 1,
+    "port_kapali": true,
+    "zaman": "2026-12-12T04:32:07+03:00"
+  },
+  "b_acilis_sn": 1.79,
+  "b_pid": 18868,
+  "sonra_eski_oturum": {
+    "kullanici": {
+      "id": 3,
+      "fullName": "Ölçüm Kişi",
+      "email": "olcum.danisan@ornek.com",
+      "role": "USER",
+      "birthDate": "1995-03-03",
+      "heightCm": 170,
+      "weightKg": "65.0",
+      "homePath": "/bugun",
+      "approvedExpert": false
+    },
+    "ogun": {
+      "date": "2026-12-12",
+      "meals": [
+        {
+          "mealType": "BREAKFAST",
+          "label": "Kahvaltı",
+          "items": [],
+          "totals": {
+            "kcal": "0.0",
+            "proteinG": "0.0",
+            "carbG": "0.0",
+            "fatG": "0.0"
+          }
+        },
+        {
+          "mealType": "LUNCH",
+          "label": "Öğle",
+          "items": [
+            {
+              "kcal": "260.0",
+              "proteinG": "5.4",
+              "carbG": "56.0",
+              "fatG": "0.6",
+              "id": 1,
+              "foodId": 1,
+              "foodName": "Pirinç pilavı",
+              "mealType": "LUNCH",
+              "entryDate": "2026-12-12",
+              "quantityG": 200
+            }
+          ],
+          "totals": {
+            "kcal": "260.0",
+            "proteinG": "5.4",
+            "carbG": "56.0",
+            "fatG": "0.6"
+          }
+        },
+        {
+          "mealType": "DINNER",
+          "label": "Akşam",
+          "items": [],
+          "totals": {
+            "kcal": "0.0",
+            "proteinG": "0.0",
+            "carbG": "0.0",
+            "fatG": "0.0"
+          }
+        },
+        {
+          "mealType": "SNACK",
+          "label": "Ara öğün",
+          "items": [],
+          "totals": {
+            "kcal": "0.0",
+            "proteinG": "0.0",
+            "carbG": "0.0",
+            "fatG": "0.0"
+          }
+        }
+      ],
+      "totals": {
+        "kcal": "260.0",
+        "proteinG": "5.4",
+        "carbG": "56.0",
+        "fatG": "0.6"
+      }
+    },
+    "su": {
+      "date": "2026-12-12",
+      "dailyGoalMl": 2000,
+      "glassSizeMl": 250,
+      "consumedMl": 250,
+      "progressPercent": 13,
+      "logs": [
+        {
+          "id": 1,
+          "entryDate": "2026-12-12",
+          "amountMl": 250
+        }
+      ]
+    },
+    "egzersiz": {
+      "date": "2026-12-12",
+      "items": [
+        {
+          "id": 1,
+          "entryDate": "2026-12-12",
+          "workoutType": "RUNNING",
+          "label": "Koşu",
+          "durationMin": 30,
+          "weightKgAtEntry": "65.0",
+          "metAtEntry": "8.0",
+          "estimatedKcal": 260,
+          "burnedKcal": 260
+        }
+      ],
+      "burnedKcal": 260
+    },
+    "abonelik": {
+      "subscriptions": [
+        {
+          "id": 1,
+          "status": "ACTIVE",
+          "expert": {
+            "id": 2,
+            "fullName": "Ölçüm Kişi",
+            "role": "DIETITIAN"
+          },
+          "client": {
+            "id": 3,
+            "fullName": "Ölçüm Kişi",
+            "role": "USER"
+          },
+          "monthlyFee": "750.00",
+          "startedAt": "2026-12-12T04:32:05.130358+03:00",
+          "endsAt": "2027-01-11T04:32:05.130358+03:00",
+          "cancelledAt": null,
+          "refundAmount": null,
+          "roomId": 1,
+          "readOnly": false
+        }
+      ]
+    },
+    "oda": {
+      "id": 1,
+      "subscription": {
+        "id": 1,
+        "status": "ACTIVE",
+        "expert": {
+          "id": 2,
+          "fullName": "Ölçüm Kişi",
+          "role": "DIETITIAN"
+        },
+        "client": {
+          "id": 3,
+          "fullName": "Ölçüm Kişi",
+          "role": "USER"
+        },
+        "monthlyFee": "750.00",
+        "startedAt": "2026-12-12T04:32:05.130358+03:00",
+        "endsAt": "2027-01-11T04:32:05.130358+03:00",
+        "cancelledAt": null,
+        "refundAmount": null,
+        "roomId": 1,
+        "readOnly": false
+      },
+      "notice": null,
+      "viewerRole": "CLIENT",
+      "today": "2026-12-12",
+      "subscriptionEndDate": "2027-01-11"
+    },
+    "mesajlar": {
+      "messages": [
+        {
+          "id": 1,
+          "sender": {
+            "id": 3,
+            "fullName": "Ölçüm Kişi",
+            "role": "USER"
+          },
+          "body": "Merhaba",
+          "replyToCardId": null,
+          "createdAt": "2026-12-12T04:32:05.156567+03:00"
+        }
+      ],
+      "cards": []
+    },
+    "gonderiler": {
+      "posts": [
+        {
+          "id": 1,
+          "author": {
+            "id": 3,
+            "fullName": "Ölçüm Kişi",
+            "role": "USER"
+          },
+          "body": "Yeniden başlatma öncesi gönderi",
+          "imageUrl": null,
+          "progressCard": null,
+          "likeCount": 0,
+          "liked": false,
+          "comments": [],
+          "own": true,
+          "authorFollowed": false,
+          "createdAt": "2026-12-12T04:32:05.173325+03:00"
+        }
+      ],
+      "nextBefore": null
+    }
+  },
+  "sonra_yeni_giris": {
+    "kullanici": {
+      "id": 3,
+      "fullName": "Ölçüm Kişi",
+      "email": "olcum.danisan@ornek.com",
+      "role": "USER",
+      "birthDate": "1995-03-03",
+      "heightCm": 170,
+      "weightKg": "65.0",
+      "homePath": "/bugun",
+      "approvedExpert": false
+    },
+    "ogun": {
+      "date": "2026-12-12",
+      "meals": [
+        {
+          "mealType": "BREAKFAST",
+          "label": "Kahvaltı",
+          "items": [],
+          "totals": {
+            "kcal": "0.0",
+            "proteinG": "0.0",
+            "carbG": "0.0",
+            "fatG": "0.0"
+          }
+        },
+        {
+          "mealType": "LUNCH",
+          "label": "Öğle",
+          "items": [
+            {
+              "kcal": "260.0",
+              "proteinG": "5.4",
+              "carbG": "56.0",
+              "fatG": "0.6",
+              "id": 1,
+              "foodId": 1,
+              "foodName": "Pirinç pilavı",
+              "mealType": "LUNCH",
+              "entryDate": "2026-12-12",
+              "quantityG": 200
+            }
+          ],
+          "totals": {
+            "kcal": "260.0",
+            "proteinG": "5.4",
+            "carbG": "56.0",
+            "fatG": "0.6"
+          }
+        },
+        {
+          "mealType": "DINNER",
+          "label": "Akşam",
+          "items": [],
+          "totals": {
+            "kcal": "0.0",
+            "proteinG": "0.0",
+            "carbG": "0.0",
+            "fatG": "0.0"
+          }
+        },
+        {
+          "mealType": "SNACK",
+          "label": "Ara öğün",
+          "items": [],
+          "totals": {
+            "kcal": "0.0",
+            "proteinG": "0.0",
+            "carbG": "0.0",
+            "fatG": "0.0"
+          }
+        }
+      ],
+      "totals": {
+        "kcal": "260.0",
+        "proteinG": "5.4",
+        "carbG": "56.0",
+        "fatG": "0.6"
+      }
+    },
+    "su": {
+      "date": "2026-12-12",
+      "dailyGoalMl": 2000,
+      "glassSizeMl": 250,
+      "consumedMl": 250,
+      "progressPercent": 13,
+      "logs": [
+        {
+          "id": 1,
+          "entryDate": "2026-12-12",
+          "amountMl": 250
+        }
+      ]
+    },
+    "egzersiz": {
+      "date": "2026-12-12",
+      "items": [
+        {
+          "id": 1,
+          "entryDate": "2026-12-12",
+          "workoutType": "RUNNING",
+          "label": "Koşu",
+          "durationMin": 30,
+          "weightKgAtEntry": "65.0",
+          "metAtEntry": "8.0",
+          "estimatedKcal": 260,
+          "burnedKcal": 260
+        }
+      ],
+      "burnedKcal": 260
+    },
+    "abonelik": {
+      "subscriptions": [
+        {
+          "id": 1,
+          "status": "ACTIVE",
+          "expert": {
+            "id": 2,
+            "fullName": "Ölçüm Kişi",
+            "role": "DIETITIAN"
+          },
+          "client": {
+            "id": 3,
+            "fullName": "Ölçüm Kişi",
+            "role": "USER"
+          },
+          "monthlyFee": "750.00",
+          "startedAt": "2026-12-12T04:32:05.130358+03:00",
+          "endsAt": "2027-01-11T04:32:05.130358+03:00",
+          "cancelledAt": null,
+          "refundAmount": null,
+          "roomId": 1,
+          "readOnly": false
+        }
+      ]
+    },
+    "oda": {
+      "id": 1,
+      "subscription": {
+        "id": 1,
+        "status": "ACTIVE",
+        "expert": {
+          "id": 2,
+          "fullName": "Ölçüm Kişi",
+          "role": "DIETITIAN"
+        },
+        "client": {
+          "id": 3,
+          "fullName": "Ölçüm Kişi",
+          "role": "USER"
+        },
+        "monthlyFee": "750.00",
+        "startedAt": "2026-12-12T04:32:05.130358+03:00",
+        "endsAt": "2027-01-11T04:32:05.130358+03:00",
+        "cancelledAt": null,
+        "refundAmount": null,
+        "roomId": 1,
+        "readOnly": false
+      },
+      "notice": null,
+      "viewerRole": "CLIENT",
+      "today": "2026-12-12",
+      "subscriptionEndDate": "2027-01-11"
+    },
+    "mesajlar": {
+      "messages": [
+        {
+          "id": 1,
+          "sender": {
+            "id": 3,
+            "fullName": "Ölçüm Kişi",
+            "role": "USER"
+          },
+          "body": "Merhaba",
+          "replyToCardId": null,
+          "createdAt": "2026-12-12T04:32:05.156567+03:00"
+        }
+      ],
+      "cards": []
+    },
+    "gonderiler": {
+      "posts": [
+        {
+          "id": 1,
+          "author": {
+            "id": 3,
+            "fullName": "Ölçüm Kişi",
+            "role": "USER"
+          },
+          "body": "Yeniden başlatma öncesi gönderi",
+          "imageUrl": null,
+          "progressCard": null,
+          "likeCount": 0,
+          "liked": false,
+          "comments": [],
+          "own": true,
+          "authorFollowed": false,
+          "createdAt": "2026-12-12T04:32:05.173325+03:00"
+        }
+      ],
+      "nextBefore": null
+    }
+  },
+  "nfr09": {
+    "hata_yanitlari": {
+      "tanima_ai_kapali": {
+        "kod": 503,
+        "anahtarlar": [
+          "code",
+          "fieldErrors",
+          "message"
+        ],
+        "govde": "{\"code\":\"SERVICE_UNAVAILABLE\",\"message\":\"Servis şu anda kullanılamıyor. Lütfen metinle arama yapın.\",\"fieldErrors\":{}}",
+        "sizinti": []
+      },
+      "olmayan_kaynak_404": {
+        "kod": 404,
+        "anahtarlar": [
+          "code",
+          "fieldErrors",
+          "message"
+        ],
+        "govde": "{\"code\":\"NOT_FOUND\",\"message\":\"Oda bulunamadı\",\"fieldErrors\":{}}",
+        "sizinti": []
+      },
+      "gecersiz_govde_400": {
+        "kod": 400,
+        "anahtarlar": [
+          "code",
+          "fieldErrors",
+          "message"
+        ],
+        "govde": "{\"code\":\"VALIDATION_ERROR\",\"message\":\"Gönderilen bilgiler geçersiz.\",\"fieldErrors\":{\"foodId\":\"Tam sayı olmalı.\",\"quantityG\":\"Bu alan zorunludur.\",\"mealType\":\"Bu alan zorunludur.\"}}",
+        "sizinti": []
+      },
+      "bozuk_json_400": {
+        "kod": 400,
+        "anahtarlar": [
+          "code",
+          "fieldErrors",
+          "message"
+        ],
+        "govde": "{\"code\":\"VALIDATION_ERROR\",\"message\":\"Gönderilen bilgiler geçersiz.\",\"fieldErrors\":{\"body\":\"Geçersiz JSON gövdesi.\"}}",
+        "sizinti": []
+      },
+      "oturumsuz_401": {
+        "kod": 401,
+        "anahtarlar": [
+          "code",
+          "fieldErrors",
+          "message"
+        ],
+        "govde": "{\"code\":\"UNAUTHORIZED\",\"message\":\"Bu işlem için giriş yapmalısınız.\",\"fieldErrors\":{}}",
+        "sizinti": []
+      }
+    },
+    "calisan_islevler": {
+      "metinle_arama": 200,
+      "su": 201,
+      "egzersiz_tahmin": 200,
+      "abonelikler": 200,
+      "topluluk": 200
+    }
+  },
+  "nfr04_db": {
+    "kullanici": 3,
+    "bcrypt_bicimli": 3,
+    "en_dusuk_cost": 12,
+    "duz_metin_parola_bulundu": false
+  },
+  "log": {
+    "satir": 1,
+    "zaman_damgali_kayit": 1,
+    "ilk_kayit": "2026-12-12T04:32:04.629+03:00 INFO fitdenge.admin FR-20: admin 1, 2 numaralı hesabı ekledi (DIETITIAN)",
+    "zaman_damgasiz_kayit_basi": []
+  },
+  "bitis": "2026-12-12T04:32:10+03:00",
+  "sonuc": {
+    "TC-N-20 süreç gerçekten durdu": true,
+    "TC-N-20 kayıtlar korunur (eski oturum)": true,
+    "TC-N-20 kayıtlar korunur (yeni giriş)": true,
+    "TC-N-06 tüm parolalar bcrypt, cost ≥ 10": true,
+    "TC-N-06 düz metin parola yok": true,
+    "NFR-09 hata kodları": true,
+    "NFR-09 {code, message, fieldErrors}": true,
+    "NFR-09 yanıtta stack trace/SQL yok": true,
+    "TC-N-23 AI kapalıyken diğer işlevler": true,
+    "NFR-09 log zaman damgalı": true
+  }
+}
