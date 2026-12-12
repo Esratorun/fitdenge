@@ -1,0 +1,51 @@
+NFR-03 doğruluk seti (ai_50) - kaynaklar (Pexels License; Wikimedia Commons: lisans etiketler.csv)
+hamsi_tava_01.jpg - Wikimedia Commons - https://commons.wikimedia.org/wiki/File:Pan-fried_anchovies_(Hamsi_Tava)_in_Turkey.jpg
+hamsi_tava_02.jpg - Wikimedia Commons - https://commons.wikimedia.org/wiki/File:Hamsi_tava.jpg
+pexels-adri-ana-423950603-15872992.jpg - Pexels - https://www.pexels.com/photo/15872992/
+pexels-aibek-skakov-418917601-25244620.jpg - Pexels - https://www.pexels.com/photo/25244620/
+pexels-ali-dashti-506667798-25856528.jpg - Pexels - https://www.pexels.com/photo/25856528/
+pexels-amar-19786235.jpg - Pexels - https://www.pexels.com/photo/19786235/
+pexels-anna-nekrashevich-7214904.jpg - Pexels - https://www.pexels.com/photo/7214904/
+pexels-annevandervalk-27254746.jpg - Pexels - https://www.pexels.com/photo/27254746/
+pexels-borishamer-23884205.jpg - Pexels - https://www.pexels.com/photo/23884205/
+pexels-boryslav-19870147.jpg - Pexels - https://www.pexels.com/photo/19870147/
+pexels-buselliyy-33144665.jpg - Pexels - https://www.pexels.com/photo/33144665/
+pexels-enesbeydilli-30674034.jpg - Pexels - https://www.pexels.com/photo/30674034/
+pexels-enginakyurt-8272622.jpg - Pexels - https://www.pexels.com/photo/8272622/
+pexels-entero-29713372.jpg - Pexels - https://www.pexels.com/photo/29713372/
+pexels-furkan-tumer-1560109-7439809.jpg - Pexels - https://www.pexels.com/photo/7439809/
+pexels-garley-gibson-447183984-15481449.jpg - Pexels - https://www.pexels.com/photo/15481449/
+pexels-garley-gibson-447183984-15481458.jpg - Pexels - https://www.pexels.com/photo/15481458/
+pexels-gian-larracas-1673439708-27793841.jpg - Pexels - https://www.pexels.com/photo/27793841/
+pexels-golboo-33683679.jpg - Pexels - https://www.pexels.com/photo/33683679/
+pexels-hilalbulbul-31928140.jpg - Pexels - https://www.pexels.com/photo/31928140/
+pexels-i-own-my-food-art-76108785-8992844.jpg - Pexels - https://www.pexels.com/photo/8992844/
+pexels-jadesandra-26844255.jpg - Pexels - https://www.pexels.com/photo/26844255/
+pexels-jahratreza-39034202.jpg - Pexels - https://www.pexels.com/photo/39034202/
+pexels-jx588-14518996.jpg - Pexels - https://www.pexels.com/photo/14518996/
+pexels-klaus-nielsen-6294466.jpg - Pexels - https://www.pexels.com/photo/6294466/
+pexels-kubra-dogu-80605500-8881989.jpg - Pexels - https://www.pexels.com/photo/8881989/
+pexels-mehmetography-2153058108-35589639.jpg - Pexels - https://www.pexels.com/photo/35589639/
+pexels-mikegz-400576129-14941252.jpg - Pexels - https://www.pexels.com/photo/14941252/
+pexels-mikegz-400576129-15110223.jpg - Pexels - https://www.pexels.com/photo/15110223/
+pexels-mirlind-krasniqi-2164735296-40223135.jpg - Pexels - https://www.pexels.com/photo/40223135/
+pexels-mithulvarshan-5092568.jpg - Pexels - https://www.pexels.com/photo/5092568/
+pexels-mohamed9380-36543155.jpg - Pexels - https://www.pexels.com/photo/36543155/
+pexels-mohamed9380-36720642.jpg - Pexels - https://www.pexels.com/photo/36720642/
+pexels-obenkural-18062060.jpg - Pexels - https://www.pexels.com/photo/18062060/
+pexels-pixabay-262947.jpg - Pexels - https://www.pexels.com/photo/262947/
+pexels-pixamd-19227811.jpg - Pexels - https://www.pexels.com/photo/19227811/
+pexels-polina-tankilevitch-6419389.jpg - Pexels - https://www.pexels.com/photo/6419389/
+pexels-readymade-3850652.jpg - Pexels - https://www.pexels.com/photo/3850652/
+pexels-sametkaplan-37825034.jpg - Pexels - https://www.pexels.com/photo/37825034/
+pexels-shameel-mukkath-3421394-14774697.jpg - Pexels - https://www.pexels.com/photo/14774697/
+pexels-sura-faris-1023767795-37268943.jpg - Pexels - https://www.pexels.com/photo/37268943/
+pexels-talha-kugu-2160759144-37006561.jpg - Pexels - https://www.pexels.com/photo/37006561/
+pexels-thomas-mertens-222328544-15007048.jpg - Pexels - https://www.pexels.com/photo/15007048/
+pexels-tina-laksmi-widayati-59232657-7960508.jpg - Pexels - https://www.pexels.com/photo/7960508/
+pexels-zehra-yilmaz-407275500-18109100.jpg - Pexels - https://www.pexels.com/photo/18109100/
+pexels-zehra-yilmaz-407275500-18109101.jpg - Pexels - https://www.pexels.com/photo/18109101/
+pexels-zeynep-gul-ceylan-753067026-18746749.jpg - Pexels - https://www.pexels.com/photo/18746749/
+pexels-zeynep-zisan-774848903-30158499.jpg - Pexels - https://www.pexels.com/photo/30158499/
+pirinc_pilavi_01.jpg - Wikimedia Commons - https://commons.wikimedia.org/wiki/File:Pilav.JPG
+su_boregi_01.jpg - Wikimedia Commons - https://commons.wikimedia.org/wiki/File:Su_b%C3%B6re%C4%9Fi_2025.jpg

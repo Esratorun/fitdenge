@@ -153,11 +153,23 @@ RISKS = [
      "FR-21, NFR-01", 2, 2,
      "Tarih aralığı ile daraltma (V-56); kayıt sayısı kullanıcı başına sınırlı (günde birkaç kayıt). "
      "NFR-01 yük profilinde yok; v1.1'de ölçülmedi (kalan risk).", ESRA),
+    # Adım 8-B – NFR-02/NFR-03 resmi ölçümü (v1.1 kodu 2aa8350; System_Test_Report "Adım 8-B").
+    ("R-27", "Ürün", "Fotoğraftan tanıma hedeflerinin v1.1'de karşılanmaması (R-13 gerçekleşti): "
+     "Adım 8-B resmi ölçümünde NFR-03 isabeti %60,00 (hedef ≥ %70), NFR-02'de ≤ 5 sn oranı %43,33 "
+     "(hedef ≥ %90); isteklerin bir kısmı 10 sn zaman aşımına (504) veya servis hatasına (503) düştü. "
+     "Fotoğraflar servise küçültülmeden gönderiliyor (ai_50 fotoğraflarının çoğu yüksek çözünürlüklü; "
+     "boyutlar System_Test_Report \"Adım 8-B\").",
+     "NFR-02, NFR-03, FR-04", 5, 3,
+     "Kullanıcı onayı olmadan kayıt yok, metinle arama her zaman alternatif (V-05). Önerilen aksiyonlar: "
+     "SRS NFR-03 gereği Change Request (işleniş kararı ekipte bekliyor); görseli servise göndermeden "
+     "önce küçültme, model/zaman aşımı ayarlarının incelenmesi (ayrı Issue kararı ekipte); düzeltmeden "
+     "sonra TC-N-02 ve TC-N-05 aynı setle ve aynı kuralla (§7.1) yeniden koşulur.", ESRA),
 ]
 
 # Varsayılan durum "Açık"; burada yalnızca farklı olanlar.
 STATUS = {
     "R-17": "Kapandı – devir yapılmadı (05.12.2026 görev dağılımı; yerine R-22)",
+    "R-13": "Gerçekleşti – Adım 8-B ölçümü (12.12.2026); izleme R-27",
 }
 
 # (ID, kısa başlık, SRS önceliği, ilgili risk ID'leri)
@@ -165,7 +177,7 @@ REQUIREMENTS = [
     ("FR-01", "Kayıt, KVKK onayı, profil", "Yüksek", ["R-11", "R-12"]),
     ("FR-02", "Giriş / çıkış", "Yüksek", ["R-08"]),
     ("FR-03", "Besin arama ve hesaplama", "Yüksek", ["R-09", "R-14"]),
-    ("FR-04", "Fotoğraftan tanıma", "Yüksek", ["R-01", "R-02", "R-12", "R-13"]),
+    ("FR-04", "Fotoğraftan tanıma", "Yüksek", ["R-01", "R-02", "R-12", "R-13", "R-27"]),
     ("FR-05", "Öğün ekleme/düzenleme/silme", "Yüksek", ["R-09", "R-10"]),
     ("FR-06", "Su hedefi ve kaydı", "Orta", ["R-10"]),
     ("FR-07", "Egzersiz kaydı", "Yüksek", ["R-09", "R-10"]),
@@ -185,8 +197,8 @@ REQUIREMENTS = [
     ("FR-21", "Verilerimi indir (CR-01, SRS eki, V-56..V-61)", "Yüksek",
      ["R-04", "R-08", "R-23", "R-24", "R-25", "R-26"]),
     ("NFR-01", "Performans", "Orta", ["R-14"]),
-    ("NFR-02", "AI yanıt süresi", "Orta", ["R-02", "R-13"]),
-    ("NFR-03", "AI doğruluğu", "Orta", ["R-01", "R-13"]),
+    ("NFR-02", "AI yanıt süresi", "Orta", ["R-02", "R-13", "R-27"]),
+    ("NFR-03", "AI doğruluğu", "Orta", ["R-01", "R-13", "R-27"]),
     ("NFR-04", "Şifre saklama", "Yüksek", ["R-04"]),
     ("NFR-05", "Erişim kontrolü", "Yüksek", ["R-04", "R-08"]),
     ("NFR-06", "Girdi doğrulama", "Yüksek", ["R-12"]),

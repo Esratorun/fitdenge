@@ -33,11 +33,13 @@
   (`food_recognition.py`). Gereksinim (NFR-09: kullanıcıya stack trace gitmez, hata log'a yazılır)
   servis hatası için karşılanıyor; yapılandırma eksikliğinin de loglanması inceleme notu olarak
   bırakıldı.
-* **NFR-02 / NFR-03 (TC-N-02, TC-N-04, TC-N-05): Not Run – fotoğraf bekleniyor.** Ölçüm
-  script'leri (`tests/nfr/olc_ai_sure.py`, `tests/nfr/olc_ai_dogruluk.py`) ve etiket doğrulayıcı
-  (`scripts/nfr_etiket_dogrula.py`) yazıldı ve birim testleriyle (`tests/nfr/test_nfr_ai_set_dogrulama.py`)
-  denetlendi; gerçek ölçüm yapılmadı. NFR-02'nin 10 sn zaman aşımı (TC-N-03) mock ile otomatik
-  test edildi.
+* **NFR-02 / NFR-03 (TC-N-02, TC-N-04, TC-N-05): v1.0-aday koşusunda Not Run – fotoğraf
+  bekleniyordu.** Ölçüm script'leri (`tests/nfr/olc_ai_sure.py`, `tests/nfr/olc_ai_dogruluk.py`) ve
+  etiket doğrulayıcı (`scripts/nfr_etiket_dogrula.py`) birim testleriyle
+  (`tests/nfr/test_nfr_ai_set_dogrulama.py`) denetlendi. NFR-02'nin 10 sn zaman aşımı (TC-N-03) mock
+  ile otomatik test edildi. Resmi ölçüm Adım 8-B'de v1.1 kodunda yapıldı: TC-N-02 ve TC-N-05
+  **Fail** (hedefler karşılanmadı); sonuçlar, kalan riskler ve görsel kaynakları aşağıdaki
+  "Adım 8-B" bölümlerindedir.
 * **NFR-07 (TC-N-19) ve UAT (TC-A-*): Not Run** – manuel oturumlar kabul aşamasında yürütülecek.
 * **TC-S-15..19** test planında "Manuel" (tarayıcı) olarak tanımlıdır; uygulama içi tarayıcıda
   yürütüldü ve aynı kontroller `scripts/ui_manuel_kanit.py` ile Chrome headless'ta tekrarlanıp
@@ -102,10 +104,14 @@ Araç: Locust 2.48.0, `scripts/nfr01_yuk_testi.py` (commit eae05ea); 2026-12-12T
 - **TC-N-02** – Not Run: Fotoğraf seti (ai_50) bekleniyor; ölçüm script'i hazır, çalıştırılmadı
 - **TC-N-03** – Pass: 1 test fonksiyonu, 1 örnek: 1 geçti Kanıt: `05_Dynamic_Testing/Test_Results/junit_v1.0-aday.xml (test_tc_n_03_mock_15_sn)`.
 
+- v1.1 resmi ölçüm (Adım 8-B): TC-N-02 **Fail**; TC-N-04 **Not Run**; TC-N-05 **Fail** – ayrıntı "Adım 8-B" bölümünde.
+
 ### NFR-03 – Doğruluk ölçümü
 
 - **TC-N-04** – Not Run: Bu koşuda yürütülmedi; NFR-03 ön denemesi fotoğraf setine bağlı
 - **TC-N-05** – Not Run: Fotoğraf seti (ai_50) bekleniyor; ölçüm script'i hazır, çalıştırılmadı
+
+- v1.1 resmi ölçüm (Adım 8-B): TC-N-02 **Fail**; TC-N-04 **Not Run**; TC-N-05 **Fail** – ayrıntı "Adım 8-B" bölümünde.
 
 ### NFR-04 – Veritabanı kaydı + kod incelemesi
 
@@ -183,6 +189,36 @@ Log: 1 zaman damgalı kayıt; ilk: `2026-12-12T04:32:04.629+03:00 INFO fitdenge.
 Radon 6.0.1 (`radon cc -s -a src`, çıktı `05_Dynamic_Testing/Coverage_Report/radon_cc.txt`): 549 blok, ortalama A (1.837887067395264); CC > 10 olan fonksiyon sayısı **0**. En yüksek beş: reapply_block (9), read_body (8), feed_context (8), _rewrite_from_today (8), validate_post (7).
 Ruff (`ruff check .`, çıktı `Coverage_Report/ruff.txt`): `All checks passed!`.
 
+## Adım 8-B – AI ölçümleri (NFR-02, NFR-03; v1.1 kodu)
+
+Yukarıdaki tablolar v1.0-aday koşusudur ve değişmedi. NFR-02/NFR-03 resmi ölçümü v1.1 kodunda (`2aa8350`) gerçek AI servisiyle yapıldı; ölçüm kuralı Test_Design §7.1 (her fotoğraf bir kez gönderilir, 503/504 tekrar denenmez; NFR-03'te isabetsiz, NFR-02'de hedefi karşılamayan sayılır). Sonuçlar seçilmeden, betik çıktısı olduğu gibi raporlanır.
+
+- Set: `02_Test_Planning/Test_Data/ai_50/` – 50 fotoğraf, 31 farklı besin, NFR-02 için seçili 30 fotoğraf (`etiketler.csv`, `nfr02_secili`); `scripts/nfr_etiket_dogrula.py` ile doğrulandı. Hazırlayan: Hülya Cerit. Fotoğraf boyutları: 50 fotoğrafın 49 tanesinde uzun kenar 1600 px'ten büyük, uzun kenar medyanı 5184 px (Pillow ile okundu).
+
+| Ölçüm | Değer | Hedef | Sonuç |
+|---|---|---|---|
+| NFR-03 – doğru besin ilk 3 aday arasında (TC-N-05) | 30/50 = %60,00 | ≥ %70 | **Karşılanmadı** |
+| NFR-03 – servis hatası (isabetsiz sayıldı) | 19 (504: 17, 503: 2) | – | – |
+| NFR-03 – servis hatası almayan fotoğraflarda isabet | 30/31 | – (bilgi) | – |
+| NFR-02 – ≤ 5 sn ve servis hatasız istek (TC-N-02) | 13/30 = %43,33 | ≥ %90 | **Karşılanmadı** |
+| NFR-02 – süre p50 / p90 / en yüksek (nearest-rank) | 5,44 / 10,03 / 291,72 sn | p90 ≤ 5 sn | **Karşılanmadı** |
+| NFR-02 – servis hatası | 6 (504: 5, 503: 1) | – | – |
+
+- **TC-N-02** – Fail: 30 istek (etiketler.csv nfr02_secili = evet), tek deneme (§7.1): ≤ 5 sn ve servis hatasız 13/30 = %43,33 (hedef ≥ %90: karşılanmadı); p50 5,44 sn, p90 10,03 sn (nearest-rank), en yüksek 291,72 sn; servis hatası 6 (504: 5, 503: 1). Kanıt: `05_Dynamic_Testing/NFR02_Olcum/rapor.md; 05_Dynamic_Testing/NFR02_Olcum/sonuclar.csv`.
+- **TC-N-04** – Not Run: v1.1'de yürütülmedi: ön deneme geliştirmenin ilk haftasına aittir. Son yürütme 05.12.2026 koşu 2 (38d9f59, gemini-3.5-flash-lite, set nfr03_on_deneme): 8/10 = %80, Pass; resmi ölçüm TC-N-05. Kanıt: `05_Dynamic_Testing/NFR03_On_Deneme/rapor.md`.
+- **TC-N-05** – Fail: 50 fotoğraf (ai_50), tek deneme (§7.1): doğru besin ilk 3 aday arasında 30/50 = %60,00 (hedef ≥ %70: karşılanmadı); servis hatası 19 (504: 17, 503: 2) isabetsiz sayıldı; servis hatası almayan 31 fotoğrafın 30'unda isabet. Kanıt: `05_Dynamic_Testing/NFR03_Olcum/rapor.md; 05_Dynamic_Testing/NFR03_Olcum/sonuclar.csv`.
+
+- En yüksek süre (291,72 sn, `pexels-garley-gibson-447183984-15481458.jpg`) uygulamanın 504 yanıtıdır; betik çıktısındaki servis hatası: `Gemini isteği başarısız: WriteTimeout (None)`. Uygulama 10 sn'de yanıt beklemeyi bırakmasına rağmen ölçülen sürenin bu kadar uzun olmasının nedeni doğrulanmadı (kalan risk listesinde).
+
+## Kalan riskler ve önerilen aksiyonlar (Adım 8-B)
+
+* **R-27 (Risk_Analysis.xlsx; R-13 gerçekleşti):** NFR-02 ve NFR-03 hedefleri v1.1'de gerçek serviste karşılanmadı (yukarıdaki tablo). Kullanıcı etkisi: aday listesi geç gelir veya hiç gelmez; kullanıcı onayı olmadan kayıt yapılmaz ve metinle arama her zaman kullanılabilir (V-05), veri bütünlüğü etkilenmez.
+* **Önerilen aksiyon 1 – Change Request:** SRS NFR-03 hedef tutmazsa Change Request öngörür (Test_Design TC-N-04, risk R-13). Nasıl işleneceği ekip kararıdır; bu raporda karar verilmedi.
+* **Önerilen aksiyon 2 – inceleme bulgusu (kod değiştirilmedi):** fotoğraf servise küçültülmeden, olduğu gibi gönderiliyor (`services/food_recognition.py` `read_photo` → `gemini_recognizer.py` `Part.from_bytes`); ai_50 fotoğraflarının çoğu yüksek çözünürlüklüdür (yukarıdaki set satırı), ön deneme seti ise 1600 px / JPEG 85'e küçültülmüştü (STP §6). Zaman aşımı iki katmanlı: sunucuda `AI_TIMEOUT_SECONDS` = 10 sn (`config.py`, `recognize_with_timeout` iş parçacığı beklemesi, 504) ve SDK isteğinde 10 000 ms (`HttpOptions(timeout=…)`, yeniden deneme kapalı). Model `gemini-3.5-flash-lite`, sıcaklık 0, düşünme düzeyi `minimal`, yönergede veritabanındaki tüm besin adları. Görsel küçültme ve ayar değişikliği için Issue açılıp açılmayacağı ekip kararıdır.
+* **Önerilen aksiyon 3 – yeniden ölçüm:** bir düzeltme yapılırsa TC-N-02 ve TC-N-05 aynı setle (ai_50) ve aynı kuralla (§7.1) yeniden koşulur; bu koşunun sonuçları yürütme kaydında ayrı satır olarak kalır.
+* **Uzun süren istek (NFR-02, `pexels-garley-gibson-447183984-15481458.jpg`):** Bir istek 10 sn zaman aşımına rağmen 291,72 sn sürdü (WriteTimeout ile biten 504); nedeni doğrulanamadı; önerilen aksiyon: kök neden incelemesi ve istemci tarafı toplam süre sınırı.
+* **Ölçüm sınırı:** ölçüm tek bilgisayardan, ücretsiz katmanda, tek seferde yapıldı; servis tarafı yük ve ağ koşulları sonuçları etkileyebilir. NFR-02 süresi tanıyıcı çağrısının süresidir (HTTP yükleme süresi dahil değildir).
+
 ## Kapsam (NFR-10, TC-N-24)
 
 Statement 3589/3589 = **%100,00** (hedef ≥ %80); branch 473/474 = **%99,79** (hedef ≥ %70). Ölçüm tüm otomatik testlerin tek koşusundan (unit + integration + system + NFR) alınmıştır; HTML rapor `05_Dynamic_Testing/Coverage_Report/html/index.html`.
@@ -234,3 +270,16 @@ Aşağıdaki satırlar aynı sürümün önceki commit'lerinde yürütüldü; so
 | TC ID | Commit | Durum | Gerçek sonuç | Bug ID | Kanıt |
 |---|---|---|---|---|---|
 | TC-S-16 | `eae05ea` | **Fail** | eae05ea: '+ Su' ve fotoğraf düğmesi 360×640'ta kaydırmadan görünür, ancak düğme adı SRS'teki 'Fotoğrafı Tara' değil 'Fotoğrafla Besin Ekle' | BUG-009 (#23) | `05_Dynamic_Testing/TC-S_Manuel/tc_s_16_bugun_360x640_BUG-009_duzeltme_oncesi_eae05ea.png` |
+
+## Kaynaklar – AI test seti görselleri (ai_50)
+
+Set `02_Test_Planning/Test_Data/ai_50/` (50 fotoğraf); dosya başına kaynak ve lisans `etiketler.csv` ve `kaynaklar.txt` dosyalarındadır.
+
+| Dosya | Yazar | Lisans | Kaynak |
+|---|---|---|---|
+| hamsi_tava_01.jpg | Wiki leylek | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Pan-fried_anchovies_(Hamsi_Tava)_in_Turkey.jpg |
+| hamsi_tava_02.jpg | E4024 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Hamsi_tava.jpg |
+| pirinc_pilavi_01.jpg | Maderibeyza | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Pilav.JPG |
+| su_boregi_01.jpg | Samizambak | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Su_b%C3%B6re%C4%9Fi_2025.jpg |
+
+- Diğer 46 fotoğraf Pexels'tendir; lisans: Pexels License (https://www.pexels.com/license/). Her fotoğrafın Pexels sayfası `etiketler.csv` `kaynak_url` sütunundadır.

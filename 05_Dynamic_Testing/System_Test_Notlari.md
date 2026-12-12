@@ -15,11 +15,13 @@
   (`food_recognition.py`). Gereksinim (NFR-09: kullanıcıya stack trace gitmez, hata log'a yazılır)
   servis hatası için karşılanıyor; yapılandırma eksikliğinin de loglanması inceleme notu olarak
   bırakıldı.
-* **NFR-02 / NFR-03 (TC-N-02, TC-N-04, TC-N-05): Not Run – fotoğraf bekleniyor.** Ölçüm
-  script'leri (`tests/nfr/olc_ai_sure.py`, `tests/nfr/olc_ai_dogruluk.py`) ve etiket doğrulayıcı
-  (`scripts/nfr_etiket_dogrula.py`) yazıldı ve birim testleriyle (`tests/nfr/test_nfr_ai_set_dogrulama.py`)
-  denetlendi; gerçek ölçüm yapılmadı. NFR-02'nin 10 sn zaman aşımı (TC-N-03) mock ile otomatik
-  test edildi.
+* **NFR-02 / NFR-03 (TC-N-02, TC-N-04, TC-N-05): v1.0-aday koşusunda Not Run – fotoğraf
+  bekleniyordu.** Ölçüm script'leri (`tests/nfr/olc_ai_sure.py`, `tests/nfr/olc_ai_dogruluk.py`) ve
+  etiket doğrulayıcı (`scripts/nfr_etiket_dogrula.py`) birim testleriyle
+  (`tests/nfr/test_nfr_ai_set_dogrulama.py`) denetlendi. NFR-02'nin 10 sn zaman aşımı (TC-N-03) mock
+  ile otomatik test edildi. Resmi ölçüm Adım 8-B'de v1.1 kodunda yapıldı: TC-N-02 ve TC-N-05
+  **Fail** (hedefler karşılanmadı); sonuçlar, kalan riskler ve görsel kaynakları aşağıdaki
+  "Adım 8-B" bölümlerindedir.
 * **NFR-07 (TC-N-19) ve UAT (TC-A-*): Not Run** – manuel oturumlar kabul aşamasında yürütülecek.
 * **TC-S-15..19** test planında "Manuel" (tarayıcı) olarak tanımlıdır; uygulama içi tarayıcıda
   yürütüldü ve aynı kontroller `scripts/ui_manuel_kanit.py` ile Chrome headless'ta tekrarlanıp

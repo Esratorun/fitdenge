@@ -35,6 +35,12 @@ yeniden başlatma kanıtları (TC-N-07, TC-N-19), tarayıcı TC'leri TC-S-16..TC
 TC-A-01..TC-A-08. Bu TC'lerin dokunduğu kod v1.1'de değişmedi; v1.0-aday sonuçları kayıtta durur
 (kalan risk §4).
 
+> **Not (12.12.2026, Adım 8-B ölçümünden sonra güncel sayılar):** Yukarıdaki sayılar v1.1 tam koşusu
+> (`2aa8350`) anına aittir ve değiştirilmemiştir. Adım 8-B NFR-02/NFR-03 resmi ölçümünden sonra v1.1'de
+> 249 TC'nin **228'i Pass, 2 Fail (TC-N-02, TC-N-05), 0 Blocked, 19 Not Run**. TC-N-04 Not Run olarak
+> kalmıştır. Kaynak: `02_Test_Planning/source/yurutme_kaydi.csv` (Test_Cases › Yurutme_Kaydi, her TC'nin
+> en son v1.1 satırı); ölçüm ayrıntısı System_Test_Report, Adım 8-B bölümü.
+
 ## 1. Retest – Issue #22 (BUG-010)
 
 **Hata:** `/yonetim` kullanıcı aramasında büyük Türkçe harfli adlar (Ö, İ, I …) küçük harfle
