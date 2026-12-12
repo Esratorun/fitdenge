@@ -118,6 +118,28 @@ def kayit_oku() -> list[dict[str, str]]:
     return eski_kayit()
 
 
+def son_satir_indisleri(satirlar: list[dict[str, str]]) -> set[int]:
+    """Her (TC, sürüm) için kayıttaki en son satırın indisi (BUG-009 sonrası 24.1 bulgusu)."""
+    son: dict[tuple[str, str], int] = {}
+    for i, r in enumerate(satirlar):
+        son[(r["TC ID"], r["Sürüm"])] = i
+    return set(son.values())
+
+
+def son_yurutmeler(surum: str) -> dict[str, dict[str, str]]:
+    """TC → sürümdeki en son yürütme satırı. Özet sayımları yalnızca bunları sayar;
+    aynı sürümün önceki commit'indeki (ör. hata bulunan) satır yeniden testle geçersizleşir."""
+    return {r["TC ID"]: r for r in kayit_oku() if r["Sürüm"] == surum}
+
+
+def seviye_sayimi(surum: str) -> dict[str, dict[str, int]]:
+    """Seviye öneki (U/I/S/N/A) → durum → TC sayısı (her TC bir kez, en son yürütmesiyle)."""
+    sayim = {p: dict.fromkeys(DURUMLAR, 0) for p in tc_source.LEVEL_NAMES}
+    for tc, r in son_yurutmeler(surum).items():
+        sayim[tc.split("-")[1]][r["Durum"]] += 1
+    return sayim
+
+
 def uret(args: argparse.Namespace) -> list[dict[str, str]]:
     junit = junit_sonuclari(REPO / args.junit)
     manuel = manuel_satirlar(args.surum, args.commit)

@@ -10,6 +10,9 @@ dosyalardan okunur; elle sayı yazılmaz (CLAUDE.md kural 12):
 * ``NFR01_Yuk_Testi/ozet.json``, ``NFR08_Yeniden_Baslatma/kanit.json``,
 * ``02_Test_Planning/source/yurutme_kaydi.csv`` – TC bazında sonuç (build_yurutme_kaydi.py).
 
+Kontrol: rapor sayımları her TC'nin en son yürütmesiyle (Test_Cases Ozet, RTM) aynı olmalı;
+değilse rapor yazılmaz (çıkış kodu 1).
+
 Kullanım (depo kökünden): ``.venv\\Scripts\\python 02_Test_Planning/source/build_test_reports.py
 --surum v1.0-aday``
 """
@@ -132,6 +135,22 @@ def tc_tablosu(satirlar: list[dict[str, str]], seviye: str) -> list[str]:
 
 def durum_sayimi(satirlar: list[dict[str, str]], seviye: str) -> Counter:
     return Counter(r["Durum"] for r in satirlar if r["TC ID"].startswith(f"TC-{seviye}-"))
+
+
+def sayim_tutarliligi(surum: str) -> list[str]:
+    """24.1: rapor sayımları (son koşunun satırları) = her TC'nin en son yürütmesi
+    (Test_Cases Ozet ve RTM'nin kullandığı ``seviye_sayimi``); her TC son koşuda bir kez."""
+    satirlar = kayit(surum)
+    hatalar = []
+    tekrar = sorted(tc for tc, n in Counter(r["TC ID"] for r in satirlar).items() if n > 1)
+    if tekrar:
+        hatalar.append(f"Son koşuda birden fazla satırı olan TC: {tekrar}")
+    beklenen = build_yurutme_kaydi.seviye_sayimi(surum)
+    for seviye in tc_source.LEVEL_NAMES:
+        bulunan = {d: durum_sayimi(satirlar, seviye).get(d, 0) for d in build_yurutme_kaydi.DURUMLAR}
+        if bulunan != beklenen[seviye]:
+            hatalar.append(f"TC-{seviye} rapor sayımı {bulunan} != en son yürütme {beklenen[seviye]}")
+    return hatalar
 
 
 KOD_NOTU = "`main` 18dacdd + BUG-009 düzeltmesi d761c95; Adım 8-A test/ölçüm araçları"
@@ -307,6 +326,10 @@ def main() -> int:
                         help="sistem raporuna aynen eklenen gözlem metni (bulgular, sınırlar)")
     args = parser.parse_args()
     junit = DYN / "Test_Results" / f"junit_{args.surum}.xml"
+    hatalar = sayim_tutarliligi(args.surum)
+    if hatalar:
+        print("Kontrol hatası:\n- " + "\n- ".join(hatalar), file=sys.stderr)
+        return 1
     notlar = args.notlar.read_text(encoding="utf-8") if args.notlar.exists() else ""
     (DYN / "Unit_Test_Report.md").write_text(
         birim_entegrasyon("U", "FitDenge – Birim Testi Raporu (Unit Test Report)", args.surum,
