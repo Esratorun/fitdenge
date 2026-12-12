@@ -44,6 +44,27 @@
         <p class="form-success" id="profil-sonuc" role="status" aria-live="polite"></p>
       </form>
     </section>
+    <!-- FR-21 (CR-01): kullanıcı kendi öğün, su ve egzersiz kayıtlarını CSV olarak indirir (KVKK
+         erişim hakkı). Yalnızca Kullanıcı rolü görür; tarih aralığı isteğe bağlı (V-56). -->
+    <section class="card card--narrow" id="veri-indir-bolumu" hidden>
+      <h2>Verilerimi indir</h2>
+      <p class="hint" id="veri-indir-ipucu">Öğün, su ve egzersiz kayıtlarınız Excel ile açılabilen
+        CSV dosyası olarak iner. Tarih seçmezseniz tüm kayıtlarınız indirilir.</p>
+      <form id="veri-indir-formu" novalidate aria-describedby="veri-indir-ipucu">
+        <div class="grid grid--2">
+          <div class="form-field">
+            <label for="startDate">Başlangıç tarihi</label>
+            <input id="startDate" name="startDate" type="date">
+          </div>
+          <div class="form-field">
+            <label for="endDate">Bitiş tarihi</label>
+            <input id="endDate" name="endDate" type="date">
+          </div>
+        </div>
+        <button class="button button--block" type="submit">Verilerimi indir</button>
+        <p class="form-success" id="veri-indir-sonuc" role="status" aria-live="polite"></p>
+      </form>
+    </section>
     <!-- FR-09, FR-10, BR-02, V-26, V-28: uzman bilgileri, "Onaylı Uzman" rozeti ve aylık ücret
          değişikliği (başvuru durumundan bağımsız). Yalnızca Diyetisyen / Spor Koçu görür. -->
     <section class="card card--narrow" id="uzman-bolumu" hidden>
@@ -74,6 +95,7 @@
   </footer>
 
   <script src="/static/js/api.js"></script>
+  <script src="/static/js/veri-indir.js"></script>
   <script src="/static/js/hesap.js"></script>
   <script src="/static/js/uzman.js"></script>
 </body>

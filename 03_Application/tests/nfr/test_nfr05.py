@@ -18,6 +18,9 @@ TC-N-26 (FR-20): Danışan, Diyetisyen ve Spor Koçu rolleri admin kullanıcı y
 403 alır; hiçbir hesap oluşmaz, değişmez, pasife alınmaz.
 TC-N-27 (FR-20, V-50): pasif hesapla giriş AC-01.4 ile aynı 401'i alır ve aynı bcrypt doğrulama
 yolundan geçer (hesabın varlığı yanıt veya süre farkıyla ele verilmez).
+TC-N-28 (FR-21, CR-01): veri indirme oturumsuz 401, Kullanıcı dışı roller (Diyetisyen, Spor Koçu,
+Admin) 403; yanıtta CSV yok; uç noktada kullanıcı kimliği parametresi yoktur (V-56).
+TC-N-08 kapsamına FR-21 (``/me/data-export``) eklendi.
 TC-N-17: profil uç noktası yalnızca ``/me``'dir (SRS 5.2); ID manipülasyonu gövdeye başka
 kullanıcının ``id``'si eklenerek denenir.
 """
@@ -140,6 +143,11 @@ FR20_PROTECTED = [
     ("PUT", "/admin/users/1/password", {"password": "Yeni2026sifre"}),
     ("DELETE", "/admin/users/1", None),
 ]
+# FR-21 (CR-01): verilerimi indir (V-56).
+FR21_PROTECTED = [
+    ("GET", "/me/data-export", None),
+    ("GET", "/me/data-export?startDate=2026-12-01&endDate=2026-12-08", None),
+]
 PROTECTED = (
     M1_PROTECTED
     + M2_PROTECTED
@@ -149,6 +157,7 @@ PROTECTED = (
     + M6_PROTECTED
     + M7_PROTECTED
     + FR20_PROTECTED
+    + FR21_PROTECTED
 )
 
 
@@ -468,3 +477,36 @@ def test_tc_n_27_pasif_hesap_girisi_ayni_401_ve_ayni_dogrulama_yolu(
     )
     assert len(calls) == 3
     assert session_count(db_session) == 0
+
+
+# --- FR-21 (CR-01): verilerimi indir -------------------------------------------------------
+def test_tc_n_28_veri_indirme_oturumsuz_401(client: TestClient, db_session: Session) -> None:
+    """FR-21, NFR-05: oturumsuz ve çıkış yapılmış oturumla istek 401; gövde CSV değil."""
+    response = client.get("/me/data-export")
+    assert (response.status_code, response.json()) == (401, UNAUTHORIZED)
+    make_user(db_session, "danisan@ornek.com")
+    assert login(client, "danisan@ornek.com").status_code == 200
+    assert client.post("/auth/logout").status_code == 204
+    response = client.get("/me/data-export")
+    assert (response.status_code, response.json()) == (401, UNAUTHORIZED)
+    assert "text/csv" not in response.headers["content-type"]
+
+
+@pytest.mark.parametrize("role", ["DIETITIAN", "COACH", "ADMIN"])
+def test_tc_n_28_kullanici_disi_roller_403(
+    client: TestClient, db_session: Session, role: str
+) -> None:
+    """FR-21, NFR-05: yalnızca Kullanıcı (danışan) kendi verisini indirir; uzman ve admin 403 alır,
+    danışanın kaydı olsa ve kimliği sorguya eklense bile CSV dönmez."""
+    from fitdenge.models import UserRole
+
+    owner = make_user(db_session, "danisan@ornek.com")
+    assert login(client, "danisan@ornek.com").status_code == 200
+    assert add_water(client).status_code == 201
+    client.cookies.clear()
+    make_user(db_session, "istekci@ornek.com", role=UserRole(role))
+    assert login(client, "istekci@ornek.com").status_code == 200
+    for path in ("/me/data-export", f"/me/data-export?userId={owner.id}"):
+        response = client.get(path)
+        assert (response.status_code, response.json()) == (403, FORBIDDEN), path
+        assert "text/csv" not in response.headers["content-type"]

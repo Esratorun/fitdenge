@@ -367,6 +367,20 @@ menüde yalnızca Admin "Kullanıcı yönetimi"ni görür).
 Pasif hesabın giriş denemesi yanlış şifreyle aynı 401 "E-posta veya şifre hatalı" yanıtını alır
 (AC-01.4). Şema: `users.is_active` (migration 0006).
 
+Arama ad ve e-postada Türkçe kurala göre büyük/küçük harf duyarsızdır (v1.1, Issue #22, V-55):
+`ÖZGE`, `Özge`, `özge` aynı kişiyi; `İREM`, `irem`, `ırem` "İrem"i bulur.
+
+### Verilerimi indir (FR-21, CR-01, SRS eki; V-56..V-61) – v1.1
+
+Profil sayfasında yalnızca Kullanıcı (danışan) rolüne görünen "Verilerimi indir" bölümü; KVKK veri
+sahibinin erişim hakkı. Öğün, su ve egzersiz kayıtları tek CSV dosyası olarak iner (UTF-8 BOM,
+`;` ayraç, ondalık virgül, GG.AA.YYYY – Türkçe Excel'de çift tıkla açılır). Tarih aralığı isteğe
+bağlıdır (7 gün geçmiş sınırı yok). `=`, `+`, `-`, `@` ile başlayan metin hücreleri `'` ile kaçışlanır.
+
+| Ekran | API |
+|---|---|
+| Profil → "Verilerimi indir" (başlangıç / bitiş tarihi isteğe bağlı) | `GET /me/data-export?startDate=&endDate=` – kimlik parametresi yok; oturumsuz 401, Kullanıcı dışı rol 403, başlangıç > bitiş 400, kayıt yoksa 404 `NO_RECORDS` "Seçilen aralıkta indirilecek kayıt bulunamadı" |
+
 ## Testler ve kapsam
 
 ```bash
@@ -440,6 +454,7 @@ yüklenir. Çalışmalar: <https://github.com/Esratorun/fitdenge/actions/workflo
 | Project Vision Document | [01_Requirements/Project_Vision.pdf](01_Requirements/Project_Vision.pdf) |
 | SRS – Yazılım Gereksinimleri Belirtimi | [01_Requirements/SRS.pdf](01_Requirements/SRS.pdf) |
 | SRS eki: FR-20 admin kullanıcı yönetimi | [01_Requirements/SRS_Ek_FR-20.pdf](01_Requirements/SRS_Ek_FR-20.pdf) (kaynak: [SRS_Ek_FR-20.md](01_Requirements/SRS_Ek_FR-20.md)) |
+| SRS eki: FR-21 Verilerimi indir (CR-01, v1.1) | [01_Requirements/SRS_Ek_FR-21.pdf](01_Requirements/SRS_Ek_FR-21.pdf) (kaynak: [SRS_Ek_FR-21.md](01_Requirements/SRS_Ek_FR-21.md)) |
 | User Stories ve Acceptance Criteria | [01_Requirements/User_Stories.pdf](01_Requirements/User_Stories.pdf) |
 | Use Case Specifications | [01_Requirements/Use_Case_Specs.pdf](01_Requirements/Use_Case_Specs.pdf) |
 | Requirements Review Raporu | [01_Requirements/Requirements_Review.pdf](01_Requirements/Requirements_Review.pdf) |
@@ -454,7 +469,7 @@ yüklenir. Çalışmalar: <https://github.com/Esratorun/fitdenge/actions/workflo
 | Dinamik test raporu | `05_Dynamic_Testing/` – hazırlanıyor |
 | Kapsam raporu | `05_Dynamic_Testing/Coverage_Report/` – test çalıştırınca üretilir; CI artifact'ı |
 | Geçerleme / UAT raporu | `06_Validation/` – hazırlanıyor |
-| Hata yönetimi kayıtları | `07_Defect_Management/` – hazırlanıyor |
+| Hata yönetimi kayıtları | [07_Defect_Management/Bug_Report.xlsx](07_Defect_Management/Bug_Report.xlsx), [Change_Request.pdf](07_Defect_Management/Change_Request.pdf) (CR-01), [Regression_Test_Report.pdf](07_Defect_Management/Regression_Test_Report.pdf) (v1.1) |
 | Final değerlendirme raporu | `08_Final_Assessment/` – hazırlanıyor |
 
 ## Sürümler

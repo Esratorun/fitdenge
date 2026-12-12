@@ -4,7 +4,8 @@
  * - Kayıt (/kayit) ve giriş (/giris) formları; başarıda role göre hedef sayfaya
  *   (homePath) gidilir (UI-02).
  * - Korumalı sayfalar GET /me ile oturumu denetler; 401'de giriş ekranına gidilir.
- * - Profil (/profil): boy ve kilo güncelleme (FR-01).
+ * - Profil (/profil): boy ve kilo güncelleme (FR-01); Kullanıcı rolünde "Verilerimi indir"
+ *   bölümü (FR-21, veri-indir.js).
  * - Menü: hedef sayfa, Profil ve Çıkış (FR-02).
  * - M4 (FR-09, V-04): Diyetisyen / Spor Koçu kaydı uzman alanları ve belgelerle
  *   multipart/form-data olarak gönderilir. Rol hedef sayfalarından (UI-02) başka bir role ait
@@ -219,7 +220,8 @@
       role: ROLE_LABELS[me.role] || me.role,
       birthDate: me.birthDate ? me.birthDate.split("-").reverse().join(".") : "–",
     };
-    document.querySelectorAll("[data-alan]").forEach(function (node) {
+    // Yalnızca profil listesi: form hata öğeleri de data-alan taşır (UI-04).
+    document.getElementById("profil-bilgileri").querySelectorAll("[data-alan]").forEach(function (node) {
       node.textContent = shown[node.getAttribute("data-alan")];
     });
     var form = document.getElementById("profil-formu");
@@ -264,6 +266,9 @@
 
   function initProfile(me) {
     fillProfile(me);
+    if (me.role === "USER" && FitDenge.initDataExport) {
+      FitDenge.initDataExport(); // FR-21 (CR-01): yalnızca Kullanıcı kendi verisini indirir.
+    }
     var result = document.getElementById("profil-sonuc");
     bindForm(document.getElementById("profil-formu"), async function (values) {
       result.textContent = "";

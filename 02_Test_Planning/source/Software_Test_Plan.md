@@ -42,10 +42,11 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | v1.22 | 12.12.2026 | FR-20 admin kullanıcı yönetimi (SRS eki `01_Requirements/SRS_Ek_FR-20.md`): §2, §3.1, §4 (Unit 116, Integration 66, NFR 27), §11.2; V-49 (admin hesap ekleme kayıtla aynı, KVKK beyanı, belgesiz APPROVED uzman) ve V-50 (şifre görüntülenmez; silme = pasife alma, pasif girişte genel 401) eklendi (§15); §3.3 Gelecek sürüm önerileri | Esra Torun |
 | v1.23 | 12.12.2026 | Adım 8-A (sistem/NFR testleri, fotoğrafsız kısım): V-51..V-54 (NFR-01 yük testi bekleme süresi, ayrı oda yoklaması koşusu, istek içerikleri, 285 besin) eklendi (§15); §8 ve §9'a Adım 8-A rol notu; test yürütme kaydı `build_yurutme_kaydi.py` ile araç çıktısından üretilir | Esra Torun |
 | v1.24 | 12.12.2026 | PR #24 inceleme bulgusu 24.1: §8 takvim (sistem/NFR satırı, çalışma sırası) ve §9 rol tablosu gerçek dağılıma uyarlandı (sistem/NFR test kodu, yürütme ve ölçümler Esra Torun; inceleme ve bağımsız doğrulama Hülya Cerit). Test_Cases Ozet sayımı her TC'nin en son yürütmesini sayar | Esra Torun |
+| v1.25 | 12.12.2026 | v1.1: Change Request CR-01 – FR-21 "Verilerimi indir" (SRS eki `01_Requirements/SRS_Ek_FR-21.md`, `07_Defect_Management/Change_Request.pdf`): §2, §3.1, §3.3, §4 (Unit 120, Integration 72, System 20, NFR 29), §11.2, §13.1, §13.3 (v1.1 regresyon tablosu), §14; Issue #22 düzeltmesi (BUG-010); V-55..V-61 eklendi (§15) | Esra Torun |
 
 ## 2. Amaçlar
 
-1. SRS v1.0'daki 19 fonksiyonel (FR-01..FR-19) ve SRS ekindeki FR-20, 10 fonksiyonel olmayan (NFR-01..NFR-10)
+1. SRS v1.0'daki 19 fonksiyonel (FR-01..FR-19) ve SRS eklerindeki FR-20 ile FR-21 (CR-01, v1.1), 10 fonksiyonel olmayan (NFR-01..NFR-10)
    gereksinimin ve 13 iş kuralının (BR-01..BR-13) karşılandığını **doğrulamak**
    (verification): her gereksinim en az bir testle izlenir, gereksinim kapsamı %100.
 2. Ürünün kullanıcı ihtiyacını karşıladığını bağımsız UAT grubuyla **geçerlemek**
@@ -71,6 +72,7 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | M6 Özel oda | Mesaj, program, danışan kayıtları, günlük özet, işaretleme | FR-13..FR-16, BR-05, BR-13 |
 | M7 Topluluk | Gönderi, takip, beğeni, yorum, akış | FR-17, FR-18, FR-19, BR-10 |
 | Admin kullanıcı yönetimi (SRS eki) | Hesap listeleme, arama, ekleme, düzenleme, şifre atama, silme (pasife alma) | FR-20, NFR-04, NFR-05, V-49, V-50 |
+| Verilerimi indir (CR-01, SRS eki, v1.1) | Kullanıcının kendi öğün, su ve egzersiz kayıtlarını CSV olarak indirmesi (Profil sayfası) | FR-21, NFR-05, NFR-06, V-56..V-61 |
 
 Ayrıca: kullanıcı arayüzü gereksinimleri UI-01..UI-04, REST hata biçimi (SRS 5.2), AI
 arabirimi (SRS 5.3), tüm NFR'ler.
@@ -107,14 +109,20 @@ edilmez:
 - E-posta ile şifre sıfırlama (bu sürümde yalnızca admin yeni şifre atar, V-50)
 - Silinen (pasife alınan) hesapların geri alınması
 
+FR-21 (Verilerimi indir, CR-01) kapsamında bilinçli olarak yapılmayanlar:
+
+- Profil, abonelik, oda mesajları ve topluluk gönderilerinin indirilmesi
+- JSON/PDF gibi başka biçimler; e-postayla gönderim
+- KVKK md. 11'in diğer hakları (ör. hesap silme talebi)
+
 ## 4. Test seviyeleri ve hedefler
 
 | Seviye | Amaç | Hedef (en az) | Planlanan (Test_Design v1.4) | Ortam |
 |---|---|---|---|---|
-| Unit | BR ve doğrulama fonksiyonları, durum makineleri | ≥ 15 otomatik test | 116 (TC-U) | pytest, sabit clock |
-| Integration | API + veritabanı + mock AI; transaction, yetki, eşzamanlılık | ≥ 6 | 66 (TC-I) | pytest + TestClient/httpx, geçici SQLite |
-| System | Uçtan uca use case akışları ve UI gereksinimleri | ≥ 8 fonksiyonel | 19 (TC-S) | Çalışan uygulama, Chrome 360/1280 px |
-| Fonksiyonel olmayan | NFR-01..NFR-10 ölçümleri | Her NFR ≥ 1 | 27 (TC-N) | Locust, veritabanı incelemesi, pytest-cov, Radon |
+| Unit | BR ve doğrulama fonksiyonları, durum makineleri | ≥ 15 otomatik test | 120 (TC-U) | pytest, sabit clock |
+| Integration | API + veritabanı + mock AI; transaction, yetki, eşzamanlılık | ≥ 6 | 72 (TC-I) | pytest + TestClient/httpx, geçici SQLite |
+| System | Uçtan uca use case akışları ve UI gereksinimleri | ≥ 8 fonksiyonel | 20 (TC-S) | Çalışan uygulama, Chrome 360/1280 px |
+| Fonksiyonel olmayan | NFR-01..NFR-10 ölçümleri | Her NFR ≥ 1 | 29 (TC-N) | Locust, veritabanı incelemesi, pytest-cov, Radon |
 | UAT | Bağımsız grup tarafından kabul | ≥ 5 bağımsız senaryo | 8 (TC-A) | v1.0, seed verisi |
 | Regression | v1.1 değişikliklerinden sonra mevcut testlerin yeniden yürütülmesi | ≥ 5 yeniden yürütülen test | Tam otomatik suite + §13.3 temel seti | GitHub Actions + yerel |
 
@@ -350,7 +358,7 @@ En yüksek skorlu 6 risk (tümü Yüksek seviye):
 
 ### 11.2 Çıkış kriterleri
 
-1. Tüm gereksinimler (FR-01..FR-20, NFR-01..NFR-10) en az bir testle yürütülmüştür
+1. Tüm gereksinimler (FR-01..FR-21, NFR-01..NFR-10) en az bir testle yürütülmüştür
    (gereksinim kapsamı %100).
 2. Açık **Critical** hata yoktur.
 3. Yürütülen testlerin **≥ %95'i Pass**'tir.
@@ -453,6 +461,8 @@ New → Assigned → In Progress → Resolved → Retest → Closed; retest baş
   gereksinim/test/kod, etki analizi, karar, uygulanma sürümü.
 - Onaylanan CR için önce test tasarımı ve test durumları güncellenir, sonra kod; değişiklik
   ayrı dalda ve PR ile yapılır.
+- v1.1 CR kaydı: **CR-01** "Verilerimi indir" (FR-21; gerekçe KVKK erişim hakkı) –
+  `07_Defect_Management/Change_Request.pdf`; onay V-61.
 
 ### 13.2 Retest ve regresyon ayrımı
 
@@ -484,6 +494,12 @@ kapsayacak şekilde şunlardan oluşur (CR'lere göre genişletilir):
 | TC-N-21 | Transaction: oda adımında hata, yarım kayıt yok | R-07 |
 | TC-S-01 | Kayıt, giriş, çıkış duman testi | – |
 
+v1.1 (CR-01 ve Issue #22) için retest ve regresyon ayrı tablolarla
+`07_Defect_Management/Regression_Test_Report.pdf` içinde raporlanır: retest Issue #22 testleri;
+regresyon, değişiklikten etkilenebilecek mevcut testlerin (öğün/su/egzersiz listeleme ve düzenleme,
+giriş, yetkilendirme, `/yonetim` diğer aramaları, profil sayfası ve yukarıdaki temel set) v1.0-aday
+ve v1.1 sonuçları yan yana.
+
 ## 14. Teslim çıktıları
 
 | Klasör / dosya | İçerik | Aşama |
@@ -507,7 +523,8 @@ kapsayacak şekilde şunlardan oluşur (CR'lere göre genişletilir):
 | `05_Dynamic_Testing/` | Test yürütme sonuçları, NFR ölçümleri, regresyon tablosu | v1.0 / v1.1 |
 | `05_Dynamic_Testing/Coverage_Report/` | Kapsam raporu | v1.0 / v1.1 |
 | `06_Validation/` | UAT planı, senaryo sonuçları, NFR-07 görev testi, kabul kararı | UAT |
-| `07_Defect_Management/` | Hata kayıtları özeti, Change Request'ler | v1.0–v1.1 |
+| `07_Defect_Management/` | Hata kayıtları özeti (`Bug_Report.xlsx`), Change Request (`Change_Request.pdf`), v1.1 regresyon raporu (`Regression_Test_Report.pdf`) | v1.0–v1.1 |
+| `01_Requirements/SRS_Ek_FR-20.md`, `SRS_Ek_FR-21.md` (+ PDF) | SRS v1.0 ekleri (FR-20; FR-21 CR-01) | v1.0 / v1.1 |
 | `08_Final_Assessment/` | Final değerlendirme raporu | Teslim |
 | Git etiketleri `v1.0`, `v1.1` | Sürümler (CO-01) | v1.0 / v1.1 |
 
@@ -572,6 +589,13 @@ V-xx olarak belirtilir.
 | V-52 | NFR-01, FR-13 | V-35 oda yoklaması ayrı bir koşuda ölçülür ve ayrı raporlanır: 20 kullanıcı kendi ACTIVE odasında 10 sn'de bir `GET /rooms/{id}/messages?after=<son id>` yapar, 5 dk. | V-35 yoklamanın Locust profiline eklenmesini öngörür; tempo V-35'teki 10 sn (12.12.2026 kullanıcı kararı, Adım 8-A). |
 | V-53 | NFR-01, FR-17, FR-11, FR-03 | Yük isteklerinin içeriği karmadır: akış ilk sayfa + imleçle 2. sayfa (Tümü / Takip Ettiklerim), uzman listesi filtresiz veya uzman türü filtreli, besin araması veritabanındaki besin adlarından rastgele birinin ilk 3 harfi. | NFR-01 yalnızca uç noktaları sayar; tipik kullanım V-43 imleci, V-15 filtresi ve FR-03 araması (12.12.2026 kullanıcı kararı, Adım 8-A). |
 | V-54 | NFR-01, AS-02 | Yük veritabanında normal seed'in 285 besini kullanılır; "200 besin" yük verisi alt sınır olarak karşılanır, raporda gerçek sayı yazılır. | Seed besin listesi AS-02 kapsamındadır, ölçüm için kırpılmaz (12.12.2026 kullanıcı kararı, Adım 8-A). |
+| V-55 | FR-20 | /yonetim araması (ad ve e-posta) Türkçe kurala göre büyük/küçük harf duyarsızdır: arama metni ve sütun aynı anahtara çevrilir – Türkçe küçültme (I → ı, İ → i), ardından ı ile i aynı sayılır. ÖZGE/Özge/özge eşleşir; İREM/irem/ırem/IREM "İrem"i bulur; DENIZ v1.0'daki gibi "Deniz"i bulur. Diğer Türkçe harfler (ç, ğ, ö, ş, ü) ASCII karşılığına katlanmaz ("ozge" Özge'yi bulmaz). Anahtar her SQLite bağlantısına `tr_search_key` fonksiyonu olarak kaydedilir. | Issue #22 (bulgu 20.1, BUG-010): SQLite lower() yalnızca ASCII küçültür; FR-20 eki "büyük/küçük harf duyarsız"; 12.12.2026 kullanıcı kararı (seçenek: Türkçe küçültme + i/ı eşit). |
+| V-56 | FR-21, BR-08, NFR-05 | Veri indirmede tarih aralığı isteğe bağlıdır (başlangıç ve bitiş dahil; verilmezse tüm kayıtlar). BR-08'in 7 günlük geçmiş sınırı uygulanmaz; gelecek tarih reddedilmez (sonuç boş olur). Başlangıç > bitiş 400 `startDate` "Başlangıç tarihi bitiş tarihinden sonra olamaz". Uç noktada kullanıcı kimliği parametresi yoktur; bilinmeyen sorgu parametreleri (ör. `userId`) yok sayılır, her zaman oturum sahibinin verisi döner. | CR-01: indirme okuma işlemidir, BR-08 kayıt ekleme/düzenleme kuralıdır; KVKK erişim hakkı tüm kayıtları kapsar. Kimlik parametresi yok kuralı CR-01 talebinde açıkça istenmiştir; profil uç noktası `/me` ile aynı yaklaşım (TC-N-17). 12.12.2026 kullanıcı kararı. |
+| V-57 | FR-21, BR-12 | CSV biçimi Türkçe Excel ile uyumludur: UTF-8 BOM, ayraç `;`, ondalık ayırıcı virgül, tarih GG.AA.YYYY, kayıt zamanı GG.AA.YYYY SS:DD (Europe/Istanbul), satır sonu CRLF; kalori ve makrolar saklanan Decimal değerle (float yok) yazılır. Dosya adı `fitdenge_verilerim_YYYYAAGG.csv` (bugün, İstanbul). | CR-01 "Excel (Türkçe) ile uyumlu" ister; Türkçe Windows'ta liste ayırıcı `;` ve ondalık `,`; 12.12.2026 kullanıcı kararı (önerilen tek seçenek kabul edildi). |
+| V-58 | FR-21, FR-03, FR-05, FR-06, FR-07 | Öğün, su ve egzersiz kayıtları tek CSV'de, "Kayıt türü" sütunuyla verilir. Sütunlar: Kayıt türü; Tarih; Kayıt zamanı; Öğün; Besin / egzersiz; Miktar (g); Su (ml); Süre (dk); Kalori (kcal); Protein (g); Karbonhidrat (g); Yağ (g); türe uymayan hücre boştur. Su kaydında her bardak bir satırdır; egzersizde kalori yakılan (kullanıcının son) değerdir. Sıra: tarih eskiden yeniye, aynı günde öğün → su → egzersiz, tür içinde kayıt zamanı. | CR-01 "öğün, su ve egzersiz kayıtları"; tek dosya Excel'de sıralama/filtreyi kolaylaştırır; 12.12.2026 kullanıcı kararı. |
+| V-59 | FR-21, NFR-06 | CSV injection önlemi: metin hücreleri (Kayıt türü, Öğün, Besin / egzersiz) `=`, `+`, `-` veya `@` ile başlıyorsa başına `'` eklenir; sayı ve tarih hücrelerine dokunulmaz. `;` veya `"` içeren hücre CSV kuralıyla tırnaklanır. | CR-01 talebi ("= + - @ olan metinler kaçışlanır"); NFR-06. Sekme ve satır başı (CR) ile başlayan hücreler talepte yoktur, kaçışlanmaz (kalan risk R-24). |
+| V-60 | FR-21, UI-04 | Aralıkta kayıt yoksa 404 `NO_RECORDS` "Seçilen aralıkta indirilecek kayıt bulunamadı" döner; arayüz mesajı düğmenin altında gösterir, dosya inmez. Başarılı indirmede düğmenin altında "Verileriniz indirildi." yazar. "Verilerimi indir" bölümü Profil sayfasında yalnızca Kullanıcı rolüne görünür. | AC'de metin yok; mesajlar V-07 üslubunda; CR-01 "veri yoksa anlaşılır boş durum mesajı"; 12.12.2026 kullanıcı kararı. |
+| V-61 | FR-21 | CR-01 onayı: talep eden Esra Torun; onay, ders sorumlusu rolünde işveren kararı olarak kayıtlı varsayımdır (gerçek işveren yanıtı alınmamıştır). İşveren farklı karar verirse FR-21 geri alınır veya değiştirilir (yeni CR, retest, regresyon). | CR-01 talebi (12.12.2026 kullanıcı kararı); STP §13.1. |
 
 İşveren ileride farklı bir yanıt verirse ilgili varsayım **Change Request** ile
 güncellenir; etkilenen testler retest edilir ve regresyon yürütülür.

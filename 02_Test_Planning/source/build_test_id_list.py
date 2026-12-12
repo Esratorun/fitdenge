@@ -6,7 +6,7 @@ Kullanım (02_Test_Planning/source klasöründen veya kökten):
 Kontroller:
 - Her test ID'si yalnızca bir kez tanımlanmıştır.
 - Her seviyede numaralar 1'den başlar ve boşluksuzdur.
-- FR-01..FR-20 (FR-20: SRS eki), NFR-01..NFR-10 ve BR-01..BR-13'ün her biri en az bir testte izlenir.
+- FR-01..FR-21 (FR-20, FR-21: SRS ekleri), NFR-01..NFR-10 ve BR-01..BR-13'ün her biri en az bir testte izlenir.
 Bir kontrol başarısız olursa script hata koduyla çıkar ve dosyayı yazmaz.
 """
 
@@ -33,7 +33,7 @@ LEVELS = OrderedDict(
 ROW = re.compile(r"^\|\s*(TC-([UISNA])-(\d+))\s*\|(.*)\|\s*$")
 REQ = re.compile(r"\b((?:FR|NFR|BR)-\d{2})\b")
 EXPECTED = (
-    [f"FR-{i:02d}" for i in range(1, 21)]
+    [f"FR-{i:02d}" for i in range(1, 22)]
     + [f"NFR-{i:02d}" for i in range(1, 11)]
     + [f"BR-{i:02d}" for i in range(1, 14)]
 )
