@@ -29,6 +29,13 @@ DOCS = [
     # FR-20: SRS v1.0 eki; kaynak ve PDF 01_Requirements/ altında (SRS.pdf değişmez).
     ("../../01_Requirements/SRS_Ek_FR-20.md", "../01_Requirements/SRS_Ek_FR-20.pdf",
      "FitDenge – SRS v1.0 Eki: FR-20"),
+    # Adım 8-A dinamik test raporları (kaynak build_test_reports.py ile araç çıktısından üretilir).
+    ("../../05_Dynamic_Testing/Unit_Test_Report.md", "../05_Dynamic_Testing/Unit_Test_Report.pdf",
+     "FitDenge – Birim Testi Raporu"),
+    ("../../05_Dynamic_Testing/Integration_Test_Report.md",
+     "../05_Dynamic_Testing/Integration_Test_Report.pdf", "FitDenge – Entegrasyon Testi Raporu"),
+    ("../../05_Dynamic_Testing/System_Test_Report.md",
+     "../05_Dynamic_Testing/System_Test_Report.pdf", "FitDenge – Sistem Testi Raporu"),
 ]
 # Chrome önce: bu makinede Edge headless modda PDF yazmadan çıkıyor (03.12.2026 denemesi).
 BROWSERS = [
@@ -55,7 +62,7 @@ table { border-collapse: collapse; width: 100%%; margin: 6px 0 10px; font-size: 
 tr { break-inside: avoid; }
 thead { display: table-header-group; }
 th { background: #1F4E78; color: #fff; text-align: left; }
-th, td { border: 1px solid #9aa9b8; padding: 3px 5px; vertical-align: top; overflow-wrap: anywhere; }
+th, td { border: 1px solid #9aa9b8; padding: 3px 5px; vertical-align: top; overflow-wrap: break-word; hyphens: manual; }
 tr:nth-child(even) td { background: #f3f6f9; }
 code { font-family: Consolas, 'Courier New', monospace; font-size: 8.5pt; background: #eef1f4;
        padding: 0 2px; }

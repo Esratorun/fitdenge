@@ -19,6 +19,7 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font
 from openpyxl.worksheet.datavalidation import DataValidation
 
+import build_yurutme_kaydi
 import tc_source
 from build_risk import style_sheet
 
@@ -26,6 +27,45 @@ HERE = Path(__file__).resolve().parent
 TARGET = HERE.parent / "Traceability_Matrix.xlsx"
 TEST_CASES = HERE.parent / "Test_Cases.xlsx"
 RESULTS = ["Not Run", "Pass", "Fail", "Kısmi"]
+# Test kaydında Bug ID'si olmayan, ancak gereksinime bağlı açık bilinen hatalar (GitHub Issue).
+KNOWN_OPEN_BUGS = {"FR-20": "#22 (20.1, açık – bilinen hata)"}
+
+
+def latest_runs() -> dict[str, list[dict[str, str]]]:
+    """TC → kayıttaki tüm yürütme satırları (eskiden yeniye)."""
+    runs: dict[str, list[dict[str, str]]] = {}
+    for row in build_yurutme_kaydi.kayit_oku():
+        runs.setdefault(row["TC ID"], []).append(row)
+    return runs
+
+
+def req_result(ids: list[str], runs: dict[str, list[dict[str, str]]]) -> str:
+    """Kullanıcı kararı (Adım 8-A): Fail > Kısmi > Pass; hiçbiri koşmadıysa Not Run.
+
+    Her TC'nin en son yürütmesi kullanılır; Blocked ve Not Run "koşmadı" sayılır."""
+    states = [runs[tc][-1]["Durum"] if tc in runs else "Not Run" for tc in ids]
+    if "Fail" in states:
+        return "Fail"
+    passed = states.count("Pass")
+    if passed == len(states):
+        return "Pass"
+    return "Kısmi" if passed else "Not Run"
+
+
+def req_bugs(req: str, ids: list[str], runs: dict[str, list[dict[str, str]]]) -> tuple[str, str]:
+    """(Bug ID, Retest): Bug ID'li yürütmeden sonra aynı TC yeniden koştuysa son durumu."""
+    bugs, retests = [], []
+    for tc in ids:
+        rows = runs.get(tc, [])
+        for i, row in enumerate(rows):
+            if row["Bug ID"]:
+                bugs.append(f"{row['Bug ID']} ({tc})")
+                later = rows[i + 1:]
+                retests.append(f"{tc}: {later[-1]['Durum']}" if later else f"{tc}: bekliyor")
+    if req in KNOWN_OPEN_BUGS:
+        bugs.append(KNOWN_OPEN_BUGS[req])
+        retests.append("bekliyor (Issue açık)")
+    return "; ".join(dict.fromkeys(bugs)) or None, "; ".join(dict.fromkeys(retests)) or None
 
 
 def story_for(req: str) -> str:
@@ -50,13 +90,17 @@ def sheet_rtm(wb: Workbook, by_id: dict[str, dict]) -> set[str]:
                "Test ID'leri (doğrudan + ilgili BR üzerinden)", "Test seviyeleri", "Sürüm",
                "Sonuç", "Bug ID", "Retest", "Kanıt"])
     levels = tc_source.requirement_levels()
+    runs = latest_runs()
+    version = next(reversed(build_yurutme_kaydi.kayit_oku()), {"Sürüm": "v1.0"})["Sürüm"]
     used: set[str] = set()
     for req, kind, title, prio in tc_source.all_reqs():
         ids = tc_source.tests_for_req(req)
         used.update(ids)
         risk = f"{levels[req][1]} ({levels[req][0]})" if req in levels else "-"
+        bug, retest = req_bugs(req, ids, runs)
+        evidence = (f"Test_Cases.xlsx › Yurutme_Kaydi ({version})" if runs else None)
         ws.append([req, kind, title, prio, risk, story_for(req), ", ".join(ids),
-                   levels_of(ids, by_id), "v1.0", "Not Run", None, None, None])
+                   levels_of(ids, by_id), version, req_result(ids, runs), bug, retest, evidence])
     dv = DataValidation(type="list", formula1='"' + ",".join(RESULTS) + '"', allow_blank=False)
     dv.add(f"J2:J{ws.max_row}")
     ws.add_data_validation(dv)

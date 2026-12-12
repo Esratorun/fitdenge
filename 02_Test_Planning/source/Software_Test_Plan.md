@@ -40,6 +40,7 @@ ISO/IEC/IEEE 29119-3 "Test Plan" yapısı, ders yönergesine uyarlanmıştır.
 | v1.20 | 08.12.2026 | M7: V-43 (imleçle sayfalama), V-44 (takip kodları), V-45 (idempotent beğeni), V-46 (topluluk erişimi), V-47 (ilerleme kartı paylaşım anında), V-48 (gönderi silme ve görsel dosyası) eklendi (§15); M7 ile kısmi TC kalmadı | Esra Torun |
 | v1.21 | 09.12.2026 | PR #18 incelemesi: §15 V-44 satırına Test_Design §8'deki 404 kuralı (topluluk üyesi olmayan veya olmayan takip hedefi 404 "Kullanıcı bulunamadı") eklendi; kural değişmedi | Esra Torun |
 | v1.22 | 12.12.2026 | FR-20 admin kullanıcı yönetimi (SRS eki `01_Requirements/SRS_Ek_FR-20.md`): §2, §3.1, §4 (Unit 116, Integration 66, NFR 27), §11.2; V-49 (admin hesap ekleme kayıtla aynı, KVKK beyanı, belgesiz APPROVED uzman) ve V-50 (şifre görüntülenmez; silme = pasife alma, pasif girişte genel 401) eklendi (§15); §3.3 Gelecek sürüm önerileri | Esra Torun |
+| v1.23 | 12.12.2026 | Adım 8-A (sistem/NFR testleri, fotoğrafsız kısım): V-51..V-54 (NFR-01 yük testi bekleme süresi, ayrı oda yoklaması koşusu, istek içerikleri, 285 besin) eklendi (§15); §8 ve §9'a Adım 8-A rol notu; test yürütme kaydı `build_yurutme_kaydi.py` ile araç çıktısından üretilir | Esra Torun |
 
 ## 2. Amaçlar
 
@@ -287,6 +288,8 @@ noktası vardı; görev dağılımı değiştiği için **devir yapılmaz**. Sı
 başına küçük PR'larla ilerler; her PR'ı diğer üye inceler. Hülya Cerit'in sistem/NFR test
 kodları ve ölçümleri geliştirme sürerken, ilgili modül `main`'e girdikçe hazırlanabilir.
 
+**Adım 8-A notu (v1.23, 12.12.2026).** Adım 8-A (fotoğrafsız kısım) Esra Torun tarafından yürütüldü; Hülya Cerit inceler. NFR-02/03 ölçümleri Esra tarafından yürütülür, Hülya sonuçları bağımsız olarak doğrular.
+
 ## 9. Roller ve sorumluluklar
 
 | Kişi / grup | Rol | Sorumluluklar |
@@ -304,6 +307,8 @@ Görev dağılımı v1.10'da (05.12.2026) güncellendi: ilk plandaki M3 sonrası
 Planlama, altyapı ve M1–M7 geliştirmesi Esra Torun; kod incelemesi, sistem/NFR testleri ve
 ölçümleri, UAT ve hata yönetimi Hülya Cerit. Esra Torun'un PR'larını Hülya Cerit, Hülya
 Cerit'in PR'larını Esra Torun inceler; raporlarda her üye kendi bölümünü yazar.
+
+**Adım 8-A notu (v1.23, 12.12.2026).** Adım 8-A (fotoğrafsız kısım) Esra Torun tarafından yürütüldü; Hülya Cerit inceler. NFR-02/03 ölçümleri Esra tarafından yürütülür, Hülya sonuçları bağımsız olarak doğrular.
 
 ## 10. Riskler
 
@@ -560,6 +565,10 @@ V-xx olarak belirtilir.
 | V-48 | FR-17, UC-06 3a | Gönderi silinince gönderi, beğeniler ve yorumlar tek transaction'da kalıcı silinir (CASCADE, `begin_write`); görsel dosyası commit'ten sonra diskten silinir, silinemezse log + yine 204; silinen gönderinin görsel adresi 404. | UC-06 3a; KVKK – silinen kişisel veri saklanmaz (08.12.2026 kullanıcı kararı, M7). |
 | V-49 | FR-20, FR-01, FR-09, BR-01 | Admin hesap eklerken kayıtla aynı alanlar ve kurallar: ad, e-posta, rol, başlangıç şifresi, doğum tarihi (18+), boy, kilo ve zorunlu "Kişinin KVKK açık rızası alındı" beyanı (kvkkConsent ile aynı kural ve mesaj). Admin, KVKK açık rızasının kişiden alındığını beyan eder; rıza zamanı admin'in beyan anı olarak Clock ile kaydedilir. Uzman için uzmanlık açıklaması, özgeçmiş (50-1000) ve aylık ücret (100-10000) zorunlu, belge istenmez; başvuru kaydı belgesiz APPROVED olur, karar veren = admin. Rol düzenlenemez; admin hesapları bu ekrandan yönetilmez. | FR-20 (SRS eki); 12.12.2026 kullanıcı kararı. |
 | V-50 | FR-20, NFR-04, NFR-05 | Şifreler güvenlik nedeniyle görüntülenemez, yalnızca yenisi atanabilir; şifre yanıtta, ekranda ve log'da yer almaz, yeni şifrede hedefin oturumları kapanır. Silme = pasife alma (`users.is_active`, migration 0006): oturumlar silinir, uzman listeden çıkar, geçmiş kayıtlar korunur; aktif aboneliği olan hesap ve admin'in kendisi silinemez (409). Pasif hesabın girişi AC-01.4 ile aynı 401 "E-posta veya şifre hatalı" (aynı bcrypt doğrulama yolu; hesabın varlığı ele verilmez). | FR-20 (SRS eki); veri bütünlüğü (abonelik, mesaj, gönderi kayıtları); 12.12.2026 kullanıcı kararı. |
+| V-51 | NFR-01 | NFR-01 yük testinde her sanal kullanıcı istekler arasında 1–3 sn rastgele bekler (Locust `between(1, 3)`); gerçekçi kullanıcı temposu. | SRS NFR-01 bekleme süresini belirtmez (12.12.2026 kullanıcı kararı, Adım 8-A). |
+| V-52 | NFR-01, FR-13 | V-35 oda yoklaması ayrı bir koşuda ölçülür ve ayrı raporlanır: 20 kullanıcı kendi ACTIVE odasında 10 sn'de bir `GET /rooms/{id}/messages?after=<son id>` yapar, 5 dk. | V-35 yoklamanın Locust profiline eklenmesini öngörür; tempo V-35'teki 10 sn (12.12.2026 kullanıcı kararı, Adım 8-A). |
+| V-53 | NFR-01, FR-17, FR-11, FR-03 | Yük isteklerinin içeriği karmadır: akış ilk sayfa + imleçle 2. sayfa (Tümü / Takip Ettiklerim), uzman listesi filtresiz veya uzman türü filtreli, besin araması veritabanındaki besin adlarından rastgele birinin ilk 3 harfi. | NFR-01 yalnızca uç noktaları sayar; tipik kullanım V-43 imleci, V-15 filtresi ve FR-03 araması (12.12.2026 kullanıcı kararı, Adım 8-A). |
+| V-54 | NFR-01, AS-02 | Yük veritabanında normal seed'in 285 besini kullanılır; "200 besin" yük verisi alt sınır olarak karşılanır, raporda gerçek sayı yazılır. | Seed besin listesi AS-02 kapsamındadır, ölçüm için kırpılmaz (12.12.2026 kullanıcı kararı, Adım 8-A). |
 
 İşveren ileride farklı bir yanıt verirse ilgili varsayım **Change Request** ile
 güncellenir; etkilenen testler retest edilir ve regresyon yürütülür.

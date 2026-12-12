@@ -20,6 +20,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Font
 from openpyxl.worksheet.datavalidation import DataValidation
 
+import build_yurutme_kaydi
 import tc_source
 from build_risk import style_sheet
 
@@ -69,21 +70,42 @@ def sheet_definitions(wb: Workbook, cases: list[dict]) -> None:
     style_sheet(ws, [10, 20, 18, 45, 13, 20, 12, 13, 40, 35, 55, 40, 10, 11, 50])
 
 
+def execution_rows(cases: list[dict]) -> list[list]:
+    """Yürütme satırları: ``yurutme_kaydi.csv`` (build_yurutme_kaydi.py) varsa ondan, yoksa her TC
+    için tek "Not Run" satırı. Aynı TC'nin her sürümdeki yürütmesi ayrı satırdır."""
+    order = {c["id"]: i for i, c in enumerate(cases)}
+    record = build_yurutme_kaydi.kayit_oku()
+    if not record:
+        return [[c["id"], FIRST_VERSION, None, None, None, None, "Not Run", None, None,
+                 c["note"] or None] for c in cases]
+    unknown = sorted({r["TC ID"] for r in record} - set(order))
+    if unknown:
+        raise ValueError(f"yurutme_kaydi.csv'de bilinmeyen TC: {unknown}")
+    rows = sorted(enumerate(record), key=lambda item: (order[item[1]["TC ID"]], item[0]))
+    return [[r[k] or None for k in build_yurutme_kaydi.SUTUNLAR] for _i, r in rows]
+
+
+def current_version() -> str:
+    record = build_yurutme_kaydi.kayit_oku()
+    return record[-1]["Sürüm"] if record else FIRST_VERSION
+
+
 def sheet_execution(wb: Workbook, cases: list[dict]) -> None:
     ws = wb.create_sheet("Yurutme_Kaydi")
     ws.append(["TC ID", "Sürüm", "Commit SHA", "Tarih", "Yürüten", "Gerçek sonuç",
                "Durum", "Kanıt", "Bug ID", "Not"])
-    for c in cases:
-        ws.append([c["id"], FIRST_VERSION, None, None, None, None, "Not Run", None, None, c["note"] or None])
+    for row in execution_rows(cases):
+        ws.append(row)
     last = ws.max_row
     dv = DataValidation(type="list", formula1='"' + ",".join(STATUSES) + '"', allow_blank=False,
                         showErrorMessage=True, errorTitle="Geçersiz durum",
                         error="Pass, Fail, Blocked veya Not Run seçin.")
     dv.add("G2:G2000")
     ws.add_data_validation(dv)
-    style_sheet(ws, [10, 8, 14, 12, 16, 45, 10, 30, 10, 35])
-    note = ws.cell(last + 2, 1, "Aynı testin her sürümdeki yürütmesi ayrı satırdır (yönerge 3.3); "
-                                "yeni satırı tabloya ekleyin, eski satırı değiştirmeyin.")
+    style_sheet(ws, [10, 11, 14, 12, 16, 45, 10, 30, 10, 35])
+    note = ws.cell(last + 2, 1, "Aynı testin her sürümdeki yürütmesi ayrı satırdır (yönerge 3.3). "
+                                "Satırlar build_yurutme_kaydi.py ile araç çıktısından (JUnit XML, "
+                                "ölçüm script'leri, yurutme_manuel.csv) üretilir; elle düzenlenmez.")
     note.font = Font(italic=True)
     ws.auto_filter.ref = f"A1:J{last}"
 
@@ -103,7 +125,7 @@ def sheet_summary(wb: Workbook) -> None:
     ws = wb.create_sheet("Ozet")
     ws.append(["Seviye", "Önek", *STATUSES, "Toplam", "Pass Rate"])
     ws["K1"] = "Sürüm"
-    ws["L1"] = FIRST_VERSION
+    ws["L1"] = current_version()
     rng_id, rng_ver, rng_st = "Yurutme_Kaydi!$A:$A", "Yurutme_Kaydi!$B:$B", "Yurutme_Kaydi!$G:$G"
     for prefix, name in tc_source.LEVEL_NAMES.items():
         r = ws.max_row + 1
